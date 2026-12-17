@@ -6,6 +6,7 @@
   /* Brand and surfaces */
   --color-brand: #e5243b;
   --color-brand-deep: #b4142a;
+  --color-brand-tint: #fff1f2; /* open header button, delivery chip */
   --color-ink: #0f1115;
   --color-page: #f6f7f9;
   --color-surface: #ffffff;

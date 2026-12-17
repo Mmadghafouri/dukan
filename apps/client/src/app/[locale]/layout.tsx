@@ -4,6 +4,8 @@ import { NextIntlClientProvider } from "next-intl";
 import { getLocale } from "next-intl/server";
 import { rtlLocales, routing, type Locale } from "@/i18n/routing";
 import { Providers } from "@/lib/providers";
+import { Footer } from "@/widgets/footer/footer";
+import { Header } from "@/widgets/header/header";
 import "../globals.css";
 
 // Variable fonts: one file covers weights 400 to 800
@@ -39,7 +41,11 @@ export default async function LocaleLayout({ children }: LayoutProps<"/[locale]"
     >
       <body className="flex min-h-full flex-col">
         <NextIntlClientProvider>
-          <Providers dir={dir}>{children}</Providers>
+          <Providers dir={dir}>
+            <Header />
+            {children}
+            <Footer />
+          </Providers>
         </NextIntlClientProvider>
       </body>
     </html>

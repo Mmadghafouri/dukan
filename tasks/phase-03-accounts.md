@@ -124,10 +124,11 @@ Status: Done
 
 ### 3.15 Client · Desktop header and footer
 
-Status: Todo
+Status: Done
 
 - Output: `widgets/header` (demo bar, logo, language menu, Sign in or the account pill) and `widgets/footer`, per the PRD's header and footer rules; the language menu lists the four languages by their own names and keeps the choice.
 - Check: matches the Home frame's header and footer at 1440 px, in English and Persian.
+- Built: `widgets/header` (demo bar, logo, language menu, Sign in or the account pill) and `widgets/footer`, in the `[locale]` layout on every page. The logo is the design's black square with a white "d" and the wordmark "Dukan" in ink (owner, 17 Dec). The language menu and the footer select share `i18n/use-switch-locale.ts`: the choice is kept in the `NEXT_LOCALE` cookie and, when signed in, saved to the profile. `modules/auth/use-me.ts` started here as a plain query; 3.17 adds the `/refresh` retry. The pill links to `/account` and shows no wallet balance until wallets exist (phase 5); the account menu comes with the account pages. Search, bell, cart and the category row come in phases 4 to 6. The app-store badges are not links (there is no app), and help and legal links open About until those pages exist.
 
 ### 3.16 Client · Mobile chrome
 
