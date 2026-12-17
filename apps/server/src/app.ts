@@ -5,6 +5,7 @@ import { dbState } from "./lib/db.js";
 import { buildSpec } from "./lib/openapi.js";
 import { authPaths, authRouter } from "./modules/auth/auth.routes.js";
 import { googlePaths, googleRouter } from "./modules/auth/google.routes.js";
+import { telegramPaths, telegramRouter } from "./modules/auth/telegram.routes.js";
 import { mePaths, meRouter } from "./modules/users/me.routes.js";
 import { errorHandler, notFound } from "./middleware/errors.js";
 
@@ -33,7 +34,7 @@ export function createApp() {
   const app = express();
   // Vercel's proxy sets X-Forwarded-For; trusting one hop makes req.ip the visitor's (rate limits).
   app.set("trust proxy", 1);
-  const spec = buildSpec({ ...paths, ...authPaths, ...googlePaths, ...mePaths });
+  const spec = buildSpec({ ...paths, ...authPaths, ...googlePaths, ...telegramPaths, ...mePaths });
   app.use(express.json());
 
   app.get("/api/health", (_req, res) => {
@@ -46,6 +47,7 @@ export function createApp() {
   });
 
   app.use("/api/auth/google", googleRouter);
+  app.use("/api/auth/telegram", telegramRouter);
   app.use("/api/auth", authRouter);
   app.use("/api/me", meRouter);
   app.use("/api", notFound);

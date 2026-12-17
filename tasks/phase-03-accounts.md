@@ -82,11 +82,12 @@ Status: In progress
 
 ### 3.10 Server · Telegram sign-in
 
-Status: Todo
+Status: In progress
 
 - Owner: create a bot with BotFather; put `TELEGRAM_BOT_TOKEN` and `TELEGRAM_BOT_USERNAME` in `.env`; run a tunnel and `/setdomain` for dev.
 - Output: `POST /api/auth/telegram` that checks the Login Widget hash with the bot token.
 - Check: a test rejects a forged hash; a real Telegram sign-in works through the tunnel.
+- Built: no library; the hash check follows Telegram's docs, keeps fields it doesn't know (Telegram signs them too) and refuses data over a day old. A new Telegram user gets an account with no email. The tests pass; the live sign-in through a tunnel waits for the owner. `TELEGRAM_BOT_USERNAME` is only used by the client's widget (3.18).
 
 ### 3.11 Server · Account linking
 

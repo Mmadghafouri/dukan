@@ -14,6 +14,8 @@ const schema = z.object({
   // Google sign-in. Without them, the Google button sends users back with google_off.
   GOOGLE_CLIENT_ID: z.string().optional(),
   GOOGLE_CLIENT_SECRET: z.string().optional(),
+  // Telegram sign-in. Without the token, POST /api/auth/telegram answers 503.
+  TELEGRAM_BOT_TOKEN: z.string().optional(),
 });
 
 const result = schema

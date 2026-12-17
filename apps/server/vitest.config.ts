@@ -10,6 +10,7 @@ export default defineConfig({
       AUTH_SECRET: "test-secret-at-least-32-characters-long",
       GOOGLE_CLIENT_ID: "test-client.apps.googleusercontent.com",
       GOOGLE_CLIENT_SECRET: "test-secret",
+      TELEGRAM_BOT_TOKEN: "123456:test-bot-token",
     },
     coverage: {
       provider: "v8",
