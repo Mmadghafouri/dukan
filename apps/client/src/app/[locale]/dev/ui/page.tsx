@@ -8,7 +8,7 @@ import { FeedbackDemo } from "./feedback-demo";
 import { FieldsDemo } from "./fields-demo";
 import { OverlaysDemo } from "./overlays-demo";
 
-export const metadata: Metadata = { title: "UI kit · Store App" };
+export const metadata: Metadata = { title: "UI kit · Dukan" };
 
 const variants = [
   { variant: "red", label: "Add to cart" },

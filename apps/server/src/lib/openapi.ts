@@ -22,7 +22,7 @@ export const errorResponse = (description: string) => ({
 export function buildSpec(paths: ZodOpenApiPathsObject) {
   return createDocument({
     openapi: "3.1.0",
-    info: { title: "Store App API", version: "0.1.0" },
+    info: { title: "Dukan API", version: "0.1.0" },
     paths,
     components: { schemas: { Error: errorBody } },
   });

@@ -1,10 +1,10 @@
-# Store App
+# Dukan
 
 A multi-vendor marketplace (one catalog, many sellers, new and used offers), built as a portfolio project.
 
 ## Sources of truth
 
-- PRD (Claude doc "Store App PRD"): https://claude.ai/artifact/Ls5mFV6bXA48aC7aSBnkWw — read the relevant section before a task. Owner rules and the Design log live there.
+- PRD (Claude doc "Dukan PRD"): https://claude.ai/artifact/Ls5mFV6bXA48aC7aSBnkWw — read the relevant section before a task. Owner rules and the Design log live there.
 - Design canvas "Store App UI prototypes", page A only: https://claude.ai/artifact/2G78zH7LiDd3LfXzoK7jcb — desktop frames are 1440 px (1280 content), mobile frames 390 × 844. Each frame's script is the behavior spec: use it as reference, never copy its HTML.
 - `tasks/prd.md` is a copy of the PRD (rev 171, exported 2026-12-17) for offline reading. If it and the live doc disagree, the live doc wins; re-export to refresh it.
 

@@ -20,7 +20,7 @@ const vazirmatn = Vazirmatn({
 });
 
 export const metadata: Metadata = {
-  title: "Store App",
+  title: "Dukan",
   description: "One catalog, many sellers, new and used offers.",
 };
 

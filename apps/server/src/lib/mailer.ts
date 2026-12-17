@@ -15,7 +15,7 @@ export type Mail = { to: string; subject: string; html: string; text: string };
 
 export async function sendMail(mail: Mail) {
   await transport.sendMail({
-    from: `"storeapp" <${env.SMTP_USER || "hello@storeapp.example"}>`,
+    from: `"Dukan" <${env.SMTP_USER || "hello@dukan.example"}>`,
     ...mail,
   });
   if (!smtp && env.NODE_ENV === "development") {

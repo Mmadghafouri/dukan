@@ -13,29 +13,29 @@ const copy: Record<Locale, Strings> = {
     works: "Works for 10 minutes",
     footer: [
       "Security emails like this one are always sent and cannot be turned off.",
-      "storeapp · Erbil, Iraq · Demo store: payments run in Stripe test mode, no real money moves.",
+      "Dukan · Erbil, Iraq · Demo store: payments run in Stripe test mode, no real money moves.",
     ],
     verify: {
-      subject: "{code} is your storeapp code",
+      subject: "{code} is your Dukan code",
       preview: "Enter it to finish creating your account.",
       title: "Confirm your email",
-      body: "Hi {name}, enter this code in storeapp to finish creating your account.",
+      body: "Hi {name}, enter this code in Dukan to finish creating your account.",
       after:
         "Did not ask for this? You can ignore this email. Someone may have typed your address by mistake, and no account is made without the code.",
     },
     signin: {
-      subject: "{code} is your storeapp code",
+      subject: "{code} is your Dukan code",
       preview: "Enter it to sign in.",
       title: "Your sign-in code",
-      body: "Hi {name}, enter this code in storeapp to sign in.",
+      body: "Hi {name}, enter this code in Dukan to sign in.",
       after:
         "Did not ask for this? You can ignore this email. No one can sign in without the code.",
     },
     reset: {
-      subject: "Reset your storeapp password",
+      subject: "Reset your Dukan password",
       preview: "Your code is {code}. It works for 10 minutes.",
       title: "Reset your password",
-      body: "Hi {name}, someone asked to reset the password for {email}. Enter this code in storeapp to set a new one.",
+      body: "Hi {name}, someone asked to reset the password for {email}. Enter this code in Dukan to set a new one.",
       after:
         "Setting a new password signs you out on your other devices. If this was not you, ignore this email; your password stays the same.",
     },
@@ -44,29 +44,29 @@ const copy: Record<Locale, Strings> = {
     works: "۱۰ دقیقه اعتبار دارد",
     footer: [
       "ایمیل‌های امنیتی مانند این همیشه فرستاده می‌شوند و نمی‌توان آن‌ها را خاموش کرد.",
-      "storeapp · اربیل، عراق · فروشگاه نمایشی: پرداخت‌ها در حالت آزمایشی Stripe انجام می‌شوند و هیچ پول واقعی جابه‌جا نمی‌شود.",
+      "Dukan · اربیل، عراق · فروشگاه نمایشی: پرداخت‌ها در حالت آزمایشی Stripe انجام می‌شوند و هیچ پول واقعی جابه‌جا نمی‌شود.",
     ],
     verify: {
-      subject: "کد storeapp شما: {code}",
+      subject: "کد Dukan شما: {code}",
       preview: "آن را وارد کنید تا ساخت حسابتان تمام شود.",
       title: "ایمیل خود را تأیید کنید",
-      body: "سلام {name}، این کد را در storeapp وارد کنید تا ساخت حسابتان تمام شود.",
+      body: "سلام {name}، این کد را در Dukan وارد کنید تا ساخت حسابتان تمام شود.",
       after:
         "شما درخواست نکرده‌اید؟ می‌توانید این ایمیل را نادیده بگیرید. شاید کسی نشانی شما را اشتباهی وارد کرده باشد و بدون این کد هیچ حسابی ساخته نمی‌شود.",
     },
     signin: {
-      subject: "کد storeapp شما: {code}",
+      subject: "کد Dukan شما: {code}",
       preview: "آن را وارد کنید تا وارد شوید.",
       title: "کد ورود شما",
-      body: "سلام {name}، این کد را در storeapp وارد کنید تا وارد شوید.",
+      body: "سلام {name}، این کد را در Dukan وارد کنید تا وارد شوید.",
       after:
         "شما درخواست نکرده‌اید؟ می‌توانید این ایمیل را نادیده بگیرید. بدون این کد کسی نمی‌تواند وارد شود.",
     },
     reset: {
-      subject: "بازنشانی رمز عبور storeapp",
+      subject: "بازنشانی رمز عبور Dukan",
       preview: "کد شما {code} است و ۱۰ دقیقه اعتبار دارد.",
       title: "رمز عبور خود را بازنشانی کنید",
-      body: "سلام {name}، کسی درخواست بازنشانی رمز عبور {email} را داده است. این کد را در storeapp وارد کنید تا رمز تازه‌ای بگذارید.",
+      body: "سلام {name}، کسی درخواست بازنشانی رمز عبور {email} را داده است. این کد را در Dukan وارد کنید تا رمز تازه‌ای بگذارید.",
       after:
         "با گذاشتن رمز تازه، از دستگاه‌های دیگرتان خارج می‌شوید. اگر این درخواست از شما نبوده، این ایمیل را نادیده بگیرید؛ رمز عبورتان تغییر نمی‌کند.",
     },
@@ -75,28 +75,28 @@ const copy: Record<Locale, Strings> = {
     works: "صالح لمدة 10 دقائق",
     footer: [
       "تُرسل رسائل الأمان مثل هذه دائمًا ولا يمكن إيقافها.",
-      "storeapp · أربيل، العراق · متجر تجريبي: تتم المدفوعات في وضع الاختبار في Stripe، ولا تنتقل أموال حقيقية.",
+      "Dukan · أربيل، العراق · متجر تجريبي: تتم المدفوعات في وضع الاختبار في Stripe، ولا تنتقل أموال حقيقية.",
     ],
     verify: {
-      subject: "رمز storeapp الخاص بك: {code}",
+      subject: "رمز Dukan الخاص بك: {code}",
       preview: "أدخله لإكمال إنشاء حسابك.",
       title: "أكّد بريدك الإلكتروني",
-      body: "مرحبًا {name}، أدخل هذا الرمز في storeapp لإكمال إنشاء حسابك.",
+      body: "مرحبًا {name}، أدخل هذا الرمز في Dukan لإكمال إنشاء حسابك.",
       after:
         "لم تطلب هذا؟ يمكنك تجاهل هذه الرسالة. ربما كتب أحدهم عنوانك عن طريق الخطأ، ولا يُنشأ أي حساب دون الرمز.",
     },
     signin: {
-      subject: "رمز storeapp الخاص بك: {code}",
+      subject: "رمز Dukan الخاص بك: {code}",
       preview: "أدخله لتسجيل الدخول.",
       title: "رمز تسجيل الدخول",
-      body: "مرحبًا {name}، أدخل هذا الرمز في storeapp لتسجيل الدخول.",
+      body: "مرحبًا {name}، أدخل هذا الرمز في Dukan لتسجيل الدخول.",
       after: "لم تطلب هذا؟ يمكنك تجاهل هذه الرسالة. لا يمكن لأحد تسجيل الدخول دون الرمز.",
     },
     reset: {
-      subject: "إعادة تعيين كلمة مرور storeapp",
+      subject: "إعادة تعيين كلمة مرور Dukan",
       preview: "رمزك هو {code}، وهو صالح لمدة 10 دقائق.",
       title: "أعد تعيين كلمة المرور",
-      body: "مرحبًا {name}، طلب أحدهم إعادة تعيين كلمة المرور لـ {email}. أدخل هذا الرمز في storeapp لتعيين كلمة جديدة.",
+      body: "مرحبًا {name}، طلب أحدهم إعادة تعيين كلمة المرور لـ {email}. أدخل هذا الرمز في Dukan لتعيين كلمة جديدة.",
       after:
         "تعيين كلمة مرور جديدة يسجّل خروجك من أجهزتك الأخرى. إذا لم تكن أنت، فتجاهل هذه الرسالة؛ ستبقى كلمة المرور كما هي.",
     },
@@ -105,29 +105,29 @@ const copy: Record<Locale, Strings> = {
     works: "بۆ 10 خولەک کار دەکات",
     footer: [
       "ئیمەیڵە ئاسایشییەکانی وەک ئەمە هەمیشە دەنێردرێن و ناتوانرێت بکوژێنرێنەوە.",
-      "storeapp · هەولێر، عێراق · فرۆشگای نموونەیی: پارەدان لە دۆخی تاقیکردنەوەی Stripe دایە، هیچ پارەیەکی ڕاستەقینە ناگوازرێتەوە.",
+      "Dukan · هەولێر، عێراق · فرۆشگای نموونەیی: پارەدان لە دۆخی تاقیکردنەوەی Stripe دایە، هیچ پارەیەکی ڕاستەقینە ناگوازرێتەوە.",
     ],
     verify: {
-      subject: "کۆدی storeapp: {code}",
+      subject: "کۆدی Dukan: {code}",
       preview: "بینووسە بۆ تەواوکردنی دروستکردنی هەژمارەکەت.",
       title: "ئیمەیڵەکەت پشتڕاست بکەرەوە",
-      body: "سڵاو {name}، ئەم کۆدە لە storeapp بنووسە بۆ تەواوکردنی دروستکردنی هەژمارەکەت.",
+      body: "سڵاو {name}، ئەم کۆدە لە Dukan بنووسە بۆ تەواوکردنی دروستکردنی هەژمارەکەت.",
       after:
         "داوات نەکردووە؟ دەتوانیت ئەم ئیمەیڵە پشتگوێ بخەیت. لەوانەیە کەسێک بە هەڵە ناونیشانەکەتی نووسیبێت، و بێ کۆدەکە هیچ هەژمارێک دروست ناکرێت.",
     },
     signin: {
-      subject: "کۆدی storeapp: {code}",
+      subject: "کۆدی Dukan: {code}",
       preview: "بینووسە بۆ چوونەژوورەوە.",
       title: "کۆدی چوونەژوورەوەت",
-      body: "سڵاو {name}، ئەم کۆدە لە storeapp بنووسە بۆ چوونەژوورەوە.",
+      body: "سڵاو {name}، ئەم کۆدە لە Dukan بنووسە بۆ چوونەژوورەوە.",
       after:
         "داوات نەکردووە؟ دەتوانیت ئەم ئیمەیڵە پشتگوێ بخەیت. کەس ناتوانێت بێ کۆدەکە بچێتە ژوورەوە.",
     },
     reset: {
-      subject: "وشەی نهێنی storeapp ڕێکبخەرەوە",
+      subject: "وشەی نهێنی Dukan ڕێکبخەرەوە",
       preview: "کۆدەکەت {code}ـە و بۆ 10 خولەک کار دەکات.",
       title: "وشەی نهێنییەکەت ڕێکبخەرەوە",
-      body: "سڵاو {name}، کەسێک داوای ڕێکخستنەوەی وشەی نهێنی بۆ {email} کردووە. ئەم کۆدە لە storeapp بنووسە بۆ دانانی وشەیەکی نوێ.",
+      body: "سڵاو {name}، کەسێک داوای ڕێکخستنەوەی وشەی نهێنی بۆ {email} کردووە. ئەم کۆدە لە Dukan بنووسە بۆ دانانی وشەیەکی نوێ.",
       after:
         "دانانی وشەی نهێنی نوێ لە ئامێرەکانی ترت دەتباتە دەرەوە. ئەگەر تۆ نەبوویت، ئەم ئیمەیڵە پشتگوێ بخە؛ وشەی نهێنییەکەت وەک خۆی دەمێنێتەوە.",
     },

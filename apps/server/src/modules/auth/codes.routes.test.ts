@@ -177,7 +177,7 @@ describe("forgot password", () => {
     );
 
     expect((await request(app).post("/api/auth/password/forgot").send({ email })).status).toBe(204);
-    expect(mailed.mock.lastCall?.[0].subject).toBe("Reset your storeapp password");
+    expect(mailed.mock.lastCall?.[0].subject).toBe("Reset your Dukan password");
     const res = await request(app)
       .post("/api/auth/password/reset")
       .send({ email, code: lastCode(), password: "a brand new secret" });
@@ -211,7 +211,7 @@ describe("code emails", () => {
       { name: "<b>Sara</b>", email: "s@example.com" },
       "482913",
     );
-    expect(mail.subject).toBe("482 913 is your storeapp code");
+    expect(mail.subject).toBe("482 913 is your Dukan code");
     expect(mail.html).toContain("&#60;b&#62;Sara");
     expect(mail.html).not.toContain("<b>Sara");
   });
