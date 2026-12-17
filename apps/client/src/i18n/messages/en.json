@@ -56,5 +56,16 @@
     "legal": "© 2026 Dukan · Portfolio demo: payments, shipping and approvals are simulated",
     "terms": "Terms",
     "privacy": "Privacy"
+  },
+  "Mobile": {
+    "main": "Main",
+    "home": "Home",
+    "categories": "Categories",
+    "cart": "Cart",
+    "account": "Account",
+    "back": "Back",
+    "search": "Search phones, brands",
+    "notifications": "Notifications",
+    "lists": "Favorite lists"
   }
 }

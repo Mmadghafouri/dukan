@@ -132,10 +132,11 @@ Status: Done
 
 ### 3.16 Client · Mobile chrome
 
-Status: Todo
+Status: Done
 
 - Output: the floating dock (Home, Categories, Cart, Account), the shared sticky header (Back, search pill, two icons) and tab roots with the logo.
 - Check: matches the mobile frames at 390 px; the dock's active pill slides between tabs.
+- Built: `widgets/dock` and `widgets/header/mobile-header.tsx`, in the `[locale]` layout under 768 px, where they replace the desktop header (the footer stays, with its columns stacked, and the page ends 98 px above the bottom so the dock never covers it). The ink pill slides with a Motion `layoutId`; a tab stays active on its inner pages, and pages that are not a tab show none. Home, Categories and Account show the logo tile (`Logo mark`, the "d" tile, not the canvas's old "S") in place of Back; Back goes home when there is no history. Search, bell and heart link to `/search`, `/notifications` and `/lists` (built in phases 4 to 7); the bell's dot and the cart count come with notifications and the cart. Home keeps this header until its own (logo, delivery address, bell, wide search) comes with Home in phase 4.
 
 ### 3.17 Client · Session handling
 
