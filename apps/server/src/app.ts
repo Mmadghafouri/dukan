@@ -1,13 +1,43 @@
 import express from "express";
+import { z } from "zod";
+import type { ZodOpenApiPathsObject } from "zod-openapi";
+import { dbState } from "./lib/db.js";
+import { buildSpec } from "./lib/openapi.js";
 import { errorHandler, notFound } from "./middleware/errors.js";
+
+const healthResponse = z.object({ ok: z.boolean(), db: z.enum(["up", "down"]) });
+
+const paths: ZodOpenApiPathsObject = {
+  "/api/health": {
+    get: {
+      summary: "Health check",
+      responses: {
+        "200": {
+          description: "The server and the database are up",
+          content: { "application/json": { schema: healthResponse } },
+        },
+        "503": {
+          description: "The database is down",
+          content: { "application/json": { schema: healthResponse } },
+        },
+      },
+    },
+  },
+};
 
 // Built separately from index.ts so tests (Supertest) can import the app without opening a port.
 export function createApp() {
   const app = express();
+  const spec = buildSpec(paths);
   app.use(express.json());
 
   app.get("/api/health", (_req, res) => {
-    res.json({ ok: true });
+    const db = dbState();
+    res.status(db === "up" ? 200 : 503).json({ ok: db === "up", db });
+  });
+
+  app.get("/api/openapi.json", (_req, res) => {
+    res.json(spec);
   });
 
   app.use("/api", notFound);

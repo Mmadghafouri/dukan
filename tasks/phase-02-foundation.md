@@ -54,7 +54,7 @@ Status: Done
 
 ### 2.7 Server · Database connection
 
-Status: Todo
+Status: Done
 
 - Owner: create a free MongoDB Atlas cluster and put `MONGODB_URI` in `apps/server/.env`.
 - Output: `src/lib/db.ts` connects with Mongoose at start-up; mongodb-memory-server set up for tests; `MONGODB_URI` in `env.ts` and `.env.example`; `/api/health` returns `{ ok: true, db: "up" }`.
@@ -62,7 +62,7 @@ Status: Todo
 
 ### 2.8 Server · OpenAPI spec
 
-Status: Todo
+Status: Done
 
 - Output: the spec is built from the route zod schemas and served at `GET /api/openapi.json`.
 - Check: the spec describes `/api/health`; a test checks it parses as OpenAPI 3.
