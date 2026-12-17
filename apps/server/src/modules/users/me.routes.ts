@@ -3,6 +3,7 @@ import { z } from "zod";
 import type { ZodOpenApiPathsObject } from "zod-openapi";
 import { errorResponse } from "../../lib/openapi.js";
 import { requireAuth } from "../../middleware/auth.js";
+import { imageBody, imageErrors, imageRequest, storeImage } from "../uploads/uploads.routes.js";
 import { HttpError } from "../../middleware/errors.js";
 import { validate } from "../../middleware/validate.js";
 import { email, json, newPassword, sendCode } from "../auth/auth.routes.js";
@@ -100,6 +101,13 @@ meRouter.patch("/", validate({ body: patchBody }), async (req, res) => {
   res.json(me(user));
 });
 
+meRouter.post("/avatar", imageBody, async (req, res) => {
+  const url = await storeImage(req, `avatars/${req.user!.id}`);
+  const user = await loadMe(req.user!);
+  user.avatarUrl = url;
+  res.json(me(await user.save()));
+});
+
 meRouter.post("/telegram", validate({ body: telegramBody }), async (req, res) => {
   const data = req.body as TelegramBody;
   checkTelegram(data);
@@ -181,6 +189,17 @@ export const mePaths: ZodOpenApiPathsObject = {
         "401": notSignedIn,
         "403": blocked,
         "409": errorResponse("The email is used by another account"),
+      },
+    },
+  },
+  "/api/me/avatar": {
+    post: {
+      summary: "Upload a new avatar and save its URL on the profile",
+      requestBody: imageRequest,
+      responses: {
+        "200": { description: "Saved", content: json(meResponse) },
+        ...imageErrors,
+        "403": blocked,
       },
     },
   },

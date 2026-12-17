@@ -16,6 +16,8 @@ const schema = z.object({
   GOOGLE_CLIENT_SECRET: z.string().optional(),
   // Telegram sign-in. Without the token, POST /api/auth/telegram answers 503.
   TELEGRAM_BOT_TOKEN: z.string().optional(),
+  // Vercel Blob for images. Without it, uploads answer 503.
+  BLOB_READ_WRITE_TOKEN: z.string().optional(),
 });
 
 const result = schema

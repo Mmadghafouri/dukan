@@ -11,6 +11,7 @@ export default defineConfig({
       GOOGLE_CLIENT_ID: "test-client.apps.googleusercontent.com",
       GOOGLE_CLIENT_SECRET: "test-secret",
       TELEGRAM_BOT_TOKEN: "123456:test-bot-token",
+      BLOB_READ_WRITE_TOKEN: "vercel_blob_rw_test",
     },
     coverage: {
       provider: "v8",

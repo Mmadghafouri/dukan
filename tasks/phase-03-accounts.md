@@ -107,11 +107,12 @@ Status: Done
 
 ### 3.13 Server · Image uploads
 
-Status: Todo
+Status: Done
 
 - Owner: create a Vercel Blob store and put `BLOB_READ_WRITE_TOKEN` in `.env`.
 - Output: `lib/blob.ts` and `POST /api/uploads` for images (type and size checked); avatar upload on the profile.
 - Check: an avatar uploads and its URL is saved on the user.
+- Built: the client sends the file itself as the body (`Content-Type: image/*`), so no multipart library is needed. JPEG, PNG and WebP up to 5 MB, judged by the file's first bytes rather than its declared type. Avatars go through `POST /api/me/avatar`, which uploads and saves the URL; `POST /api/uploads` returns a URL for later uses (product photos). Without `BLOB_READ_WRITE_TOKEN` both answer 503. Tests fake Vercel Blob; a real avatar upload to the owner's store was checked on 17 Dec.
 
 ### 3.14 Server · Seed accounts
 
