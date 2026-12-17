@@ -140,10 +140,11 @@ Status: Done
 
 ### 3.17 Client · Session handling
 
-Status: Todo
+Status: Done
 
 - Output: `modules/auth` with a `useMe` query, a single retry through `/refresh` on 401, and guards that send signed-out visitors from `/account`, `/seller` and `/admin` to Sign in.
 - Check: a test for the retry; a signed-out visit to `/account` lands on Sign in.
+- Built: the retry lives in the shared client (`lib/api.ts`, a custom `fetch` for openapi-fetch), so every call gets it, not only `useMe`. It refreshes only on a 401 with code `unauthorized` (a wrong password is also a 401 and must not refresh), and requests that fail together share one `/refresh` call, because the refresh token rotates and a second use would end the session family. `modules/auth/require-auth.tsx` is a client guard in the `account`, `seller` and `admin` layouts (the refresh cookie is scoped to `/api/auth`, so the proxy cannot see it); it sends visitors to `/signin?next=<page>` for 3.18 to use. `/account` has a placeholder page until 3.20.
 
 ### 3.18 Client · Sign in page
 
