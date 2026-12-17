@@ -104,8 +104,10 @@
     @apply font-fa;
   }
 
-  /* Keyboard focus ring (UI kit): 2 px white gap, then 2 px ink, following the element's radius */
-  :focus-visible {
+  /* Keyboard focus ring (UI kit): 2 px white gap, then 2 px ink, following the element's radius.
+     Text boxes are left out: browsers show :focus-visible on every click there, and they show
+     focus themselves (ink border on fields, white tile in the stepper). */
+  :focus-visible:not(input, textarea) {
     outline: none;
     box-shadow:
       0 0 0 2px var(--color-surface),

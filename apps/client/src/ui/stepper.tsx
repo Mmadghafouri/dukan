@@ -23,7 +23,7 @@ export function Stepper({
         </NumberField.Decrement>
         <NumberField.Input
           aria-label={ariaLabel}
-          className="w-10 bg-transparent text-center text-[15px] font-bold tabular-nums outline-none"
+          className="h-8 w-10 rounded-md bg-transparent text-center text-[15px] font-bold tabular-nums transition-colors duration-(--duration-fast) ease-out outline-none focus:bg-surface"
         />
         <NumberField.Increment className={stepButton} aria-label={t("increase")}>
           <Plus className="size-4.5" strokeWidth={1.8} aria-hidden />
