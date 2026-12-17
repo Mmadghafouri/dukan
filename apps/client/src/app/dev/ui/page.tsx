@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Button } from "@/ui/button";
+import { FieldsDemo } from "./fields-demo";
 
 export const metadata: Metadata = { title: "UI kit · Store App" };
 
@@ -63,6 +64,22 @@ export default function DevUiPage() {
             </Button>
           </div>
         </div>
+      </section>
+
+      <section
+        aria-labelledby="h-fields"
+        className="flex min-w-0 flex-col gap-5 rounded-xl bg-surface p-5 md:border md:border-line-card md:p-6"
+      >
+        <div>
+          <h2 id="h-fields" className="text-lg font-extrabold">
+            Fields
+          </h2>
+          <p className="mt-1.5 text-[13.5px] text-text-support">
+            Label above, 46 px on desktop and 52 px on mobile, a grey hint or live counter below.
+            Press Send to see the red invalid state and the problems box.
+          </p>
+        </div>
+        <FieldsDemo />
       </section>
     </main>
   );

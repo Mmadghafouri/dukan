@@ -90,9 +90,9 @@ Status: Done
 
 ### 2.12 Client · Fields
 
-Status: Todo
+Status: Done
 
-- Output: Input, Textarea, Label, hint text, live character counter, red invalid state (`aria-invalid`), and the red problems box shown above a main action; added to `/dev/ui`.
+- Output: Input, Textarea, Label, a Field wrapper (keeps the hint out of the label's name), hint text, live character counter, red invalid state (`aria-invalid`), and the red problems box shown above a main action; added to `/dev/ui`.
 - Check: matches the UI kit; fields are 46 px on desktop and 52 px on mobile.
 
 ### 2.13 Client · Selection controls
