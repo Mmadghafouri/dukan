@@ -1,0 +1,162 @@
+# Phase 3: Accounts
+
+Status: Todo
+
+**Main task:** people can create an account and sign in four ways (password, email code, Google, Telegram), stay signed in safely, and manage their profile, all inside the shared header, footer and mobile dock.
+
+**Done when:** a visitor signs up, verifies their email, signs out, signs in with a code, resets their password and edits their profile, on desktop and mobile, in English and Persian.
+
+PRD: Roles and permissions, Authentication. Frames: A v2 · Sign in, M-SignIn, M-Forgot, A v2 · Profile and security, M-Profile, M-Account, Home header and footer, E-Code, E-Reset.
+
+---
+
+### 3.1 Server · User model
+
+Status: Todo
+
+- Output: `modules/users/user.model.ts` with name, email, emailVerified, passwordHash, roles (user, seller, superadmin), locale, avatarUrl, blocked and blockReason, linked Google and Telegram ids, isSeed.
+- Check: tests for unique email and default role `user`.
+
+### 3.2 Server · Sessions and cookies
+
+Status: Todo
+
+- Output: `modules/auth/session.model.ts` (hashed refresh token, family, device, last used); helpers that set a 15-minute access cookie and a rotating 30-day refresh cookie (httpOnly, Secure, SameSite=Lax); reusing an old refresh token revokes its whole family.
+- Check: tests for rotation and for family revocation on reuse.
+
+### 3.3 Server · Auth and role guards
+
+Status: Todo
+
+- Output: `middleware/auth.ts` with `requireAuth` and `requireRole(role)`; `GET /api/auth/me`.
+- Check: `/api/auth/me` is 401 without cookies and returns the user with them.
+
+### 3.4 Server · Sign up, sign in, sign out, refresh
+
+Status: Todo
+
+- Output: `POST /api/auth/signup` (name, email, password of 8 or more and not on a common-passwords list), `/signin`, `/signout`, `/refresh`.
+- Check: tests for each, including a weak password and a wrong password.
+
+### 3.5 Server · Rate limits
+
+Status: Todo
+
+- Output: `middleware/rate-limit.ts` limiting sign-in, code sending and password reset per IP and per email.
+- Check: a test hits the limit and gets 429 in the error shape.
+
+### 3.6 Server · Email sending
+
+Status: Todo
+
+- Owner: turn on 2-step verification on the Gmail account and create an app password; put `SMTP_USER` and `SMTP_APP_PASSWORD` in `.env`.
+- Output: `lib/mailer.ts` (Nodemailer, Gmail SMTP); verification code (E-Code) and password reset (E-Reset) emails in all four languages, matching the email frames.
+- Check: a real code email arrives in English and in Persian.
+
+### 3.7 Server · Email codes
+
+Status: Todo
+
+- Output: a 6-digit code model (expires in 10 minutes, 5 attempts, a new one after 60 s); `POST /api/auth/email/verify` and code sign-in (`/code/send`, `/code/verify`).
+- Check: tests for expiry, attempt limit and resend wait.
+
+### 3.8 Server · Forgot password
+
+Status: Todo
+
+- Output: `POST /api/auth/password/forgot` sends a code; `/password/reset` sets the new password and signs out every other session.
+- Check: a test shows old sessions stop working after a reset.
+
+### 3.9 Server · Google sign-in
+
+Status: Todo
+
+- Owner: create a Google Cloud OAuth client with the localhost redirect URI; put `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` in `.env`.
+- Output: server-side authorization code flow at `/api/auth/google` and its callback.
+- Check: signing in with a real Google account creates or finds the user.
+
+### 3.10 Server · Telegram sign-in
+
+Status: Todo
+
+- Owner: create a bot with BotFather; put `TELEGRAM_BOT_TOKEN` and `TELEGRAM_BOT_USERNAME` in `.env`; run a tunnel and `/setdomain` for dev.
+- Output: `POST /api/auth/telegram` that checks the Login Widget hash with the bot token.
+- Check: a test rejects a forged hash; a real Telegram sign-in works through the tunnel.
+
+### 3.11 Server · Account linking
+
+Status: Todo
+
+- Output: accounts with the same verified email are linked; link and unlink Google and Telegram, refusing to remove the last sign-in method.
+- Check: tests for linking and for the last-method refusal.
+
+### 3.12 Server · Profile and sessions
+
+Status: Todo
+
+- Output: `GET` and `PATCH /api/me` (name, email with re-verification, locale, password change); `GET /api/me/sessions` and revoke one.
+- Check: tests for each.
+
+### 3.13 Server · Image uploads
+
+Status: Todo
+
+- Owner: create a Vercel Blob store and put `BLOB_READ_WRITE_TOKEN` in `.env`.
+- Output: `lib/blob.ts` and `POST /api/uploads` for images (type and size checked); avatar upload on the profile.
+- Check: an avatar uploads and its URL is saved on the user.
+
+### 3.14 Server · Seed accounts
+
+Status: Todo
+
+- Output: `seed/` with a `seed` script (safe to run twice): the Super-admin from env values (cannot be demoted, deleted or edited by anyone else), buyer Sara Karimi, and the owners of TechHaus, SecondLife and Mobile Hub; all marked `isSeed`.
+- Check: running the seed twice leaves one copy of each account.
+
+### 3.15 Client · Desktop header and footer
+
+Status: Todo
+
+- Output: `widgets/header` (demo bar, logo, language menu, Sign in or the account pill) and `widgets/footer`, per the PRD's header and footer rules; the language menu lists the four languages by their own names and keeps the choice.
+- Check: matches the Home frame's header and footer at 1440 px, in English and Persian.
+
+### 3.16 Client · Mobile chrome
+
+Status: Todo
+
+- Output: the floating dock (Home, Categories, Cart, Account), the shared sticky header (Back, search pill, two icons) and tab roots with the logo.
+- Check: matches the mobile frames at 390 px; the dock's active pill slides between tabs.
+
+### 3.17 Client · Session handling
+
+Status: Todo
+
+- Output: `modules/auth` with a `useMe` query, a single retry through `/refresh` on 401, and guards that send signed-out visitors from `/account`, `/seller` and `/admin` to Sign in.
+- Check: a test for the retry; a signed-out visit to `/account` lands on Sign in.
+
+### 3.18 Client · Sign in page
+
+Status: Todo
+
+- Output: `/signin` with sign in, create account, email code, Google and Telegram, on desktop and mobile; problems shown in the red box above the button.
+- Check: matches A v2 · Sign in and M-SignIn; every mode works against the server.
+
+### 3.19 Client · Forgot password
+
+Status: Todo
+
+- Output: the three steps (email, code, new password with strength bars) and a done screen, on desktop and mobile.
+- Check: matches M-Forgot and the reset part of A v2 · Sign in.
+
+### 3.20 Client · Account panel layout
+
+Status: Todo
+
+- Output: `/account` layout with the three-card side menu (desktop) and the Account tab (mobile), linking only pages that exist so far.
+- Check: matches the panel frames' side menu and M-Account.
+
+### 3.21 Client · Profile and security page
+
+Status: Todo
+
+- Output: `/account/profile` with name, avatar, email, password, linked Google and Telegram, active sessions with sign out, and language saved to the profile.
+- Check: matches A v2 · Profile and security and M-Profile.

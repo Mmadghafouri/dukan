@@ -1,0 +1,201 @@
+# Phase 5: Cart, checkout and orders
+
+Status: Todo
+
+**Main task:** a buyer fills a cart, checks out in four steps, pays by wallet, card or both, and sees the order split into one package per seller; wallets and the ledger record every cent.
+
+**Done when:** Sara Karimi, with $498.50 in her wallet, buys the three cart items as order SA-10482 (3 packages, $1,096.99), paying $250 from the wallet and $846.99 by card, and has $248.50 left.
+
+PRD: Marketplace money, Shopping flows (Cart, Checkout, Orders and packages, Cancel and return), Pages (User panel). Frames: A v2 · Cart, Address, Review, Payment, Result success and failed, Order detail, Orders, Wallet, Addresses, Invoice; mobile M-Cart to M-Result-Failed, M-Orders, M-Order, M-Wallet, M-Addresses, M-Invoice; E-Order.
+
+---
+
+### 5.1 Owner · Confirm the map provider
+
+Status: Todo
+
+- Output: Leaflet with OpenStreetMap confirmed or replaced; the PRD open question is ticked.
+- Check: the decision is written in the PRD.
+
+### 5.2 Server · Platform settings
+
+Status: Todo
+
+- Output: `modules/settings` model seeded with commission 5%, shipping fee $4.99, free shipping from $50, auto-processing on, interval 10 s; `GET /api/settings/public`.
+- Check: test returns the seeded values.
+
+### 5.3 Server · Cart
+
+Status: Todo
+
+- Output: cart model and `/api/cart` (add, change quantity capped by stock, remove, save for later), grouped by store with shipping per package and flags for price or stock changes.
+- Check: tests for the stock cap, free shipping at $50 and the change flags.
+
+### 5.4 Server · Guest cart merge
+
+Status: Todo
+
+- Output: `POST /api/cart/merge` adds a guest cart's items into the account cart on sign-in.
+- Check: tests for merging duplicates and the stock cap.
+
+### 5.5 Server · Addresses
+
+Status: Todo
+
+- Output: address model and `/api/addresses` (list, add, edit, delete, default); `GET /api/geocode` passes searches to Nominatim at most once a second, with a cache.
+- Check: tests for each route and the rate limit.
+
+### 5.6 Server · Wallets and ledger
+
+Status: Todo
+
+- Output: `modules/wallets` with user, seller (pending and available) and platform wallets, and an immutable ledger entry (wallet, type, amount, balance after, reference); one service posts entries and updates balances in a single MongoDB transaction.
+- Check: tests that a wallet rebuilt from its ledger equals its balance; 90% coverage.
+
+### 5.7 Server · Wallet deposits
+
+Status: Todo
+
+- Owner: create a Stripe account in test mode; put `STRIPE_SECRET_KEY`, `STRIPE_PUBLISHABLE_KEY` and `STRIPE_WEBHOOK_SECRET` in `.env`; install the Stripe CLI.
+- Output: `POST /api/wallet/deposits` ($5 to $10,000) opens Stripe test checkout; the webhook credits the wallet once.
+- Check: a test card deposit shows in the balance; a repeated webhook does not credit twice.
+
+### 5.8 Server · Discount codes
+
+Status: Todo
+
+- Output: discount code model (percent with optional cap, or fixed; scope cart, category, product or store; minimum total, dates, total uses, uses per user, first order only); a check-and-apply service that splits the discount across packages by their totals; seeded demo codes.
+- Check: tests for every limit and the split.
+
+### 5.9 Server · Checkout quote
+
+Status: Todo
+
+- Output: `POST /api/checkout/quote` returns packages, shipping per package, discount, wallet use and the card amount.
+- Check: Sara's cart quotes $1,096.99.
+
+### 5.10 Server · Stock reservation
+
+Status: Todo
+
+- Output: stock is held for 15 minutes when payment starts and released when payment fails or the time runs out.
+- Check: tests for release on failure and on expiry.
+
+### 5.11 Server · Place an order
+
+Status: Todo
+
+- Output: `POST /api/checkout/pay` by wallet, card (Stripe PaymentIntent) or wallet then card; on success creates the order (number `SA-…`) and one package per store with the commission snapshot, and writes the ledger entries (payment, seller pending earnings, commission, discount cost).
+- Check: tests for all three payment ways; a failed card leaves the wallet unchanged.
+
+### 5.12 Server · Orders API
+
+Status: Todo
+
+- Output: `GET /api/orders` (status filter) and `GET /api/orders/:number` with packages, each package's history and the order status worked out from its packages (for example "Partly delivered"); invoice data.
+- Check: tests for the worked-out status.
+
+### 5.13 Server · Cancel a package
+
+Status: Todo
+
+- Output: `POST /api/packages/:id/cancel` while Paid or Checking: refund to the wallet at once, reverse the seller's pending earning, restore stock.
+- Check: tests for each allowed and refused state; ledger balances stay correct.
+
+### 5.14 Server · Ask for a return
+
+Status: Todo
+
+- Output: `POST /api/packages/:id/return` within 7 days of delivery, with a reason and optional photos; the package shows Return requested (processing comes in phase 6).
+- Check: tests for the 7-day limit.
+
+### 5.15 Server · Order email
+
+Status: Todo
+
+- Output: the order confirmation email (E-Order) in the buyer's language.
+- Check: a real email for SA-10482 matches the frame.
+
+### 5.16 Server · Checkout demo seed
+
+Status: Todo
+
+- Output: Sara's wallet $498.50 and cart of three items (Nova X12 Pro from TechHaus, used Aurel headphones from SecondLife, Lumo bulb from Mobile Hub, $1,092.00), her Erbil address, and the order counter set so her next order is SA-10482.
+- Check: seed values match the Cart and Payment frames (balance $498.50, not $250).
+
+### 5.17 Client · Cart page
+
+Status: Todo
+
+- Output: `/cart` grouped by seller with quantity, remove, save for later and change flags; guest cart in local storage merged on sign-in; cart count on the header and dock.
+- Check: matches A v2 · Cart and M-Cart; the badge says 3.
+
+### 5.18 Client · Add to cart
+
+Status: Todo
+
+- Output: Add to cart on the buy box and other sellers; on mobile it flies to the dock's Cart, pops the badge and opens the Added sheet; the buy bar then shows the stepper.
+- Check: matches the product page frames and the mobile Added popup.
+
+### 5.19 Client · Mini-cart
+
+Status: Todo
+
+- Output: the header cart icon opens the mini-cart (items with remove, subtotal, Edit cart, Proceed to checkout, empty state).
+- Check: matches the Product page mini-cart state.
+
+### 5.20 Client · Addresses
+
+Status: Todo
+
+- Output: the add-address modal with a Leaflet map picker (bottom sheet on mobile), shared by checkout and `/account/addresses`; the address chip in the header.
+- Check: matches A v2 · Addresses, M-Addresses and M-Address-New.
+
+### 5.21 Client · Checkout, Address and Review
+
+Status: Todo
+
+- Output: `/checkout` stepper with the Address and Review steps, and the sticky total bar on mobile.
+- Check: matches A v2 · Address and Review, M-Address and M-Review.
+
+### 5.22 Client · Payment and result
+
+Status: Todo
+
+- Output: Payment step (discount code, wallet, card with Stripe, or both) and `/checkout/result` for success and failure; Pay goes straight to the result.
+- Check: matches A v2 · Payment, both Results, M-Payment, M-Result and M-Result-Failed.
+
+### 5.23 Client · Wallet page
+
+Status: Todo
+
+- Output: `/account/wallet` with balance, deposit and history; the wallet balance in the account pill.
+- Check: matches A v2 · Wallet and M-Wallet.
+
+### 5.24 Client · Orders and order detail
+
+Status: Todo
+
+- Output: `/account/orders` with a status filter; order detail with each package's timeline, inline cancel confirmation and the return form.
+- Check: matches A v2 · Orders, Order detail, M-Orders and M-Order.
+
+### 5.25 Client · Invoice
+
+Status: Todo
+
+- Output: the invoice page for an order with Print, Download PDF (the browser's print to PDF) and Share.
+- Check: matches A v2 · Invoice and M-Invoice for INV-10482.
+
+### 5.26 Client · Account overview
+
+Status: Todo
+
+- Output: `/account` overview with recent orders and wallet balance.
+- Check: matches A v2 · Account overview for the parts built so far.
+
+### 5.27 Client · Checkout end-to-end test
+
+Status: Todo
+
+- Output: a Playwright test: a guest adds three items, signs in as Sara, pays $250 from the wallet and the rest by test card, and sees SA-10482.
+- Check: the test passes and the wallet shows $248.50.

@@ -1,0 +1,63 @@
+# Phase 10: Deployment
+
+Status: Todo
+
+**Main task:** the site runs in production on two free Vercel projects, with every service on its free plan.
+
+**Done when:** a visitor on the production URL can buy as a guest, sign in, pay by wallet and card, watch the packages move, become a seller, list an offer, and the Super-admin can approve it.
+
+PRD: Deployment, Services and credentials.
+
+---
+
+### 10.1 Server · Vercel project
+
+Status: Todo
+
+- Owner: create a Vercel project with root `apps/server`; add MongoDB Atlas and Vercel Blob from the Storage page.
+- Output: the Express app runs as a Vercel function; production env values set (SMTP, Google, Telegram, Pusher, QStash, Stripe, DeepL, client URL, secrets).
+- Check: production `/api/health` shows `db: "up"`.
+
+### 10.2 Server · Webhooks and callbacks
+
+Status: Todo
+
+- Owner: point the Stripe webhook and QStash callbacks at the production server URL.
+- Output: production signing secrets in the env values.
+- Check: a test deposit and one auto-processing step work in production.
+
+### 10.3 Client · Vercel project
+
+Status: Todo
+
+- Owner: create a second Vercel project with root `apps/client`.
+- Output: env values for the server URL, Pusher key and cluster, Stripe publishable key; the `/api/*` rewrite to the production server; preview links commented on each pull request.
+- Check: the production site loads and signs in with first-party cookies.
+
+### 10.4 Owner · Sign-in providers
+
+Status: Todo
+
+- Owner: add the production redirect URI in Google Cloud and run `/setdomain` for the Telegram bot.
+- Check: Google and Telegram sign-in work in production.
+
+### 10.5 Server · Production data and emails
+
+Status: Todo
+
+- Output: the demo seed run against production; one real email of each type sent.
+- Check: the seeded accounts and catalog show in production; each email arrives.
+
+### 10.6 Repo · Pull request template
+
+Status: Todo
+
+- Output: `.github/pull_request_template.md` with the production link.
+- Check: a new pull request shows the template.
+
+### 10.7 Owner · Walkthrough
+
+Status: Todo
+
+- Output: the walkthrough from "Done when" above, done on desktop and a phone.
+- Check: every step works; any problem becomes a new subtask.

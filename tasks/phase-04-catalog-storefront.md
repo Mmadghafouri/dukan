@@ -1,0 +1,200 @@
+# Phase 4: Catalog and storefront
+
+Status: Todo
+
+**Main task:** the shared catalog exists with demo data, and visitors can browse it: Home, search, product lists with filters, product pages, seller storefronts and the static pages.
+
+**Done when:** a visitor finds the Nova X12 Pro from Home, from search and from a filtered list, compares its new and used offers, and opens TechHaus's storefront, on desktop and mobile, in English and Persian.
+
+PRD: Catalog model, Shopping flows (Search, Listing and filters, Product page), Pages (Storefront), Design system. Frames: A v2 · Home, Product list, Product page, Seller storefront, About, Page not found, No search results, Home states; mobile row 1 and M-Categories, M-Search.
+
+---
+
+### 4.1 Owner · Pick the seed departments
+
+Status: Todo
+
+- Output: the 6 to 8 top categories to seed, chosen from the design's departments; the PRD open question is ticked.
+- Check: the list is written in the PRD.
+
+### 4.2 Server · Languages on the server
+
+Status: Todo
+
+- Output: `middleware/i18n.ts` reads the request locale; a helper returns a field in that locale with English as the fallback.
+- Check: tests for a Persian value and for the English fallback.
+
+### 4.3 Server · Product types and categories
+
+Status: Todo
+
+- Output: `modules/catalog` models for product types (fields with kind Text, Number with unit or Choice, and Required, Filter and Translated switches) and the category tree (names in four languages, slug, parent, icon, image, product type).
+- Check: tests for the tree and for hiding a removed field.
+
+### 4.4 Server · Brands
+
+Status: Todo
+
+- Output: brand model (name, slug, logo, categories).
+- Check: unique slug test.
+
+### 4.5 Server · Products and variants
+
+Status: Todo
+
+- Output: product model (title and description per language, images, brand, category, field values, status draft, pending, live, rejected or merged, createdBy) and variant model (axis values, SKU).
+- Check: tests for status values and variant uniqueness.
+
+### 4.6 Server · Stores and offers
+
+Status: Todo
+
+- Output: store model (name, slug made from the name, logo, city, start date, rating figures) linked to its owner, with a built-in "Store App" store; offer model (store, variant, condition New or Used with grade, price, compare-at price, stock, handling time, warranty, used photos and note, paused).
+- Check: tests for the slug and for the used-grade values.
+
+### 4.7 Server · Demo catalog seed
+
+Status: Todo
+
+- Output: four product types (Phone 10 fields, Laptop 8, Audio 6, General 5), the chosen categories, brands, products and new and used offers from TechHaus, SecondLife, Mobile Hub and Store App, including Nova X12 Pro, Aurel headphones and the Lumo bulb, with the prices on the frames; products already translated.
+- Check: the seed runs twice without duplicates; figures match the Product page frame.
+
+### 4.8 Server · Categories and brands API
+
+Status: Todo
+
+- Output: `GET /api/categories` (tree with counts) and `GET /api/brands`.
+- Check: Supertest tests.
+
+### 4.9 Server · Product list API
+
+Status: Todo
+
+- Output: `GET /api/products` with filters (category, brand, price range, condition and grade, color, store, rating, in stock, discount, the type's filter fields), the seven sorts, pagination and counts for each filter.
+- Check: tests for each filter and sort.
+
+### 4.10 Server · Product detail API
+
+Status: Todo
+
+- Output: `GET /api/products/:slug` with variants, offers split New and Used and sorted by price, the best offer, specs grouped from the type, and similar products.
+- Check: tests for the best offer and for used offers' own photos.
+
+### 4.11 Server · Search API
+
+Status: Todo
+
+- Output: `GET /api/search/suggest` (products, categories, brands, stores, grouped; matches any language), popular searches, and a signed-in user's last 10 searches with clear.
+- Check: tests for a Persian query finding an English product, and for the 10-item cap.
+
+### 4.12 Server · Store page API
+
+Status: Todo
+
+- Output: `GET /api/stores/:slug` with the store card, trust figures, store categories with counts and brands.
+- Check: tests with TechHaus.
+
+### 4.13 Server · Home content API
+
+Status: Todo
+
+- Output: a home content model (hero slides, sections in order, flash deals with an end time) seeded from the Home frame; `GET /api/home`.
+- Check: test returns the sections in order.
+
+### 4.14 Client · Product pieces
+
+Status: Todo
+
+- Output: `components/` Clean float product card, compact card, Price (`bdi`, tabular figures, rolls to new values), rating, brand wordmark tile.
+- Check: matches the UI kit and Home cards; the heart is shown but saving comes in phase 7.
+
+### 4.15 Client · Category menu
+
+Status: Todo
+
+- Output: the header's second row (All categories, category links, Used deals in red) and the categories mega menu.
+- Check: matches the Home states Categories mega menu frame.
+
+### 4.16 Client · Search
+
+Status: Todo
+
+- Output: header search with a grouped dropdown (250 ms debounce, recent and popular when empty, Enter opens `/search?q=`); mobile Search before and while typing.
+- Check: matches the Home states Search frames, M-Search and M-Search-Typing.
+
+### 4.17 Client · Home, top half
+
+Status: Todo
+
+- Output: hero carousel (4.5 s, dots), Used box and For sellers box, Shop by category, trust strip, flash deals with countdown.
+- Check: matches A v2 · Home down to flash deals.
+
+### 4.18 Client · Home, bottom half and mobile
+
+Status: Todo
+
+- Output: used deals, best sellers, fashion tabs, new arrivals, category rails, top brands (3.5 s rotation); the mobile Home.
+- Check: matches A v2 · Home and mobile Home.
+
+### 4.19 Client · Product list, desktop
+
+Status: Todo
+
+- Output: `/search`, `/c/[category]`, `/b/[brand]` with filters sidebar, removable chips with Clear all, sort bar, grid and pagination; all state in the URL with nuqs.
+- Check: matches A v2 · Product list; the back button restores filters.
+
+### 4.20 Client · Product list, mobile
+
+Status: Todo
+
+- Output: mobile list with the filter and sort bottom sheets and the swipe row of chips.
+- Check: matches mobile Product list, Sort sheet and Filter sheet.
+
+### 4.21 Client · Product page, top
+
+Status: Todo
+
+- Output: `/p/[slug]` with gallery and zoom, variant selectors, New / Used toggle, buy box and other sellers (Add to cart comes in phase 5); seller names link to the storefront.
+- Check: matches the top of A v2 · Product page.
+
+### 4.22 Client · Product page, sections and mobile
+
+Status: Todo
+
+- Output: description, spec table, similar products; the mobile product page with its sticky header.
+- Check: matches A v2 · Product page and mobile Product page (reviews and questions come in phase 7).
+
+### 4.23 Client · Categories tab
+
+Status: Todo
+
+- Output: mobile `/categories` with department tiles, dark hero, quick-pick bubbles, bento groups, brand wordmarks and trending rail.
+- Check: matches M-Categories.
+
+### 4.24 Client · Seller storefront
+
+Status: Todo
+
+- Output: `/s/[seller]` with the plain store card, five trust figures, Products and About (Reviews comes in phase 7); mobile with tabs and chips.
+- Check: matches A v2 · Seller storefront and M-Store for TechHaus.
+
+### 4.25 Client · About, Page not found, No results
+
+Status: Todo
+
+- Output: `/about`, the not-found page and the no-results state on the list page, on desktop and mobile.
+- Check: matches their frames.
+
+### 4.26 Client · Help, Terms and Privacy
+
+Status: Todo
+
+- Output: `/help`, `/terms`, `/privacy` built from the About page pattern (no frames exist).
+- Check: linked from the footer; pass the no-sideways-scroll test.
+
+### 4.27 Client · Persian pass
+
+Status: Todo
+
+- Output: every page from this phase checked in `/fa`; fixes for any mirroring or overflow problems; all new routes added to the Playwright test.
+- Check: matches the RTL Home and M-RTL-Home frames; the Playwright test passes for every route.

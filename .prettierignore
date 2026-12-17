@@ -1,0 +1,7 @@
+pnpm-lock.yaml
+tasks/prd.md
+**/.next
+**/dist
+**/coverage
+.playwright-mcp
+graphify-out

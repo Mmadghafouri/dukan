@@ -1,0 +1,109 @@
+# Phase 7: Reviews, questions, lists and recent visits
+
+Status: Todo
+
+**Main task:** buyers can review what they received, ask and answer questions, save products to lists and see what they viewed recently.
+
+**Done when:** Sara reviews a delivered item from SA-10482 with a photo, asks a question that TechHaus answers, saves the Nova X12 Pro to a "Gift ideas" list and shares it, and sees it under Recently viewed.
+
+PRD: Engagement features (Reviews, Questions and answers, Favorite lists, Latest visits). Frames: product page reviews and questions, A v2 · Favorite lists, Recently viewed, My reviews, My questions; M-Lists, M-Recent, M-Reviews, M-Questions; the Seller storefront Reviews tab.
+
+---
+
+### 7.1 Server · Reviews
+
+Status: Todo
+
+- Output: review model and `/api/reviews`: only verified buyers, once per delivered order line; 1 to 5 stars, title, text, pros, cons, up to 5 photos, recommend; the variant, store and condition stored; summary (average, count, star bars, recommend share); sort and filter.
+- Check: tests for the buyer rule, the one-per-line rule and the summary.
+
+### 7.2 Server · Votes and reports
+
+Status: Todo
+
+- Output: like and dislike on reviews, questions and answers (one vote per user, changeable); reports on reviews and questions; a hidden flag.
+- Check: tests for changing a vote and for hidden items leaving lists.
+
+### 7.3 Server · Questions and answers
+
+Status: Todo
+
+- Output: `/api/questions`: ask, answer (with a Seller or Store badge), reply one level deep, sort answers by most helpful; the asker is told of new answers and the product's sellers of new questions.
+- Check: tests for the one-level rule and the notifications.
+
+### 7.4 Server · Favorite lists
+
+Status: Todo
+
+- Output: `/api/lists`: a default Favorites list and named lists; add and remove; price and stock change since an item was added; rename, delete and a private share link.
+- Check: tests for the change since added and the share link.
+
+### 7.5 Server · Recent visits
+
+Status: Todo
+
+- Output: product views by signed-in users stored with a 30-day TTL index, at most 50 per user, one per product; `/api/visits` to list, clear one or clear all.
+- Check: tests for the cap and the de-duplication.
+
+### 7.6 Server · Store reviews
+
+Status: Todo
+
+- Output: `GET /api/stores/:slug/reviews` with the store's rating breakdown, happy-buyer share and cancel rate.
+- Check: tests with TechHaus.
+
+### 7.7 Client · Reviews on the product page
+
+Status: Todo
+
+- Output: summary, list with sort and filters, helpful votes with rolling counts, report; desktop and mobile.
+- Check: matches the reviews sections of the product page frames.
+
+### 7.8 Client · Write a review
+
+Status: Todo
+
+- Output: the review form, opened from the product page and from a delivered order, with photo upload.
+- Check: matches A v2 · My reviews (rate and post) and M-Reviews.
+
+### 7.9 Client · Questions on the product page
+
+Status: Todo
+
+- Output: questions list, Ask, answer, reply and votes; desktop and mobile.
+- Check: matches the questions sections of the product page frames.
+
+### 7.10 Client · Save to a list
+
+Status: Todo
+
+- Output: the heart saves to Favorites with a pop; Add to list opens a picker with checkboxes and New list (popover on desktop, sheet on mobile).
+- Check: matches the UI kit heart states and the mobile Save-to-a-list sheet.
+
+### 7.11 Client · Favorite lists pages
+
+Status: Todo
+
+- Output: `/account/lists` with list chips over a four-column grid; the page a shared link opens, built from the Favorite lists pattern.
+- Check: matches A v2 · Favorite lists and M-Lists.
+
+### 7.12 Client · Recently viewed
+
+Status: Todo
+
+- Output: guest visits in local storage; Recently viewed strips on Home and the product page; `/account/recent` with clear one and clear all.
+- Check: matches A v2 · Recently viewed and M-Recent.
+
+### 7.13 Client · My reviews and My questions
+
+Status: Todo
+
+- Output: `/account/reviews` and `/account/questions`.
+- Check: matches their desktop and mobile frames.
+
+### 7.14 Client · Storefront reviews
+
+Status: Todo
+
+- Output: the Reviews tab on `/s/[seller]`.
+- Check: matches the Seller storefront Reviews tab on desktop and mobile.

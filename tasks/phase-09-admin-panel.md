@@ -1,0 +1,186 @@
+# Phase 9: Admin panel
+
+Status: Todo
+
+**Main task:** the Super-admin runs the marketplace: catalog, orders, users, requests, money, discount codes, moderation, home page content and settings.
+
+**Done when:** with auto-processing off, the Super-admin approves a pending product by merging it, moves SA-10482 a step by hand, approves an admin request, adds a requested category in four languages and changes the commission, on desktop and mobile.
+
+PRD: Roles and permissions, Requests and auto-processing (Settings), Marketplace money (Ledger, Discount codes), Pages (Admin panel). Frames: the desktop admin row (A2-Admin-_, 14 screens) and the mobile admin row (M-Admin-_, 14 screens).
+
+---
+
+### 9.1 Server · Admin access and dashboard
+
+Status: Todo
+
+- Output: Super-admin guard on `/api/admin/*`; the seeded Super-admin cannot be demoted, deleted or edited by others; `/api/admin/dashboard` (revenue, commission, orders by status, new users and sellers, 30-day chart, waiting counts, today's free-tier usage).
+- Check: tests for the guard and the protected account.
+
+### 9.2 Server · Settings
+
+Status: Todo
+
+- Output: `PATCH /api/admin/settings` (auto on or off, interval 5 to 3,600 s, commission 0% to 30%, shipping fee and free threshold) with a change history; turning auto on calls the restart service from 6.8.
+- Check: tests for every limit and the restart.
+
+### 9.3 Server · All products
+
+Status: Todo
+
+- Output: `/api/admin/products` with search, status (All, Live, No offers, Hidden), edit and hide or show.
+- Check: tests for each.
+
+### 9.4 Server · Pending products
+
+Status: Todo
+
+- Output: `/api/admin/products/pending` with likely duplicates and their differences; approve, reject with a reason, or merge (moves the seller's offer onto the existing product).
+- Check: tests for the merge moving the offer.
+
+### 9.5 Server · Categories and brands
+
+Status: Todo
+
+- Output: create, edit, move and remove categories (names in all four languages, product type, icon) and brands (with on/off).
+- Check: tests for each.
+
+### 9.6 Server · Product types
+
+Status: Todo
+
+- Output: create and edit types and fields; refuse an empty or duplicate name and a choice field with fewer than 2 choices; removing a field hides it.
+- Check: tests for each rule.
+
+### 9.7 Server · Orders
+
+Status: Todo
+
+- Output: `/api/admin/orders` with search by order, buyer or seller and status filters; an order page with manual next step for each package, cancel and refund, and an activity log.
+- Check: tests for manual steps with auto off.
+
+### 9.8 Server · Users and sellers
+
+Status: Todo
+
+- Output: `/api/admin/users` with search and type filter, detail, password reset link, block and unblock with a reason.
+- Check: tests for blocking and that a blocked user cannot sign in.
+
+### 9.9 Server · Requests
+
+Status: Todo
+
+- Output: `/api/admin/requests` for seller, admin, new category, return and withdrawal requests, with approve and reject; approving an admin request makes a Super-admin; approving a category request adds it with four names.
+- Check: tests for each request type.
+
+### 9.10 Server · Finance
+
+Status: Todo
+
+- Output: `/api/admin/finance` with the platform ledger (type filters), commission by seller and discount-code cost.
+- Check: totals equal the ledger.
+
+### 9.11 Server · Discount codes admin
+
+Status: Todo
+
+- Output: create, edit and pause discount codes, with usage counts.
+- Check: tests for the form rules.
+
+### 9.12 Server · Moderation
+
+Status: Todo
+
+- Output: reported reviews and questions with Hide and warn, Hide, Keep; recently hidden with Restore.
+- Check: tests for each action.
+
+### 9.13 Server · Home page content
+
+Status: Todo
+
+- Output: edit slides and sections (order, on/off) and flash deals, then Publish.
+- Check: Home shows the published version.
+
+### 9.14 Client · Admin layout
+
+Status: Todo
+
+- Output: `/admin` layout with the side menu and counts (desktop) and the mobile admin screens (not linked from the Account tab).
+- Check: matches the admin side menu on desktop and the mobile admin header.
+
+### 9.15 Client · Dashboard
+
+Status: Todo
+
+- Output: auto-processing status, dark sales card, figures, Needs you, packages by status, usage bars (amber at 70%, red at 90%).
+- Check: matches the admin Dashboard frames, desktop and mobile.
+
+### 9.16 Client · Settings
+
+Status: Todo
+
+- Output: the settings form with live examples, limits, a Save bar and history.
+- Check: matches the admin Settings frames, desktop and mobile.
+
+### 9.17 Client · All products and Pending products
+
+Status: Todo
+
+- Output: both Catalog pages with the shared section links; the comparison table uses the main table style with grey Differs tags.
+- Check: matches the All products and Pending products frames, desktop and mobile.
+
+### 9.18 Client · Categories, brands and product types
+
+Status: Todo
+
+- Output: the other two Catalog pages.
+- Check: matches the Categories and brands and Product types frames, desktop and mobile.
+
+### 9.19 Client · Orders
+
+Status: Todo
+
+- Output: orders list and order page with the four-step bar, manual actions and inline confirmations.
+- Check: matches the admin Orders and Order SA-10482 frames, desktop and mobile.
+
+### 9.20 Client · Users and sellers
+
+Status: Todo
+
+- Output: the list with expanding cards (Account, Access, Actions) and block with a reason.
+- Check: matches the admin Users and sellers frames, desktop and mobile.
+
+### 9.21 Client · Requests
+
+Status: Todo
+
+- Output: Waiting and Handled, type chips, Make Super-admin, Add category.
+- Check: matches the admin Requests frames, desktop and mobile (10 requests in the seed).
+
+### 9.22 Client · Finance
+
+Status: Todo
+
+- Output: four figures, where the money went, commission by seller, the ledger.
+- Check: matches the admin Finance frames, desktop and mobile.
+
+### 9.23 Client · Discount codes
+
+Status: Todo
+
+- Output: the New code form, usage bars and pause switches.
+- Check: matches the admin Discount codes frames, desktop and mobile.
+
+### 9.24 Client · Moderation
+
+Status: Todo
+
+- Output: reports, automatic checks and recently hidden.
+- Check: matches the admin Moderation frames, desktop and mobile.
+
+### 9.25 Client · Home page content
+
+Status: Todo
+
+- Output: slides and sections with move up, move down and on/off, flash deals, and a Publish bar.
+- Check: matches the admin Home page content frames, desktop and mobile.
