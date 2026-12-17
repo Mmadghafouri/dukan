@@ -8,6 +8,8 @@ export default defineConfig({
     env: {
       MONGODB_URI: "mongodb://unused",
       AUTH_SECRET: "test-secret-at-least-32-characters-long",
+      GOOGLE_CLIENT_ID: "test-client.apps.googleusercontent.com",
+      GOOGLE_CLIENT_SECRET: "test-secret",
     },
     coverage: {
       provider: "v8",

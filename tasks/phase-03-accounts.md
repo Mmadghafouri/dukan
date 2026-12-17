@@ -73,11 +73,12 @@ Status: Done
 
 ### 3.9 Server · Google sign-in
 
-Status: Todo
+Status: In progress
 
 - Owner: create a Google Cloud OAuth client with the localhost redirect URI; put `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` in `.env`.
 - Output: server-side authorization code flow at `/api/auth/google` and its callback.
 - Check: signing in with a real Google account creates or finds the user.
+- Built: no Google library: the ID token comes straight from Google's token endpoint over HTTPS, so its claims are checked (issuer, audience, expiry) without a signature check, as Google's docs allow. A state cookie stops login CSRF. Success redirects to `/`; problems go to `/signin?error=` (`google_off`, `google_cancelled`, `google_failed`, `email_taken`, `blocked`). An existing account with the same email is refused until 3.11 links them. New env `APP_URL` (the client's address, default `http://localhost:3000`).
 
 ### 3.10 Server · Telegram sign-in
 

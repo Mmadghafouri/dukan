@@ -9,6 +9,11 @@ const schema = z.object({
   // Gmail account and its app password. Without them, emails are printed to the console.
   SMTP_USER: z.union([z.literal(""), z.email()]).optional(),
   SMTP_APP_PASSWORD: z.string().optional(),
+  // The site's public address (the client, which proxies /api); Google redirects back to it.
+  APP_URL: z.url().default("http://localhost:3000"),
+  // Google sign-in. Without them, the Google button sends users back with google_off.
+  GOOGLE_CLIENT_ID: z.string().optional(),
+  GOOGLE_CLIENT_SECRET: z.string().optional(),
 });
 
 const result = schema
