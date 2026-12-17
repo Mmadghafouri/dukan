@@ -148,10 +148,11 @@ Status: Done
 
 ### 3.18 Client · Sign in page
 
-Status: Todo
+Status: In progress
 
 - Output: `/signin` with sign in, create account, email code, Google and Telegram, on desktop and mobile; problems shown in the red box above the button.
 - Check: matches A v2 · Sign in and M-SignIn; every mode works against the server.
+- Built: full screen, outside the store chrome: pages with the header, footer and dock moved into the `(store)` route group. Creating an account signs in at once and then asks for the emailed code ("Check your email"); the email is sent in the background because the server takes up to 20 s to send it. After any sign-in the page goes to `?next=` (only paths on this site) or Home; the Google callback still returns to Home. `?error=` from the Google callback shows in the red box. Forgot password links to `/forgot-password` for 3.19. Telegram keeps the designed button and opens the legacy widget's popup with `Telegram.Login.auth`, which needs the bot's numeric id (`NEXT_PUBLIC_TELEGRAM_BOT_ID`), not its username; Telegram's new OIDC library returns a signed JWT that the 3.10 hash check can't read. Mobile labels sit above the fields rather than inside them. Waiting: the build (not run beside the owner's dev server), a live Telegram sign-in and a full Google round trip.
 
 ### 3.19 Client · Forgot password
 

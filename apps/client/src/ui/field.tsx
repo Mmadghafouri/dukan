@@ -32,14 +32,14 @@ export function FieldCounter({
 }
 
 // The red box above a main action: one line per missing item
-export function ProblemsBox({ title, problems }: { title: string; problems: string[] }) {
+export function ProblemsBox({ title, problems }: { title?: string; problems: string[] }) {
   if (problems.length === 0) return null;
   return (
     <div
       role="alert"
       className="flex flex-col gap-1 rounded-md bg-error-tint px-3.5 py-3 text-[13.5px] text-error-text"
     >
-      <b>{title}</b>
+      {title && <b>{title}</b>}
       {problems.map((p) => (
         <span key={p}>{p}</span>
       ))}

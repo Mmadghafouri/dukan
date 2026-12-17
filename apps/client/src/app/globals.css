@@ -61,6 +61,13 @@
   --color-pill-red: #fef3f2;
   --color-pill-red-text: #b42318;
 
+  /* Sign-in brand marks keep their owners' colours */
+  --color-google-blue: #4285f4;
+  --color-google-green: #34a853;
+  --color-google-yellow: #fbbc05;
+  --color-google-red: #ea4335;
+  --color-telegram: #229ed9;
+
   /* Radius: controls, desktop buttons and fields, mobile buttons and cards, pictures, sheets */
   --radius-sm: 10px;
   --radius-md: 12px;
