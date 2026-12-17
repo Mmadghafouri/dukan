@@ -129,7 +129,7 @@ describe("GET /api/auth/me", () => {
       const me = await request(app).get("/api/auth/me").set("Cookie", `access_token=${token}`);
       expect(me.status).toBe(401);
     }
-    expect(verifyAccessToken(signAccessToken(id))).toBe(id);
+    expect(verifyAccessToken(signAccessToken(id))?.userId).toBe(id);
   });
 });
 

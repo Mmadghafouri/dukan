@@ -27,6 +27,8 @@ const userSchema = new Schema(
     isSeed: { type: Boolean, default: false },
     isOwner: { type: Boolean, default: false },
     lastActiveAt: Date,
+    // Access tokens issued before this date are refused (see endAllSessions).
+    sessionsRevokedAt: Date,
   },
   { timestamps: true },
 );

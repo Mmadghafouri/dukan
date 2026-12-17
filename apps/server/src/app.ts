@@ -29,6 +29,8 @@ const paths: ZodOpenApiPathsObject = {
 // Built separately from index.ts so tests (Supertest) can import the app without opening a port.
 export function createApp() {
   const app = express();
+  // Vercel's proxy sets X-Forwarded-For; trusting one hop makes req.ip the visitor's (rate limits).
+  app.set("trust proxy", 1);
   const spec = buildSpec({ ...paths, ...authPaths });
   app.use(express.json());
 

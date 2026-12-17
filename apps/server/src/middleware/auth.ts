@@ -18,9 +18,12 @@ const HOUR = 60 * 60 * 1000;
 /** Lets the request through only with a valid access cookie for an account that is not blocked. */
 export const requireAuth: RequestHandler = async (req, _res, next) => {
   const token = readCookie(req, ACCESS_COOKIE);
-  const userId = token && verifyAccessToken(token);
-  const user = userId ? await User.findById(userId) : null;
-  if (!user) throw new HttpError(401, "unauthorized", "Sign in to continue");
+  const access = token && verifyAccessToken(token);
+  const user = access ? await User.findById(access.userId) : null;
+  // A password reset or "sign out everywhere" ends tokens issued before it.
+  const revoked =
+    access && user?.sessionsRevokedAt && access.issuedAt < user.sessionsRevokedAt.getTime();
+  if (!user || revoked) throw new HttpError(401, "unauthorized", "Sign in to continue");
   if (user.blocked) throw new HttpError(403, "blocked", "This account is blocked");
 
   // Written at most once an hour, so active users don't cost a write per request.

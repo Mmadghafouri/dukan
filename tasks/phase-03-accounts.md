@@ -40,32 +40,36 @@ Status: Done
 
 ### 3.5 Server · Rate limits
 
-Status: Todo
+Status: Done
 
 - Output: `middleware/rate-limit.ts` limiting sign-in, code sending and password reset per IP and per email.
 - Check: a test hits the limit and gets 429 in the error shape.
+- Built: counters live in MongoDB (not memory) so every Vercel instance shares them; 429s carry `Retry-After`.
 
 ### 3.6 Server · Email sending
 
-Status: Todo
+Status: In progress
 
 - Owner: turn on 2-step verification on the Gmail account and create an app password; put `SMTP_USER` and `SMTP_APP_PASSWORD` in `.env`.
 - Output: `lib/mailer.ts` (Nodemailer, Gmail SMTP); verification code (E-Code) and password reset (E-Reset) emails in all four languages, matching the email frames.
 - Check: a real code email arrives in English and in Persian.
+- Built: without SMTP keys, dev prints emails to the console; production refuses to start without them. Templates are in `modules/auth/code-email.ts`; code sign-in uses an E-Code variant headed "Your sign-in code".
 
 ### 3.7 Server · Email codes
 
-Status: Todo
+Status: Done
 
 - Output: a 6-digit code model (expires in 10 minutes, 5 attempts, a new one after 60 s); `POST /api/auth/email/verify` and code sign-in (`/code/send`, `/code/verify`).
 - Check: tests for expiry, attempt limit and resend wait.
+- Built: also `POST /api/auth/email/send` (signed in) to send the verification code; signup does not send one by itself.
 
 ### 3.8 Server · Forgot password
 
-Status: Todo
+Status: Done
 
 - Output: `POST /api/auth/password/forgot` sends a code; `/password/reset` sets the new password and signs out every other session.
 - Check: a test shows old sessions stop working after a reset.
+- Built: a reset also ends live 15-minute access tokens (`sessionsRevokedAt` on the user), then signs this device in.
 
 ### 3.9 Server · Google sign-in
 

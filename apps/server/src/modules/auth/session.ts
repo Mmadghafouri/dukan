@@ -3,6 +3,7 @@ import type { CookieOptions, Request, Response } from "express";
 import type { Types } from "mongoose";
 import { env } from "../../lib/env.js";
 import { HttpError } from "../../middleware/errors.js";
+import { User } from "../users/user.model.js";
 import { Session } from "./session.model.js";
 
 export const ACCESS_COOKIE = "access_token";
@@ -26,8 +27,11 @@ export function signAccessToken(userId: string, now = Date.now()) {
   return `${payload}.${sign(payload).toString("base64url")}`;
 }
 
-/** The user id, or null when the token is forged, malformed or expired. */
-export function verifyAccessToken(token: string, now = Date.now()): string | null {
+/** The user id and when the token was issued, or null when it is forged, malformed or expired. */
+export function verifyAccessToken(
+  token: string,
+  now = Date.now(),
+): { userId: string; issuedAt: number } | null {
   const [payload, signature] = token.split(".");
   if (!payload || !signature) return null;
   const given = Buffer.from(signature, "base64url");
@@ -35,7 +39,9 @@ export function verifyAccessToken(token: string, now = Date.now()): string | nul
   if (given.length !== expected.length || !timingSafeEqual(given, expected)) return null;
   try {
     const { sub, exp } = JSON.parse(Buffer.from(payload, "base64url").toString());
-    return typeof sub === "string" && typeof exp === "number" && exp > now ? sub : null;
+    return typeof sub === "string" && typeof exp === "number" && exp > now
+      ? { userId: sub, issuedAt: exp - ACCESS_MS }
+      : null;
   } catch {
     return null;
   }
@@ -92,6 +98,12 @@ export async function rotateSession(req: Request, res: Response) {
   }
   await issue(res, current.userId, current.family, deviceOf(req));
   return current.userId;
+}
+
+/** Ends every session of the user, and makes access tokens issued until now stop working. */
+export async function endAllSessions(userId: Types.ObjectId) {
+  await User.updateOne({ _id: userId }, { sessionsRevokedAt: new Date() });
+  await Session.deleteMany({ userId });
 }
 
 /** Ends the session behind the refresh cookie, if any, and clears both cookies. */
