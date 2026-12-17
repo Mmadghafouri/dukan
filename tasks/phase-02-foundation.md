@@ -97,31 +97,35 @@ Status: Done
 
 ### 2.13 Client · Selection controls
 
-Status: Todo
+Status: Done
 
 - Output: Checkbox, Radio, Switch (52 × 32), Select, segmented control, Tabs (red underline desktop, ink pill mobile), filter chip (ink when on, with count), stock stepper; added to `/dev/ui`.
 - Check: matches the UI kit; each state animates per the PRD.
+- Note: built on Base UI (the base of shadcn's current style). The switch follows the PRD's Components for code (52 × 32, ink when on); the desktop frames draw a smaller red one.
 
 ### 2.14 Client · Overlays
 
-Status: Todo
+Status: Done
 
 - Output: Dialog, bottom Sheet (28 px top radius, grab handle, follows the finger), Popover and dropdown menu; added to `/dev/ui`.
 - Check: all stay inside the viewport at 320 px; open and close animate.
+- Note: the sheet is Base UI's Drawer, which handles the drag and swipe-down to close.
 
 ### 2.15 Client · Feedback pieces
 
-Status: Todo
+Status: Done
 
 - Output: status pill (every status and colour from the Tokens table), badge, Toast (Sonner, restyled: four types, bottom centre, 4 s, errors stay), skeleton with 1.4 s shimmer, empty state, inline confirmation box; added to `/dev/ui`.
 - Check: `/dev/ui` shows every primitive and status label and matches the UI kit frame.
+- Note: show toasts with `notify.*` from `src/ui/toaster.tsx`, which keeps errors until dismissed. On phones toasts sit 98 px up, above the tab dock.
 
 ### 2.16 Client · Languages and right to left
 
-Status: Todo
+Status: Done
 
 - Output: next-intl with `en` (no prefix), `fa`, `ar`, `ckb`; choice kept in a cookie; `lang` and `dir` on `<html>`; Vazirmatn and native digits for the three RTL locales; messages in `src/i18n/messages/`; USD price, number and date formatting helpers.
 - Check: `/dev/ui` is left to right in English; `/fa/dev/ui` is right to left with Persian digits.
+- Note: routes live under `src/app/[locale]/`, with `src/proxy.ts` for the locale redirect and cookie. Dates use each locale's own calendar, so Persian shows the Solar Hijri date. Only the page chrome and the primitives' own words are translated on `/dev/ui`; its demo content stays English.
 
 ### 2.17 Client · Unit tests
 

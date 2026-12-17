@@ -1,0 +1,18 @@
+{
+  "Common": {
+    "close": "بستن",
+    "decrease": "کم کردن",
+    "increase": "زیاد کردن",
+    "counter": "{count} از {max}"
+  },
+  "DevUi": {
+    "title": "کیت رابط کاربری",
+    "subtitle": "اجزای پایه، ساخته‌شده از توکن‌های طراحی.",
+    "buttons": "دکمه‌ها",
+    "fields": "فیلدها",
+    "selection": "کنترل‌های انتخاب",
+    "overlays": "پنجره‌های شناور",
+    "feedback": "بازخورد",
+    "formatting": "قیمت، عدد و تاریخ"
+  }
+}

@@ -17,6 +17,8 @@
   --color-line-card: #ecedf0;
   --color-line-control: #e1e3e8;
   --color-line-divider: #f1f2f4;
+  --color-line-strong: #d5d9e0; /* unticked checkbox, radio and switch track (frames) */
+  --color-skeleton: #eef0f3;
 
   /* Secondary text */
   --color-text-body: #374151;
@@ -73,6 +75,17 @@
   --duration-base: 220ms;
   --duration-page: 300ms;
   --ease-out: cubic-bezier(0, 0, 0.2, 1);
+
+  /* Skeleton shimmer, left to right every 1.4 s (UI kit) */
+  --animate-shimmer: shimmer 1.4s ease-in-out infinite;
+  @keyframes shimmer {
+    0% {
+      background-position: 100% 0;
+    }
+    100% {
+      background-position: 0 0;
+    }
+  }
 }
 
 /* Fonts come from next/font variables set on <html> in layout.tsx */
@@ -86,11 +99,26 @@
     @apply bg-page font-sans text-ink;
   }
 
+  /* Right-to-left locales use Vazirmatn until the Yekan Bakh files arrive */
+  :root[dir="rtl"] body {
+    @apply font-fa;
+  }
+
   /* Keyboard focus ring (UI kit): 2 px white gap, then 2 px ink, following the element's radius */
   :focus-visible {
     outline: none;
     box-shadow:
       0 0 0 2px var(--color-surface),
       0 0 0 4px var(--color-ink);
+  }
+}
+
+/* Reduced motion: everything becomes a short fade or an instant change (PRD, Motion in production) */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    transition-property: opacity, color, background-color, border-color !important;
+    animation: none !important;
   }
 }

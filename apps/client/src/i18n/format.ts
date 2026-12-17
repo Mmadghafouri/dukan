@@ -1,0 +1,44 @@
+import type { Locale } from "./routing";
+
+// Native digits: Persian digits in Persian, Arabic-Indic in Arabic and Kurdish (PRD, Languages)
+const numberingSystem: Record<Locale, string> = {
+  en: "latn",
+  fa: "arabext",
+  ar: "arab",
+  ckb: "arab",
+};
+
+// shortcut: Chrome ships no Kurdish (ckb) locale data and falls back to US English, so the server
+// and browser would format differently and break hydration. Kurdish borrows Arabic number data
+// (same script and digits); upgrade to "ckb" once browsers include it.
+const formatLocale: Record<Locale, string> = { en: "en", fa: "fa", ar: "ar", ckb: "ar" };
+
+// Money is stored in integer cents; every price is in US dollars
+export function formatPrice(cents: number, locale: Locale) {
+  return new Intl.NumberFormat(formatLocale[locale], {
+    style: "currency",
+    currency: "USD",
+    numberingSystem: numberingSystem[locale],
+  }).format(cents / 100);
+}
+
+export function formatNumber(value: number, locale: Locale) {
+  return new Intl.NumberFormat(formatLocale[locale], {
+    numberingSystem: numberingSystem[locale],
+  }).format(value);
+}
+
+// Each locale's own calendar (Persian uses the Solar Hijri calendar); UTC so server and browser
+// agree. Kurdish dates are all numbers, so no Arabic month names appear.
+export function formatDate(
+  date: Date | string,
+  locale: Locale,
+  options: Intl.DateTimeFormatOptions = { dateStyle: "medium" },
+) {
+  const kurdish: Intl.DateTimeFormatOptions = { year: "numeric", month: "2-digit", day: "2-digit" };
+  return new Intl.DateTimeFormat(formatLocale[locale], {
+    timeZone: "UTC",
+    numberingSystem: numberingSystem[locale],
+    ...(locale === "ckb" ? kurdish : options),
+  }).format(new Date(date));
+}

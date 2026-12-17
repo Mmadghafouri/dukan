@@ -1,0 +1,18 @@
+{
+  "Common": {
+    "close": "Close",
+    "decrease": "Decrease",
+    "increase": "Increase",
+    "counter": "{count} of {max}"
+  },
+  "DevUi": {
+    "title": "UI kit",
+    "subtitle": "Primitives built from the design tokens.",
+    "buttons": "Buttons",
+    "fields": "Fields",
+    "selection": "Selection controls",
+    "overlays": "Overlays",
+    "feedback": "Feedback",
+    "formatting": "Prices, numbers and dates"
+  }
+}

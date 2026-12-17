@@ -1,3 +1,8 @@
+"use client";
+
+import { useLocale, useTranslations } from "next-intl";
+import type { Locale } from "@/i18n/routing";
+import { formatNumber } from "@/i18n/format";
 import { cn } from "@/lib/utils";
 
 // Stacks a Label, its field and a hint or counter. The hint stays outside the <label>
@@ -11,16 +16,17 @@ export function FieldHint({ className, ...props }: React.ComponentProps<"span">)
   return <span className={cn("text-xs font-medium text-text-label", className)} {...props} />;
 }
 
-// Live counter for limited text, e.g. "81 of 160"
-// shortcut: English wording, moves to next-intl messages in 2.16
+// Live counter for limited text, e.g. "81 of 160", in the page's own digits
 export function FieldCounter({
   value,
   max,
   ...props
 }: { value: string; max: number } & React.ComponentProps<"span">) {
+  const t = useTranslations("Common");
+  const locale = useLocale() as Locale;
   return (
-    <FieldHint {...props}>
-      <span className="tabular-nums">{value.length}</span> of {max}
+    <FieldHint className="tabular-nums" {...props}>
+      {t("counter", { count: formatNumber(value.length, locale), max: formatNumber(max, locale) })}
     </FieldHint>
   );
 }

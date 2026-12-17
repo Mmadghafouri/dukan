@@ -5,6 +5,16 @@ import { cn } from "@/lib/utils";
 export const fieldClass =
   "w-full min-w-0 rounded-md border border-line-control bg-surface px-3.5 text-sm text-ink transition-colors duration-(--duration-fast) ease-out placeholder:text-text-label focus-visible:border-ink aria-invalid:border-brand max-md:rounded-lg max-md:text-[15px]";
 
-export function Input({ className, ...props }: React.ComponentProps<"input">) {
-  return <input className={cn(fieldClass, "h-11.5 max-md:h-13", className)} {...props} />;
+// Emails, phone numbers and links read left to right even on right-to-left pages
+const ltrTypes = new Set(["email", "tel", "url"]);
+
+export function Input({ className, type, dir, ...props }: React.ComponentProps<"input">) {
+  return (
+    <input
+      type={type}
+      dir={dir ?? (type && ltrTypes.has(type) ? "ltr" : undefined)}
+      className={cn(fieldClass, "h-11.5 max-md:h-13", className)}
+      {...props}
+    />
+  );
 }
