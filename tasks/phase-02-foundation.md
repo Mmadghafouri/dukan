@@ -69,23 +69,23 @@ Status: Done
 
 ### 2.9 Client · Design tokens
 
-Status: Todo
+Status: Done
 
 - Output: every token from the PRD's Tokens table and "First tokens to create" list as CSS variables in `src/app/globals.css`, mapped in Tailwind's `@theme` (colors, status pill pairs, radius-sm/md/lg/xl/sheet, shadow-float, duration-fast/base/page, ease-out).
 - Check: classes like `bg-brand`, `text-ink`, `rounded-sheet` work; no raw hex outside `globals.css`.
 
 ### 2.10 Client · Fonts
 
-Status: Todo
+Status: Done
 
-- Output: Plus Jakarta Sans (400 to 800) and Vazirmatn loaded with `next/font`, exposed as font tokens; tabular figures class for prices.
+- Output: Plus Jakarta Sans (400 to 800) and Vazirmatn loaded with `next/font`, exposed as font tokens (`font-sans`, `font-fa`); prices use Tailwind's built-in `tabular-nums` class.
 - Check: the page renders in Plus Jakarta Sans; no layout shift on load.
 
 ### 2.11 Client · shadcn base and Button
 
-Status: Todo
+Status: Done
 
-- Output: shadcn/ui set up into `src/ui/`; Button in four styles (red, ink, soft grey, white with line), heights 44/46/48/52, press scale 0.97 with Motion, focus ring per the PRD; Motion's `MotionConfig` with reduced motion; a `/dev/ui` page showing the buttons.
+- Output: shadcn/ui set up into `src/ui/` (`components.json` and `cn` written by hand: `shadcn init` would replace the tokens in `globals.css`); Button in four styles (red, ink, soft grey, white with line), heights 44/46/48/52, press scale 0.97 with Motion, focus ring per the PRD; Motion's `MotionConfig` with reduced motion; a `/dev/ui` page showing the buttons.
 - Check: `/dev/ui` buttons match the canvas UI kit frame.
 
 ### 2.12 Client · Fields
