@@ -129,29 +129,33 @@ Status: Done
 
 ### 2.17 Client · Unit tests
 
-Status: Todo
+Status: Done
 
 - Output: Vitest and Testing Library set up; a `test` script; one test for the price formatter and one for Button.
 - Check: `pnpm --filter client test` passes.
+- Note: the `@/*` alias comes from Vite's own `resolve.tsconfigPaths`, so no extra plugin; client `@types/node` moved to 22 to match the engine.
 
 ### 2.18 Client · API types and data layer
 
-Status: Todo
+Status: Done
 
 - Output: a `gen:api` script that turns `/api/openapi.json` into `src/lib/api-types.ts`; a typed fetch client in `src/lib/api.ts`; TanStack Query provider; a `/api/*` rewrite in `next.config.ts` to the server URL from env.
 - Check: the client calls `/api/health` through the rewrite and the result is typed.
+- Note: `gen:api` reads the spec from the running server (`pnpm --filter server dev` first); the generated file is left out of Prettier. `API_URL` defaults to `http://localhost:4000`. The client uses relative URLs, so it works in the browser only until a server component needs data.
 
 ### 2.19 Client · No-sideways-scroll test
 
-Status: Todo
+Status: Done
 
 - Output: Playwright set up; a test that opens every route at 320, 375, 390, 768, 1024, 1280 and 1440 px in English and Persian and fails if `scrollWidth > innerWidth`.
 - Check: passes locally on `/dev/ui`.
+- Note: routes are read from `src/app/[locale]`, so new pages are checked without editing the test; pages with a `[dynamic]` segment are skipped until they need sample params. Run with `pnpm --filter client test:e2e`; locally it reuses a running `pnpm dev`.
 
 ### 2.20 Repo · CI
 
-Status: Todo
+Status: In progress
 
 - Output: `.github/workflows/ci.yml` running, for each app, typecheck, Prettier check and tests (plus the Playwright check for the client) on pull requests and pushes to `main`, with the pnpm cache; lint-staged pre-commit hook running ESLint and Prettier.
 - Owner: turn on branch protection for `main` (required checks, review, no direct pushes).
 - Check: CI is green on the pull request.
+- Note: the format check runs Prettier on each app's folder; root files are formatted by the pre-commit hook. ESLint is in the hook, not CI (PRD, CI and quality). Waits for a GitHub repository with a `main` branch.

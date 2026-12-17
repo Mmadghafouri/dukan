@@ -18,3 +18,7 @@ next-env.d.ts
 # agent tooling output
 graphify-out/
 .playwright-mcp/
+
+# Playwright output
+test-results/
+playwright-report/

@@ -39,6 +39,9 @@ Create a folder when the first file needs it.
 
 - `pnpm dev` — http://localhost:3000
 - `pnpm lint`, `pnpm typecheck`, `pnpm build`
+- `pnpm test` — Vitest unit tests (`src/**/*.test.ts(x)`)
+- `pnpm test:e2e` — Playwright no-sideways-scroll check (`e2e/`); reuses a running `pnpm dev`
+- `pnpm gen:api` — regenerate `src/lib/api-types.ts` from the running server's OpenAPI spec
 
 ## Tasks
 

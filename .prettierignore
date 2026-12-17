@@ -5,3 +5,6 @@ tasks/prd.md
 **/coverage
 .playwright-mcp
 graphify-out
+apps/client/src/lib/api-types.ts
+**/test-results
+**/playwright-report

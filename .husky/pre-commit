@@ -1,0 +1,2 @@
+# ESLint then Prettier, one after the other so they never edit a file at once
+pnpm exec lint-staged --concurrent false
