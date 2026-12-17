@@ -78,7 +78,7 @@ Status: In progress
 - Owner: create a Google Cloud OAuth client with the localhost redirect URI; put `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` in `.env`.
 - Output: server-side authorization code flow at `/api/auth/google` and its callback.
 - Check: signing in with a real Google account creates or finds the user.
-- Built: no Google library: the ID token comes straight from Google's token endpoint over HTTPS, so its claims are checked (issuer, audience, expiry) without a signature check, as Google's docs allow. A state cookie stops login CSRF. Success redirects to `/`; problems go to `/signin?error=` (`google_off`, `google_cancelled`, `google_failed`, `email_taken`, `blocked`). An existing account with the same email is refused until 3.11 links them. New env `APP_URL` (the client's address, default `http://localhost:3000`).
+- Built: no Google library: the ID token comes straight from Google's token endpoint over HTTPS, so its claims are checked (issuer, audience, expiry) without a signature check, as Google's docs allow. A state cookie stops login CSRF. Success redirects to `/`; problems go to `/signin?error=` (`google_off`, `google_cancelled`, `google_failed`, `email_taken`, `blocked`). An existing account with the same email gets Google linked when its email is confirmed (3.11). New env `APP_URL` (the client's address, default `http://localhost:3000`).
 
 ### 3.10 Server · Telegram sign-in
 
@@ -91,10 +91,11 @@ Status: In progress
 
 ### 3.11 Server · Account linking
 
-Status: Todo
+Status: Done
 
 - Output: accounts with the same verified email are linked; link and unlink Google and Telegram, refusing to remove the last sign-in method.
 - Check: tests for linking and for the last-method refusal.
+- Built: Google sign-in links to an account with the same email only when that account confirmed it, so nobody can claim an email first and wait for its owner; otherwise `email_taken`. Link Google with `GET /api/auth/google?link=1` (back to `/account/profile?linked=google`), Telegram with `POST /api/me/telegram`; unlink with `DELETE /api/me/google|telegram`. An email counts as a sign-in method (emailed codes), so unlinking is refused only when no email and no other provider remain. `GET /api/me` shows `google` and `telegram`. Two existing accounts are not merged: a provider already on another account is refused (`google_in_use`, `telegram_in_use`).
 
 ### 3.12 Server · Profile and sessions
 

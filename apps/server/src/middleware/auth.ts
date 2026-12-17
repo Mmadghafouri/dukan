@@ -1,4 +1,4 @@
-import type { RequestHandler } from "express";
+import type { Request, RequestHandler } from "express";
 import { ACCESS_COOKIE, readCookie, verifyAccessToken } from "../modules/auth/session.js";
 import { User, type Role, type UserDoc } from "../modules/users/user.model.js";
 import { HttpError } from "./errors.js";
@@ -17,15 +17,22 @@ declare global {
 
 const HOUR = 60 * 60 * 1000;
 
-/** Lets the request through only with a valid access cookie for an account that is not blocked. */
-export const requireAuth: RequestHandler = async (req, _res, next) => {
+/** The user behind the request's access cookie and its session family, or null. */
+export async function currentUser(req: Request) {
   const token = readCookie(req, ACCESS_COOKIE);
   const access = token && verifyAccessToken(token);
   const user = access ? await User.findById(access.userId) : null;
   // A password reset or "sign out everywhere" ends tokens issued before it.
   const revoked =
     access && user?.sessionsRevokedAt && access.issuedAt < user.sessionsRevokedAt.getTime();
-  if (!access || !user || revoked) throw new HttpError(401, "unauthorized", "Sign in to continue");
+  return access && user && !revoked ? { user, family: access.family } : null;
+}
+
+/** Lets the request through only with a valid access cookie for an account that is not blocked. */
+export const requireAuth: RequestHandler = async (req, _res, next) => {
+  const current = await currentUser(req);
+  if (!current) throw new HttpError(401, "unauthorized", "Sign in to continue");
+  const { user, family } = current;
   if (user.blocked) throw new HttpError(403, "blocked", "This account is blocked");
 
   // Written at most once an hour, so active users don't cost a write per request.
@@ -35,7 +42,7 @@ export const requireAuth: RequestHandler = async (req, _res, next) => {
     await User.updateOne({ _id: user._id }, { lastActiveAt: now });
   }
   req.user = user;
-  req.sessionFamily = access.family;
+  req.sessionFamily = family;
   next();
 };
 

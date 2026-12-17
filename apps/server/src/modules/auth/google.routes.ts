@@ -3,6 +3,7 @@ import { Router, type CookieOptions, type Response } from "express";
 import { z } from "zod";
 import type { ZodOpenApiPathsObject } from "zod-openapi";
 import { env } from "../../lib/env.js";
+import { currentUser } from "../../middleware/auth.js";
 import { User } from "../users/user.model.js";
 import { readCookie, startSession } from "./session.js";
 
@@ -19,6 +20,7 @@ const stateOptions: CookieOptions = {
 
 const redirectUri = () => `${env.APP_URL}/api/auth/google/callback`;
 
+const startQuery = z.object({ link: z.literal("1").optional() });
 const callbackQuery = z.object({
   code: z.string().max(2048).optional(),
   state: z.string().max(128).optional(),
@@ -39,6 +41,9 @@ const idTokenClaims = z.object({
 /** Back to the client's sign-in page with a reason it can show. */
 const fail = (res: Response, reason: string) =>
   res.redirect(`/signin?error=${encodeURIComponent(reason)}`);
+const PROFILE = "/account/profile";
+const linkFail = (res: Response, reason: string) =>
+  res.redirect(`${PROFILE}?error=${encodeURIComponent(reason)}`);
 
 /** Swaps the code for the user's Google identity, or null when anything doesn't check out. */
 async function exchange(code: string) {
@@ -66,10 +71,14 @@ async function exchange(code: string) {
 
 export const googleRouter = Router();
 
-googleRouter.get("/", (_req, res) => {
-  if (!env.GOOGLE_CLIENT_ID || !env.GOOGLE_CLIENT_SECRET) return fail(res, "google_off");
+googleRouter.get("/", (req, res) => {
+  const link = startQuery.safeParse(req.query).data?.link === "1";
+  if (!env.GOOGLE_CLIENT_ID || !env.GOOGLE_CLIENT_SECRET) {
+    return link ? linkFail(res, "google_off") : fail(res, "google_off");
+  }
   const state = randomBytes(24).toString("base64url");
-  res.cookie(STATE_COOKIE, state, stateOptions);
+  // The cookie remembers whether this round trip signs in or links Google to the signed-in user.
+  res.cookie(STATE_COOKIE, link ? `link.${state}` : state, stateOptions);
   const params = new URLSearchParams({
     client_id: env.GOOGLE_CLIENT_ID,
     redirect_uri: redirectUri(),
@@ -83,21 +92,40 @@ googleRouter.get("/", (_req, res) => {
 
 googleRouter.get("/callback", async (req, res) => {
   const query = callbackQuery.safeParse(req.query);
-  const expected = readCookie(req, STATE_COOKIE);
+  const cookie = readCookie(req, STATE_COOKIE) ?? "";
   res.clearCookie(STATE_COOKIE, stateOptions);
-  if (!query.success || query.data.error) return fail(res, "google_cancelled");
+  const link = cookie.startsWith("link.");
+  const expected = link ? cookie.slice(5) : cookie;
+  const failWith = link ? linkFail : fail;
+  if (!query.success || query.data.error) return failWith(res, "google_cancelled");
   const { code, state } = query.data;
-  // The state cookie proves this browser started the sign-in (stops login CSRF).
-  if (!code || !state || !expected || state !== expected) return fail(res, "google_failed");
+  // The state cookie proves this browser started the round trip (stops login CSRF).
+  if (!code || !state || !expected || state !== expected) return failWith(res, "google_failed");
 
   const google = await exchange(code);
-  if (!google) return fail(res, "google_failed");
-  const email = google.email_verified ? google.email?.toLowerCase() : undefined;
+  if (!google) return failWith(res, "google_failed");
+  const owner = await User.findOne({ googleId: google.sub });
 
-  let user = await User.findOne({ googleId: google.sub });
+  if (link) {
+    const me = (await currentUser(req))?.user;
+    if (!me || me.blocked) return fail(res, "signed_out");
+    if (owner && !owner._id.equals(me._id)) return linkFail(res, "google_in_use");
+    await User.updateOne({ _id: me._id }, { googleId: google.sub });
+    return res.redirect(`${PROFILE}?linked=google`);
+  }
+
+  const email = google.email_verified ? google.email?.toLowerCase() : undefined;
+  let user = owner;
+  if (!user && email) {
+    const sameEmail = await User.findOne({ email });
+    if (sameEmail) {
+      // Linking an unconfirmed email would let whoever typed it first into the account.
+      if (!sameEmail.emailVerified || sameEmail.googleId) return fail(res, "email_taken");
+      sameEmail.googleId = google.sub;
+      user = await sameEmail.save();
+    }
+  }
   if (!user) {
-    // shortcut: an existing account with this email is refused until linking lands (3.11).
-    if (email && (await User.exists({ email }))) return fail(res, "email_taken");
     user = await User.create({
       name: google.name || email?.split("@")[0] || "Google user",
       email,
@@ -119,19 +147,22 @@ const redirect = (description: string) => ({
 export const googlePaths: ZodOpenApiPathsObject = {
   "/api/auth/google": {
     get: {
-      summary: "Start Google sign-in: redirects the browser to Google",
+      summary:
+        "Start Google sign-in, or with link=1 link Google to the signed-in account: redirects to Google",
+      requestParams: { query: startQuery },
       responses: {
-        "302": redirect("To Google, or to /signin?error=google_off when Google is not set up"),
+        "302": redirect("To Google, or back with error=google_off when Google is not set up"),
       },
     },
   },
   "/api/auth/google/callback": {
     get: {
-      summary: "Google sends the browser back here; signs in or creates the account",
+      summary:
+        "Google sends the browser back here. Signs in, links Google to an account with the same confirmed email, or creates the account; in link mode, links Google to the signed-in user",
       requestParams: { query: callbackQuery },
       responses: {
         "302": redirect(
-          "To / when signed in (sets the access and refresh cookies), or to /signin?error= google_cancelled, google_failed, email_taken or blocked",
+          "Sign-in: to / (sets the access and refresh cookies), or /signin?error= google_cancelled, google_failed, email_taken (the email's account is not confirmed) or blocked. Link: to /account/profile?linked=google, or /account/profile?error= google_cancelled, google_failed or google_in_use (another account has it); /signin?error=signed_out when not signed in",
         ),
       },
     },

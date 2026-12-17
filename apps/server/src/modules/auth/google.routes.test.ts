@@ -35,12 +35,22 @@ function googleAnswers(claims: object) {
 }
 
 /** Starts sign-in, then comes back from Google with a code and the matching state. */
-async function comeBack() {
-  const start = await request(app).get("/api/auth/google");
+async function comeBack(signedIn = "", link = false) {
+  const start = await request(app)
+    .get(`/api/auth/google${link ? "?link=1" : ""}`)
+    .set("Cookie", signedIn);
   const state = new URL(start.headers.location as string).searchParams.get("state");
   return request(app)
     .get(`/api/auth/google/callback?code=abc&state=${state}`)
-    .set("Cookie", cookies(start));
+    .set("Cookie", [signedIn, cookies(start)].filter(Boolean).join("; "));
+}
+
+/** Signs up with a password and returns the cookies. */
+async function signUp(email: string) {
+  const res = await request(app)
+    .post("/api/auth/signup")
+    .send({ name: "Sara", email, password: "correct horse battery" });
+  return cookies(res);
 }
 
 let n = 0;
@@ -115,7 +125,21 @@ describe("GET /api/auth/google/callback", () => {
     expect(res.headers.location).toBe("/signin?error=google_cancelled");
   });
 
-  it("refuses an email that already has an account (linking comes later)", async () => {
+  it("links Google to an account whose email is confirmed", async () => {
+    const email = `linked${++n}@example.com`;
+    const cookie = await signUp(email);
+    await User.updateOne({ email }, { emailVerified: true });
+    googleAnswers({ sub: `g${n}`, email, email_verified: true });
+
+    const res = await comeBack();
+    expect(res.headers.location).toBe("/");
+    const me = await request(app).get("/api/me").set("Cookie", cookies(res));
+    const before = await request(app).get("/api/me").set("Cookie", cookie);
+    expect(me.body.user.id).toBe(before.body.user.id);
+    expect(me.body.google).toBe(true);
+  });
+
+  it("refuses an email whose account never confirmed it", async () => {
     const email = `taken${++n}@example.com`;
     await User.create({ name: "Sara", email });
     googleAnswers({ sub: `g${n}`, email, email_verified: true });
@@ -127,5 +151,30 @@ describe("GET /api/auth/google/callback", () => {
     await User.create({ name: "Blocked", googleId: sub, blocked: true });
     googleAnswers({ sub });
     expect((await comeBack()).headers.location).toBe("/signin?error=blocked");
+  });
+});
+
+describe("linking Google from the profile", () => {
+  it("links Google to the signed-in account", async () => {
+    const cookie = await signUp(`profile${++n}@example.com`);
+    googleAnswers({ sub: `g${n}`, email: `other${n}@gmail.com`, email_verified: true });
+    const res = await comeBack(cookie, true);
+    expect(res.headers.location).toBe("/account/profile?linked=google");
+    expect((await request(app).get("/api/me").set("Cookie", cookie)).body.google).toBe(true);
+  });
+
+  it("refuses a Google account another user already has", async () => {
+    const sub = `g${++n}`;
+    await User.create({ name: "Owner", googleId: sub });
+    const cookie = await signUp(`second${n}@example.com`);
+    googleAnswers({ sub });
+    expect((await comeBack(cookie, true)).headers.location).toBe(
+      "/account/profile?error=google_in_use",
+    );
+  });
+
+  it("sends a signed-out browser to sign in", async () => {
+    googleAnswers({ sub: `g${++n}` });
+    expect((await comeBack("", true)).headers.location).toBe("/signin?error=signed_out");
   });
 });

@@ -1,24 +1,15 @@
-import { createHash, createHmac } from "node:crypto";
 import request from "supertest";
 import { describe, expect, it } from "vitest";
 import { createApp } from "../../app.js";
 import { env } from "../../lib/env.js";
 import { useTestDb } from "../../test/db.js";
+import { signedTelegram } from "../../test/telegram.js";
 import { User } from "../users/user.model.js";
 
 useTestDb();
 const app = createApp();
 
-/** Signs the fields the way Telegram does (core.telegram.org/widgets/login#checking-authorization). */
-function signed(fields: Record<string, string | number>, token = env.TELEGRAM_BOT_TOKEN!) {
-  const checkString = Object.entries(fields)
-    .map(([k, v]) => `${k}=${v}`)
-    .sort()
-    .join("\n");
-  const key = createHash("sha256").update(token).digest();
-  return { ...fields, hash: createHmac("sha256", key).update(checkString).digest("hex") };
-}
-
+const signed = signedTelegram;
 const now = () => Math.floor(Date.now() / 1000);
 let n = 1000;
 const widgetData = (extra: object = {}) => ({

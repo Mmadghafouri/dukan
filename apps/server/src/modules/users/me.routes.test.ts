@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createApp } from "../../app.js";
 import { sendMail, type Mail } from "../../lib/mailer.js";
 import { useTestDb } from "../../test/db.js";
+import { signedTelegram } from "../../test/telegram.js";
 import { EmailCode } from "../auth/email-code.model.js";
 import { signAccessToken } from "../auth/session.js";
 import { User } from "./user.model.js";
@@ -136,5 +137,53 @@ describe("/api/me/sessions", () => {
     expect((await request(app).post("/api/auth/refresh").set("Cookie", other)).status).toBe(401);
     const after = await request(app).get("/api/me/sessions").set("Cookie", cookie);
     expect(after.body.sessions).toHaveLength(1);
+  });
+});
+
+describe("linking and unlinking", () => {
+  const telegram = (id: number) =>
+    signedTelegram({ id, first_name: "Sara", auth_date: Math.floor(Date.now() / 1000) });
+
+  it("links Telegram and shows it on the profile", async () => {
+    const { cookie } = await signUp();
+    const res = await request(app)
+      .post("/api/me/telegram")
+      .set("Cookie", cookie)
+      .send(telegram(5000 + ++n));
+    expect(res.status).toBe(200);
+    expect(res.body).toMatchObject({ google: false, telegram: true });
+  });
+
+  it("refuses a Telegram account another user has, and a forged one", async () => {
+    const id = 6000 + ++n;
+    await User.create({ name: "Owner", telegramId: String(id) });
+    const { cookie } = await signUp();
+    const taken = await request(app)
+      .post("/api/me/telegram")
+      .set("Cookie", cookie)
+      .send(telegram(id));
+    expect(taken.status).toBe(409);
+    const forged = { ...telegram(id + 1), id: 1 };
+    const res = await request(app).post("/api/me/telegram").set("Cookie", cookie).send(forged);
+    expect(res.status).toBe(401);
+  });
+
+  it("unlinks a provider while an email remains", async () => {
+    const { cookie, email } = await signUp();
+    await User.updateOne({ email }, { googleId: `g-me${n}` });
+    const res = await request(app).delete("/api/me/google").set("Cookie", cookie);
+    expect(res.status).toBe(200);
+    expect(res.body.google).toBe(false);
+  });
+
+  it("refuses to remove the last way to sign in", async () => {
+    const user = await User.create({ name: "Only Telegram", telegramId: `tg-last${++n}` });
+    const cookie = `access_token=${signAccessToken(user.id)}`;
+    const res = await request(app).delete("/api/me/telegram").set("Cookie", cookie);
+    expect(res.status).toBe(409);
+    expect(res.body.error.code).toBe("last_method");
+
+    await User.updateOne({ _id: user._id }, { googleId: `g-last${n}` });
+    expect((await request(app).delete("/api/me/telegram").set("Cookie", cookie)).status).toBe(200);
   });
 });

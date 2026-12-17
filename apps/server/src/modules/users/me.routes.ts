@@ -8,6 +8,7 @@ import { validate } from "../../middleware/validate.js";
 import { email, json, newPassword, sendCode } from "../auth/auth.routes.js";
 import { hashPassword, verifyPassword } from "../auth/password.js";
 import { Session } from "../auth/session.model.js";
+import { checkTelegram, telegramBody, type TelegramBody } from "../auth/telegram.routes.js";
 import { endAllSessions, startSession } from "../auth/session.js";
 import { LOCALES, User, type UserDoc } from "./user.model.js";
 import { publicUser, toPublicUser } from "./user.schema.js";
@@ -22,7 +23,13 @@ const patchBody = z.object({
 });
 const sessionParams = z.object({ id: z.string().min(1).max(64) });
 
-const meResponse = z.object({ user: publicUser, hasPassword: z.boolean() });
+const meResponse = z.object({
+  user: publicUser,
+  hasPassword: z.boolean(),
+  google: z.boolean(),
+  telegram: z.boolean(),
+});
+const providerParams = z.object({ provider: z.enum(["google", "telegram"]) });
 const sessionsResponse = z.object({
   sessions: z.array(
     z.object({
@@ -34,7 +41,12 @@ const sessionsResponse = z.object({
   ),
 });
 
-const me = (user: UserDoc) => ({ user: toPublicUser(user), hasPassword: !!user.passwordHash });
+const me = (user: UserDoc) => ({
+  user: toPublicUser(user),
+  hasPassword: !!user.passwordHash,
+  google: !!user.googleId,
+  telegram: !!user.telegramId,
+});
 const loadMe = (user: UserDoc) => User.findById(user._id).select("+passwordHash").orFail();
 
 export const meRouter = Router();
@@ -88,6 +100,38 @@ meRouter.patch("/", validate({ body: patchBody }), async (req, res) => {
   res.json(me(user));
 });
 
+meRouter.post("/telegram", validate({ body: telegramBody }), async (req, res) => {
+  const data = req.body as TelegramBody;
+  checkTelegram(data);
+  const user = await loadMe(req.user!);
+  const telegramId = String(data.id);
+  if (await User.exists({ telegramId, _id: { $ne: user._id } })) {
+    throw new HttpError(
+      409,
+      "telegram_in_use",
+      "This Telegram account is linked to another account",
+    );
+  }
+  user.telegramId = telegramId;
+  res.json(me(await user.save()));
+});
+
+meRouter.delete("/:provider", validate({ params: providerParams }), async (req, res) => {
+  const { provider } = req.params as z.infer<typeof providerParams>;
+  const user = await loadMe(req.user!);
+  // An email always works through an emailed code; otherwise the other provider must stay.
+  const other = provider === "google" ? user.telegramId : user.googleId;
+  if (!user.email && !other) {
+    throw new HttpError(
+      409,
+      "last_method",
+      "This is your only way to sign in. Add an email or link another account first.",
+    );
+  }
+  user.set(provider === "google" ? "googleId" : "telegramId", undefined);
+  res.json(me(await user.save()));
+});
+
 meRouter.get("/sessions", async (req, res) => {
   // One live (not yet rotated) token per signed-in device.
   const live = await Session.find({
@@ -137,6 +181,33 @@ export const mePaths: ZodOpenApiPathsObject = {
         "401": notSignedIn,
         "403": blocked,
         "409": errorResponse("The email is used by another account"),
+      },
+    },
+  },
+  "/api/me/telegram": {
+    post: {
+      summary: "Link Telegram to the signed-in account, with the Login Widget's data",
+      requestBody: { content: json(telegramBody) },
+      responses: {
+        "200": { description: "Linked", content: json(meResponse) },
+        "400": errorResponse("A field is not valid"),
+        "401": errorResponse("Not signed in, or Telegram could not confirm the data"),
+        "403": blocked,
+        "409": errorResponse("This Telegram account is linked to another account"),
+        "503": errorResponse("Telegram sign-in is not set up"),
+      },
+    },
+  },
+  "/api/me/{provider}": {
+    delete: {
+      summary:
+        "Unlink Google or Telegram (link Google with GET /api/auth/google?link=1); the last way to sign in cannot be removed",
+      requestParams: { path: providerParams },
+      responses: {
+        "200": { description: "Unlinked", content: json(meResponse) },
+        "401": notSignedIn,
+        "403": blocked,
+        "409": errorResponse("It is the account's only way to sign in"),
       },
     },
   },

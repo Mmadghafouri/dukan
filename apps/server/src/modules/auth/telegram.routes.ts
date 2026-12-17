@@ -13,7 +13,7 @@ import { startSession } from "./session.js";
 const MAX_AGE_S = 24 * 60 * 60;
 
 // Loose: Telegram signs every field it sends, so unknown ones must be kept for the check.
-const telegramBody = z.looseObject({
+export const telegramBody = z.looseObject({
   id: z.number().int().positive(),
   first_name: z.string().max(256),
   last_name: z.string().max(256).optional(),
@@ -22,7 +22,7 @@ const telegramBody = z.looseObject({
   auth_date: z.number().int(),
   hash: z.string().regex(/^[0-9a-f]{64}$/, "Not a Telegram sign-in"),
 });
-type TelegramBody = z.infer<typeof telegramBody>;
+export type TelegramBody = z.infer<typeof telegramBody>;
 
 /** True when Telegram signed exactly these fields with our bot's token. */
 export function isFromTelegram(data: Record<string, unknown>, botToken: string) {
@@ -39,15 +39,20 @@ export function isFromTelegram(data: Record<string, unknown>, botToken: string) 
 
 export const telegramRouter = Router();
 
-telegramRouter.post("/", validate({ body: telegramBody }), async (req, res) => {
+/** Throws unless Telegram signed this data with our bot in the last day. */
+export function checkTelegram(data: TelegramBody) {
   if (!env.TELEGRAM_BOT_TOKEN) {
     throw new HttpError(503, "telegram_off", "Telegram sign-in is not set up");
   }
-  const data = req.body as TelegramBody;
   const fresh = Date.now() / 1000 - data.auth_date < MAX_AGE_S;
   if (!fresh || !isFromTelegram(data, env.TELEGRAM_BOT_TOKEN)) {
     throw new HttpError(401, "telegram_failed", "Telegram could not confirm this sign-in");
   }
+}
+
+telegramRouter.post("/", validate({ body: telegramBody }), async (req, res) => {
+  const data = req.body as TelegramBody;
+  checkTelegram(data);
 
   const telegramId = String(data.id);
   const user =
