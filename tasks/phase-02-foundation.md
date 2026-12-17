@@ -33,23 +33,23 @@ Status: Done
 
 ### 2.4 Server · One error shape and a 404
 
-Status: Todo
+Status: Done
 
 - Output: `src/middleware/errors.ts` answers every error as `{ error: { code, message, fields? } }` with the right status, and never sends a stack trace when `NODE_ENV=production`; unknown `/api/*` routes return 404 in the same shape.
 - Check: `GET /api/nope` returns 404 with `code: "not_found"`.
 
 ### 2.5 Server · Request validation
 
-Status: Todo
+Status: Done
 
 - Output: `src/middleware/validate.ts`, a `validate({ body, query, params })` middleware using zod; bad input becomes a 400 with `fields` listing each problem.
 - Check: a test route with a bad body returns 400 with field errors.
 
 ### 2.6 Server · Tests
 
-Status: Todo
+Status: Done
 
-- Output: Vitest, Supertest and mongodb-memory-server set up; a `test` script; coverage thresholds (90% for money, ledger, orders and jobs folders, 60% elsewhere); tests for health, 404 and validation.
+- Output: Vitest and Supertest set up; a `test` script; coverage thresholds (90% for money, ledger, orders and jobs folders, 60% elsewhere); tests for health, 404 and validation.
 - Check: `pnpm --filter server test` passes.
 
 ### 2.7 Server · Database connection
@@ -57,7 +57,7 @@ Status: Todo
 Status: Todo
 
 - Owner: create a free MongoDB Atlas cluster and put `MONGODB_URI` in `apps/server/.env`.
-- Output: `src/lib/db.ts` connects with Mongoose at start-up; `MONGODB_URI` in `env.ts` and `.env.example`; `/api/health` returns `{ ok: true, db: "up" }`.
+- Output: `src/lib/db.ts` connects with Mongoose at start-up; mongodb-memory-server set up for tests; `MONGODB_URI` in `env.ts` and `.env.example`; `/api/health` returns `{ ok: true, db: "up" }`.
 - Check: health shows `db: "up"` against Atlas; tests use the in-memory database.
 
 ### 2.8 Server · OpenAPI spec

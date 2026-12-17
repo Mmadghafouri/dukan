@@ -21,6 +21,27 @@ The client gets its API types from the server's OpenAPI spec, never by importing
 
 The build plan is in `tasks/`: one file per phase, each with one main task and small numbered subtasks (status, output, check). Read `tasks/README.md` for how to pick a subtask and the rules every subtask must pass.
 
+### When a task ends
+
+Every time a subtask or a group of subtasks is finished, check it, then report it. Never skip a step or report a check you did not run.
+
+**1. Check**
+
+1. Run, from the root, for each app touched: `lint`, `typecheck`, `build` and `test`; then `pnpm format:check` for the whole repo.
+2. Run each subtask's own **Check** line exactly as written (for example, call the route on the running server, or open the page at its widths in English and Persian).
+3. Check the rules in `tasks/README.md` that apply (tests for new routes, `.env.example`, design frames, no sideways scroll).
+4. Read the diff once (`git diff`) for leftovers: debug code, unused files, secrets, changes outside the subtask.
+5. Set each finished subtask's status to Done in its phase file. A subtask whose check fails stays In progress.
+
+**2. Report** to the owner, in plain English, in this order:
+
+- **Done:** each subtask by number, with one line on what it does now.
+- **Checks:** each check run and its result, with numbers (for example "9 of 9 tests pass, 83% coverage").
+- **Changed from the plan:** anything built differently from the subtask text, and why; the phase file is updated to match.
+- **Not checked:** anything that could not be verified, and why.
+- **Needs you:** accounts, keys or decisions the next subtask waits on.
+- **Next:** the next subtask or group, and a question whether to commit.
+
 ## Commands (run from the root)
 
 - `pnpm install` — install everything

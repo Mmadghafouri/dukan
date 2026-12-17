@@ -20,7 +20,7 @@ The whole build, from `prd.md`, split into phases. Decisions made after the PRD 
 1. Pick the lowest-numbered subtask that is not Done, in the lowest unfinished phase.
 2. Set its status to In progress. Read the PRD section and canvas frames it names.
 3. Build exactly its **Output**, nothing more.
-4. Set it to Done only when its **Check** and the rules below pass.
+4. Set it to Done only when its **Check** and the rules below pass, then follow "When a task ends" in the root `CLAUDE.md` (check, then report).
 5. A phase is Done when all its subtasks are Done and CI is green.
 
 Status values: `Todo`, `In progress`, `Done`. One branch and pull request covers a group of 3 to 6 subtasks that ship together, named in the branch (for example `feat/2.4-2.6-server-errors-tests`).
