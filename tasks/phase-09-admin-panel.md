@@ -14,8 +14,8 @@ PRD: Roles and permissions, Requests and auto-processing (Settings), Marketplace
 
 Status: Todo
 
-- Output: Super-admin guard on `/api/admin/*`; the seeded Super-admin cannot be demoted, deleted or edited by others; `/api/admin/dashboard` (revenue, commission, orders by status, new users and sellers, 30-day chart, waiting counts, today's free-tier usage).
-- Check: tests for the guard and the protected account.
+- Output: Super-admin guard on `/api/admin/*`; an `assertNotProtected` check refuses (403 `protected_account`) any action on the Owner admin or a seeded account; `/api/admin/dashboard` (revenue, commission, orders by status, new users and sellers, 30-day chart, waiting counts, today's free-tier usage).
+- Check: tests for the guard and for each protected-account refusal.
 
 ### 9.2 Server · Settings
 
@@ -63,14 +63,14 @@ Status: Todo
 
 Status: Todo
 
-- Output: `/api/admin/users` with search and type filter, detail, password reset link, block and unblock with a reason.
-- Check: tests for blocking and that a blocked user cannot sign in.
+- Output: `/api/admin/users` with search and type filter, detail, password reset link, block and unblock with a reason, remove the Super-admin role; Super-admins can manage each other, except the Owner admin and seeded accounts; blocking revokes the person's sessions.
+- Check: tests for blocking, that a blocked user cannot sign in, a Super-admin demoting another, and the protected refusals.
 
 ### 9.9 Server · Requests
 
 Status: Todo
 
-- Output: `/api/admin/requests` for seller, admin, new category, return and withdrawal requests, with approve and reject; approving an admin request makes a Super-admin; approving a category request adds it with four names.
+- Output: `/api/admin/requests` for seller, admin, new category, return and withdrawal requests, with approve and reject; admin requests need a person only while auto-processing is off, and approving one makes a Super-admin; new category requests always need a person, and approving one adds it with four names.
 - Check: tests for each request type.
 
 ### 9.10 Server · Finance
@@ -119,7 +119,7 @@ Status: Todo
 
 Status: Todo
 
-- Output: the settings form with live examples, limits, a Save bar and history.
+- Output: the settings form with live examples, limits, a Save bar and history; "Always waits for you" lists only new category requests.
 - Check: matches the admin Settings frames, desktop and mobile.
 
 ### 9.17 Client · All products and Pending products

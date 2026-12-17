@@ -25,7 +25,7 @@ Anything that would normally wait on a person or a provider is driven by the aut
 
 ## Roles and permissions
 
-Four roles exist; a person holds one base role (User) and may gain Seller and Super-admin on top. Super-admin is the only admin role.
+Four roles exist; a person holds one base role (User) and may gain Seller and Super-admin on top, and can hold all of them at once. One account owns at most one store, and each store has one owner. Super-admin is the only admin role.
 
 | Capability | Guest | User | Seller | Super-admin |
 | --- | --- | --- | --- | --- |
@@ -33,7 +33,7 @@ Four roles exist; a person holds one base role (User) and may gain Seller and Su
 | Cart (guest cart merges on sign-in) | Yes | Yes | Yes | Yes |
 | Checkout, wallet, favorites, addresses, notifications |  | Yes | Yes | Yes |
 | Review (verified buyers), ask and answer questions |  | Yes | Yes | Yes |
-| Request Seller or Admin role |  | Yes | Yes |  |
+| Request Seller or Admin role |  | Yes | Yes | Seller |
 | Seller panel: offers, own products, packages, wallet, withdrawals |  |  | Yes | Yes |
 | Create, edit, delete catalog products, categories, brands, attributes |  |  |  | Yes |
 | Approve or merge seller-submitted products |  |  |  | Yes |
@@ -42,8 +42,8 @@ Four roles exist; a person holds one base role (User) and may gain Seller and Su
 
 **Rules**
 
-- The Super-admin is seeded and cannot be demoted, deleted or edited by anyone else.
-- Become-admin requests are never auto-approved. The Super-admin approves them by hand; approval makes the requester a Super-admin.
+- The seeded Super-admin (the Owner admin) and the seeded demo accounts cannot be blocked, edited, demoted or deleted by any other Super-admin. Otherwise Super-admins can manage each other.
+- Become-admin requests follow the auto-processing setting, like become-seller requests; approval makes the requester a Super-admin with every admin power.
 - Become-seller requests follow the auto-processing setting.
 - Seed data (demo catalog, demo accounts) is flagged `isSeed` and protected from deletion by non-super-admins.
 - Platform-owned stock is sold by a built-in seller account, "Store App", so all offers share one model.
@@ -85,7 +85,7 @@ Each real-world product exists once in the catalog; sellers attach offers to it 
 
 **Content language**
 
-Sellers and admins write content in one language. The server translates title, description and text attributes into the other three languages and stores them per language. Editors can review and override any translation. Missing translations fall back to English.
+Sellers and admins write content in one language: the one their panel is open in. The server translates title, description and text attributes into the other three languages and stores them per language. Editors can review and override any translation. Missing translations fall back to English.
 
 ## Marketplace money
 
@@ -94,18 +94,18 @@ The platform keeps 5% of every third-party sale and 100% of its own sales; every
 **Currency and amounts**
 
 - All prices are in US dollars, stored as integer cents.
-- Commission is a platform setting (default 5%), snapshotted onto each package at checkout so later changes don't rewrite history.
+- Commission is a platform setting (default 5%) taken from item prices only, never from shipping, snapshotted onto each package at checkout so later changes don't rewrite history.
 
 **Wallets**
 
 | Wallet | Money in | Money out | Who sees it |
 | --- | --- | --- | --- |
 | User wallet | Deposits via Stripe test checkout; refunds from cancellations and returns | Paying for orders | The user |
-| Seller wallet | Package total minus commission, credited when the package is delivered | Withdrawal requests | The seller (with a per-sale commission breakdown) |
+| Seller wallet | Item total minus commission, plus the full shipping fee; pending until the return window closes | Withdrawal requests | The seller (with a per-sale commission breakdown) |
 | Platform revenue | Commission on seller packages; 100% of Store App packages | Discount-code costs; refunds on its own packages | Super-admin only |
 
 - Users can only deposit; they cannot withdraw. Minimum deposit $5, maximum $10,000 per deposit.
-- Seller earnings are held as "pending" until delivery, then move to "available". Returns within the window reverse them.
+- Seller earnings are held as "pending" until the 7-day return window after delivery closes (real days, also in demo mode), then move to "available". A return reverses the pending earning, so a seller wallet never goes below zero.
 - Withdrawals are simulated payouts. They follow the auto-processing setting and can be approved or rejected by the Super-admin.
 
 **Ledger**
@@ -118,11 +118,11 @@ Every movement writes one immutable entry: wallet, type (deposit, order payment,
 - Type: percent or fixed amount, with an optional maximum discount for percent codes.
 - Scope: whole cart, a category, a product or a seller.
 - Limits: minimum order total, start and end date, total uses, uses per user, first order only.
-- One code per order. The discount is split across eligible packages in proportion to their totals for reporting.
+- One code per order. The discount is split across eligible packages in proportion to their totals. A cancel or return refunds what the buyer paid for that package (its discount share is not refunded).
 
 **Shipping**
 
-Each seller package has a flat shipping fee (default $4.99), free when that package is $50 or more. Both values are platform settings.
+Each seller package has a flat shipping fee (default $4.99), free when that package’s item total before any discount is $50 or more. The fee goes to the seller in full. Both values are platform settings.
 
 ## Shopping flows
 
@@ -132,7 +132,7 @@ A buyer goes from search to a tracked, split order in one checkout; each step be
 
 - One box searches products, categories, brands and sellers, grouped in a dropdown as you type (debounced 250 ms).
 - Shows recent searches (per user, last 10) and popular searches when empty.
-- Enter opens the results page with the query in the URL. Matches in any language return the product.
+- Enter opens the results page with the query in the URL. Matches in any language return the product. Search runs on Atlas Search, which allows typos and powers Did you mean.
 
 **Listing and filters**
 
@@ -144,7 +144,7 @@ A buyer goes from search to a tracked, split order in one checkout; each step be
 **Product page**
 
 - Gallery with zoom; title, brand, rating summary, variant selectors, New / Used toggle.
-- Buy box: best offer, seller name and rating, condition, stock, handling time, add to cart, add to list.
+- Buy box: best offer (lowest price in stock; ties go to the higher seller rating, then the shorter handling time), seller name and rating, condition, stock, handling time, add to cart, add to list.
 - "Other sellers" list for the selected variant and condition, each with price and add to cart.
 - Sections: description, spec table (from the product type), reviews, questions, similar products, recently viewed.
 
@@ -156,13 +156,13 @@ A buyer goes from search to a tracked, split order in one checkout; each step be
 - "Save for later" moves an item out of the cart.
 - The header’s cart icon opens a mini-cart: items with remove, the subtotal, an Edit cart link and one main button, Proceed to checkout (to the Address step).
 
-**Checkout (3 steps)**
+**Checkout (4 steps: Cart, then the three below)**
 
 1. Address: pick a saved address, or add one in a modal with a map picker (the same modal as the Addresses page).
 2. Review: packages and shipping per package.
 3. Payment: discount code (one per order), then wallet, Stripe test card, or wallet first with the rest by card.
 
-Stock is reserved for 15 minutes once payment starts and released if it fails or expires.
+Stock is reserved for 15 minutes once payment starts and released if it fails or expires. Checkout needs an account: a guest who proceeds signs in and returns to Address with the cart merged. An account without a verified email (Telegram only) adds and verifies one on the Address step. Card payments and wallet deposits use Stripe’s Payment Element inside the page; a card that needs 3D Secure gets Stripe’s own pop-up, with no bank-check screen of ours.
 
 **Orders and packages**
 
@@ -226,7 +226,7 @@ One Super-admin setting decides whether waiting steps advance on their own every
 | Seller-submitted product | Pending → Live | Yes |
 | Seller withdrawal | Pending → Paid out | Yes |
 | Return request | Pending → Approved → Refunded | Yes |
-| Become-admin request | Pending → Approved or Rejected | Never: Super-admin only |
+| Become-admin request | Pending → Approved | Yes |
 | New-category request (from a seller) | Pending → Added or Rejected | Never: an admin adds it, with names in all four languages |
 
 **Settings (admin panel)**
@@ -256,7 +256,7 @@ Budget check: QStash's free tier is around 1,000 messages a day (confirm at setu
 **Request page (user panel)**
 
 - Become a seller: store name, logo, short description, contact email and phone, country and city, main categories. One open request at a time; a rejected request shows the reason and can be resubmitted.
-- Become an admin: open to buyers and sellers. A short reason (20 to 300 characters) and a Send button; pending until the Super-admin decides, never approved automatically. A Become an admin link sits in the side menu of both the user and the seller panel, and the account overview has an Admin access tile. Sellers have no store link field; the storefront address is made from the store name.
+- Become an admin: open to buyers and sellers. A short reason (20 to 300 characters) and a Send button; approved by auto-processing like a seller request, or by a Super-admin while auto-processing is off; approval gives every admin power. A Become an admin link sits in the side menu of both the user and the seller panel, and the account overview has an Admin access tile. Sellers have no store link field; the storefront address is made from the store name.
 
 ## Pages
 
@@ -298,7 +298,7 @@ The app has 4 public storefront pages, 3 role panels and the auth pages; every p
 - Catalog: all products (search, edit, hide), pending products (with duplicate suggestions and merge), categories and brands, product types and their fields; one row of section links joins the four.
 - Orders: a list of all orders with search and status filters, and an order page with its packages and manual actions for every status step, cancel, refund.
 - Users and sellers: list, detail, password reset link, block and unblock with a reason; admin access comes only from an approved admin request.
-- Requests: seller, admin, new category, returns, withdrawals, with approve and reject; admin and new category requests always wait for a person.
+- Requests: seller, admin, new category, returns, withdrawals, with approve and reject; new category requests always wait for a person; admin requests wait only while auto-processing is off.
 - Finance: platform ledger, commission report, discount-code cost.
 - Discount codes; Reviews and questions moderation; Home page content (banners, rails).
 - Settings: auto-processing on or off and interval, commission rate, shipping fee and threshold.
@@ -327,7 +327,7 @@ Users sign in four ways (password, emailed 6-digit code, Google, Telegram) and s
 
 **Demo accounts**
 
-There is no demo guide page: visitors explore the site on their own and sign up like any shopper. Seeded accounts (buyer, seller) hold the sample data. The Super-admin credentials are private to you.
+There is no demo guide page: visitors explore the site on their own and sign up like any shopper. A new account starts empty (no wallet money, orders or store); card fields show the Stripe test card 4242 4242 4242 4242. Every night at 03:00 UTC the demo resets: seeded stock, prices and demo accounts return to their seed state, and visitor accounts unused for 7 days are deleted with everything they own. Packages keep a copy of the store name, items and prices from checkout, so other buyers’ orders stay whole. Seeded accounts (buyer, seller) hold the sample data. The Owner admin’s credentials are private to you; any visitor can become a Super-admin through a Become an admin request.
 
 ## Languages and RTL
 
@@ -545,13 +545,13 @@ Every screen was designed by 16 Dec. This log keeps what was decided at each ste
 - Consistency pass on the older frames: done on 15 Dec (avatar-pill header on Address, Review, Payment and both Results; grey Paid pills on Result; navy instead of indigo badges; drawn icons for the cart stepper, review pros and cons, deal and page arrows; Sign in, View order and account-menu links). Still open: the ★, ✓ and → characters used inside text.
 - UI kit artboard: done on 15 Dec (A v2 · UI kit, below the seller panel). It shows the product-card heart in every state, toasts, the keyboard focus ring, skeletons for a product list and a panel, and empty states.
 - Mobile: Home, Product list and its sort and filter bottom sheets done on 15 Dec, with a floating tab dock and nested corners that follow outer radius minus padding. Product page, the four checkout steps and both Results done later on 15 Dec: the product page carries everything the desktop one has (gallery, condition, colour and storage, best offer with condition note, delivery, returns and warranty, other sellers, highlights, description, all 10 specs, price history, reviews with pros, cons, helpful votes and report, questions and answers with Ask, similar phones, recently viewed, and a Save-to-a-list sheet from the heart) a sticky header (back, search, share, save) and the bottom menu. The Product list, its sheets and the Cart use the same sticky header (back, search, notifications, favorite lists) with the page title and count on the line below. Add to cart sends a small copy of the product flying into the menu's Cart icon, the badge pops from 3 to 4, and an "Added to your cart" popup shows the cart total with Go to cart and Continue shopping; there is no View cart button, and the buy bar then shows the quantity stepper, the cart groups packages by seller with a checkout bar above the dock, and checkout follows the desktop's four steps (Cart, Address, Review, Payment) with the same numbered stepper under the title: done steps turn red with a check and link back, the current step is red, the rest grey. Address adds a new address in a bottom sheet, the discount code is on Payment as on desktop, and each step ends in a sticky bar with the total and Continue, or Pay on the last step. Mobile checkout matches the order and wallet records: Sara has $498.50 at checkout, $250 comes from the wallet and $846.99 by card, leaving $248.50. A second mobile row, above the first, adds the Categories tab (redesigned 16 Dec: sticky department tiles, dark department hero, quick-pick bubbles, bento groups, brand wordmarks, trending rail), the Account tab (profile, wallet, quick counts, every panel page, seller panel, Become an admin, sign out), Search before and while typing, Notifications with filters and mark-all-read, Sign in and Create account (email and password, email code, Google, Telegram), and the account panel: Orders, Order detail with package progress and cancel, Wallet with top-up and history, Favorite lists, Recently viewed, My reviews (rate and post), My questions, Addresses with an add-address sheet, Requests (Become an admin form) and Profile and security. The bottom menu, search box, bell and heart now open these mobile screens.
-- Seller storefront (/s/\[seller\]): done on 16 Dec for TechHaus, desktop and mobile. A plain white store card (no cover image and no Follow button, per the owner on 16 Dec) with the logo tile, name, Verified seller badge, city and start date, and Share; five trust figures (4.8 from 2,316 ratings, 96% happy buyers, 1-day shipping, 1,940 sales, 2-hour replies); Products, Reviews and About. Products uses the product list layout with store categories (All 212, Phones 96, Laptops 44, Audio 38, Wearables 22, Accessories 12), the shop's brands and stock per card. Reviews are about the seller (packing, speed, answers) with a rating breakdown, 96% happy buyers and 0.4% cancelled. About lists shipping from Erbil, 7-day returns, the 1-year seller warranty, reply time and Ask TechHaus a question. On mobile the three sections are tabs and the categories are chips. The seller name on the product page (best offer and other offers, desktop and mobile) now opens the storefront. Become a seller and About: done on 16 Dec, desktop and mobile. Become a seller is an account-panel page for a buyer (Ali Hassan, Baghdad) in five parts with a done marker each: Your store (name 3 to 40 characters, logo, description 20 to 160), What you sell (up to 3 categories, condition, starting size), Contact and location, Identity (national ID or passport, number, front and back uploads; stored encrypted, deleted 30 days after review) and Payouts (account holder, bank, IBAN starting IQ with 23 characters; 5% commission, no monthly fee). Send lists every missing item in a red box; once valid it shows Request sent with Sent, In review and Approved, approved on its own in about 10 seconds in demo mode. On mobile the five parts are steps with a red progress bar and a Continue bar that checks each step. About: the one-catalog, many-sellers pitch with the price-tag picture, four figures, six features, and the stack (client, server, quality); the page ends there (the owner removed the Nothing here is for sale band on 16 Dec). 404 and no-results: done on 16 Dec, desktop and mobile. Page not found: an open empty box with a tilted red 404 tag, "We can’t find that page", a search box, Go to the home page and Track an order, then Browse a category (six tiles) and Popular right now (four products); on mobile the bottom menu shows no active tab. No search results (for "nova x21 pro max"): the query stays in the search box, Did you mean nova x12 pro max, the filters that hide results (Used, $300 to $600) with remove and Clear filters, three tips (check the spelling, use fewer words, remove a filter), Closest matches (four products) and Popular searches. RTL Home finished on 16 Dec: below the hero, categories and flash deals it now has the trust strip, best sellers (ranked), fashion with tabs, the amber used-deals band with grades (like new, good, fair) and savings, new arrivals, recently viewed, top brands with the navy brand card, and a Persian footer with Persian selected; all in Vazirmatn with Persian digits. The frame stays in the Home states group and is 1735 px tall so it does not cover the storefront row; the rest of the 4636 px page scrolls inside it. Mobile seller panel: done on 16 Dec, 8 screens in a third mobile row (y -3100) with the same Karimi Tech data as desktop, opened from the Account tab's Seller panel row. Dashboard: store card, a dark December sales card with a 30-day bar chart (best day 28 Nov), four figures (to handle, available, pending, commission), a To do list and a Manage menu. Offers: Add an offer with catalog search and Sell this, status chips, and per offer the price, buy-box state, a stock stepper and a visible-to-buyers switch. My products: submit a new product (category, title, photos), status chips, notes per status, and Fix photos and resubmit on a rejected one. Packages: To handle, On the way and Done tabs with Start checking and Mark as sent. Wallet: available balance, pending and commission, a withdraw form (minimum $20, All, up to the balance) and per-sale earnings with chips, plus payouts. Questions: Waiting and Answered tabs with an answer box. Reviews: rating breakdown, reply rate, filter chips and a public reply box. Store profile: logo, name, description, contact, city, ships within, main categories, a live preview and Save (no store link field). Mobile admin panel: done on 16 Dec, 11 screens in a fourth mobile row (y -4900) with the desktop data, for the Super-admin, so the Account tab does not link to it; the screens link to each other through the admin dashboard. Dashboard: auto-processing status, a dark sales card ($49,665.80, 5% $2,483.29) with the 30-day chart, four figures, Needs you, packages by status, free-tier usage bars (amber at 70%, red at 90%) and a Manage menu. Pending products: each submission with its duplicate match and differences in amber, Merge, Approve as new, Reject with a reason, and Undo. Order SA-10482: packages with a four-step bar, Move to the next step, Cancel and Refund with a confirmation, payment and an activity log. Requests: Waiting and Handled, type chips, a Make Super-admin action for admin requests. Settings: auto-processing switch and interval, commission and shipping with live examples and limits, a Save bar and history. Catalog: category editor with names in four languages and filters, the tree, and brands with switches. Users: search, type chips, an expanding card with account facts, Super-admin status, Block with a reason and Unblock. Finance: four figures, where the money went, commission by seller and the ledger. Discount codes: a New code form with checks, state chips and live switches. Moderation: reports with Hide and warn, Hide or Keep, automatic checks and hidden posts with Restore. Home page content: slides and sections with move up, move down and on/off, flash deals with remove, and a Publish bar. All planned screens are now designed.
+- Seller storefront (/s/\[seller\]): done on 16 Dec for TechHaus, desktop and mobile. A plain white store card (no cover image and no Follow button, per the owner on 16 Dec) with the logo tile, name, Verified seller badge, city and start date, and Share; five trust figures (4.8 from 2,316 ratings, 96% happy buyers, 1-day shipping, 1,940 sales, 2-hour replies); Products, Reviews and About. Products uses the product list layout with store categories (All 212, Phones 96, Laptops 44, Audio 38, Wearables 22, Accessories 12), the shop's brands and stock per card. Reviews are about the seller (packing, speed, answers) with a rating breakdown, 96% happy buyers and 0.4% cancelled. About lists shipping from Erbil, 7-day returns, the 1-year seller warranty, reply time and Ask TechHaus a question. On mobile the three sections are tabs and the categories are chips. The seller name on the product page (best offer and other offers, desktop and mobile) now opens the storefront. Become a seller and About: done on 16 Dec, desktop and mobile. Become a seller is an account-panel page for a buyer (Ali Hassan, Baghdad) in five parts with a done marker each: Your store (name 3 to 40 characters, logo, description 20 to 160), What you sell (up to 3 categories, condition, starting size), Contact and location, Identity (national ID or passport, number, front and back uploads; checked and not kept; only that they were provided is stored) and Payouts (account holder, bank, IBAN starting IQ with 23 characters; 5% commission, no monthly fee). Send lists every missing item in a red box; once valid it shows Request sent with Sent, In review and Approved, approved on its own in about 10 seconds in demo mode. On mobile the five parts are steps with a red progress bar and a Continue bar that checks each step. About: the one-catalog, many-sellers pitch with the price-tag picture, four figures, six features, and the stack (client, server, quality); the page ends there (the owner removed the Nothing here is for sale band on 16 Dec). 404 and no-results: done on 16 Dec, desktop and mobile. Page not found: an open empty box with a tilted red 404 tag, "We can’t find that page", a search box, Go to the home page and Track an order, then Browse a category (six tiles) and Popular right now (four products); on mobile the bottom menu shows no active tab. No search results (for "nova x21 pro max"): the query stays in the search box, Did you mean nova x12 pro max, the filters that hide results (Used, $300 to $600) with remove and Clear filters, three tips (check the spelling, use fewer words, remove a filter), Closest matches (four products) and Popular searches. RTL Home finished on 16 Dec: below the hero, categories and flash deals it now has the trust strip, best sellers (ranked), fashion with tabs, the amber used-deals band with grades (like new, good, fair) and savings, new arrivals, recently viewed, top brands with the navy brand card, and a Persian footer with Persian selected; all in Vazirmatn with Persian digits. The frame stays in the Home states group and is 1735 px tall so it does not cover the storefront row; the rest of the 4636 px page scrolls inside it. Mobile seller panel: done on 16 Dec, 8 screens in a third mobile row (y -3100) with the same Karimi Tech data as desktop, opened from the Account tab's Seller panel row. Dashboard: store card, a dark December sales card with a 30-day bar chart (best day 28 Nov), four figures (to handle, available, pending, commission), a To do list and a Manage menu. Offers: Add an offer with catalog search and Sell this, status chips, and per offer the price, buy-box state, a stock stepper and a visible-to-buyers switch. My products: submit a new product (category, title, photos), status chips, notes per status, and Fix photos and resubmit on a rejected one. Packages: To handle, On the way and Done tabs with Start checking and Mark as sent. Wallet: available balance, pending and commission, a withdraw form (minimum $20, All, up to the balance) and per-sale earnings with chips, plus payouts. Questions: Waiting and Answered tabs with an answer box. Reviews: rating breakdown, reply rate, filter chips and a public reply box. Store profile: logo, name, description, contact, city, ships within, main categories, a live preview and Save (no store link field). Mobile admin panel: done on 16 Dec, 11 screens in a fourth mobile row (y -4900) with the desktop data, for the Super-admin, so the Account tab does not link to it; the screens link to each other through the admin dashboard. Dashboard: auto-processing status, a dark sales card ($49,665.80, 5% $2,483.29) with the 30-day chart, four figures, Needs you, packages by status, free-tier usage bars (amber at 70%, red at 90%) and a Manage menu. Pending products: each submission with its duplicate match and differences in amber, Merge, Approve as new, Reject with a reason, and Undo. Order SA-10482: packages with a four-step bar, Move to the next step, Cancel and Refund with a confirmation, payment and an activity log. Requests: Waiting and Handled, type chips, a Make Super-admin action for admin requests. Settings: auto-processing switch and interval, commission and shipping with live examples and limits, a Save bar and history. Catalog: category editor with names in four languages and filters, the tree, and brands with switches. Users: search, type chips, an expanding card with account facts, Super-admin status, Block with a reason and Unblock. Finance: four figures, where the money went, commission by seller and the ledger. Discount codes: a New code form with checks, state chips and live switches. Moderation: reports with Hide and warn, Hide or Keep, automatic checks and hidden posts with Restore. Home page content: slides and sections with move up, move down and on/off, flash deals with remove, and a Publish bar. All planned screens are now designed.
 - Admin panel: done on 15 Dec, all 11 screens. Dashboard, Pending products, Order handling, Requests and Settings were checked and fixed: the pending queue is now a row above the product so nothing leaves a gap, Settings history sits under the settings, and the Requests buttons no longer wrap. Added Categories and brands (tree plus a form with a name in all four languages, list filters and a menu icon), Users and sellers (expandable rows with roles, password reset and block with a reason), Finance (where the money went, commission by seller, the ledger with type filters), Discount codes (inline new-code form, usage bars, pause switches), Moderation (reported reviews and questions, automatic checks, recently hidden) and Home page content (carousel slides, section order, flash deals, publish)..
 - Second round on 15 Dec, done: adding an address is a modal (checkout Address step and the Addresses page share it, with the panel's Erbil data); the discount code moved from Review to Payment and changes the card amount; Favorite lists drops the side column for list chips over a four-column grid, so nothing leaves an empty gap; the store link is gone from the store profile and the seller request; Become an admin is in both panels' side menus, the overview tile and a request form on Requests. Motion is specified for code, not drawn.
 - Header popovers on desktop: done on 16 Dec. On Home the bell opens a notifications dropdown (400 px card under the bell) with the five latest notifications from the Notifications page, All and Unread chips, Mark all as read (which also clears the bell's red dot), each row linking to its order, wallet, product or question, and See all notifications at the bottom opening the Notifications page. On the Product page the cart icon opens a mini-cart instead of going straight to the Cart page: the same three items as the Cart page (Nova X12 Pro from TechHaus, Aurel headphones used from SecondLife, Lumo bulb from Mobile Hub) with remove, a $1,092.00 subtotal, a note that shipping, discount codes and the wallet are applied at checkout, an Edit cart link and one main button, Proceed to checkout, which opens the Address step; with nothing left it shows an empty state with Continue shopping. The cart badge there now reads 3. Both open with a short fade and close on a second click or a click outside. The Notifications state now names the store Karimi Tech.
 - Demo guide removed on 16 Dec at the owner's request: visitors explore the site on their own. Both Demo guide frames are gone and the frames after them moved up to close the gaps. Page not found keeps Go to the home page and Track an order; About's main button is now Start shopping on desktop and mobile; the admin side menu and the mobile Account tab no longer link to it; Demo store in the top bar is plain text.
 - Admin tables cleaned up on 16 Dec (desktop). Pending products: the side-by-side comparison uses the main table style with no cream cells; a row that differs gets a grey Differs tag under its label and bold values. Users and sellers: the open account shows one white bordered card under its row, in three divided sections: Account (signed in with, email with a verified check, phone, last active in a 2 by 2 grid), Access (Seller and Super-admin status as divided rows, then the Super-admin note) and Actions (password reset, Block account with a block icon, Unblock); blocking asks for the reason in a white bordered box. No grey row tint and no pink fill.
-- Category requests and Requests colours, 16 Dec, desktop and mobile. On mobile the request form is a grey box under Category on My products, admin Requests has a Category chip with the same RQ-2042 and now lists all 10 requests (it was missing two returns), the admin dashboard says 10 waiting, 2 need you, and Settings lists category requests under Always waits for you. On My products, the Submit a product form has "Can't find your category? Request a new one" under Category: a white bordered box asks for the category name (2 to 40 characters, required), where it goes (Wearables, Phones, Laptops, Audio, Home, Fashion, Beauty, Sports, Books or a new top-level category) and what the seller will list there; Send request then shows "Category request sent" with a note that the seller is notified when it is added. Admin Requests has a New category filter and type label, Karimi Tech's request RQ-2042 for "Smart rings" under Wearables, and Add category or Reject; like admin requests it always waits for a person. The Requests count is 10 in every admin side menu, and the dashboard's Needs you shows Requests only you can approve, 2 (13 in all). The Requests table has no cream left: Returns use a grey label, Waiting for you is a white label with a red dot, and the admin row has no tint.
+- Category requests and Requests colours, 16 Dec, desktop and mobile. On mobile the request form is a grey box under Category on My products, admin Requests has a Category chip with the same RQ-2042 and now lists all 10 requests (it was missing two returns), the admin dashboard says 10 waiting, 2 need you, and Settings lists category requests under Always waits for you. On My products, the Submit a product form has "Can't find your category? Request a new one" under Category: a white bordered box asks for the category name (2 to 40 characters, required), where it goes (Wearables, Phones, Laptops, Audio, Home, Fashion, Beauty, Sports, Books or a new top-level category) and what the seller will list there; Send request then shows "Category request sent" with a note that the seller is notified when it is added. Admin Requests has a New category filter and type label, Karimi Tech's request RQ-2042 for "Smart rings" under Wearables, and Add category or Reject; it always waits for a person. The Requests count is 10 in every admin side menu, and the dashboard's Needs you shows Requests only you can approve, 2 (13 in all). The Requests table has no cream left: Returns use a grey label, Waiting for you is a white label with a red dot, and the admin row has no tint.
 - Mobile admin cleanup, 16 Dec. Full-width buttons in vertical stacks (Merge into the existing product, Hide and warn the author, Save category, Move to the next step, Block account, Unblock account) had collapsed to 18 px; they are now 48 px like the buttons beside them. In code, a flex: 1 button inside a column stack needs a fixed min-height. Settings' Discard and Save are the same width (104 px). No cream fills: the duplicate match on Pending products, the reject, block and refund reason boxes and the Always waits for you box use the page grey; report reasons and the Return type label are grey; Waiting for you is a light red label; differing values are bold instead of amber. Order and discount status labels (Checking, Pending, Paused) keep their status colour.
 - Missing pages built, 16 Dec. Admin Orders list (desktop and mobile): search by order, buyer or seller, status chips (All 312, Paid, Checking, Sending, Partly delivered, Delivered, Cancelled, Return requested), one row per order with each package’s seller and status, total and status label; the admin menu’s Orders and the dashboard open it, and the order page’s back button returns to it. Mobile Forgot password: its own screen in three steps (email, 6-digit code with Change email and Send a new code, new password with strength bars and repeat), then a done screen; Sign in’s Forgot password link opens it. Invoice INV-10482 (desktop print page and mobile screen) from the order’s Invoice button: billed-to address, items by seller, totals, wallet and card payments, balance due $0.00, Print, Download PDF and Share. Language menu: the EN button on desktop Home opens a dropdown of English, Persian, Arabic and Kurdish (Sorani) with native names, and the mobile Account tab’s language row opens the same list as a bottom sheet; Persian opens the right-to-left Home. Right to left: a Persian mobile Home and a Persian desktop Account overview, mirrored, in Vazirmatn with Persian digits; hidden labels use a clip style because an off-screen offset made the right-to-left page scroll sideways. Emails (new row under the admin panel): verification code, password reset, order confirmation for SA-10482, package shipped with the 4-step progress, and return approved with the wallet refund.
 - Payment bank check removed on 16 Dec at the owner’s request: there is no Processing or 3D Secure screen in the design. Pay goes straight to Order placed or Payment failed, on desktop and mobile.
@@ -579,13 +579,14 @@ A pnpm-workspace monorepo holds two independent apps that talk only over a docum
 store-app/
 ├─ CLAUDE.md                 project rules for Claude (sources of truth, commands, task workflow)
 ├─ .claude/                  settings, commands, skills
+├─ GLOSSARY.md               domain terms
+├─ tasks/                    PRD copy, build plan (one file per phase), implementation plan
 ├─ docs/
 │  └─ decisions/             short architecture decision records
 ├─ .github/workflows/ci.yml
 ├─ apps/
 │  ├─ client/                Next.js
 │  │  ├─ CLAUDE.md          client rules: stack, folders, design rules
-│  │  ├─ tasks/             one numbered file per client task (status, goal, steps, checks)
 │  │  └─ src/
 │  │     ├─ app/            routes and layouts only
 │  │     ├─ views/          page-level screens composed from widgets
@@ -597,7 +598,6 @@ store-app/
 │  │     └─ i18n/           next-intl config and messages (en, fa, ar, ckb)
 │  └─ server/                Express
 │     ├─ CLAUDE.md          server rules: stack, folders, API rules
-│     ├─ tasks/             one numbered file per server task
 │     └─ src/
 │        ├─ modules/        one folder per domain: routes, controller, service, model, schema, tests
 │        ├─ jobs/           auto-processing handlers (QStash callbacks)
@@ -633,7 +633,7 @@ Every external service has a free tier; you create the accounts and give me the 
 | Upstash QStash | Delayed auto-processing jobs | `QSTASH_TOKEN`, `QSTASH_CURRENT_SIGNING_KEY`, `QSTASH_NEXT_SIGNING_KEY` | Free plan; in dev, the local QStash server or a tunnel |
 | Stripe | Checkout and wallet deposits | `STRIPE_SECRET_KEY`, `STRIPE_PUBLISHABLE_KEY`, `STRIPE_WEBHOOK_SECRET` | Test mode only; Stripe CLI forwards webhooks in dev |
 | DeepL API Free | Content translation | `DEEPL_API_KEY` | Provisional choice; Kurdish support to confirm |
-| Vercel Blob | Images | `BLOB_READ_WRITE_TOKEN` | Created in phase 9 (deployment); local dev uses the same store or disk |
+| Vercel Blob | Images | `BLOB_READ_WRITE_TOKEN` | Created in phase 10 (deployment); local dev uses the same store or disk |
 | OpenStreetMap / Nominatim | Map and address search | None | Provisional; respect the 1 request/s policy, search via the server |
 
 I'll give a step-by-step setup guide for each service in the task where it is first needed.
@@ -683,7 +683,7 @@ Vercel Hobby is for non-commercial use, which fits a portfolio demo. Limits to w
 
 ## Phases
 
-The work runs in 9 phases, starting with design as you asked; each later phase is split into tasks in `apps/*/tasks/` and ends with green CI and a demo-able feature. Phase 1, design, finished on 16 Dec; phase 2, foundation, started on 16 Dec: the monorepo, both apps, their CLAUDE.md files and tasks folders are set up on branch chore/foundation.
+The work runs in 10 phases, starting with design; the build plan, one file per phase with small subtasks, is in `tasks/` and ends with green CI and a demo-able feature. Phase 1, design, finished on 16 Dec; phase 2, foundation, started on 16 Dec: the monorepo, both apps, their CLAUDE.md files and tasks folders are set up on branch chore/foundation.
 
 *Diagram: Design comes first, then eight build phases each ending in a tested slice (build phases · 9 in order)*
 

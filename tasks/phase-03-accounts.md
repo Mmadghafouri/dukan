@@ -14,8 +14,8 @@ PRD: Roles and permissions, Authentication. Frames: A v2 · Sign in, M-SignIn, M
 
 Status: Todo
 
-- Output: `modules/users/user.model.ts` with name, email, emailVerified, passwordHash, roles (user, seller, superadmin), locale, avatarUrl, blocked and blockReason, linked Google and Telegram ids, isSeed.
-- Check: tests for unique email and default role `user`.
+- Output: `modules/users/user.model.ts` with name, email, emailVerified, passwordHash, roles (user, seller, superadmin), locale, avatarUrl, blocked and blockReason, linked Google and Telegram ids, isSeed, isOwner and lastActiveAt. Email is optional (Telegram-only accounts have none); one account can hold all three roles.
+- Check: tests for unique email, default role `user` and an account without email.
 
 ### 3.2 Server · Sessions and cookies
 
@@ -28,7 +28,7 @@ Status: Todo
 
 Status: Todo
 
-- Output: `middleware/auth.ts` with `requireAuth` and `requireRole(role)`; `GET /api/auth/me`.
+- Output: `middleware/auth.ts` with `requireAuth` (also updates `lastActiveAt` at most once an hour) and `requireRole(role)`; `GET /api/auth/me`.
 - Check: `/api/auth/me` is 401 without cookies and returns the user with them.
 
 ### 3.4 Server · Sign up, sign in, sign out, refresh
@@ -94,7 +94,7 @@ Status: Todo
 
 Status: Todo
 
-- Output: `GET` and `PATCH /api/me` (name, email with re-verification, locale, password change); `GET /api/me/sessions` and revoke one.
+- Output: `GET` and `PATCH /api/me` (name, email with re-verification, adding an email to an account without one, locale, password change; an email used by another account is refused); `GET /api/me/sessions` and revoke one.
 - Check: tests for each.
 
 ### 3.13 Server · Image uploads
@@ -109,7 +109,7 @@ Status: Todo
 
 Status: Todo
 
-- Output: `seed/` with a `seed` script (safe to run twice): the Super-admin from env values (cannot be demoted, deleted or edited by anyone else), buyer Sara Karimi, and the owners of TechHaus, SecondLife and Mobile Hub; all marked `isSeed`.
+- Output: `seed/` with a `seed` script (safe to run twice): the Owner admin from env values (`isOwner`; no other account can block, edit, demote or delete it or any seeded account), buyer Sara Karimi, and the owners of TechHaus, SecondLife and Mobile Hub; all marked `isSeed`.
 - Check: running the seed twice leaves one copy of each account.
 
 ### 3.15 Client · Desktop header and footer

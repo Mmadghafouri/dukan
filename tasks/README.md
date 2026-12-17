@@ -1,6 +1,6 @@
 # Build plan
 
-The whole build, from `prd.md`, split into phases. Each phase has one main task and a list of small, numbered subtasks, done in order.
+The whole build, from `prd.md`, split into phases. Decisions made after the PRD review are in [implementation-plan.md](implementation-plan.md); domain terms are in [GLOSSARY.md](../GLOSSARY.md). Each phase has one main task and a list of small, numbered subtasks, done in order.
 
 | Phase | Main task                                              | File                                                             |
 | ----- | ------------------------------------------------------ | ---------------------------------------------------------------- |
@@ -23,7 +23,7 @@ The whole build, from `prd.md`, split into phases. Each phase has one main task 
 4. Set it to Done only when its **Check** and the rules below pass.
 5. A phase is Done when all its subtasks are Done and CI is green.
 
-Status values: `Todo`, `In progress`, `Done`. Each subtask is one branch.
+Status values: `Todo`, `In progress`, `Done`. One branch and pull request covers a group of 3 to 6 subtasks that ship together, named in the branch (for example `feat/2.4-2.6-server-errors-tests`).
 
 Subtask labels: **Server** (`apps/server`), **Client** (`apps/client`), **Repo** (root files), **Owner** (something only the owner can do, such as creating an account or making a decision; the work waits for it).
 

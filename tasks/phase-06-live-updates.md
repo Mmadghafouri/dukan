@@ -50,15 +50,15 @@ Status: Todo
 
 Status: Todo
 
-- Output: packages advance Paid, Checking, Sending, Delivered; on Delivered the seller's earning moves from pending to available; each step notifies the buyer.
-- Check: a test runs one package to Delivered and checks the seller wallet.
+- Output: packages advance Paid, Checking, Sending, Delivered; on Delivered the package gets `deliveredAt` and `earningAvailableAt` (7 real days later), and the earning stays pending; each step notifies the buyer.
+- Check: a test runs one package to Delivered and checks the earning is still pending with the right date.
 
 ### 6.7 Server · Returns are processed
 
 Status: Todo
 
-- Output: return requests advance Pending, Approved, Refunded; the refund goes to the wallet and the seller's earning and commission are reversed.
-- Check: ledger tests for the reversal.
+- Output: return requests advance Pending, Approved, Refunded; the refund (what was paid: items + shipping − discount share) goes to the wallet, and the seller's pending earning, the commission and the platform's discount cost share are reversed. A rejected request lets the earning move on.
+- Check: ledger tests for the reversal and the rejected case.
 
 ### 6.8 Server · Restart waiting items
 
@@ -71,15 +71,15 @@ Status: Todo
 
 Status: Todo
 
-- Output: seller request model and `/api/requests/seller` (store name 3 to 40, logo, description 20 to 160, up to 3 categories, contact and city, identity documents stored encrypted and deleted 30 days after review, payout IBAN); one open request at a time; auto-approval creates the store and adds the Seller role; a rejection keeps its reason and allows a new request.
-- Check: tests for every rule, including no store link field.
+- Output: seller request model and `/api/requests/seller` as multipart form data (store name 3 to 40, logo, description 20 to 160, up to 3 categories, contact and city, identity type and number, front and back photos checked as JPEG or PNG under 5 MB and then discarded, storing only `identityProvided` and the number's last 4 characters, payout IBAN); open to any account without a store, Super-admins included; one open request at a time; auto-approval creates the store and adds the Seller role; a rejection keeps its reason and allows a new request.
+- Check: tests for every rule, including no store link field and that no identity file is stored.
 
 ### 6.10 Server · Become an admin
 
 Status: Todo
 
-- Output: `/api/requests/admin` with a 20 to 300 character reason; never approved automatically.
-- Check: a test that the job engine leaves it waiting.
+- Output: `/api/requests/admin` with a 20 to 300 character reason; one open request at a time; refused for someone already a Super-admin; follows auto-processing (Pending → Approved after one step) and approval adds the Super-admin role; waits for a Super-admin while auto is off.
+- Check: tests for auto-approval, waiting while off, and the refusals.
 
 ### 6.11 Client · Real-time updates
 
@@ -113,5 +113,19 @@ Status: Todo
 
 Status: Todo
 
-- Output: `/account/sell` in five parts with done markers (desktop) and as steps with a progress bar (mobile); Send lists every missing item; then Request sent with Sent, In review and Approved moving live.
+- Output: `/account/sell` in five parts with done markers (desktop) and as steps with a progress bar (mobile); the Identity part says "Demo: documents are checked and not kept"; Send lists every missing item; then Request sent with Sent, In review and Approved moving live.
 - Check: matches A v2 · Become a seller and M-SellApply.
+
+### 6.16 Server · Nightly demo reset
+
+Status: Todo
+
+- Output: `jobs/demo-reset.ts` at `POST /internal/jobs/demo-reset` (QStash signature checked), called by a QStash schedule at 03:00 UTC. It restores seeded offers' stock and prices and the demo accounts to their seed state (Sara: $498.50, 3-item cart, Erbil address), deletes orders seeded accounts placed that day, deletes visitor accounts inactive for 7 days with everything they own (store, offers, wallets, ledger entries, content), removes their offers from other carts and lists, and rebuilds platform revenue from the remaining ledger. Admin settings are not reset. Packages in other people's orders keep their snapshots.
+- Check: a test with an active visitor, an inactive visitor whose store sold to Sara, and a changed seed price; running it twice gives the same result.
+
+### 6.17 Server · Release seller earnings
+
+Status: Todo
+
+- Output: `jobs/release-earnings.ts` at `POST /internal/jobs/release-earnings` on an hourly QStash schedule: moves each pending earning whose `earningAvailableAt` has passed and that has no open return request to available, with ledger entries and a notification to the seller.
+- Check: tests for a due earning, one not yet due and one with an open return.

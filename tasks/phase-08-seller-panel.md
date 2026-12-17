@@ -22,7 +22,7 @@ Status: Todo
 
 Status: Todo
 
-- Output: `lib/translate.ts` translates titles, descriptions and Translated text fields into the other three languages when saved; numbers and units are never translated; manual overrides are kept.
+- Output: `lib/translate.ts` translates titles, descriptions and Translated text fields from the writer's panel language (stored as `source`) into the other three when saved; numbers and units are never translated; an edited translation is marked `edited` and kept until the editor chooses Re-translate.
 - Check: tests with a mocked client; one real call works.
 
 ### 8.3 Server · Seller dashboard
@@ -71,7 +71,7 @@ Status: Todo
 
 Status: Todo
 
-- Output: `/api/seller/wallet` (available, pending, commission, per-sale price, 5% commission and net); withdrawal requests of $20 or more up to the available balance, moving Pending to Paid out on their own.
+- Output: `/api/seller/wallet` (available; pending, each with the date it becomes available; commission; per-sale item total, commission on items, shipping and net); withdrawal requests of $20 or more up to the available balance, moving Pending to Paid out on their own.
 - Check: ledger tests; 90% coverage.
 
 ### 8.10 Server · Seller questions, reviews and store profile

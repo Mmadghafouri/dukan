@@ -21,7 +21,7 @@ Create a folder when the first file needs it.
 
 - Every route lives under `/api` and validates its input with zod; the same schemas generate the OpenAPI spec the client uses.
 - Money is stored in integer cents; money movements (wallet, refunds, payouts) run in a MongoDB transaction.
-- Roles: User, Seller, Super-admin. Super-admin is the only admin role; admin requests are never auto-approved.
+- Roles: User, Seller, Super-admin. Super-admin is the only admin role; admin requests follow auto-processing like seller requests; the Owner admin and seeded accounts are protected from other admins.
 - Auth uses httpOnly cookies (15 min access token, rotating 30 day refresh token); the client reaches the API through its `/api/*` rewrite, so cookies stay first-party.
 - Auto-processing advances waiting items through QStash delayed messages, with an idempotency key per item and target state.
 - Config comes from environment variables; list every new one in `.env.example` without a real value.

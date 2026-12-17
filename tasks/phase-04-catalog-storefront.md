@@ -42,7 +42,7 @@ Status: Todo
 
 Status: Todo
 
-- Output: product model (title and description per language, images, brand, category, field values, status draft, pending, live, rejected or merged, createdBy) and variant model (axis values, SKU).
+- Output: translated fields stored as `{ en, fa, ar, ckb, source, edited }`; product model (title and description per language, images, brand, category, field values, status draft, pending, live, rejected or merged, createdBy) and variant model (axis values, SKU).
 - Check: tests for status values and variant uniqueness.
 
 ### 4.6 Server · Stores and offers
@@ -77,15 +77,15 @@ Status: Todo
 
 Status: Todo
 
-- Output: `GET /api/products/:slug` with variants, offers split New and Used and sorted by price, the best offer, specs grouped from the type, and similar products.
-- Check: tests for the best offer and for used offers' own photos.
+- Output: `GET /api/products/:slug` with variants, offers split New and Used and sorted by price, the best offer (lowest price in stock and not paused; ties go to the higher store rating, then the shorter handling time), specs grouped from the type, and similar products.
+- Check: tests for the best offer, its tie rules, no offer in stock, and used offers' own photos.
 
 ### 4.11 Server · Search API
 
 Status: Todo
 
-- Output: `GET /api/search/suggest` (products, categories, brands, stores, grouped; matches any language), popular searches, and a signed-in user's last 10 searches with clear.
-- Check: tests for a Persian query finding an English product, and for the 10-item cap.
+- Output: Atlas Search indexes created by a `search:indexes` script (products in all four languages with typo tolerance; stores, categories and brands); `GET /api/search/suggest` (grouped), `GET /api/search/did-you-mean`, search inside `GET /api/products?q=`; Persian and Arabic digits normalised; popular searches; a signed-in user's last 10 searches with clear.
+- Check: tests check the built search pipelines and the 10-item cap; a manual check against Atlas finds "nova x12" from "nova x21" and from a Persian query.
 
 ### 4.12 Server · Store page API
 
@@ -182,7 +182,7 @@ Status: Todo
 
 Status: Todo
 
-- Output: `/about`, the not-found page and the no-results state on the list page, on desktop and mobile.
+- Output: `/about`, the not-found page and the no-results state on the list page (with Did you mean from the search API), on desktop and mobile.
 - Check: matches their frames.
 
 ### 4.26 Client · Help, Terms and Privacy

@@ -28,8 +28,8 @@ Status: Todo
 
 Status: Todo
 
-- Output: cart model and `/api/cart` (add, change quantity capped by stock, remove, save for later), grouped by store with shipping per package and flags for price or stock changes.
-- Check: tests for the stock cap, free shipping at $50 and the change flags.
+- Output: cart model and `/api/cart` (add, change quantity capped by stock, remove, save for later), grouped by store with shipping per package (free when the package's item total before any discount is $50 or more) and flags for price or stock changes.
+- Check: tests for the stock cap, free shipping at $50 (a discount never removes it) and the change flags.
 
 ### 5.4 Server · Guest cart merge
 
@@ -49,7 +49,7 @@ Status: Todo
 
 Status: Todo
 
-- Output: `modules/wallets` with user, seller (pending and available) and platform wallets, and an immutable ledger entry (wallet, type, amount, balance after, reference); one service posts entries and updates balances in a single MongoDB transaction.
+- Output: `modules/wallets` with user, seller (pending, each with its `earningAvailableAt` date, and available) and platform wallets, and an immutable ledger entry (wallet, type, amount, balance after, reference); one service posts entries and updates balances in a single MongoDB transaction.
 - Check: tests that a wallet rebuilt from its ledger equals its balance; 90% coverage.
 
 ### 5.7 Server · Wallet deposits
@@ -57,7 +57,7 @@ Status: Todo
 Status: Todo
 
 - Owner: create a Stripe account in test mode; put `STRIPE_SECRET_KEY`, `STRIPE_PUBLISHABLE_KEY` and `STRIPE_WEBHOOK_SECRET` in `.env`; install the Stripe CLI.
-- Output: `POST /api/wallet/deposits` ($5 to $10,000) opens Stripe test checkout; the webhook credits the wallet once.
+- Output: `POST /api/wallet/deposits` ($5 to $10,000) returns a PaymentIntent client secret for Stripe's inline Payment Element (no redirect); the `payment_intent.succeeded` webhook credits the wallet once.
 - Check: a test card deposit shows in the balance; a repeated webhook does not credit twice.
 
 ### 5.8 Server · Discount codes
@@ -85,8 +85,8 @@ Status: Todo
 
 Status: Todo
 
-- Output: `POST /api/checkout/pay` by wallet, card (Stripe PaymentIntent) or wallet then card; on success creates the order (number `SA-…`) and one package per store with the commission snapshot, and writes the ledger entries (payment, seller pending earnings, commission, discount cost).
-- Check: tests for all three payment ways; a failed card leaves the wallet unchanged.
+- Output: `POST /api/checkout/pay` by wallet, card or wallet plus card. Card parts return a PaymentIntent client secret; 3D Secure, if a card asks, is Stripe's own pop-up. The order is created once (keyed on the PaymentIntent id) by the webhook, or at once for wallet-only; the wallet part is debited in the same transaction. Creates the order (number `SA-…`) and one package per store with the commission rate snapshot, `itemsTotalCents`, `shippingCents`, `discountShareCents`, `commissionCents` (rate × item total only), a store snapshot and line snapshots (title, variant, condition, price); writes the ledger entries (payment, seller pending earning = items − commission + full shipping, commission, discount cost).
+- Check: tests for all three payment ways, a repeated webhook, a failed card leaving the wallet unchanged, and the discount shares adding up to the discount.
 
 ### 5.12 Server · Orders API
 
@@ -99,14 +99,14 @@ Status: Todo
 
 Status: Todo
 
-- Output: `POST /api/packages/:id/cancel` while Paid or Checking: refund to the wallet at once, reverse the seller's pending earning, restore stock.
+- Output: `POST /api/packages/:id/cancel` while Paid or Checking: refund what was paid for the package (items + shipping − its discount share) to the wallet at once, reverse the seller's pending earning, the commission and the platform's discount cost share, restore stock.
 - Check: tests for each allowed and refused state; ledger balances stay correct.
 
 ### 5.14 Server · Ask for a return
 
 Status: Todo
 
-- Output: `POST /api/packages/:id/return` within 7 days of delivery, with a reason and optional photos; the package shows Return requested (processing comes in phase 6).
+- Output: `POST /api/packages/:id/return` within 7 real days of delivery (also in demo mode), with a reason and optional photos; the package shows Return requested and its seller earning stays pending while the request is open (processing comes in phase 6).
 - Check: tests for the 7-day limit.
 
 ### 5.15 Server · Order email
@@ -155,21 +155,21 @@ Status: Todo
 
 Status: Todo
 
-- Output: `/checkout` stepper with the Address and Review steps, and the sticky total bar on mobile.
-- Check: matches A v2 · Address and Review, M-Address and M-Review.
+- Output: `/checkout` four-step stepper (Cart, Address, Review, Payment) with the Address and Review steps and the sticky total bar on mobile; a guest pressing Proceed to checkout goes to Sign in and comes back to Address with the merged cart; an account without a verified email (Telegram only) gets an "Add your email" box with a 6-digit code before it can continue.
+- Check: matches A v2 · Address and Review, M-Address and M-Review; a Playwright test for the guest sign-in return and one for the email box.
 
 ### 5.22 Client · Payment and result
 
 Status: Todo
 
-- Output: Payment step (discount code, wallet, card with Stripe, or both) and `/checkout/result` for success and failure; Pay goes straight to the result.
+- Output: Payment step (discount code, wallet, card with Stripe's inline Payment Element, or both; hint "Test card: 4242 4242 4242 4242, any future date, any CVC") and `/checkout/result` for success and failure; Pay goes straight to the result (no 3D Secure screen of our own).
 - Check: matches A v2 · Payment, both Results, M-Payment, M-Result and M-Result-Failed.
 
 ### 5.23 Client · Wallet page
 
 Status: Todo
 
-- Output: `/account/wallet` with balance, deposit and history; the wallet balance in the account pill.
+- Output: `/account/wallet` with balance, deposit (inline Payment Element with the test-card hint) and history; the wallet balance in the account pill.
 - Check: matches A v2 · Wallet and M-Wallet.
 
 ### 5.24 Client · Orders and order detail
