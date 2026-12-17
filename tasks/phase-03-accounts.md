@@ -1,6 +1,6 @@
 # Phase 3: Accounts
 
-Status: Todo
+Status: In progress
 
 **Main task:** people can create an account and sign in four ways (password, email code, Google, Telegram), stay signed in safely, and manage their profile, all inside the shared header, footer and mobile dock.
 
@@ -12,28 +12,28 @@ PRD: Roles and permissions, Authentication. Frames: A v2 · Sign in, M-SignIn, M
 
 ### 3.1 Server · User model
 
-Status: Todo
+Status: Done
 
 - Output: `modules/users/user.model.ts` with name, email, emailVerified, passwordHash, roles (user, seller, superadmin), locale, avatarUrl, blocked and blockReason, linked Google and Telegram ids, isSeed, isOwner and lastActiveAt. Email is optional (Telegram-only accounts have none); one account can hold all three roles.
 - Check: tests for unique email, default role `user` and an account without email.
 
 ### 3.2 Server · Sessions and cookies
 
-Status: Todo
+Status: Done
 
 - Output: `modules/auth/session.model.ts` (hashed refresh token, family, device, last used); helpers that set a 15-minute access cookie and a rotating 30-day refresh cookie (httpOnly, Secure, SameSite=Lax); reusing an old refresh token revokes its whole family.
 - Check: tests for rotation and for family revocation on reuse.
 
 ### 3.3 Server · Auth and role guards
 
-Status: Todo
+Status: Done
 
 - Output: `middleware/auth.ts` with `requireAuth` (also updates `lastActiveAt` at most once an hour) and `requireRole(role)`; `GET /api/auth/me`.
 - Check: `/api/auth/me` is 401 without cookies and returns the user with them.
 
 ### 3.4 Server · Sign up, sign in, sign out, refresh
 
-Status: Todo
+Status: Done
 
 - Output: `POST /api/auth/signup` (name, email, password of 8 or more and not on a common-passwords list), `/signin`, `/signout`, `/refresh`.
 - Check: tests for each, including a weak password and a wrong password.

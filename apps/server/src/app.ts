@@ -3,6 +3,7 @@ import { z } from "zod";
 import type { ZodOpenApiPathsObject } from "zod-openapi";
 import { dbState } from "./lib/db.js";
 import { buildSpec } from "./lib/openapi.js";
+import { authPaths, authRouter } from "./modules/auth/auth.routes.js";
 import { errorHandler, notFound } from "./middleware/errors.js";
 
 const healthResponse = z.object({ ok: z.boolean(), db: z.enum(["up", "down"]) });
@@ -28,7 +29,7 @@ const paths: ZodOpenApiPathsObject = {
 // Built separately from index.ts so tests (Supertest) can import the app without opening a port.
 export function createApp() {
   const app = express();
-  const spec = buildSpec(paths);
+  const spec = buildSpec({ ...paths, ...authPaths });
   app.use(express.json());
 
   app.get("/api/health", (_req, res) => {
@@ -40,6 +41,7 @@ export function createApp() {
     res.json(spec);
   });
 
+  app.use("/api/auth", authRouter);
   app.use("/api", notFound);
   app.use(errorHandler);
 

@@ -4,6 +4,11 @@ export default defineConfig({
   test: {
     // The first run downloads the MongoDB binary for mongodb-memory-server.
     hookTimeout: 120_000,
+    // Tests connect to mongodb-memory-server themselves; these only satisfy lib/env.ts.
+    env: {
+      MONGODB_URI: "mongodb://unused",
+      AUTH_SECRET: "test-secret-at-least-32-characters-long",
+    },
     coverage: {
       provider: "v8",
       include: ["src/**/*.ts"],
