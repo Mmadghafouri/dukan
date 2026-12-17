@@ -19,28 +19,28 @@ const refreshOptions: CookieOptions = { ...base, path: "/api/auth", maxAge: REFR
 const sign = (data: string) => createHmac("sha256", env.AUTH_SECRET).update(data).digest();
 const sha256 = (value: string) => createHash("sha256").update(value).digest("hex");
 
-/** A signed `payload.signature` token holding the user id and an expiry. */
-export function signAccessToken(userId: string, now = Date.now()) {
-  const payload = Buffer.from(JSON.stringify({ sub: userId, exp: now + ACCESS_MS })).toString(
-    "base64url",
-  );
+/** A signed `payload.signature` token holding the user id, its session family and an expiry. */
+export function signAccessToken(userId: string, now = Date.now(), family = "") {
+  const payload = Buffer.from(
+    JSON.stringify({ sub: userId, sid: family, exp: now + ACCESS_MS }),
+  ).toString("base64url");
   return `${payload}.${sign(payload).toString("base64url")}`;
 }
 
-/** The user id and when the token was issued, or null when it is forged, malformed or expired. */
+/** The user id, session family and issue time, or null when forged, malformed or expired. */
 export function verifyAccessToken(
   token: string,
   now = Date.now(),
-): { userId: string; issuedAt: number } | null {
+): { userId: string; family: string; issuedAt: number } | null {
   const [payload, signature] = token.split(".");
   if (!payload || !signature) return null;
   const given = Buffer.from(signature, "base64url");
   const expected = sign(payload);
   if (given.length !== expected.length || !timingSafeEqual(given, expected)) return null;
   try {
-    const { sub, exp } = JSON.parse(Buffer.from(payload, "base64url").toString());
+    const { sub, sid, exp } = JSON.parse(Buffer.from(payload, "base64url").toString());
     return typeof sub === "string" && typeof exp === "number" && exp > now
-      ? { userId: sub, issuedAt: exp - ACCESS_MS }
+      ? { userId: sub, family: typeof sid === "string" ? sid : "", issuedAt: exp - ACCESS_MS }
       : null;
   } catch {
     return null;
@@ -65,7 +65,7 @@ async function issue(res: Response, userId: Types.ObjectId, family: string, devi
     tokenHash: sha256(refresh),
     expiresAt: new Date(Date.now() + REFRESH_MS),
   });
-  res.cookie(ACCESS_COOKIE, signAccessToken(userId.toString()), accessOptions);
+  res.cookie(ACCESS_COOKIE, signAccessToken(userId.toString(), Date.now(), family), accessOptions);
   res.cookie(REFRESH_COOKIE, refresh, refreshOptions);
 }
 

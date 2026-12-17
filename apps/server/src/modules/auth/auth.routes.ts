@@ -14,9 +14,9 @@ import { checkCode, issueCode, type CodePurpose } from "./email-code.model.js";
 import { hashPassword, isCommonPassword, verifyPassword } from "./password.js";
 import { endAllSessions, endSession, rotateSession, startSession } from "./session.js";
 
-const email = z.email().max(254).toLowerCase();
+export const email = z.email().max(254).toLowerCase();
 
-const newPassword = z
+export const newPassword = z
   .string()
   .min(8, "Use at least 8 characters")
   .max(128)
@@ -35,7 +35,7 @@ const emailCodeBody = z.object({ email, code });
 const resetBody = z.object({ email, code, password: newPassword });
 
 const userResponse = z.object({ user: publicUser });
-const json = (schema: z.ZodType) => ({ "application/json": { schema } });
+export const json = (schema: z.ZodType) => ({ "application/json": { schema } });
 
 export const authRouter = Router();
 
@@ -82,7 +82,7 @@ authRouter.get("/me", requireAuth, (req, res) => {
 });
 
 /** Issues a code, and emails it only if the account exists, so replies don't reveal accounts. */
-async function sendCode(email: string, purpose: CodePurpose, user: UserDoc | null) {
+export async function sendCode(email: string, purpose: CodePurpose, user: UserDoc | null) {
   const code = await issueCode(email, purpose);
   if (user) await sendMail(codeEmail(purpose, user.locale, { name: user.name, email }, code));
 }

@@ -9,6 +9,8 @@ declare global {
     interface Request {
       /** Set by requireAuth. */
       user?: UserDoc;
+      /** Set by requireAuth: the session family of this request's access token. */
+      sessionFamily?: string;
     }
   }
 }
@@ -23,7 +25,7 @@ export const requireAuth: RequestHandler = async (req, _res, next) => {
   // A password reset or "sign out everywhere" ends tokens issued before it.
   const revoked =
     access && user?.sessionsRevokedAt && access.issuedAt < user.sessionsRevokedAt.getTime();
-  if (!user || revoked) throw new HttpError(401, "unauthorized", "Sign in to continue");
+  if (!access || !user || revoked) throw new HttpError(401, "unauthorized", "Sign in to continue");
   if (user.blocked) throw new HttpError(403, "blocked", "This account is blocked");
 
   // Written at most once an hour, so active users don't cost a write per request.
@@ -33,6 +35,7 @@ export const requireAuth: RequestHandler = async (req, _res, next) => {
     await User.updateOne({ _id: user._id }, { lastActiveAt: now });
   }
   req.user = user;
+  req.sessionFamily = access.family;
   next();
 };
 

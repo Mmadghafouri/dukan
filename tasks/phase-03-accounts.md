@@ -96,10 +96,11 @@ Status: Todo
 
 ### 3.12 Server · Profile and sessions
 
-Status: Todo
+Status: Done
 
 - Output: `GET` and `PATCH /api/me` (name, email with re-verification, adding an email to an account without one, locale, password change; an email used by another account is refused); `GET /api/me/sessions` and revoke one.
 - Check: tests for each.
+- Built: changing the email or password needs the current password when the account has one; a new email is emailed a code and stays unconfirmed until it is entered; a new password signs out every other device. `GET /api/me` also returns `hasPassword`. Access tokens now carry their session id so the list can mark this device; an ended device keeps its access token for up to 15 minutes.
 
 ### 3.13 Server · Image uploads
 
