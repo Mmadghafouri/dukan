@@ -116,10 +116,11 @@ Status: Done
 
 ### 3.14 Server · Seed accounts
 
-Status: Todo
+Status: Done
 
 - Output: `seed/` with a `seed` script (safe to run twice): the Owner admin from env values (`isOwner`; no other account can block, edit, demote or delete it or any seeded account), buyer Sara Karimi, and the owners of TechHaus, SecondLife and Mobile Hub; all marked `isSeed`.
 - Check: running the seed twice leaves one copy of each account.
+- Built: `pnpm --filter server seed` runs `seed/index.ts`, which calls `seedAccounts` in `seed/accounts.ts` (the nightly reset will reuse it). The Owner admin comes from `OWNER_EMAIL`, `OWNER_PASSWORD` and `OWNER_NAME`, is found by `isOwner` (so changing the email moves it instead of adding a second one), and gets its password reset to the env value on every run. Demo accounts use `example.com` emails and have no password; Sara Karimi and the three store owners (Omar Haddad, TechHaus; Lana Aziz, SecondLife; Karwan Ali, Mobile Hub) hold User and Seller. A rerun also unblocks and renames them back. The refusal of other admins' writes (403 `protected_account`) is built with the admin routes in 9.1.
 
 ### 3.15 Client · Desktop header and footer
 

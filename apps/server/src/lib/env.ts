@@ -18,6 +18,12 @@ const schema = z.object({
   TELEGRAM_BOT_TOKEN: z.string().optional(),
   // Vercel Blob for images. Without it, uploads answer 503.
   BLOB_READ_WRITE_TOKEN: z.string().optional(),
+  // The Owner admin the seed script creates. Only the seed script needs them.
+  OWNER_EMAIL: z.union([z.literal(""), z.email()]).optional(),
+  OWNER_PASSWORD: z
+    .union([z.literal(""), z.string().min(8, "must be at least 8 characters")])
+    .optional(),
+  OWNER_NAME: z.string().optional(),
 });
 
 const result = schema
