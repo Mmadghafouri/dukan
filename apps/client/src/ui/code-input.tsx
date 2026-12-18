@@ -19,11 +19,13 @@ export function CodeInput({
   onChange,
   label,
   invalid,
+  autoFocus,
 }: {
   value: string;
   onChange: (value: string) => void;
   label: (index: number) => string;
   invalid?: boolean;
+  autoFocus?: boolean;
 }) {
   const boxes = useRef<(HTMLInputElement | null)[]>([]);
   const focus = (i: number) => boxes.current[Math.max(0, Math.min(LENGTH - 1, i))]?.focus();
@@ -53,6 +55,7 @@ export function CodeInput({
             if (e.key === "ArrowRight") focus(i + 1);
           }}
           onFocus={(e) => e.target.select()}
+          autoFocus={autoFocus && i === 0}
           inputMode="numeric"
           autoComplete={i === 0 ? "one-time-code" : "off"}
           aria-label={label(i + 1)}

@@ -2,6 +2,7 @@
 
 import { User } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { Avatar } from "@/components/avatar";
 import { Link } from "@/i18n/navigation";
 import { useMe } from "@/modules/auth/use-me";
 import { Skeleton } from "@/ui/skeleton";
@@ -27,12 +28,6 @@ export function AccountSlot() {
   }
 
   const firstName = me.name.split(" ")[0];
-  const initials = me.name
-    .split(" ")
-    .slice(0, 2)
-    .map((part) => part[0])
-    .join("")
-    .toUpperCase();
 
   return (
     <Link
@@ -40,17 +35,7 @@ export function AccountSlot() {
       aria-label={t("account", { name: me.name })}
       className="mx-1 flex h-10 items-center gap-2 rounded-full border border-line-control bg-surface ps-1 pe-3 text-[13.5px] font-semibold text-ink transition-colors duration-(--duration-fast) hover:border-text-label"
     >
-      {me.avatarUrl ? (
-        // eslint-disable-next-line @next/next/no-img-element -- Blob URLs; next/image needs remote patterns set first
-        <img src={me.avatarUrl} alt="" className="size-8 rounded-full object-cover" />
-      ) : (
-        <span
-          aria-hidden
-          className="flex size-8 items-center justify-center rounded-full bg-navy text-xs font-extrabold text-surface"
-        >
-          {initials}
-        </span>
-      )}
+      <Avatar name={me.name} url={me.avatarUrl} className="size-8 text-xs" />
       <span className="max-w-24 truncate">{firstName}</span>
     </Link>
   );

@@ -964,7 +964,7 @@ export interface paths {
     delete?: never;
     options?: never;
     head?: never;
-    /** Change name, locale, email or password. A new email must be confirmed again (a code is emailed); a new password signs out every other session */
+    /** Change name, locale, email or password, or remove the photo. A new email must be confirmed again (a code is emailed); a new password signs out every other session */
     patch: {
       parameters: {
         query?: never;
@@ -982,6 +982,8 @@ export interface paths {
             email?: string;
             password?: string;
             currentPassword?: string;
+            /** @constant */
+            removeAvatar?: true;
           };
         };
       };

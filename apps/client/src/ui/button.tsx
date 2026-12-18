@@ -5,7 +5,7 @@ import { motion, type HTMLMotionProps } from "motion/react";
 import { cn } from "@/lib/utils";
 
 // Radius 12 on desktop, 14 on mobile (PRD radius rules). Buttons stay enabled: forms check on press.
-const buttonVariants = cva(
+export const buttonVariants = cva(
   "inline-flex min-w-0 cursor-pointer items-center justify-center gap-2 rounded-md px-5 text-sm whitespace-nowrap transition-colors duration-(--duration-fast) ease-out max-md:rounded-lg [&_svg]:shrink-0",
   {
     variants: {

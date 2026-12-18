@@ -21,6 +21,8 @@ const patchBody = z.object({
   password: newPassword.optional(),
   // Needed to change the email or password of an account that has a password.
   currentPassword: z.string().min(1).max(128).optional(),
+  // POST /api/me/avatar sets a new photo.
+  removeAvatar: z.literal(true).optional(),
 });
 const sessionParams = z.object({ id: z.string().min(1).max(64) });
 
@@ -75,6 +77,7 @@ meRouter.patch("/", validate({ body: patchBody }), async (req, res) => {
 
   if (body.name !== undefined) user.name = body.name;
   if (body.locale !== undefined) user.locale = body.locale;
+  if (body.removeAvatar) user.avatarUrl = undefined;
   if (emailChanged) {
     user.email = body.email;
     user.emailVerified = false;
@@ -181,7 +184,7 @@ export const mePaths: ZodOpenApiPathsObject = {
     },
     patch: {
       summary:
-        "Change name, locale, email or password. A new email must be confirmed again (a code is emailed); a new password signs out every other session",
+        "Change name, locale, email or password, or remove the photo. A new email must be confirmed again (a code is emailed); a new password signs out every other session",
       requestBody: { content: json(patchBody) },
       responses: {
         "200": { description: "Saved", content: json(meResponse) },

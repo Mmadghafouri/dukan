@@ -73,7 +73,7 @@ Status: Done
 
 ### 3.9 Server · Google sign-in
 
-Status: In progress
+Status: Done
 
 - Owner: create a Google Cloud OAuth client with the localhost redirect URI; put `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` in `.env`.
 - Output: server-side authorization code flow at `/api/auth/google` and its callback.
@@ -82,12 +82,12 @@ Status: In progress
 
 ### 3.10 Server · Telegram sign-in
 
-Status: In progress
+Status: Done
 
-- Owner: create a bot with BotFather; put `TELEGRAM_BOT_TOKEN` and `TELEGRAM_BOT_USERNAME` in `.env`; run a tunnel and `/setdomain` for dev.
+- Owner: create a bot with BotFather; put `TELEGRAM_BOT_TOKEN` and `TELEGRAM_BOT_USERNAME` in `.env`.
 - Output: `POST /api/auth/telegram` that checks the Login Widget hash with the bot token.
-- Check: a test rejects a forged hash; a real Telegram sign-in works through the tunnel.
-- Built: no library; the hash check follows Telegram's docs, keeps fields it doesn't know (Telegram signs them too) and refuses data over a day old. A new Telegram user gets an account with no email. The tests pass; the live sign-in through a tunnel waits for the owner. `TELEGRAM_BOT_USERNAME` is only used by the client's widget (3.18).
+- Check: a test rejects a forged hash; a real Telegram sign-in is checked in production (10.4).
+- Built: no library; the hash check follows Telegram's docs, keeps fields it doesn't know (Telegram signs them too) and refuses data over a day old. A new Telegram user gets an account with no email. The tests pass; the live sign-in moved to 10.4. `TELEGRAM_BOT_USERNAME` is only used by the client's widget (3.18).
 
 ### 3.11 Server · Account linking
 
@@ -148,29 +148,32 @@ Status: Done
 
 ### 3.18 Client · Sign in page
 
-Status: In progress
+Status: Done
 
 - Output: `/signin` with sign in, create account, email code, Google and Telegram, on desktop and mobile; problems shown in the red box above the button.
 - Check: matches A v2 · Sign in and M-SignIn; every mode works against the server.
-- Built: full screen, outside the store chrome: pages with the header, footer and dock moved into the `(store)` route group. Creating an account signs in at once and then asks for the emailed code ("Check your email"); the email is sent in the background because the server takes up to 20 s to send it. After any sign-in the page goes to `?next=` (only paths on this site) or Home; the Google callback still returns to Home. `?error=` from the Google callback shows in the red box. Forgot password links to `/forgot-password` for 3.19. Telegram keeps the designed button and opens the legacy widget's popup with `Telegram.Login.auth`, which needs the bot's numeric id (`NEXT_PUBLIC_TELEGRAM_BOT_ID`), not its username; Telegram's new OIDC library returns a signed JWT that the 3.10 hash check can't read. Mobile labels sit above the fields rather than inside them. Waiting: the build (not run beside the owner's dev server), a live Telegram sign-in and a full Google round trip.
+- Built: full screen, outside the store chrome: pages with the header, footer and dock moved into the `(store)` route group. Creating an account signs in at once and then asks for the emailed code ("Check your email"); the email is sent in the background because the server takes up to 20 s to send it. After any sign-in the page goes to `?next=` (only paths on this site) or Home; the Google callback still returns to Home. `?error=` from the Google callback shows in the red box. Forgot password links to `/forgot-password` for 3.19. Telegram keeps the designed button and opens the legacy widget's popup with `Telegram.Login.auth`, which needs the bot's numeric id (`NEXT_PUBLIC_TELEGRAM_BOT_ID`), not its username; Telegram's new OIDC library returns a signed JWT that the 3.10 hash check can't read. Mobile labels sit above the fields rather than inside them. The owner checked a live Google sign-in on 18 Dec. The live Telegram sign-in moved to 10.4 (owner, 18 Dec), when the site has a permanent public address; until `NEXT_PUBLIC_TELEGRAM_BOT_ID` is set, the button says Telegram is not available yet.
 
 ### 3.19 Client · Forgot password
 
-Status: Todo
+Status: Done
 
 - Output: the three steps (email, code, new password with strength bars) and a done screen, on desktop and mobile.
 - Check: matches M-Forgot and the reset part of A v2 · Sign in.
+- Built: `/forgot-password`, full screen like Sign in; the two share `widgets/auth-shell` and `modules/auth/use-auth-form`. Desktop has the same three steps as M-Forgot inside the Sign in card (the older desktop frame asks for the code and password together). The server checks the code only when the new password is saved, so a wrong or expired code goes back to the code step and keeps the typed passwords. The done screen leaves out "we emailed you a note about the change", because the server sends no such email.
 
 ### 3.20 Client · Account panel layout
 
-Status: Todo
+Status: Done
 
 - Output: `/account` layout with the three-card side menu (desktop) and the Account tab (mobile), linking only pages that exist so far.
 - Check: matches the panel frames' side menu and M-Account.
+- Built: `widgets/account-menu`, one component for both: beside every `/account` page on desktop, and the Account tab itself on mobile (inner pages hide it there). The identity card has the avatar, name, email and a Seller tag; "member since" waits for the API to send the join date. The menu has only Overview so far, so mobile has no menu card until Profile (3.21) joins; each later page adds its own row, and the Seller panel and Become an admin rows come with 8.x and phase 6. Sign out opens Home with a full page load, so nothing of the account stays in memory (the two frames disagree: Home on desktop, Sign in on mobile). The mobile language button opens a bottom sheet. The overview page shows only the greeting until 5.26.
 
 ### 3.21 Client · Profile and security page
 
-Status: Todo
+Status: Done
 
 - Output: `/account/profile` with name, avatar, email, password, linked Google and Telegram, active sessions with sign out, and language saved to the profile.
 - Check: matches A v2 · Profile and security and M-Profile.
+- Built: `views/profile`, one card per section. Changing the email asks for the current password, then shows the code boxes in the same card; an unconfirmed email can also be confirmed there at any time. `PATCH /api/me` gained `removeAvatar` for the frame's Remove button. An account without a password can set one, and the password card is hidden until there is an email. Sessions show the browser and system read from the user agent. Left out of the frames because the API has no such data: the phone field, each session's location, and the linked Google or Telegram name. Coming back from linking Google shows a toast. The Telegram popup code moved from Sign in to `modules/auth/telegram.tsx`. The menu now has a Profile row, so mobile's Account tab has its menu card, and the breadcrumb names the open page.
