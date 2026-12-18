@@ -3,6 +3,7 @@ import { model, Schema, type HydratedDocument, type InferSchemaType } from "mong
 export const ROLES = ["user", "seller", "superadmin"] as const;
 export type Role = (typeof ROLES)[number];
 export const LOCALES = ["en", "fa", "ar", "ckb"] as const;
+export type Locale = (typeof LOCALES)[number];
 
 // Email, Google id and Telegram id are each optional but unique when present.
 const uniqueWhenSet = (field: string) => ({

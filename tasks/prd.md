@@ -698,5 +698,5 @@ These are deferred on purpose and do not block the foundation phase; each is set
 - [ ] Yekan Bakh font files: you will provide them; until then RTL screens use a free stand-in.
 - [x] English typeface: Plus Jakarta Sans, confirmed by the finished design on 16 Dec.
 - [ ] Free-tier limits for QStash and Pusher: confirm current numbers when the accounts are created.
-- [ ] Seed catalog: which 6 to 8 top categories to seed (proposal: Phones, Laptops, Audio, Home appliances, Fashion, Beauty, Books, Sports). The finished design shows eight departments: Electronics, Fashion, Home and kitchen, Beauty, Sports, Books, Toys and kids, and Used deals; pick the seed from these.
+- [x] Seed catalog: seven top categories, chosen on 18 Dec from the finished design: Electronics, Fashion, Home and kitchen, Beauty, Sports, Books, and Toys and kids. Phones, Laptops and Audio sit under Electronics. Used deals is a menu link to used offers, not a category.
 - [ ] Pages with no frame: Help (contact us), Terms, Privacy, and the page a shared favorite list opens to. Build them from existing patterns (the About page and the Favorite lists page) when their phase comes.
