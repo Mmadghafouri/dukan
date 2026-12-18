@@ -2,6 +2,7 @@ import mongoose from "mongoose";
 import { connectDb } from "../lib/db.js";
 import { env } from "../lib/env.js";
 import { seedAccounts } from "./accounts.js";
+import { seedPlatformStore } from "./stores.js";
 
 const { OWNER_EMAIL, OWNER_PASSWORD, OWNER_NAME } = env;
 if (!OWNER_EMAIL || !OWNER_PASSWORD) {
@@ -17,7 +18,8 @@ try {
     email: OWNER_EMAIL,
     password: OWNER_PASSWORD,
   });
-  console.log("Seeded the Owner admin and 4 demo accounts.");
+  await seedPlatformStore();
+  console.log("Seeded the Owner admin, 4 demo accounts and the Dukan store.");
 } finally {
   await mongoose.disconnect();
 }

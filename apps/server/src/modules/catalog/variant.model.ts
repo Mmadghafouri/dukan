@@ -1,0 +1,23 @@
+import { model, Schema, type HydratedDocument, type InferSchemaType } from "mongoose";
+
+const variantSchema = new Schema(
+  {
+    product: { type: Schema.Types.ObjectId, ref: "Product", required: true },
+    // Choice key by axis field key, for example { colour: "graphite", storage: "256gb" }.
+    // Empty for a product with nothing to pick.
+    axes: {
+      type: Schema.Types.Mixed,
+      default: {},
+      // MongoDB compares objects in key order, so the unique index needs one fixed order.
+      set: (axes: Record<string, string>) =>
+        Object.fromEntries(Object.entries(axes).sort(([a], [b]) => (a < b ? -1 : 1))),
+    },
+    sku: { type: String, required: true, unique: true },
+  },
+  { timestamps: true, minimize: false },
+);
+
+variantSchema.index({ product: 1, axes: 1 }, { unique: true });
+
+export const Variant = model("Variant", variantSchema);
+export type VariantDoc = HydratedDocument<InferSchemaType<typeof variantSchema>>;

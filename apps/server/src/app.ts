@@ -9,6 +9,7 @@ import { telegramPaths, telegramRouter } from "./modules/auth/telegram.routes.js
 import { uploadsPaths, uploadsRouter } from "./modules/uploads/uploads.routes.js";
 import { mePaths, meRouter } from "./modules/users/me.routes.js";
 import { errorHandler, notFound } from "./middleware/errors.js";
+import { readLocale } from "./middleware/i18n.js";
 
 const healthResponse = z.object({ ok: z.boolean(), db: z.enum(["up", "down"]) });
 
@@ -44,6 +45,7 @@ export function createApp() {
     ...uploadsPaths,
   });
   app.use(express.json());
+  app.use(readLocale);
 
   app.get("/api/health", (_req, res) => {
     const db = dbState();

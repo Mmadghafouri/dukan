@@ -1,6 +1,6 @@
 # Phase 4: Catalog and storefront
 
-Status: Todo
+Status: In progress
 
 **Main task:** the shared catalog exists with demo data, and visitors can browse it: Home, search, product lists with filters, product pages, seller storefronts and the static pages.
 
@@ -12,51 +12,51 @@ PRD: Catalog model, Shopping flows (Search, Listing and filters, Product page), 
 
 ### 4.1 Owner · Pick the seed departments
 
-Status: Todo
+Status: Done
 
 - Output: the 6 to 8 top categories to seed, chosen from the design's departments; the PRD open question is ticked.
 - Check: the list is written in the PRD.
 
 ### 4.2 Server · Languages on the server
 
-Status: Todo
+Status: Done
 
-- Output: `middleware/i18n.ts` reads the request locale; a helper returns a field in that locale with English as the fallback.
+- Output: `middleware/i18n.ts` reads the request locale from `Accept-Language` (the client sends the page's language with its first catalog call, 4.14); a helper returns a field in that locale with English as the fallback.
 - Check: tests for a Persian value and for the English fallback.
 
 ### 4.3 Server · Product types and categories
 
-Status: Todo
+Status: Done
 
-- Output: `modules/catalog` models for product types (fields with kind Text, Number with unit or Choice, and Required, Filter and Translated switches) and the category tree (names in four languages, slug, parent, icon, image, product type).
+- Output: `modules/catalog` models for product types (fields with kind Text, Number with unit or Choice, Required, Filter and Translated switches, and whether buyers pick it on the product page) and the category tree (names in four languages, slug, parent, icon, image, product type).
 - Check: tests for the tree and for hiding a removed field.
 
 ### 4.4 Server · Brands
 
-Status: Todo
+Status: Done
 
 - Output: brand model (name, slug, logo, categories).
 - Check: unique slug test.
 
 ### 4.5 Server · Products and variants
 
-Status: Todo
+Status: Done
 
 - Output: translated fields stored as `{ en, fa, ar, ckb, source, edited }`; product model (title and description per language, images, brand, category, field values, status draft, pending, live, rejected or merged, createdBy) and variant model (axis values, SKU).
 - Check: tests for status values and variant uniqueness.
 
 ### 4.6 Server · Stores and offers
 
-Status: Todo
+Status: Done
 
-- Output: store model (name, slug made from the name, logo, city, start date, rating figures) linked to its owner, with a built-in "Dukan" store; offer model (store, variant, condition New or Used with grade, price, compare-at price, stock, handling time, warranty, used photos and note, paused).
+- Output: store model (name, slug made from the name, logo, city, start date, rating figures) linked to its owner, with a built-in "Dukan" store that has no owner and is created by the seed; offer model (store, variant, condition New or Used with grade, price, compare-at price, stock, handling time in days, warranty in months, used photos and note, paused).
 - Check: tests for the slug and for the used-grade values.
 
 ### 4.7 Server · Demo catalog seed
 
 Status: Todo
 
-- Output: four product types (Phone 10 fields, Laptop 8, Audio 6, General 5), the chosen categories, brands, products and new and used offers from TechHaus, SecondLife, Mobile Hub and Dukan, including Nova X12 Pro, Aurel headphones and the Lumo bulb, with the prices on the frames; products already translated.
+- Output: four product types (Phone 10 fields, Laptop 8, Audio 6, General 5; the fields are those of the admin Product types frame, also where the Product page frame shows others), the chosen categories, brands, products and new and used offers from TechHaus, SecondLife, Mobile Hub and Dukan, including Nova X12 Pro, Aurel headphones and the Lumo bulb, with the prices on the frames; products already translated.
 - Check: the seed runs twice without duplicates; figures match the Product page frame.
 
 ### 4.8 Server · Categories and brands API
@@ -105,7 +105,7 @@ Status: Todo
 
 Status: Todo
 
-- Output: `components/` Clean float product card, compact card, Price (`bdi`, tabular figures, rolls to new values), rating, brand wordmark tile.
+- Output: the API client sends the page's language as `Accept-Language`; `components/` Clean float product card, compact card, Price (`bdi`, tabular figures, rolls to new values), rating, brand wordmark tile.
 - Check: matches the UI kit and Home cards; the heart is shown but saving comes in phase 7.
 
 ### 4.15 Client · Category menu
