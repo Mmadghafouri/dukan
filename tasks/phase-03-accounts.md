@@ -156,10 +156,11 @@ Status: In progress
 
 ### 3.19 Client · Forgot password
 
-Status: Todo
+Status: Done
 
 - Output: the three steps (email, code, new password with strength bars) and a done screen, on desktop and mobile.
 - Check: matches M-Forgot and the reset part of A v2 · Sign in.
+- Built: `/forgot-password`, full screen like Sign in; the two share `widgets/auth-shell` and `modules/auth/use-auth-form`. Desktop has the same three steps as M-Forgot inside the Sign in card (the older desktop frame asks for the code and password together). The server checks the code only when the new password is saved, so a wrong or expired code goes back to the code step and keeps the typed passwords. The done screen leaves out "we emailed you a note about the change", because the server sends no such email.
 
 ### 3.20 Client · Account panel layout
 
