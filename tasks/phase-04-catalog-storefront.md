@@ -54,10 +54,11 @@ Status: Done
 
 ### 4.7 Server · Demo catalog seed
 
-Status: Todo
+Status: Done
 
 - Output: four product types (Phone 10 fields, Laptop 8, Audio 6, General 5; the fields are those of the admin Product types frame, also where the Product page frame shows others), the chosen categories, brands, products and new and used offers from TechHaus, SecondLife, Mobile Hub and Dukan, including Nova X12 Pro, Aurel headphones and the Lumo bulb, with the prices on the frames; products already translated.
 - Check: the seed runs twice without duplicates; figures match the Product page frame.
+- Built: `seedCatalog` in `seed/catalog.ts`, run by `pnpm --filter server seed`: 34 categories, 23 brands, 55 products, 74 variants and 122 offers. A product is one model ("Nova X12 Pro"); storage and colour are its variants. Pictures are the flat drawings of the design, stored as SVG data URLs. The product model gained `rating`, `ratingCount` and `soldCount`, because the cards and sorts need them. Colour and storage have more choices than the Product types frame, to cover the products on the other frames. The frame's ReNew Store offer (Used, like new, $720) belongs to Dukan, and only categories with products are seeded.
 
 ### 4.8 Server · Categories and brands API
 
