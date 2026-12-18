@@ -161,5 +161,13 @@
     "doneText": "You are signed in. Your other devices were signed out.",
     "shop": "Continue shopping",
     "account": "Go to my account"
+  },
+  "Account": {
+    "overview": "Overview",
+    "seller": "Seller",
+    "signOut": "Sign out",
+    "signOutFailed": "Could not sign you out. Try again.",
+    "hi": "Hi, {name}",
+    "languageLine": "{language} · US dollar"
   }
 }

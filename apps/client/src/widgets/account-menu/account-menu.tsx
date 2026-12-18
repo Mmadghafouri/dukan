@@ -1,0 +1,116 @@
+"use client";
+
+import { useMutation } from "@tanstack/react-query";
+import { LayoutGrid, LogOut } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
+import { Avatar } from "@/components/avatar";
+import { getPathname, Link, usePathname } from "@/i18n/navigation";
+import { api } from "@/lib/api";
+import { cn } from "@/lib/utils";
+import { useMe } from "@/modules/auth/use-me";
+import { notify } from "@/ui/toaster";
+import { LanguageSheet } from "./language-sheet";
+
+// Each account page adds its row here when it is built, in the order of A v2 · Account.
+const links = [{ href: "/account", key: "overview", Icon: LayoutGrid }] as const;
+
+const card = "rounded-2xl border border-line-card bg-surface max-md:rounded-3xl max-md:border-0";
+const list = "flex flex-col gap-0.5 p-2 max-md:gap-0 max-md:px-4 max-md:py-1";
+// 40 px rows in the side menu, 52 px rows with an icon tile on the Account tab
+const row =
+  "relative flex min-h-10 w-full cursor-pointer items-center gap-3 rounded-sm px-3 text-start text-sm text-text-body transition-colors duration-(--duration-fast) hover:bg-page max-md:min-h-13 max-md:px-0 max-md:text-[14.5px] max-md:font-semibold max-md:text-ink";
+const tile =
+  "flex flex-none items-center justify-center max-md:size-9 max-md:rounded-md max-md:bg-page";
+
+// Three cards: who, where to, and secondary links. Beside every account page on desktop; on
+// mobile it is the Account tab itself (M-Account), so inner pages hide it.
+export function AccountMenu() {
+  const t = useTranslations("Account");
+  const mobile = useTranslations("Mobile");
+  const locale = useLocale();
+  const pathname = usePathname();
+  const { data: me } = useMe();
+
+  const signOut = useMutation({
+    mutationFn: async () => {
+      const { response } = await api.POST("/api/auth/signout");
+      if (!response.ok) throw new Error(`POST /api/auth/signout answered ${response.status}`);
+    },
+    // A full page load, so nothing of this account stays in memory for the next one
+    onSuccess: () => window.location.assign(getPathname({ href: "/", locale })),
+    onError: () => notify.error(t("signOutFailed")),
+  });
+
+  if (!me) return null;
+
+  return (
+    <aside
+      className={cn(
+        "flex flex-col gap-3 md:w-62 md:flex-none",
+        pathname !== "/account" && "max-md:hidden",
+      )}
+    >
+      <div className={cn(card, "flex items-center gap-3 p-4")}>
+        <Avatar
+          name={me.name}
+          url={me.avatarUrl}
+          className="size-11 text-sm max-md:size-14 max-md:text-lg"
+        />
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-[14.5px] font-bold max-md:text-[17px]">{me.name}</p>
+          {me.email && (
+            // Left to right in every language, so a long address is cut at its end
+            <p dir="ltr" className="truncate text-[12.5px] text-text-label rtl:text-end">
+              {me.email}
+            </p>
+          )}
+        </div>
+        {me.roles.includes("seller") && (
+          <span className="flex-none rounded-full bg-navy-tint px-2 py-0.75 text-[11px] font-bold text-navy-text">
+            {t("seller")}
+          </span>
+        )}
+      </div>
+
+      {/* Overview is the Account tab itself, so mobile has no rows yet: drop max-md:hidden here
+          and hide only Overview once Profile (3.21) joins. */}
+      <nav aria-label={mobile("account")} className={cn(card, list, "max-md:hidden")}>
+        {links.map(({ href, key, Icon }) => {
+          const active = pathname === href;
+          return (
+            <Link
+              key={key}
+              href={href}
+              aria-current={active ? "page" : undefined}
+              className={cn(
+                row,
+                active && "overflow-hidden bg-soft font-bold text-ink hover:bg-soft",
+              )}
+            >
+              {active && <span aria-hidden className="absolute inset-y-0 start-0 w-0.75 bg-ink" />}
+              <span className={tile}>
+                <Icon className="size-4.5" strokeWidth={1.8} aria-hidden />
+              </span>
+              {t(key)}
+            </Link>
+          );
+        })}
+      </nav>
+
+      <div className={cn(card, list)}>
+        <button
+          type="button"
+          onClick={() => signOut.isPending || signOut.mutate()}
+          className={cn(row, "max-md:hover:bg-transparent")}
+        >
+          <span className={tile}>
+            <LogOut className="size-4.5 rtl:-scale-x-100" strokeWidth={1.8} aria-hidden />
+          </span>
+          {t("signOut")}
+        </button>
+      </div>
+
+      <LanguageSheet />
+    </aside>
+  );
+}

@@ -164,10 +164,11 @@ Status: Done
 
 ### 3.20 Client · Account panel layout
 
-Status: Todo
+Status: Done
 
 - Output: `/account` layout with the three-card side menu (desktop) and the Account tab (mobile), linking only pages that exist so far.
 - Check: matches the panel frames' side menu and M-Account.
+- Built: `widgets/account-menu`, one component for both: beside every `/account` page on desktop, and the Account tab itself on mobile (inner pages hide it there). The identity card has the avatar, name, email and a Seller tag; "member since" waits for the API to send the join date. The menu has only Overview so far, so mobile has no menu card until Profile (3.21) joins; each later page adds its own row, and the Seller panel and Become an admin rows come with 8.x and phase 6. Sign out opens Home with a full page load, so nothing of the account stays in memory (the two frames disagree: Home on desktop, Sign in on mobile). The mobile language button opens a bottom sheet. The overview page shows only the greeting until 5.26.
 
 ### 3.21 Client · Profile and security page
 
