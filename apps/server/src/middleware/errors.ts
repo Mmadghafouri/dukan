@@ -7,6 +7,8 @@ export class HttpError extends Error {
     readonly code: string,
     message: string,
     readonly fields?: Record<string, string>,
+    /** Seconds, sent as the Retry-After header (429s). */
+    readonly retryAfter?: number,
   ) {
     super(message);
   }
@@ -20,6 +22,7 @@ export const errorHandler: ErrorRequestHandler = (err, _req, res, next) => {
   if (res.headersSent) return next(err);
 
   if (err instanceof HttpError) {
+    if (err.retryAfter) res.set("Retry-After", String(err.retryAfter));
     res.status(err.status).json({
       error: { code: err.code, message: err.message, ...(err.fields && { fields: err.fields }) },
     });

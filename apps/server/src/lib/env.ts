@@ -4,9 +4,33 @@ const schema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
   PORT: z.coerce.number().int().min(1).max(65535).default(4000),
   MONGODB_URI: z.string().startsWith("mongodb", "must be a MongoDB connection string"),
+  // Signs the access cookie. Any random string of 32+ characters.
+  AUTH_SECRET: z.string().min(32, "must be at least 32 characters"),
+  // Gmail account and its app password. Without them, emails are printed to the console.
+  SMTP_USER: z.union([z.literal(""), z.email()]).optional(),
+  SMTP_APP_PASSWORD: z.string().optional(),
+  // The site's public address (the client, which proxies /api); Google redirects back to it.
+  APP_URL: z.url().default("http://localhost:3000"),
+  // Google sign-in. Without them, the Google button sends users back with google_off.
+  GOOGLE_CLIENT_ID: z.string().optional(),
+  GOOGLE_CLIENT_SECRET: z.string().optional(),
+  // Telegram sign-in. Without the token, POST /api/auth/telegram answers 503.
+  TELEGRAM_BOT_TOKEN: z.string().optional(),
+  // Vercel Blob for images. Without it, uploads answer 503.
+  BLOB_READ_WRITE_TOKEN: z.string().optional(),
+  // The Owner admin the seed script creates. Only the seed script needs them.
+  OWNER_EMAIL: z.union([z.literal(""), z.email()]).optional(),
+  OWNER_PASSWORD: z
+    .union([z.literal(""), z.string().min(8, "must be at least 8 characters")])
+    .optional(),
+  OWNER_NAME: z.string().optional(),
 });
 
-const result = schema.safeParse(process.env);
+const result = schema
+  .refine((e) => e.NODE_ENV !== "production" || (e.SMTP_USER && e.SMTP_APP_PASSWORD), {
+    message: "SMTP_USER and SMTP_APP_PASSWORD are required in production",
+  })
+  .safeParse(process.env);
 
 if (!result.success) {
   console.error(`Invalid environment variables:\n${z.prettifyError(result.error)}`);

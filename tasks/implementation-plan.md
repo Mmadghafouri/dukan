@@ -99,7 +99,7 @@ Subtasks: 5.7, 5.11, 5.21, 5.22, 5.23.
 
 - Discount split rounding: the shares are rounded to cents and the last eligible package takes the remainder, so the shares always add up to the discount.
 - A return requested on day 7 and approved after the window closes: the earning stays pending while a return request is open, and moves only when the request is rejected or finished.
-- Store App (platform) packages: earning goes to platform revenue; commission is 100% by definition; same refund rules.
+- Dukan (platform) packages: earning goes to platform revenue; commission is 100% by definition; same refund rules.
 - The commission rate changes after checkout: packages use their snapshot.
 
 **Data and API**

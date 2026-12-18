@@ -49,14 +49,14 @@ Status: Todo
 
 Status: Todo
 
-- Output: store model (name, slug made from the name, logo, city, start date, rating figures) linked to its owner, with a built-in "Store App" store; offer model (store, variant, condition New or Used with grade, price, compare-at price, stock, handling time, warranty, used photos and note, paused).
+- Output: store model (name, slug made from the name, logo, city, start date, rating figures) linked to its owner, with a built-in "Dukan" store; offer model (store, variant, condition New or Used with grade, price, compare-at price, stock, handling time, warranty, used photos and note, paused).
 - Check: tests for the slug and for the used-grade values.
 
 ### 4.7 Server · Demo catalog seed
 
 Status: Todo
 
-- Output: four product types (Phone 10 fields, Laptop 8, Audio 6, General 5), the chosen categories, brands, products and new and used offers from TechHaus, SecondLife, Mobile Hub and Store App, including Nova X12 Pro, Aurel headphones and the Lumo bulb, with the prices on the frames; products already translated.
+- Output: four product types (Phone 10 fields, Laptop 8, Audio 6, General 5), the chosen categories, brands, products and new and used offers from TechHaus, SecondLife, Mobile Hub and Dukan, including Nova X12 Pro, Aurel headphones and the Lumo bulb, with the prices on the frames; products already translated.
 - Check: the seed runs twice without duplicates; figures match the Product page frame.
 
 ### 4.8 Server · Categories and brands API

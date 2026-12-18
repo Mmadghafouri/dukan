@@ -11,3 +11,11 @@ export const routing = defineRouting({
 export type Locale = (typeof routing.locales)[number];
 
 export const rtlLocales: readonly Locale[] = ["fa", "ar", "ckb"];
+
+// Each language by its own name, for the language menus
+export const localeNames: Record<Locale, string> = {
+  en: "English",
+  fa: "فارسی",
+  ar: "العربية",
+  ckb: "کوردی",
+};

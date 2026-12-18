@@ -4,6 +4,15 @@ export default defineConfig({
   test: {
     // The first run downloads the MongoDB binary for mongodb-memory-server.
     hookTimeout: 120_000,
+    // Tests connect to mongodb-memory-server themselves; these only satisfy lib/env.ts.
+    env: {
+      MONGODB_URI: "mongodb://unused",
+      AUTH_SECRET: "test-secret-at-least-32-characters-long",
+      GOOGLE_CLIENT_ID: "test-client.apps.googleusercontent.com",
+      GOOGLE_CLIENT_SECRET: "test-secret",
+      TELEGRAM_BOT_TOKEN: "123456:test-bot-token",
+      BLOB_READ_WRITE_TOKEN: "vercel_blob_rw_test",
+    },
     coverage: {
       provider: "v8",
       include: ["src/**/*.ts"],

@@ -12,11 +12,17 @@ export const errorBody = z
   })
   .meta({ id: "Error" });
 
+/** A response documented with the shared error body. */
+export const errorResponse = (description: string) => ({
+  description,
+  content: { "application/json": { schema: errorBody } },
+});
+
 /** Builds the spec served at /api/openapi.json from the routes' own zod schemas. */
 export function buildSpec(paths: ZodOpenApiPathsObject) {
   return createDocument({
     openapi: "3.1.0",
-    info: { title: "Store App API", version: "0.1.0" },
+    info: { title: "Dukan API", version: "0.1.0" },
     paths,
     components: { schemas: { Error: errorBody } },
   });

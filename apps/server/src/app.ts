@@ -3,6 +3,11 @@ import { z } from "zod";
 import type { ZodOpenApiPathsObject } from "zod-openapi";
 import { dbState } from "./lib/db.js";
 import { buildSpec } from "./lib/openapi.js";
+import { authPaths, authRouter } from "./modules/auth/auth.routes.js";
+import { googlePaths, googleRouter } from "./modules/auth/google.routes.js";
+import { telegramPaths, telegramRouter } from "./modules/auth/telegram.routes.js";
+import { uploadsPaths, uploadsRouter } from "./modules/uploads/uploads.routes.js";
+import { mePaths, meRouter } from "./modules/users/me.routes.js";
 import { errorHandler, notFound } from "./middleware/errors.js";
 
 const healthResponse = z.object({ ok: z.boolean(), db: z.enum(["up", "down"]) });
@@ -28,7 +33,16 @@ const paths: ZodOpenApiPathsObject = {
 // Built separately from index.ts so tests (Supertest) can import the app without opening a port.
 export function createApp() {
   const app = express();
-  const spec = buildSpec(paths);
+  // Vercel's proxy sets X-Forwarded-For; trusting one hop makes req.ip the visitor's (rate limits).
+  app.set("trust proxy", 1);
+  const spec = buildSpec({
+    ...paths,
+    ...authPaths,
+    ...googlePaths,
+    ...telegramPaths,
+    ...mePaths,
+    ...uploadsPaths,
+  });
   app.use(express.json());
 
   app.get("/api/health", (_req, res) => {
@@ -40,6 +54,11 @@ export function createApp() {
     res.json(spec);
   });
 
+  app.use("/api/auth/google", googleRouter);
+  app.use("/api/auth/telegram", telegramRouter);
+  app.use("/api/auth", authRouter);
+  app.use("/api/me", meRouter);
+  app.use("/api/uploads", uploadsRouter);
   app.use("/api", notFound);
   app.use(errorHandler);
 
