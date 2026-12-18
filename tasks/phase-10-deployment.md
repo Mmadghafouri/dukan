@@ -38,8 +38,8 @@ Status: Todo
 
 Status: Todo
 
-- Owner: add the production redirect URI in Google Cloud and run `/setdomain` for the Telegram bot.
-- Check: Google and Telegram sign-in work in production.
+- Owner: add the production redirect URI in Google Cloud and run `/setdomain` for the Telegram bot. Set `NEXT_PUBLIC_TELEGRAM_BOT_ID` (the digits before the `:` in the bot token) on the client project and redeploy.
+- Check: Google and Telegram sign-in work in production. This is the first live Telegram test (moved from 3.10 and 3.18): sign in, then connect and disconnect it on the profile page.
 
 ### 10.5 Server · Production data and emails
 

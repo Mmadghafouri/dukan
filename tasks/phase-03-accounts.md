@@ -73,7 +73,7 @@ Status: Done
 
 ### 3.9 Server · Google sign-in
 
-Status: In progress
+Status: Done
 
 - Owner: create a Google Cloud OAuth client with the localhost redirect URI; put `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` in `.env`.
 - Output: server-side authorization code flow at `/api/auth/google` and its callback.
@@ -82,12 +82,12 @@ Status: In progress
 
 ### 3.10 Server · Telegram sign-in
 
-Status: In progress
+Status: Done
 
-- Owner: create a bot with BotFather; put `TELEGRAM_BOT_TOKEN` and `TELEGRAM_BOT_USERNAME` in `.env`; run a tunnel and `/setdomain` for dev.
+- Owner: create a bot with BotFather; put `TELEGRAM_BOT_TOKEN` and `TELEGRAM_BOT_USERNAME` in `.env`.
 - Output: `POST /api/auth/telegram` that checks the Login Widget hash with the bot token.
-- Check: a test rejects a forged hash; a real Telegram sign-in works through the tunnel.
-- Built: no library; the hash check follows Telegram's docs, keeps fields it doesn't know (Telegram signs them too) and refuses data over a day old. A new Telegram user gets an account with no email. The tests pass; the live sign-in through a tunnel waits for the owner. `TELEGRAM_BOT_USERNAME` is only used by the client's widget (3.18).
+- Check: a test rejects a forged hash; a real Telegram sign-in is checked in production (10.4).
+- Built: no library; the hash check follows Telegram's docs, keeps fields it doesn't know (Telegram signs them too) and refuses data over a day old. A new Telegram user gets an account with no email. The tests pass; the live sign-in moved to 10.4. `TELEGRAM_BOT_USERNAME` is only used by the client's widget (3.18).
 
 ### 3.11 Server · Account linking
 
@@ -148,11 +148,11 @@ Status: Done
 
 ### 3.18 Client · Sign in page
 
-Status: In progress
+Status: Done
 
 - Output: `/signin` with sign in, create account, email code, Google and Telegram, on desktop and mobile; problems shown in the red box above the button.
 - Check: matches A v2 · Sign in and M-SignIn; every mode works against the server.
-- Built: full screen, outside the store chrome: pages with the header, footer and dock moved into the `(store)` route group. Creating an account signs in at once and then asks for the emailed code ("Check your email"); the email is sent in the background because the server takes up to 20 s to send it. After any sign-in the page goes to `?next=` (only paths on this site) or Home; the Google callback still returns to Home. `?error=` from the Google callback shows in the red box. Forgot password links to `/forgot-password` for 3.19. Telegram keeps the designed button and opens the legacy widget's popup with `Telegram.Login.auth`, which needs the bot's numeric id (`NEXT_PUBLIC_TELEGRAM_BOT_ID`), not its username; Telegram's new OIDC library returns a signed JWT that the 3.10 hash check can't read. Mobile labels sit above the fields rather than inside them. Waiting: the build (not run beside the owner's dev server), a live Telegram sign-in and a full Google round trip.
+- Built: full screen, outside the store chrome: pages with the header, footer and dock moved into the `(store)` route group. Creating an account signs in at once and then asks for the emailed code ("Check your email"); the email is sent in the background because the server takes up to 20 s to send it. After any sign-in the page goes to `?next=` (only paths on this site) or Home; the Google callback still returns to Home. `?error=` from the Google callback shows in the red box. Forgot password links to `/forgot-password` for 3.19. Telegram keeps the designed button and opens the legacy widget's popup with `Telegram.Login.auth`, which needs the bot's numeric id (`NEXT_PUBLIC_TELEGRAM_BOT_ID`), not its username; Telegram's new OIDC library returns a signed JWT that the 3.10 hash check can't read. Mobile labels sit above the fields rather than inside them. The owner checked a live Google sign-in on 18 Dec. The live Telegram sign-in moved to 10.4 (owner, 18 Dec), when the site has a permanent public address; until `NEXT_PUBLIC_TELEGRAM_BOT_ID` is set, the button says Telegram is not available yet.
 
 ### 3.19 Client · Forgot password
 
