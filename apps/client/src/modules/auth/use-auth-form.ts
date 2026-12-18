@@ -23,6 +23,13 @@ const knownCodes = new Set([
   "google_cancelled",
   "google_failed",
   "signed_out",
+  "google_in_use",
+  "telegram_in_use",
+  "last_method",
+  "wrong_password",
+  "too_large",
+  "not_an_image",
+  "uploads_off",
 ]);
 
 /** What Sign in and Forgot password share: the problems box, one request at a time, the resend wait. */

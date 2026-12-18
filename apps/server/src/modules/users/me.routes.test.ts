@@ -57,6 +57,14 @@ describe("PATCH /api/me", () => {
     expect(res.body.user).toMatchObject({ name: "Sara Karimi", locale: "fa" });
   });
 
+  it("removes the photo", async () => {
+    const { cookie, email } = await signUp();
+    await User.updateOne({ email }, { avatarUrl: "https://example.com/a.png" });
+    const res = await patch(cookie, { removeAvatar: true });
+    expect(res.status).toBe(200);
+    expect(res.body.user.avatarUrl).toBeNull();
+  });
+
   it("changes the email only with the current password, and asks to confirm it again", async () => {
     const { cookie, email } = await signUp();
     await User.updateOne({ email }, { emailVerified: true });

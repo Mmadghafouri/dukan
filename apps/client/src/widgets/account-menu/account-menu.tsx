@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation } from "@tanstack/react-query";
-import { LayoutGrid, LogOut } from "lucide-react";
+import { LayoutGrid, LogOut, User } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Avatar } from "@/components/avatar";
 import { getPathname, Link, usePathname } from "@/i18n/navigation";
@@ -12,7 +12,10 @@ import { notify } from "@/ui/toaster";
 import { LanguageSheet } from "./language-sheet";
 
 // Each account page adds its row here when it is built, in the order of A v2 · Account.
-const links = [{ href: "/account", key: "overview", Icon: LayoutGrid }] as const;
+export const links = [
+  { href: "/account", key: "overview", Icon: LayoutGrid },
+  { href: "/account/profile", key: "profile", Icon: User },
+] as const;
 
 const card = "rounded-2xl border border-line-card bg-surface max-md:rounded-3xl max-md:border-0";
 const list = "flex flex-col gap-0.5 p-2 max-md:gap-0 max-md:px-4 max-md:py-1";
@@ -72,9 +75,7 @@ export function AccountMenu() {
         )}
       </div>
 
-      {/* Overview is the Account tab itself, so mobile has no rows yet: drop max-md:hidden here
-          and hide only Overview once Profile (3.21) joins. */}
-      <nav aria-label={mobile("account")} className={cn(card, list, "max-md:hidden")}>
+      <nav aria-label={mobile("account")} className={cn(card, list)}>
         {links.map(({ href, key, Icon }) => {
           const active = pathname === href;
           return (
@@ -84,6 +85,8 @@ export function AccountMenu() {
               aria-current={active ? "page" : undefined}
               className={cn(
                 row,
+                // Overview is the Account tab itself on mobile
+                href === "/account" && "max-md:hidden",
                 active && "overflow-hidden bg-soft font-bold text-ink hover:bg-soft",
               )}
             >

@@ -172,7 +172,8 @@ Status: Done
 
 ### 3.21 Client · Profile and security page
 
-Status: Todo
+Status: Done
 
 - Output: `/account/profile` with name, avatar, email, password, linked Google and Telegram, active sessions with sign out, and language saved to the profile.
 - Check: matches A v2 · Profile and security and M-Profile.
+- Built: `views/profile`, one card per section. Changing the email asks for the current password, then shows the code boxes in the same card; an unconfirmed email can also be confirmed there at any time. `PATCH /api/me` gained `removeAvatar` for the frame's Remove button. An account without a password can set one, and the password card is hidden until there is an email. Sessions show the browser and system read from the user agent. Left out of the frames because the API has no such data: the phone field, each session's location, and the linked Google or Telegram name. Coming back from linking Google shows a toast. The Telegram popup code moved from Sign in to `modules/auth/telegram.tsx`. The menu now has a Profile row, so mobile's Account tab has its menu card, and the breadcrumb names the open page.

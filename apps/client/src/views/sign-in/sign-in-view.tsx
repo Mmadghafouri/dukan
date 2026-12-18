@@ -4,7 +4,6 @@ import { useQueryClient } from "@tanstack/react-query";
 import { ChevronLeft, Mail, X } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
-import Script from "next/script";
 import { useEffect, useState } from "react";
 import { GoogleIcon, TelegramIcon } from "@/components/brand-icons";
 import { Logo } from "@/components/logo";
@@ -14,6 +13,7 @@ import type { Locale } from "@/i18n/routing";
 import { api } from "@/lib/api";
 import { cn } from "@/lib/utils";
 import { PasswordInput, PasswordStrength } from "@/modules/auth/password-field";
+import { openTelegram, TelegramScript } from "@/modules/auth/telegram";
 import { isEmail, useAuthForm } from "@/modules/auth/use-auth-form";
 import { useMe } from "@/modules/auth/use-me";
 import { Button } from "@/ui/button";
@@ -26,18 +26,7 @@ import { AuthShell } from "@/widgets/auth-shell/auth-shell";
 import { LanguageMenu } from "@/widgets/header/language-menu";
 
 type Mode = "in" | "up" | "verify" | "code";
-type TelegramUser = { id: number; first_name: string; auth_date: number; hash: string };
 
-declare global {
-  interface Window {
-    // Legacy Login Widget script: opens Telegram's popup and calls back with the signed user data
-    Telegram?: {
-      Login: { auth: (o: { bot_id: string }, cb: (user: TelegramUser | false) => void) => void };
-    };
-  }
-}
-
-const TELEGRAM_BOT_ID = process.env.NEXT_PUBLIC_TELEGRAM_BOT_ID;
 /** Only paths on this site, so `next` can't send people to another one. */
 function safeNext(next: string | null) {
   return next?.startsWith("/") && !next.startsWith("//") ? next : "/";
@@ -134,17 +123,14 @@ export function SignInView() {
   }
 
   function telegram() {
-    const login = window.Telegram?.Login;
-    if (!TELEGRAM_BOT_ID || !login) return setProblems([t("errors.telegram_off")]);
-    // Opened straight from the click, or the browser blocks the popup
-    login.auth({ bot_id: TELEGRAM_BOT_ID }, (user) => {
-      if (!user) return;
+    const opened = openTelegram((user) =>
       run(async () => {
         const { data, error } = await api.POST("/api/auth/telegram", { body: user });
         if (error) return setProblems([problemFor(error)]);
         queryClient.setQueryData(["me"], data.user);
-      });
-    });
+      }),
+    );
+    if (!opened) setProblems([t("errors.telegram_off")]);
   }
 
   const titles: Record<Mode, [string, string]> = {
@@ -204,9 +190,7 @@ export function SignInView() {
         </>
       }
     >
-      {TELEGRAM_BOT_ID && (
-        <Script src="https://telegram.org/js/telegram-widget.js?22" strategy="lazyOnload" />
-      )}
+      <TelegramScript />
       <div className="flex flex-col max-md:items-center max-md:gap-2.5 max-md:pt-2 max-md:text-center">
         <Link href="/" tabIndex={-1} aria-hidden className="md:hidden">
           <Logo mark />
