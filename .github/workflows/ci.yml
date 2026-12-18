@@ -21,11 +21,14 @@ jobs:
         check: [typecheck, format, test]
     steps:
       - uses: actions/checkout@v6
-      # Installs pnpm (version from package.json), Node 24 and the dependencies, with the store cached
-      - uses: pnpm/setup@fa36a5ef7dcdefc3a7cb25655c122e00cf6e636e # v3.1.2
+      # pnpm's version comes from package.json; pnpm/setup would need pnpm 11 or newer
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
-          runtime: node@24
           cache: true
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - run: pnpm install --frozen-lockfile
       - if: matrix.check == 'format'
         run: pnpm exec prettier --check apps/${{ matrix.app }}
       - if: matrix.check != 'format'
@@ -36,9 +39,12 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v6
-      - uses: pnpm/setup@fa36a5ef7dcdefc3a7cb25655c122e00cf6e636e # v3.1.2
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
-          runtime: node@24
           cache: true
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - run: pnpm install --frozen-lockfile
       - run: pnpm --filter client exec playwright install --with-deps chromium
       - run: pnpm --filter client test:e2e
