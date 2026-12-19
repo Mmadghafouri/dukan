@@ -27,6 +27,8 @@ const userSchema = new Schema(
     telegramId: String,
     isSeed: { type: Boolean, default: false },
     isOwner: { type: Boolean, default: false },
+    // Newest first, at most 10.
+    recentSearches: { type: [String], default: [] },
     lastActiveAt: Date,
     // Access tokens issued before this date are refused (see endAllSessions).
     sessionsRevokedAt: Date,

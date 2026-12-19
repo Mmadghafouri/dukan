@@ -18,8 +18,18 @@ async function seedStores() {
   const ids = {} as Record<StoreKey, Types.ObjectId>;
   for (const [key, { owner: email, ...seed }] of Object.entries(STORES)) {
     const owner = email && (await User.findOne({ email }).orFail())._id;
-    const { name, city, startedAt, rating, ratingCount, happyPercent } = seed;
-    const fields = { name, city, startedAt, rating, ratingCount, happyPercent };
+    const { name, city, startedAt, rating, ratingCount, happyPercent, soldCount, replyHours } =
+      seed;
+    const fields = {
+      name,
+      city,
+      startedAt,
+      rating,
+      ratingCount,
+      happyPercent,
+      soldCount,
+      replyHours,
+    };
     const which = owner ? { owner } : { isPlatform: true };
     const store = (await Store.findOne(which)) ?? new Store(which);
     ids[key as StoreKey] = (await store.set(fields).save())._id;

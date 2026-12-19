@@ -21,6 +21,9 @@ const storeSchema = new Schema(
     rating: { type: Number, min: 0, max: 5, default: 0 },
     ratingCount: { type: Number, min: 0, default: 0 },
     happyPercent: { type: Number, min: 0, max: 100, default: 0 },
+    soldCount: { type: Number, min: 0, default: 0 },
+    // How fast the seller usually answers; not known for a new store.
+    replyHours: { type: Number, min: 0 },
   },
   { timestamps: true },
 );

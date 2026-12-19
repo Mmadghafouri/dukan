@@ -150,6 +150,7 @@ describe("GET /api/products", () => {
         compareAtCents: 60000,
         condition: "new",
         inStock: true,
+        stock: 5,
         store: "Alpha",
       },
       usedFromCents: 30000,

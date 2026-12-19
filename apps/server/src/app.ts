@@ -8,6 +8,9 @@ import { googlePaths, googleRouter } from "./modules/auth/google.routes.js";
 import { telegramPaths, telegramRouter } from "./modules/auth/telegram.routes.js";
 import { catalogPaths, catalogRouter } from "./modules/catalog/catalog.routes.js";
 import { productsPaths, productsRouter } from "./modules/catalog/products.routes.js";
+import { homePaths, homeRouter } from "./modules/home/home.routes.js";
+import { searchPaths, searchRouter } from "./modules/search/search.routes.js";
+import { storesPaths, storesRouter } from "./modules/stores/stores.routes.js";
 import { uploadsPaths, uploadsRouter } from "./modules/uploads/uploads.routes.js";
 import { mePaths, meRouter } from "./modules/users/me.routes.js";
 import { errorHandler, notFound } from "./middleware/errors.js";
@@ -47,6 +50,9 @@ export function createApp() {
     ...uploadsPaths,
     ...catalogPaths,
     ...productsPaths,
+    ...searchPaths,
+    ...storesPaths,
+    ...homePaths,
   });
   app.use(express.json());
   app.use(readLocale);
@@ -65,6 +71,9 @@ export function createApp() {
   app.use("/api/auth", authRouter);
   app.use("/api/me", meRouter);
   app.use("/api/uploads", uploadsRouter);
+  app.use("/api/search", searchRouter);
+  app.use("/api/stores", storesRouter);
+  app.use("/api/home", homeRouter);
   app.use("/api/products", productsRouter);
   app.use("/api", catalogRouter);
   app.use("/api", notFound);

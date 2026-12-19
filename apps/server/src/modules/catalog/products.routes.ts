@@ -6,6 +6,7 @@ import { HttpError } from "../../middleware/errors.js";
 import { validate } from "../../middleware/validate.js";
 import { json } from "../auth/auth.routes.js";
 import { CONDITIONS, GRADES } from "../stores/offer.model.js";
+import { searchProducts } from "../search/search.js";
 import { openProduct } from "./product-detail.js";
 import { CONDITION_FILTERS, listProducts, SORTS } from "./product-list.js";
 import { FIELD_KINDS } from "./product-type.model.js";
@@ -16,6 +17,9 @@ const many = <T extends z.ZodType<string>>(value: T) =>
 const cents = z.coerce.number().int().min(0).optional();
 
 const listQuery = z.object({
+  q: z.string().trim().max(100).optional().meta({
+    description: "Search words in any language; typos are allowed when nothing matches as typed",
+  }),
   category: z.string().optional().meta({ description: "Slug; includes the categories below it" }),
   brand: many(z.string()).meta({ description: "Brand slugs, any of them" }),
   store: many(z.string()).meta({ description: "Store slugs, any of them" }),
@@ -39,10 +43,10 @@ const listQuery = z.object({
 });
 
 const count = z.int().meta({ description: "Products it would show with the other filters on" });
-const option = z.object({ value: z.string(), label: z.string(), count });
+export const option = z.object({ value: z.string(), label: z.string(), count });
 const range = z.object({ min: z.number(), max: z.number() });
 
-const productCard = z
+export const productCard = z
   .object({
     slug: z.string(),
     title: z.string(),
@@ -56,6 +60,7 @@ const productCard = z
         compareAtCents: z.int().optional(),
         condition: z.enum(CONDITIONS),
         inStock: z.boolean(),
+        stock: z.int(),
         store: z.string(),
       })
       .optional()
@@ -92,7 +97,7 @@ const listResponse = z.object({
   }),
 });
 
-const named = z.object({ slug: z.string(), name: z.string() });
+export const named = z.object({ slug: z.string(), name: z.string() });
 
 const offer = z
   .object({
@@ -164,7 +169,11 @@ export const productsRouter = Router();
 
 productsRouter.get("/", validate({ query: listQuery }), async (req, res) => {
   const query = req.query as unknown as z.infer<typeof listQuery>;
-  const body: z.infer<typeof listResponse> = await listProducts(query, req.locale);
+  const body: z.infer<typeof listResponse> = await listProducts(
+    query,
+    req.locale,
+    query.q ? (await searchProducts(query.q)).ids : undefined,
+  );
   res.json(body);
 });
 

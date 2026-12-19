@@ -1,3 +1,4 @@
+import type { Types } from "mongoose";
 import { inLocale } from "../../lib/translated.js";
 import { CONDITIONS, GRADES, Offer } from "../stores/offer.model.js";
 import { Store } from "../stores/store.model.js";
@@ -35,6 +36,16 @@ export type ProductFilters = {
   discount?: "true";
   sort: (typeof SORTS)[number];
   page: number;
+};
+
+/** Every live product, best-selling first. */
+export const NO_FILTERS: ProductFilters = {
+  brand: [],
+  store: [],
+  condition: [],
+  field: [],
+  sort: "relevance",
+  page: 1,
 };
 
 type OfferRow = {
@@ -130,15 +141,20 @@ type Range = { min?: number; max?: number; valueOf: (row: Row) => number | undef
 /**
  * One page of live products with the choices and counts of every filter. All offer filters must
  * hold for the same offer. A filter's own counts ignore that filter, so they say what picking
- * another of its choices would give.
+ * another of its choices would give. With `ids`, only those products are listed, and the best match
+ * follows their order.
  */
-export async function listProducts(query: ProductFilters, locale: Locale) {
-  const [rows, categories, brands, types] = await Promise.all([
+export async function listProducts(query: ProductFilters, locale: Locale, ids?: Types.ObjectId[]) {
+  const [allRows, categories, brands, types] = await Promise.all([
     loadRows(),
     Category.find().sort({ _id: 1 }).lean(),
     Brand.find().sort({ name: 1 }).lean(),
     ProductType.find().lean(),
   ]);
+
+  const rank = ids && new Map(ids.map((id, i) => [String(id), i]));
+  const rankOf = ({ product }: { product: Row["product"] }) => rank?.get(String(product._id)) ?? 0;
+  const rows = rank ? allRows.filter((row) => rank.has(String(row.product._id))) : allRows;
 
   const categoryById = new Map(categories.map((c) => [String(c._id), c]));
   const brandById = new Map(brands.map((b) => [String(b._id), b]));
@@ -296,7 +312,12 @@ export async function listProducts(query: ProductFilters, locale: Locale) {
   // Equal products keep the order of their ids, so none shows on two pages.
   const cards = [...byProduct.values()]
     .map(toCard)
-    .sort((a, b) => ORDER[query.sort](a, b) || bestSelling(a, b));
+    .sort(
+      (a, b) =>
+        (query.sort === "relevance" && rankOf(a) - rankOf(b)) ||
+        ORDER[query.sort](a, b) ||
+        bestSelling(a, b),
+    );
 
   return {
     products: cards
@@ -313,6 +334,7 @@ export async function listProducts(query: ProductFilters, locale: Locale) {
           compareAtCents: best.compareAtCents ?? undefined,
           condition: best.condition,
           inStock: best.stock > 0,
+          stock: best.stock,
           store: best.store.name,
         },
         usedFromCents,

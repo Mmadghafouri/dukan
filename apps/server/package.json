@@ -8,6 +8,7 @@
     "build": "tsc -p tsconfig.build.json",
     "start": "node --env-file-if-exists=.env dist/index.js",
     "seed": "tsx --env-file-if-exists=.env src/seed/index.ts",
+    "search:indexes": "tsx --env-file-if-exists=.env src/seed/search-indexes.ts",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run --coverage"

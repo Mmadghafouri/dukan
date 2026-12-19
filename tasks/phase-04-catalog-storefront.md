@@ -86,24 +86,27 @@ Status: Done
 
 ### 4.11 Server · Search API
 
-Status: Todo
+Status: Done
 
 - Output: Atlas Search indexes created by a `search:indexes` script (products in all four languages with typo tolerance; stores, categories and brands); `GET /api/search/suggest` (grouped), `GET /api/search/did-you-mean`, search inside `GET /api/products?q=`; Persian and Arabic digits normalised; popular searches; a signed-in user's last 10 searches with clear.
 - Check: tests check the built search pipelines and the 10-item cap; a manual check against Atlas finds "nova x12" from "nova x21" and from a Persian query.
+- Built: `modules/search`, with two Atlas indexes: products (title in four languages) and stores. A free cluster allows three and one slot was taken, so brands and categories are matched in the server by the start of their words, without typo tolerance. Typos (one a word) are allowed only when nothing matches as typed; did-you-mean then gives the two closest titles. Suggestions group the products found with the categories, brands and stores they are in, matching names first, as on the Search typing frame. `GET`, `POST` and `DELETE /api/search/history` hold the recent and popular searches: the client posts a search once, on Enter (4.16), and only searches that match the catalog count as popular.
 
 ### 4.12 Server · Store page API
 
-Status: Todo
+Status: Done
 
 - Output: `GET /api/stores/:slug` with the store card, trust figures, store categories with counts and brands.
 - Check: tests with TechHaus.
+- Built: `modules/stores/stores.routes.ts`. Stores got `soldCount` and `replyHours`; shipping time is the average of the store's offers. Cards now carry `stock` ("12 in stock", "19 left"). The frame's About text needs a store description, which no subtask adds yet (4.24). Categories are the level below the departments. The store's products come from `GET /api/products?store=`. Counts are those of the demo catalog, not the frame's 212.
 
 ### 4.13 Server · Home content API
 
-Status: Todo
+Status: Done
 
 - Output: a home content model (hero slides, sections in order, flash deals with an end time) seeded from the Home frame; `GET /api/home`.
 - Check: test returns the sections in order.
+- Built: `modules/home` and `seed/home.ts`. The answer holds the slides (with a price tag each for new, like new and good), the order of the sections and the flash deals; the product rails load from `GET /api/products` (4.17, 4.18). Slides, flash deals and the order of the sections are those of the Home frame (used deals come after fashion, unlike the PRD's list); the category rails are only in the PRD. Flash deals end 7 days after the seed runs, and are then null.
 
 ### 4.14 Client · Product pieces
 
