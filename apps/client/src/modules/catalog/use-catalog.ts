@@ -1,6 +1,6 @@
 "use client";
 
-import { keepPreviousData, queryOptions, useQueries, useQuery } from "@tanstack/react-query";
+import { queryOptions, useQueries, useQuery } from "@tanstack/react-query";
 import { useLocale } from "next-intl";
 import { api } from "@/lib/api";
 import type { paths } from "@/lib/api-types";
@@ -25,6 +25,21 @@ export function useBrands() {
       const { data, response } = await api.GET("/api/brands");
       if (!data) throw new Error(`GET /api/brands answered ${response.status}`);
       return data.brands;
+    },
+  });
+}
+
+/** A store's card, trust figures and categories; null when no store has the slug. */
+export function useStore(slug: string) {
+  return useQuery({
+    queryKey: ["store", useLocale(), slug],
+    queryFn: async () => {
+      const { data, response } = await api.GET("/api/stores/{slug}", {
+        params: { path: { slug } },
+      });
+      if (response.status === 404) return null;
+      if (!data) throw new Error(`GET /api/stores answered ${response.status}`);
+      return data;
     },
   });
 }
@@ -56,7 +71,8 @@ export function useProductList({ page, ...query }: ProductsQuery & { page: numbe
   const locale = useLocale();
   const main = useQuery({
     ...productsOptions({ ...query, page }, locale),
-    placeholderData: keepPreviousData,
+    // After an empty list there is nothing worth keeping; skeletons show instead
+    placeholderData: (last) => (last?.total ? last : undefined),
   });
   const { data, isPlaceholderData } = main;
   const lastPage = data ? Math.max(1, Math.ceil(data.total / data.pageSize)) : 1;

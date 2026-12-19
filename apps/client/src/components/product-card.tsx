@@ -22,7 +22,8 @@ const gradeTint = {
 
 /**
  * The "Clean float" product card (A v2 · Home, M-Home): the picture lifts on hover. On Home it is
- * also a flash deal (stock left, red price), a used deal (grade, saving) or a new arrival.
+ * also a flash deal (stock left, red price), a used deal (grade, saving) or a new arrival. On a
+ * store's own page (A v2 · Seller storefront) it shows the stock, not the sellers.
  */
 export function ProductCard({
   product,
@@ -30,7 +31,7 @@ export function ProductCard({
   className,
 }: {
   product: components["schemas"]["ProductCard"];
-  kind?: "deal" | "used" | "arrival";
+  kind?: "deal" | "used" | "arrival" | "store";
   className?: string;
 }) {
   const t = useTranslations("Product");
@@ -149,11 +150,15 @@ export function ProductCard({
               )}
             </s>
           )}
-          {(!kind || kind === "arrival") && (
+          {(!kind || kind === "arrival" || kind === "store") && (
             <span className="text-xs whitespace-nowrap text-text-label max-md:w-full md:ms-auto">
-              {offer?.inStock
-                ? t("sellers", { count: sellerCount, n: formatNumber(sellerCount, locale) })
-                : t("soldOut")}
+              {!offer?.inStock
+                ? t("soldOut")
+                : kind === "store"
+                  ? t(offer.stock < 5 ? "left" : "inStock", {
+                      n: formatNumber(offer.stock, locale),
+                    })
+                  : t("sellers", { count: sellerCount, n: formatNumber(sellerCount, locale) })}
             </span>
           )}
         </div>

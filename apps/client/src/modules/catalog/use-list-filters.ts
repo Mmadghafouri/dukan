@@ -63,9 +63,9 @@ export const toggled = <T>(list: T[], value: T) =>
 
 /**
  * The filters, sorting and page of a product list, kept in the URL: each change is a step the Back
- * button undoes. A category or brand page fixes its own filter.
+ * button undoes. A category, brand or store page fixes its own filter.
  */
-export function useListFilters(fixed: { category?: string; brand?: string }) {
+export function useListFilters(fixed: { category?: string; brand?: string; store?: string }) {
   const [state, setState] = useQueryStates(parsers, { history: "push" });
 
   return {
@@ -76,7 +76,7 @@ export function useListFilters(fixed: { category?: string; brand?: string }) {
       q: state.q?.slice(0, 100) || undefined,
       category: fixed.category ?? (state.category || undefined),
       brand: fixed.brand ? [fixed.brand] : state.brand,
-      store: state.store,
+      store: fixed.store ? [fixed.store] : state.store,
       condition: state.condition,
       field: state.field.filter((entry) => /^[^:]+:.+$/.test(entry)),
       minPriceCents: state.minPriceCents === null ? undefined : Math.max(0, state.minPriceCents),
@@ -98,10 +98,12 @@ export function useListFilters(fixed: { category?: string; brand?: string }) {
     categoryHref(slug?: string) {
       const rest = { ...state, page: null, category: null };
       if (fixed.category) return (slug ? `/c/${slug}` : "/search") + serialize(rest);
-      return (
-        (fixed.brand ? `/b/${fixed.brand}` : "/search") +
-        serialize({ ...rest, category: slug ?? null })
-      );
+      const page = fixed.brand
+        ? `/b/${fixed.brand}`
+        : fixed.store
+          ? `/s/${fixed.store}`
+          : "/search";
+      return page + serialize({ ...rest, category: slug ?? null });
     },
   };
 }

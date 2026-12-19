@@ -67,7 +67,8 @@
       "like_new": "Like new",
       "good": "Good",
       "fair": "Fair"
-    }
+    },
+    "inStock": "{n} in stock"
   },
   "Search": {
     "label": "Search",
@@ -219,7 +220,8 @@
     "usd": "US dollar ($)",
     "legal": "© 2026 Dukan · Portfolio demo: payments, shipping and approvals are simulated",
     "terms": "Terms",
-    "privacy": "Privacy"
+    "privacy": "Privacy",
+    "about": "About Dukan"
   },
   "Mobile": {
     "main": "Main",
@@ -392,5 +394,219 @@
     "minutesAgo": "{n} min ago",
     "hoursAgo": "{n} h ago",
     "daysAgo": "{n} d ago"
+  },
+  "CategoriesTab": {
+    "title": "Categories",
+    "departments": "{count, plural, one {{n} department} other {{n} departments}}",
+    "onSale": "{n} on sale",
+    "shopAll": "Shop all {n}",
+    "quickPicks": "Quick picks",
+    "byType": "Shop by type",
+    "seeAll": "See all",
+    "trending": "Trending in {name}",
+    "notSure": "Not sure where it lives?",
+    "seeAllItems": "Browse all {items}"
+  },
+  "Store": {
+    "sections": "Store sections",
+    "products": "Products",
+    "about": "About",
+    "all": "All",
+    "allProducts": "All products",
+    "categories": "Store categories",
+    "soldBy": "{items}, sold and shipped by {name}",
+    "prices": "{name} prices",
+    "pricesFrom": "{name} prices, shipped from {city}",
+    "verified": "Verified seller",
+    "since": "On Dukan since {date}",
+    "share": "Share store",
+    "linkCopied": "Store link copied",
+    "linkNotCopied": "The link could not be copied",
+    "ratings": "{count, plural, one {{n} rating} other {{n} ratings}}",
+    "happy": "happy buyers",
+    "shipping": "avg. shipping",
+    "sales": "{count, plural, one {sale} other {sales}}",
+    "reply": "typical reply time",
+    "days": "{count, plural, one {{n} day} other {{n} days}}",
+    "hours": "{count, plural, one {{n} hour} other {{n} hours}}",
+    "aboutName": "About {name}",
+    "noDescription": "This seller has not written about the store yet.",
+    "shipsFrom": "Ships from {city}",
+    "within": "Usually sent within {time}",
+    "returns": "Returns within {n} days",
+    "returnsText": "The refund goes to your wallet",
+    "warranty": "{count, plural, one {{n}-month seller warranty} other {Up to {n} months of seller warranty}}",
+    "warrantyText": "Each offer shows its own",
+    "replies": "Replies in about {time}",
+    "repliesText": "Questions about products",
+    "failed": "The store did not load"
+  },
+  "NotFound": {
+    "crumb": "Page not found",
+    "error": "Error 404",
+    "title": "We can’t find that page",
+    "text": "The link may be old, or the product was removed by its seller. Search for it, or start from one of the places below.",
+    "goHome": "Go to the home page",
+    "track": "Track an order",
+    "emptyBox": "This box is empty",
+    "browse": "Browse a category"
+  },
+  "NoResults": {
+    "title": "No results for “{q}”",
+    "nothing": "Nothing in {items} matches that.",
+    "nothingFiltered": "Nothing in {items} matches that with your current filters.",
+    "didYouMean": "Did you mean",
+    "spelling": "Check the spelling",
+    "spellingTry": "Try “{meant}” instead of “{q}”.",
+    "spellingText": "One wrong letter can hide a product.",
+    "words": "Use fewer words",
+    "wordsText": "Search for the brand or the kind of product, then filter from there.",
+    "filter": "Remove a filter",
+    "filterText": "Your filters may hide what you are looking for.",
+    "closest": "Closest matches",
+    "closestText": "Your search without the filters",
+    "popularSearches": "Popular searches"
+  },
+  "About": {
+    "title": "About",
+    "eyebrow": "About Dukan",
+    "heading": "One catalog. Many sellers. You pick the price.",
+    "intro": "Dukan is a portfolio project: a full multi-vendor marketplace where every product is listed once and sellers compete on price, condition and delivery. It runs on test payments, so you can try every part of it.",
+    "start": "Start shopping",
+    "numbers": "In numbers",
+    "products": "products in the catalog",
+    "sellers": "sellers, new and used",
+    "languages": "languages, 3 right to left",
+    "commission": "commission per sale",
+    "shows": "What it shows",
+    "showsText": "The parts of a real marketplace, end to end.",
+    "features": {
+      "offers": {
+        "title": "One product, many offers",
+        "text": "Each phone exists once. Sellers add their price, stock and condition to it, so you compare offers on one page."
+      },
+      "used": {
+        "title": "New and used side by side",
+        "text": "Used offers carry a grade (like new, good, fair) and seller photos, next to the new price."
+      },
+      "wallet": {
+        "title": "Wallet and Stripe",
+        "text": "Top up a wallet, then pay with it, a card, or both. Refunds go to the wallet."
+      },
+      "panels": {
+        "title": "Three panels",
+        "text": "Buyers track orders and lists, sellers run offers and payouts, admins handle the catalog and money."
+      },
+      "orders": {
+        "title": "Orders that move",
+        "text": "Packages advance from Paid to Delivered on their own in demo mode, with live updates."
+      },
+      "languages": {
+        "title": "Four languages",
+        "text": "English, Persian, Arabic and Kurdish. Three of them read right to left."
+      }
+    },
+    "built": "How it is built",
+    "builtText": "Two apps in one pnpm monorepo that talk over a REST API described with OpenAPI.",
+    "client": "Client",
+    "server": "Server",
+    "quality": "Quality"
+  },
+  "Info": {
+    "help": {
+      "title": "Help",
+      "heading": "How can we help?",
+      "intro": "Short answers about buying and selling on Dukan. This is a demo store: payments are tests and nothing is really shipped.",
+      "ordering": {
+        "title": "Placing an order",
+        "text": "Pick a product, compare the sellers’ offers and add one to your cart. One checkout covers every seller; each seller sends a package of its own."
+      },
+      "track": {
+        "title": "Tracking an order",
+        "text": "Each package moves from Paid to Checking, Sending and Delivered. You can cancel it until it is sent."
+      },
+      "shipping": {
+        "title": "Shipping",
+        "text": "Shipping costs $4.99 for each seller’s package, and is free when the items in it come to $50 or more."
+      },
+      "returns": {
+        "title": "Returns and refunds",
+        "text": "Ask for a return within 7 days of delivery and say why. Once it is approved, what you paid for the package goes to your wallet."
+      },
+      "wallet": {
+        "title": "Wallet and payments",
+        "text": "Pay with your wallet, a card or both. Cards run in Stripe test mode: use 4242 4242 4242 4242, never a real card."
+      },
+      "used": {
+        "title": "Used products",
+        "text": "Every used offer has a grade: like new, good or fair. The seller adds photos of the item itself and a note about its marks."
+      },
+      "selling": {
+        "title": "Selling and fees",
+        "text": "Apply from your account to open a store. Dukan keeps 5% of the item price; the shipping fee is all yours. Earnings can be withdrawn once the 7-day return window closes."
+      },
+      "contact": {
+        "title": "Contact us",
+        "text": "Dukan is a portfolio demo, so there is no support team behind it. For a question about an item, ask its seller on the product page."
+      }
+    },
+    "terms": {
+      "title": "Terms",
+      "heading": "The rules, in plain words",
+      "intro": "Dukan is a demo marketplace made for a portfolio. By using it you agree to the points below.",
+      "demo": {
+        "title": "It is a demo",
+        "text": "Products, stores and prices are examples. No order is a real purchase, no money changes hands and nothing is delivered."
+      },
+      "account": {
+        "title": "Your account",
+        "text": "Use an email you can open and keep your password to yourself. An account that breaks these rules can be blocked."
+      },
+      "orders": {
+        "title": "Orders and payments",
+        "text": "Payments run in Stripe test mode. Never enter a real card number. Wallet money exists only inside the demo."
+      },
+      "returns": {
+        "title": "Cancelling and returning",
+        "text": "Cancel a package before it is sent, or ask to return it within 7 days of delivery. Refunds go to the wallet."
+      },
+      "sellers": {
+        "title": "Sellers",
+        "text": "Describe items honestly, grade used ones fairly and use your own photos. Dukan keeps a 5% commission on the item price."
+      },
+      "conduct": {
+        "title": "Fair use",
+        "text": "Do not post anything illegal, hurtful or private about someone else. Content like that is removed."
+      }
+    },
+    "privacy": {
+      "title": "Privacy",
+      "heading": "What we keep, and why",
+      "intro": "Dukan keeps only what the demo needs to work. It shows no ads and does not track you on other sites.",
+      "collect": {
+        "title": "What we store",
+        "text": "Your name, email, picture, language, last 10 searches and the devices you are signed in on, plus the orders and addresses you add."
+      },
+      "cookies": {
+        "title": "Cookies",
+        "text": "A few cookies keep you signed in and remember your language. There are no advertising cookies."
+      },
+      "payments": {
+        "title": "Card details",
+        "text": "Test card details go straight to Stripe. They never reach our server."
+      },
+      "sharing": {
+        "title": "Who sees it",
+        "text": "A seller sees what it needs to send your package. Google or Telegram is involved only if you sign in with it. We do not sell data."
+      },
+      "security": {
+        "title": "How it is protected",
+        "text": "Passwords are stored scrambled, never as text. You can see your sessions and sign out any device from your profile."
+      },
+      "deletion": {
+        "title": "How long we keep it",
+        "text": "The demo is cleared from time to time, and accounts can be deleted with everything in them. Do not keep anything here that you need."
+      }
+    }
   }
 }

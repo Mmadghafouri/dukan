@@ -5,12 +5,12 @@ import { useInView } from "motion/react";
 import { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 import { ProductCard, ProductCardSkeleton } from "@/components/product-card";
+import { SectionHead } from "@/components/section-head";
 import { Link } from "@/i18n/navigation";
 import type { components } from "@/lib/api-types";
 import { cn } from "@/lib/utils";
 import { useCategories, useProducts } from "@/modules/catalog/use-catalog";
 import { Chip } from "@/ui/chip";
-import { SectionHead } from "./section-head";
 
 type Category = components["schemas"]["Category"];
 

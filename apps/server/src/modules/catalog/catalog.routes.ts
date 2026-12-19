@@ -14,7 +14,9 @@ const category = z
     slug: z.string(),
     name: z.string(),
     icon: z.string().optional(),
-    image: z.string().optional(),
+    image: z.string().optional().meta({
+      description: "Its own picture, else that of its best-selling product",
+    }),
     count: z.int().meta({ description: "Live products in it and in everything below it" }),
     get children() {
       return z.array(category);
@@ -34,18 +36,21 @@ const brandsResponse = z.object({
   ),
 });
 
+type Group = { _id: Types.ObjectId; count: number; image?: string | null };
+
 function toCategory(
   { category: doc, children: nodes }: CategoryNode,
-  counts: Map<string, number>,
+  groups: Map<string, Group>,
   locale: Locale,
 ): z.infer<typeof category> {
-  const children = nodes.map((node) => toCategory(node, counts, locale));
+  const children = nodes.map((node) => toCategory(node, groups, locale));
+  const own = groups.get(doc.id as string);
   return {
     slug: doc.slug,
     name: inLocale(doc.name, locale),
     icon: doc.icon ?? undefined,
-    image: doc.image ?? undefined,
-    count: children.reduce((sum, child) => sum + child.count, counts.get(doc.id as string) ?? 0),
+    image: doc.image ?? own?.image ?? children.find((child) => child.image)?.image,
+    count: children.reduce((sum, child) => sum + child.count, own?.count ?? 0),
     children,
   };
 }
@@ -55,13 +60,16 @@ export const catalogRouter = Router();
 catalogRouter.get("/categories", async (req, res) => {
   const [tree, groups] = await Promise.all([
     categoryTree(),
-    Product.aggregate<{ _id: Types.ObjectId; count: number }>([
+    Product.aggregate<Group>([
       { $match: { status: "live" } },
-      { $group: { _id: "$category", count: { $sum: 1 } } },
+      { $sort: { soldCount: -1, _id: 1 } },
+      // Only these fields: sorting whole products would hold every text in memory
+      { $project: { category: 1, image: { $first: "$images" } } },
+      { $group: { _id: "$category", count: { $sum: 1 }, image: { $first: "$image" } } },
     ]),
   ]);
-  const counts = new Map(groups.map((g) => [String(g._id), g.count]));
-  res.json({ categories: tree.map((node) => toCategory(node, counts, req.locale)) });
+  const byCategory = new Map(groups.map((g) => [String(g._id), g]));
+  res.json({ categories: tree.map((node) => toCategory(node, byCategory, req.locale)) });
 });
 
 catalogRouter.get("/brands", async (_req, res) => {

@@ -57,13 +57,13 @@ export function AuthShell({
       </div>
 
       <nav className="relative flex justify-center gap-5 text-[12.5px] text-text-label max-md:hidden">
-        <Link href="/about" className="hover:text-brand">
+        <Link href="/terms" className="hover:text-brand">
           {t("termsLink")}
         </Link>
-        <Link href="/about" className="hover:text-brand">
+        <Link href="/privacy" className="hover:text-brand">
           {t("privacyLink")}
         </Link>
-        <Link href="/about" className="hover:text-brand">
+        <Link href="/help" className="hover:text-brand">
           {t("help")}
         </Link>
       </nav>

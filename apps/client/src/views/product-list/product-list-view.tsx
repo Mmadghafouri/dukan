@@ -12,7 +12,7 @@ import type { Locale } from "@/i18n/routing";
 import { useSmallScreen } from "@/lib/use-small-screen";
 import { cn } from "@/lib/utils";
 import { useBrands, useCategories, useProductList } from "@/modules/catalog/use-catalog";
-import { SORTS, useListFilters } from "@/modules/catalog/use-list-filters";
+import { SORTS, useListFilters, type ListFilters } from "@/modules/catalog/use-list-filters";
 import { Button, buttonVariants } from "@/ui/button";
 import { Chip } from "@/ui/chip";
 import { EmptyState } from "@/ui/empty-state";
@@ -20,20 +20,50 @@ import { Skeleton } from "@/ui/skeleton";
 import { pathTo } from "@/widgets/filters/category-links";
 import { FilterPanel } from "@/widgets/filters/filter-panel";
 import { AppliedChips, useApplied } from "./applied-chips";
+import { NoResults } from "./no-results";
 import { Pages } from "./pages";
 import { SortFilterSheets } from "./sort-filter-sheets";
 
 // Clipped: cards that fade out while the list changes can reach past the screen
-const page =
+export const listPage =
   "overflow-x-clip mx-auto flex w-full max-w-320 flex-1 flex-col gap-3 px-5 pt-1 md:px-8 md:pt-5 lg:gap-5 lg:pb-10";
 const columns = "grid items-start gap-6 lg:grid-cols-[17rem_minmax(0,1fr)]";
 const cards = "grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-3.5 xl:grid-cols-4";
 
-/**
- * The products of a search, a category or a brand (A v2 · Product list, M-Products). Large screens
- * turn pages; small ones add the next page below.
- */
+/** The products of a search, a category or a brand (A v2 · Product list, M-Products). */
 export function ProductListView({ category, brand }: { category?: string; brand?: string }) {
+  const list = useListFilters({ category, brand });
+  return (
+    <main className={listPage}>
+      <ProductResults
+        list={list}
+        heading={({ status, sorts }) => (
+          <Heading category={list.query.category} brand={brand} q={list.query.q} sorts={sorts}>
+            {status}
+          </Heading>
+        )}
+      />
+    </main>
+  );
+}
+
+/**
+ * A product list with its sorting, filters and pages. Large screens turn pages; small ones add the
+ * next page below. A search that finds nothing becomes the No results page.
+ */
+export function ProductResults({
+  list,
+  heading,
+  categories,
+  note,
+}: {
+  list: ListFilters;
+  heading: (parts: { status: React.ReactNode; sorts: React.ReactNode }) => React.ReactNode;
+  /** In place of the category tree among the filters. */
+  categories?: React.ReactNode;
+  /** The green label above the cards. */
+  note?: string;
+}) {
   const t = useTranslations("ProductList");
   const tc = useTranslations("Categories");
   const tp = useTranslations("Product");
@@ -41,7 +71,6 @@ export function ProductListView({ category, brand }: { category?: string; brand?
   const locale = useLocale() as Locale;
   const small = useSmallScreen();
 
-  const list = useListFilters({ category, brand });
   const { query, state, set, clear, setPage } = list;
   const { data, products, lastPage, isError, isPlaceholderData, refetch } = useProductList(
     query,
@@ -63,13 +92,13 @@ export function ProductListView({ category, brand }: { category?: string; brand?
   const sellers = state.store.length || (data?.filters.store.length ?? 0);
   const shown = data ? Math.min(query.page * data.pageSize, data.total) : 0;
 
+  if (query.q && data?.total === 0)
+    return <NoResults q={query.q} applied={applied} clear={clear} />;
+
   return (
-    <main className={page}>
-      <Heading
-        category={query.category}
-        brand={brand}
-        q={query.q}
-        sorts={
+    <>
+      {heading({
+        sorts: (
           <div role="group" aria-label={t("sortBy")} className="flex flex-wrap gap-2 max-lg:hidden">
             {SORTS.map((sort) => (
               <Chip key={sort} pressed={state.sort === sort} onClick={() => set({ sort })}>
@@ -77,25 +106,26 @@ export function ProductListView({ category, brand }: { category?: string; brand?
               </Chip>
             ))}
           </div>
-        }
-      >
-        <p role="status" className="flex-none text-[12.5px] text-text-label lg:text-sm">
-          {data && (
-            <>
-              <span className="lg:hidden">{items}</span>
-              <span className="max-lg:hidden">
-                {sellers > 0
-                  ? t("summary", {
-                      items: items!,
-                      sellers: tp("sellers", { count: sellers, n: n(sellers) }),
-                    })
-                  : items}
-              </span>
-            </>
-          )}
-        </p>
-      </Heading>
-      <SortFilterSheets list={list} data={data} applied={applied.length} />
+        ),
+        status: (
+          <p role="status" className="flex-none text-[12.5px] text-text-label lg:text-sm">
+            {data && (
+              <>
+                <span className="lg:hidden">{items}</span>
+                <span className="max-lg:hidden">
+                  {sellers > 0
+                    ? t("summary", {
+                        items: items!,
+                        sellers: tp("sellers", { count: sellers, n: n(sellers) }),
+                      })
+                    : items}
+                </span>
+              </>
+            )}
+          </p>
+        ),
+      })}
+      <SortFilterSheets list={list} data={data} applied={applied.length} categories={categories} />
       <AppliedChips applied={applied} onClear={clear} />
 
       {isError && !data ? (
@@ -112,13 +142,17 @@ export function ProductListView({ category, brand }: { category?: string; brand?
       ) : (
         <div className={columns}>
           <aside aria-label={t("filters")} className="max-lg:hidden">
-            {data ? <FilterPanel list={list} choices={data.filters} /> : <FiltersSkeleton />}
+            {data ? (
+              <FilterPanel list={list} choices={data.filters} categories={categories} />
+            ) : (
+              <FiltersSkeleton />
+            )}
           </aside>
           <section aria-label={ts("products")} className="flex min-w-0 flex-col gap-4 max-lg:mt-1">
             {data?.total === 0 ? (
               <EmptyState
                 icon={<SearchX aria-hidden />}
-                title={query.q && !applied.length ? ts("none", { q: query.q }) : t("noMatch")}
+                title={t("noMatch")}
                 text={applied.length ? t("fewerFilters") : ts("noneText")}
                 action={
                   applied.length ? (
@@ -146,7 +180,7 @@ export function ProductListView({ category, brand }: { category?: string; brand?
                         })}
                       </span>
                       <span className="rounded-full bg-success-tint px-2.5 py-1 text-[12.5px] font-semibold text-success-text">
-                        {t("bestOffer")}
+                        {note ?? t("bestOffer")}
                       </span>
                     </>
                   ) : (
@@ -175,7 +209,7 @@ export function ProductListView({ category, brand }: { category?: string; brand?
                         {product ? (
                           <ProductCard
                             product={product}
-                            kind={onlyUsed ? "used" : undefined}
+                            kind={onlyUsed ? "used" : list.fixed.store ? "store" : undefined}
                             className="md:border"
                           />
                         ) : (
@@ -214,7 +248,7 @@ export function ProductListView({ category, brand }: { category?: string; brand?
           </section>
         </div>
       )}
-    </main>
+    </>
   );
 }
 
@@ -292,7 +326,7 @@ function FiltersSkeleton() {
 /** While the URL is not known yet, in the prerendered page. */
 export function ProductListSkeleton() {
   return (
-    <main className={page}>
+    <main className={listPage}>
       <Skeleton className="h-7 w-36 lg:h-9 lg:w-52" />
       <Skeleton className="h-11 rounded-lg lg:hidden" />
       <div className={columns}>

@@ -5,6 +5,8 @@ import { NuqsTestingAdapter } from "nuqs/adapters/testing";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import messages from "@/i18n/messages/en.json";
 import { pageNumbers } from "./pages";
+import { storeInitials } from "../store/store-card";
+import { StoreView } from "../store/store-view";
 import { ProductListView } from "./product-list-view";
 
 const api = vi.hoisted(() => ({ GET: vi.fn() }));
@@ -18,6 +20,8 @@ vi.mock("@/i18n/navigation", () => ({
   Link: ({ scroll, ...props }: React.ComponentProps<"a"> & { scroll?: boolean }) => (
     <a data-scroll={scroll} {...props} />
   ),
+  usePathname: () => "/",
+  useRouter: () => ({ push: () => {} }),
 }));
 
 const TOTAL = 30;
@@ -92,13 +96,13 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-function open(search: string, props: { category?: string; brand?: string } = {}) {
+function open(search: string, props: { category?: string; brand?: string; store?: string } = {}) {
   const onUrlUpdate = vi.fn();
   render(
     <QueryClientProvider client={new QueryClient()}>
       <NextIntlClientProvider locale="en" messages={messages}>
         <NuqsTestingAdapter searchParams={search} onUrlUpdate={onUrlUpdate} hasMemory>
-          <ProductListView {...props} />
+          {props.store ? <StoreView slug={props.store} /> : <ProductListView {...props} />}
         </NuqsTestingAdapter>
       </NextIntlClientProvider>
     </QueryClientProvider>,
@@ -182,6 +186,91 @@ test("on a small screen Load more adds the next page below", async () => {
   expect(screen.getAllByRole("article")).toHaveLength(TOTAL);
   expect(url()).toMatchObject({ queryString: "?page=3", options: { history: "replace" } });
   expect(screen.queryByRole("button", { name: "Load more" })).toBeNull();
+});
+
+// Nothing is under $10; the words themselves match with a typo
+function emptyUnderTenDollars() {
+  const answer = api.GET.getMockImplementation()!;
+  api.GET.mockImplementation(async (path: string, options) => {
+    const response = { status: 200 };
+    if (path === "/api/search/did-you-mean") {
+      return { data: { suggestions: ["Nova X12 Pro"] }, response };
+    }
+    if (path === "/api/search/history")
+      return { data: { recent: [], popular: ["shoes"] }, response };
+    if (path === "/api/products" && options.params.query.maxPriceCents === 1000) {
+      return { data: { products: [], total: 0, page: 1, pageSize: 12, filters }, response };
+    }
+    return answer(path, options);
+  });
+}
+
+test("a search its filters empty offers a correction, the filters and the closest matches", async () => {
+  emptyUnderTenDollars();
+  const url = open("?q=nova+x21&maxPriceCents=1000");
+  expect(await screen.findByRole("heading", { name: "No results for “nova x21”" })).toBeTruthy();
+  const meant = await screen.findByRole("link", { name: "Nova X12 Pro" });
+  expect(meant.getAttribute("href")).toBe("/search?q=Nova%20X12%20Pro");
+  expect(screen.getByText("Remove a filter")).toBeTruthy();
+  expect(await screen.findByText("Closest matches")).toBeTruthy();
+  expect(await screen.findByText("Product 4")).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: /Remove filter ?Up to \$10/ }));
+  await waitFor(() => expect(url().queryString).toBe("?q=nova+x21"));
+  expect(await screen.findByRole("heading", { name: "Results for “nova x21”" })).toBeTruthy();
+});
+
+test("an empty category without a search keeps the filters beside it", async () => {
+  emptyUnderTenDollars();
+  open("?maxPriceCents=1000", { category: "phones" });
+  expect(await screen.findByText("No products match")).toBeTruthy();
+  expect(screen.queryByText("Check the spelling")).toBeNull();
+});
+
+const store = {
+  slug: "new-shop",
+  name: "New Shop",
+  startedAt: "2026-12-01T00:00:00.000Z",
+  trust: { rating: 0, ratingCount: 0, happyPercent: 0, soldCount: 0 },
+  warrantyMonths: 0,
+  productCount: 30,
+  categories: [{ value: "phones", label: "Phones", count: 30 }],
+  brands: [],
+};
+
+test("a store lists only its own products and shows no score before its first rating", async () => {
+  const answer = api.GET.getMockImplementation()!;
+  api.GET.mockImplementation(async (path: string, options) =>
+    path === "/api/stores/{slug}"
+      ? { data: store, response: { status: 200 } }
+      : answer(path, options),
+  );
+  open("?brand=nova", { store: "new-shop" });
+  expect(await screen.findByText("Product 1")).toBeTruthy();
+  expect(lastQuery()).toMatchObject({ store: ["new-shop"], brand: ["nova"] });
+  expect(screen.queryByRole("group", { name: "Sellers" })).toBeNull();
+  expect(screen.queryByText("happy buyers")).toBeNull();
+  for (const link of screen.getAllByRole("link", { name: /^Phones/ })) {
+    expect(link.getAttribute("href")).toBe("/s/new-shop?category=phones&brand=nova");
+  }
+});
+
+test("a store that does not exist is a 404", async () => {
+  vi.spyOn(console, "error").mockImplementation(() => {});
+  api.GET.mockImplementation(async () => ({ response: { status: 404 } }));
+  const failed = vi.fn((e: ErrorEvent) => e.preventDefault());
+  window.addEventListener("error", failed);
+  open("", { store: "nobody" });
+  await waitFor(() => expect(failed.mock.calls[0]?.[0].message).toContain("404"));
+  window.removeEventListener("error", failed);
+});
+
+test("store initials come from the capitals", () => {
+  expect(["TechHaus", "Mobile Hub", "Dukan", "فروشگاه"].map(storeInitials)).toEqual([
+    "TH",
+    "MH",
+    "D",
+    "ف",
+  ]);
 });
 
 test("page numbers keep the ends and the neighbours", () => {

@@ -41,6 +41,8 @@ describe("with the demo data", () => {
       name: "TechHaus",
       city: "Erbil",
       startedAt: "2023-03-01T00:00:00.000Z",
+      description: expect.stringContaining("family electronics shop"),
+      warrantyMonths: 12,
       trust: {
         rating: 4.8,
         ratingCount: 2316,
@@ -75,7 +77,17 @@ describe("with the demo data", () => {
     expect(listed.body.total).toBe(productCount);
 
     const fa = await get("/api/stores/techhaus", "fa");
+    expect(fa.body.description).toContain("فروشگاه خانوادگی");
     expect(fa.body.categories).toContainEqual(expect.objectContaining({ label: "گوشی موبایل" }));
+  });
+
+  it("gives every category with products the picture of a best seller in it", async () => {
+    type Node = { slug: string; count: number; image?: string; children: Node[] };
+    const { categories } = (await get("/api/categories")).body as { categories: Node[] };
+    const all = (nodes: Node[]): Node[] => nodes.flatMap((n) => [n, ...all(n.children)]);
+    expect(all(categories).filter((n) => n.count > 0 && !n.image)).toEqual([]);
+    const { products } = (await get("/api/products?category=laptops&sort=best_selling")).body;
+    expect(all(categories).find((n) => n.slug === "laptops")?.image).toBe(products[0].image);
   });
 
   it("is 404 for a store that does not exist", async () => {
@@ -165,6 +177,6 @@ describe("with the demo data", () => {
     await Offer.updateMany({}, { paused: true });
     const { body } = await get("/api/stores/techhaus");
     expect(body.trust).not.toHaveProperty("handlingDays");
-    expect(body).toMatchObject({ productCount: 0, categories: [], brands: [] });
+    expect(body).toMatchObject({ productCount: 0, warrantyMonths: 0, categories: [], brands: [] });
   });
 });

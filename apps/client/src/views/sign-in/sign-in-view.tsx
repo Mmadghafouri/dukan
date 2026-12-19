@@ -366,12 +366,12 @@ export function SignInView() {
           >
             {t.rich("terms", {
               terms: (chunks) => (
-                <Link href="/about" className="font-bold text-ink underline md:font-normal">
+                <Link href="/terms" className="font-bold text-ink underline md:font-normal">
                   {chunks}
                 </Link>
               ),
               privacy: (chunks) => (
-                <Link href="/about" className="font-bold text-ink underline md:font-normal">
+                <Link href="/privacy" className="font-bold text-ink underline md:font-normal">
                   {chunks}
                 </Link>
               ),

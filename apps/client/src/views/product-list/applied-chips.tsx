@@ -71,8 +71,10 @@ export function useApplied({ state, fixed, set }: ListFilters, choices?: Product
     );
     add(`field:${entry}`, label, { field: toggled(state.field, entry) });
   }
-  for (const value of state.store) {
-    add(`store:${value}`, nameOf(choices.store, value), { store: toggled(state.store, value) });
+  if (!fixed.store) {
+    for (const value of state.store) {
+      add(`store:${value}`, nameOf(choices.store, value), { store: toggled(state.store, value) });
+    }
   }
   if (state.rating) {
     const label = t("starsUp", { n: formatNumber(state.rating, locale), count: state.rating });

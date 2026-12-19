@@ -38,6 +38,20 @@ export function useSuggestions(words: string) {
   });
 }
 
+/** The closest product titles when the words have a typo; none when they match as typed. */
+export function useDidYouMean(q: string) {
+  return useQuery({
+    queryKey: ["did-you-mean", useLocale(), q],
+    queryFn: async () => {
+      const { data, response } = await api.GET("/api/search/did-you-mean", {
+        params: { query: { q } },
+      });
+      if (!data) throw new Error(`GET /api/search/did-you-mean answered ${response.status}`);
+      return data.suggestions;
+    },
+  });
+}
+
 const HISTORY = "search-history";
 
 /** The signed-in user's last searches and the popular ones. */

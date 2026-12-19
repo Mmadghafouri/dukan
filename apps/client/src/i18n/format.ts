@@ -47,6 +47,12 @@ export function formatDate(
   }).format(new Date(date));
 }
 
+/** "March 2023". Persian locale data puts the year first in its own calendar; speech does not. */
+export function formatMonth(date: string, locale: Locale) {
+  const text = formatDate(date, locale, { month: "long", year: "numeric" });
+  return locale === "fa" ? text.replace(/^([۰-۹]+)\s+(.+)$/, "$2 $1") : text;
+}
+
 /** Turns typed Persian (۰–۹) and Arabic-Indic (٠–٩) digits into 0–9. */
 export function latinDigits(text: string) {
   return text

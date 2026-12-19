@@ -11,7 +11,6 @@ const chip =
 
 // Footer (A v2 · Home): brand, three link columns, language and currency, then payments and legal.
 // Columns stack under 768 px (PRD, responsive rules).
-// shortcut: help and legal links open About until those pages exist.
 export function Footer() {
   const t = useTranslations("Footer");
 
@@ -31,18 +30,19 @@ export function Footer() {
       links: [
         [t("becomeSeller"), "/account/sell"],
         [t("sellerPanel"), "/seller/dashboard"],
-        [t("fees"), "/about"],
-        [t("sellerHelp"), "/about"],
+        [t("fees"), "/help#selling"],
+        [t("sellerHelp"), "/help#selling"],
       ],
     },
     {
       title: t("help"),
       links: [
         [t("track"), "/account/orders"],
-        [t("returns"), "/about"],
-        [t("shipping"), "/about"],
+        [t("returns"), "/help#returns"],
+        [t("shipping"), "/help#shipping"],
         [t("wallet"), "/account/wallet"],
-        [t("contact"), "/about"],
+        [t("contact"), "/help#contact"],
+        [t("about"), "/about"],
       ],
     },
   ];
@@ -106,11 +106,11 @@ export function Footer() {
         </div>
         <p className="text-xs text-text-label md:ms-auto">
           {t("legal")} ·{" "}
-          <Link href="/about" className="text-text-support hover:text-brand">
+          <Link href="/terms" className="text-text-support hover:text-brand">
             {t("terms")}
           </Link>{" "}
           ·{" "}
-          <Link href="/about" className="text-text-support hover:text-brand">
+          <Link href="/privacy" className="text-text-support hover:text-brand">
             {t("privacy")}
           </Link>
         </p>

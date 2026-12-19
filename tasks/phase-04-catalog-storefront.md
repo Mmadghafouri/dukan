@@ -180,31 +180,35 @@ Status: Todo
 
 ### 4.23 Client · Categories tab
 
-Status: Todo
+Status: Done
 
 - Output: mobile `/categories` with department tiles, dark hero, quick-pick bubbles, bento groups, brand wordmarks and trending rail.
 - Check: matches M-Categories.
+- Built: `views/categories`; the open department is in the URL, so Back returns to it. Pictures come from the API: a category without one gets that of its best-selling product. From the real data instead of the frame's texts: "13 on sale" for the promo label and the types for the promo line. Brand tiles have no "Official store" line, and there is no All brands link (no such page). Large screens, which have no frame, show the same page as a centred column.
 
 ### 4.24 Client · Seller storefront
 
-Status: Todo
+Status: Done
 
 - Output: `/s/[seller]` with the plain store card, five trust figures, Products and About (Reviews comes in phase 7); mobile with tabs and chips.
 - Check: matches A v2 · Seller storefront and M-Store for TechHaus.
+- Built: `views/store`, on the product list of 4.19 with the store fixed, so every filter and sort works there. Stores got a `description` in four languages (seeded; run the seed again to see it) and the API a `warrantyMonths`. Cards show the stock instead of the sellers. Share opens the device's share sheet, or copies the link. Differences from the frame: "sales", not "in the last year"; the longest warranty, not one for every item; no "Ask a question" (questions belong to products, phase 7). City names are shown as stored, in English.
 
 ### 4.25 Client · About, Page not found, No results
 
-Status: Todo
+Status: Done
 
 - Output: `/about`, the not-found page and the no-results state on the list page (with Did you mean from the search API), on desktop and mobile.
 - Check: matches their frames.
+- Built: `views/about`, `views/not-found`, `views/product-list/no-results.tsx`. Any unknown address gives Page not found with status 404; a category, brand or store that does not exist shows the same page with status 200, because its name is only looked up in the browser. No results shows for a search; an empty category keeps its filters beside it. A search with a typo already lists the corrected products, so Did you mean appears when the filters hide those. Closest matches are the same search without the filters, then popular products when there are fewer than four. About shows the real numbers and the prices of Home's first slide.
 
 ### 4.26 Client · Help, Terms and Privacy
 
-Status: Todo
+Status: Done
 
 - Output: `/help`, `/terms`, `/privacy` built from the About page pattern (no frames exist).
 - Check: linked from the footer; pass the no-sideways-scroll test.
+- Built: one view, `views/info`, for the three pages; the footer opens the right topic (`/help#returns`). The sign-in pages link to them too, and the footer got About Dukan. Contact us has no address yet: it says there is no support team.
 
 ### 4.27 Client · Persian pass
 

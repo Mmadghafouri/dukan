@@ -81,7 +81,7 @@ export function CategoryLinks({
   );
 }
 
-function CategoryLink({
+export function CategoryLink({
   name,
   count,
   href,

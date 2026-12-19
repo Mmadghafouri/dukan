@@ -30,16 +30,18 @@ const row =
 export function FilterPanel({
   list,
   choices,
+  categories = <CategoryLinks list={list} counts={choices.category} />,
 }: {
   list: ListFilters;
   choices: ProductsPage["filters"];
+  /** In place of the category tree. */
+  categories?: React.ReactNode;
 }) {
   const t = useTranslations("ProductList");
   const ts = useTranslations("Search");
   const locale = useLocale() as Locale;
   const { state, fixed, set } = list;
   const { minPriceCents, maxPriceCents } = state;
-  const categories = <CategoryLinks list={list} counts={choices.category} />;
   // The mobile sheet opens on Condition
   const small = useSmallScreen();
 
@@ -76,7 +78,7 @@ export function FilterPanel({
       {choices.fields.map((field) => (
         <FieldFilter key={field.key} field={field} list={list} />
       ))}
-      {choices.store.length > 0 && (
+      {!fixed.store && choices.store.length > 0 && (
         <Options
           title={ts("sellers")}
           options={choices.store}

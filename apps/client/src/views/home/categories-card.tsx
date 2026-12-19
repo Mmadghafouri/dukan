@@ -12,18 +12,18 @@ import {
   Sparkles,
 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
+import { SectionHead } from "@/components/section-head";
 import { formatNumber } from "@/i18n/format";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import type { components } from "@/lib/api-types";
 import { cn } from "@/lib/utils";
 import { useCategories, useProducts } from "@/modules/catalog/use-catalog";
-import { SectionHead } from "./section-head";
 
 type Category = components["schemas"]["Category"];
 
 // Two-tone icons on tinted tiles. `mobile` marks the five of M-Home, with that frame's tints.
-const tiles = [
+export const tiles = [
   {
     key: "phones",
     slug: "phones",
@@ -89,7 +89,7 @@ const tiles = [
   },
 ] as const;
 
-const flat = (categories: Category[]): Category[] =>
+export const flat = (categories: Category[]): Category[] =>
   categories.flatMap((c) => [c, ...flat(c.children)]);
 
 export function CategoriesCard() {

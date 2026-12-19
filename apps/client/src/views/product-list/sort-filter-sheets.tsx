@@ -22,11 +22,13 @@ export function SortFilterSheets({
   list,
   data,
   applied,
+  categories,
 }: {
   list: ListFilters;
   data?: ProductsPage;
   /** How many filters are on. */
   applied: number;
+  categories?: React.ReactNode;
 }) {
   const t = useTranslations("ProductList");
   const ts = useTranslations("Search");
@@ -91,7 +93,7 @@ export function SortFilterSheets({
           }
         >
           <div className="pt-2 pb-6">
-            {data && <FilterPanel list={list} choices={data.filters} />}
+            {data && <FilterPanel list={list} choices={data.filters} categories={categories} />}
           </div>
         </SheetContent>
       </Sheet>

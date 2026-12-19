@@ -2190,6 +2190,7 @@ export interface components {
       slug: string;
       name: string;
       icon?: string;
+      /** @description Its own picture, else that of its best-selling product */
       image?: string;
       /** @description Live products in it and in everything below it */
       count: number;
@@ -2298,6 +2299,7 @@ export interface components {
       name: string;
       logo?: string;
       city?: string;
+      description?: string;
       /** Format: date-time */
       startedAt: string;
       trust: {
@@ -2309,6 +2311,8 @@ export interface components {
         soldCount: number;
         replyHours?: number;
       };
+      /** @description The longest seller warranty among its offers; 0 for none */
+      warrantyMonths: number;
       productCount: number;
       /** @description The level below the departments, such as Phones; most products first */
       categories: {
