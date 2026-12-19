@@ -1620,6 +1620,8 @@ export interface paths {
     get: {
       parameters: {
         query?: {
+          /** @description Search words in any language; typos are allowed when nothing matches as typed */
+          q?: string;
           /** @description Slug; includes the categories below it */
           category?: string;
           /** @description Brand slugs, any of them */
@@ -1791,6 +1793,374 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/search/suggest": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Products, categories, brands and stores for the search box, as you type */
+    get: {
+      parameters: {
+        query: {
+          q: string;
+        };
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description The matches of each group */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              products: components["schemas"]["ProductCard"][];
+              /** @description All products found, for the See all link */
+              total: number;
+              categories: {
+                slug: string;
+                name: string;
+                /** @description Products found in it; 0 when only its name matches */
+                count: number;
+              }[];
+              brands: {
+                slug: string;
+                name: string;
+                /** @description Products found in it; 0 when only its name matches */
+                count: number;
+              }[];
+              stores: {
+                slug: string;
+                name: string;
+                /** @description Products found in it; 0 when only its name matches */
+                count: number;
+                logo?: string;
+                rating: number;
+              }[];
+            };
+          };
+        };
+        /** @description The query is empty or longer than 100 characters */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/search/did-you-mean": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** The closest product titles for a query with a typo */
+    get: {
+      parameters: {
+        query: {
+          q: string;
+        };
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description The suggestions */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              /** @description The closest product titles; empty when the query matches as typed */
+              suggestions: string[];
+            };
+          };
+        };
+        /** @description The query is empty or longer than 100 characters */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/search/history": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** The signed-in user's last 10 searches and the popular ones */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description The searches */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              /** @description Newest first; empty when signed out */
+              recent: string[];
+              /** @description Most searched first, in the page's language */
+              popular: string[];
+            };
+          };
+        };
+      };
+    };
+    put?: never;
+    /** Remember a search the visitor ran (Enter), not each letter typed */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: {
+        content: {
+          "application/json": {
+            q: string;
+          };
+        };
+      };
+      responses: {
+        /** @description Remembered */
+        204: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+        /** @description The query is empty or longer than 100 characters */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Too many searches */
+        429: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    /** Clear the signed-in user's recent searches */
+    delete: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Cleared */
+        204: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description The account is blocked */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/stores/{slug}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** A store's card, trust figures, categories and brands; its products are in /products */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          slug: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description The store */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Store"];
+          };
+        };
+        /** @description No store has this slug */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/home": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** The home page: hero slides, the order of the sections and the flash deals */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description The content */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              slides: {
+                title: string;
+                product: components["schemas"]["ProductCard"];
+                /** @description Up to 3 of one variant: its lowest price new, like new, good and fair, in that order */
+                priceTags: {
+                  priceCents: number;
+                  /** @enum {string} */
+                  condition: "new" | "used";
+                  /** @enum {string} */
+                  grade?: "like_new" | "good" | "fair";
+                }[];
+              }[];
+              /** @description In the order of the page; product rails load from /api/products */
+              sections: {
+                /** @enum {string} */
+                type:
+                  | "categories"
+                  | "trust"
+                  | "flash_deals"
+                  | "used_deals"
+                  | "best_sellers"
+                  | "fashion"
+                  | "new_arrivals"
+                  | "category_rail"
+                  | "recently_viewed"
+                  | "top_brands";
+                /** @description Slug, for a category rail */
+                category?: string;
+              }[];
+              /** @description Null once they have ended */
+              flashDeals: {
+                /** Format: date-time */
+                endsAt: string;
+                products: components["schemas"]["ProductCard"][];
+              } | null;
+            };
+          };
+        };
+        /** @description Nothing is published yet */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1828,6 +2198,7 @@ export interface components {
         /** @enum {string} */
         condition: "new" | "used";
         inStock: boolean;
+        stock: number;
         store: string;
       };
       usedFromCents?: number;
@@ -1906,6 +2277,37 @@ export interface components {
         rating: number;
         happyPercent: number;
       };
+    };
+    Store: {
+      slug: string;
+      name: string;
+      logo?: string;
+      city?: string;
+      /** Format: date-time */
+      startedAt: string;
+      trust: {
+        rating: number;
+        ratingCount: number;
+        happyPercent: number;
+        /** @description Average of its offers, in whole days; left out without offers */
+        handlingDays?: number;
+        soldCount: number;
+        replyHours?: number;
+      };
+      productCount: number;
+      /** @description The level below the departments, such as Phones; most products first */
+      categories: {
+        value: string;
+        label: string;
+        /** @description Products it would show with the other filters on */
+        count: number;
+      }[];
+      /** @description Most products first */
+      brands: {
+        slug: string;
+        name: string;
+        count: number;
+      }[];
     };
     Error: {
       error: {

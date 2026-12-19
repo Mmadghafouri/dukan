@@ -5,7 +5,7 @@ import { Store } from "../stores/store.model.js";
 import type { Locale } from "../users/user.model.js";
 import { Brand } from "./brand.model.js";
 import { Category } from "./category.model.js";
-import { byBestOffer, listProducts } from "./product-list.js";
+import { byBestOffer, listProducts, NO_FILTERS } from "./product-list.js";
 import { ProductType, visibleFields } from "./product-type.model.js";
 import { Product } from "./product.model.js";
 import { Variant } from "./variant.model.js";
@@ -19,16 +19,7 @@ async function similarProducts(slug: string, categorySlugs: string[], locale: Lo
   for (const category of categorySlugs) {
     if (found.size >= SIMILAR) break;
     const { products } = await listProducts(
-      {
-        category,
-        brand: [],
-        store: [],
-        condition: [],
-        field: [],
-        inStock: "true",
-        sort: "best_selling",
-        page: 1,
-      },
+      { ...NO_FILTERS, category, inStock: "true", sort: "best_selling" },
       locale,
     );
     for (const card of products) {
