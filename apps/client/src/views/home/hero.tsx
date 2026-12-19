@@ -89,7 +89,7 @@ function HeroSlide({ slide, active }: { slide: Slide; active: boolean }) {
   const t = useTranslations("Home");
   const tp = useTranslations("Product");
   const { title, product, priceTags } = slide;
-  // One line a sentence, the last in red: "Same phone. / Five sellers. / You choose."
+  // One line a sentence, the last in red: "Same phone. / Four sellers. / You choose."
   const lines = title.split(/(?<=[.!?؟۔])\s+/);
 
   return (
