@@ -1527,6 +1527,270 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/categories": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** The category tree, named in the language of Accept-Language */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description The tree */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              categories: components["schemas"]["Category"][];
+            };
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/brands": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Every brand, best-selling first */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description The brands */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              brands: {
+                slug: string;
+                name: string;
+                logo?: string;
+                /** @description Slugs of the categories it sells in */
+                categories: string[];
+              }[];
+            };
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/products": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Live products, filtered, sorted and paged, with the counts of every filter */
+    get: {
+      parameters: {
+        query?: {
+          /** @description Slug; includes the categories below it */
+          category?: string;
+          /** @description Brand slugs, any of them */
+          brand?: string[];
+          /** @description Store slugs, any of them */
+          store?: string[];
+          /** @description Any of them; used covers every grade */
+          condition?: ("new" | "used" | "like_new" | "good" | "fair")[];
+          /** @description A filter field of the category's type as key:value, or key:min-max for a number field (either end may be left out). Without a category only colour works; other keys are ignored */
+          field?: string[];
+          minPriceCents?: number;
+          maxPriceCents?: number;
+          /** @description This many stars and up */
+          rating?: number;
+          inStock?: "true";
+          discount?: "true";
+          sort?:
+            | "relevance"
+            | "newest"
+            | "best_selling"
+            | "most_viewed"
+            | "price_asc"
+            | "price_desc"
+            | "top_rated";
+          page?: number;
+        };
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description One page of products */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              products: components["schemas"]["ProductCard"][];
+              total: number;
+              page: number;
+              pageSize: number;
+              filters: {
+                category: {
+                  value: string;
+                  label: string;
+                  /** @description Products it would show with the other filters on */
+                  count: number;
+                }[];
+                brand: {
+                  value: string;
+                  label: string;
+                  /** @description Products it would show with the other filters on */
+                  count: number;
+                }[];
+                store: {
+                  value: string;
+                  label: string;
+                  /** @description Products it would show with the other filters on */
+                  count: number;
+                }[];
+                condition: {
+                  /** @enum {string} */
+                  value: "new" | "used" | "like_new" | "good" | "fair";
+                  /** @description Products it would show with the other filters on */
+                  count: number;
+                }[];
+                rating: {
+                  value: string;
+                  /** @description Products it would show with the other filters on */
+                  count: number;
+                }[];
+                /** @description Products it would show with the other filters on */
+                inStock: number;
+                /** @description Products it would show with the other filters on */
+                discount: number;
+                /** @description In cents */
+                price?: {
+                  min: number;
+                  max: number;
+                };
+                fields: {
+                  key: string;
+                  label: string;
+                  /** @enum {string} */
+                  kind: "text" | "number" | "choice";
+                  unit?: string;
+                  /** @description Text and choice fields */
+                  options?: {
+                    value: string;
+                    label: string;
+                    /** @description Products it would show with the other filters on */
+                    count: number;
+                  }[];
+                  /** @description Number fields */
+                  range?: {
+                    min: number;
+                    max: number;
+                  };
+                }[];
+              };
+            };
+          };
+        };
+        /** @description A filter is not valid */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/products/{slug}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Everything on a product's page; each call counts one view */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          slug: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description The product */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Product"];
+          };
+        };
+        /** @description No live product has this slug */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1540,6 +1804,108 @@ export interface components {
       /** @enum {string} */
       locale: "en" | "fa" | "ar" | "ckb";
       avatarUrl: string | null;
+    };
+    Category: {
+      slug: string;
+      name: string;
+      icon?: string;
+      image?: string;
+      /** @description Live products in it and in everything below it */
+      count: number;
+      children: components["schemas"]["Category"][];
+    };
+    ProductCard: {
+      slug: string;
+      title: string;
+      brand: string;
+      image?: string;
+      rating: number;
+      ratingCount: number;
+      /** @description The best offer that passes the filters, a new one if there is */
+      offer?: {
+        priceCents: number;
+        compareAtCents?: number;
+        /** @enum {string} */
+        condition: "new" | "used";
+        inStock: boolean;
+        store: string;
+      };
+      usedFromCents?: number;
+      /** @description Stores with a matching offer in stock */
+      sellerCount: number;
+    };
+    Product: {
+      slug: string;
+      title: string;
+      description?: string;
+      images: string[];
+      brand: {
+        slug: string;
+        name: string;
+      };
+      /** @description From the department down to its own */
+      categories: {
+        slug: string;
+        name: string;
+      }[];
+      rating: number;
+      ratingCount: number;
+      soldCount: number;
+      /** @description What the buyer picks, such as colour and storage */
+      axes: {
+        key: string;
+        label: string;
+        options: {
+          value: string;
+          label: string;
+        }[];
+      }[];
+      variants: {
+        id: string;
+        /** @description Option value by axis key */
+        axes: {
+          [key: string]: string;
+        };
+        /** @description Cheapest first, sold-out offers last. None is best when all are sold out */
+        new: components["schemas"]["Offer"][];
+        /** @description Cheapest first, sold-out offers last. None is best when all are sold out */
+        used: components["schemas"]["Offer"][];
+      }[];
+      /** @description In the order of the product type, without the axes */
+      specs: {
+        key: string;
+        label: string;
+        value: string | number;
+        unit?: string;
+      }[];
+      similar: components["schemas"]["ProductCard"][];
+    };
+    Offer: {
+      id: string;
+      /** @description The buy box offer of this variant and condition */
+      best: boolean;
+      /**
+       * @description Used offers only
+       * @enum {string}
+       */
+      grade?: "like_new" | "good" | "fair";
+      priceCents: number;
+      compareAtCents?: number;
+      stock: number;
+      handlingDays: number;
+      /** @description 0 for no seller warranty */
+      warrantyMonths: number;
+      /** @description The seller's own; empty for a new offer */
+      photos: string[];
+      /** @description The condition note of a used offer */
+      note?: string;
+      store: {
+        slug: string;
+        name: string;
+        logo?: string;
+        rating: number;
+        happyPercent: number;
+      };
     };
     Error: {
       error: {

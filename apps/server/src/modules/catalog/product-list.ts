@@ -1,0 +1,347 @@
+import { inLocale } from "../../lib/translated.js";
+import { CONDITIONS, GRADES, Offer } from "../stores/offer.model.js";
+import { Store } from "../stores/store.model.js";
+import type { Locale } from "../users/user.model.js";
+import { Brand } from "./brand.model.js";
+import { Category } from "./category.model.js";
+import { FIELD_KINDS, ProductType, visibleFields } from "./product-type.model.js";
+import { Product } from "./product.model.js";
+import { Variant } from "./variant.model.js";
+
+export const SORTS = [
+  "relevance",
+  "newest",
+  "best_selling",
+  "most_viewed",
+  "price_asc",
+  "price_desc",
+  "top_rated",
+] as const;
+/** "used" is every grade; a grade is a used offer in that state. */
+export const CONDITION_FILTERS = [...CONDITIONS, ...GRADES] as const;
+const PAGE_SIZE = 12;
+
+export type ProductFilters = {
+  category?: string;
+  brand: string[];
+  store: string[];
+  condition: string[];
+  /** "key:value", or "key:min-max" for a number field. */
+  field: string[];
+  minPriceCents?: number;
+  maxPriceCents?: number;
+  rating?: number;
+  inStock?: "true";
+  discount?: "true";
+  sort: (typeof SORTS)[number];
+  page: number;
+};
+
+type OfferRow = {
+  condition: (typeof CONDITIONS)[number];
+  grade?: string | null;
+  priceCents: number;
+  compareAtCents?: number | null;
+  stock: number;
+  handlingDays: number;
+  store: { slug?: string | null; name: string; rating: number };
+};
+
+/** Every live product, once per offer that is not paused, or once without an offer. */
+async function loadRows() {
+  // shortcut: filters in memory, good for a few thousand products; then move to aggregation.
+  const [products, variants, offers, stores] = await Promise.all([
+    Product.find({ status: "live" })
+      .select({ description: 0, images: { $slice: 1 } })
+      .sort({ _id: 1 })
+      .lean(),
+    Variant.find().select("product axes").lean(),
+    Offer.find({ paused: false }).select("-photos -note").lean(),
+    Store.find().lean(),
+  ]);
+  const variantById = new Map(variants.map((v) => [String(v._id), v]));
+  const storeById = new Map(stores.map((s) => [String(s._id), s]));
+  const offersOf = new Map<string, { offer?: OfferRow; axes: Record<string, unknown> }[]>();
+  for (const offer of offers) {
+    const variant = variantById.get(String(offer.variant));
+    const store = storeById.get(String(offer.store));
+    if (!variant || !store) continue;
+    const key = String(variant.product);
+    const list = offersOf.get(key) ?? [];
+    list.push({ offer: { ...offer, store }, axes: variant.axes as Record<string, unknown> });
+    offersOf.set(key, list);
+  }
+  return products.flatMap((product) =>
+    (offersOf.get(String(product._id)) ?? [{ axes: {} }]).map((rest) => ({ product, ...rest })),
+  );
+}
+type Row = Awaited<ReturnType<typeof loadRows>>[number];
+
+/** Best offer first: in stock, new, lowest price, higher store rating, shorter handling time. */
+export const byBestOffer = (a: OfferRow, b: OfferRow) =>
+  Number(b.stock > 0) - Number(a.stock > 0) ||
+  CONDITIONS.indexOf(a.condition) - CONDITIONS.indexOf(b.condition) ||
+  a.priceCents - b.priceCents ||
+  b.store.rating - a.store.rating ||
+  a.handlingDays - b.handlingDays;
+
+/** A product's card, from the offers that passed the filters. */
+function toCard(rows: Row[]) {
+  const offers = rows.flatMap((row) => row.offer ?? []).sort(byBestOffer);
+  const inStock = offers.filter((offer) => offer.stock > 0);
+  return {
+    product: rows[0]!.product,
+    best: offers[0],
+    usedFromCents: inStock.find((offer) => offer.condition === "used")?.priceCents,
+    sellerCount: new Set(inStock.map((offer) => offer.store.slug)).size,
+  };
+}
+type Card = ReturnType<typeof toCard>;
+
+// Products without an offer come last in both directions.
+const byPrice = (direction: 1 | -1) => (a: Card, b: Card) =>
+  Number(!a.best) - Number(!b.best) ||
+  direction * ((a.best?.priceCents ?? 0) - (b.best?.priceCents ?? 0));
+const bestSelling = (a: Card, b: Card) => b.product.soldCount - a.product.soldCount;
+const ORDER: Record<(typeof SORTS)[number], (a: Card, b: Card) => number> = {
+  // Without a search, the best match is what sells best.
+  relevance: bestSelling,
+  newest: (a, b) => b.product.createdAt.getTime() - a.product.createdAt.getTime(),
+  best_selling: bestSelling,
+  // Products saved before viewCount existed do not have it, and lean() adds no defaults.
+  most_viewed: (a, b) => (b.product.viewCount ?? 0) - (a.product.viewCount ?? 0),
+  price_asc: byPrice(1),
+  price_desc: byPrice(-1),
+  top_rated: (a, b) =>
+    b.product.rating - a.product.rating || b.product.ratingCount - a.product.ratingCount,
+};
+
+type Choices = { picked: string[]; valuesOf: (row: Row) => string[] };
+type FieldFilter = {
+  key: string;
+  label: string;
+  kind: (typeof FIELD_KINDS)[number];
+  unit?: string;
+  options?: { value: string; label: string; count: number }[];
+  range?: { min: number; max: number };
+};
+type Range = { min?: number; max?: number; valueOf: (row: Row) => number | undefined };
+
+/**
+ * One page of live products with the choices and counts of every filter. All offer filters must
+ * hold for the same offer. A filter's own counts ignore that filter, so they say what picking
+ * another of its choices would give.
+ */
+export async function listProducts(query: ProductFilters, locale: Locale) {
+  const [rows, categories, brands, types] = await Promise.all([
+    loadRows(),
+    Category.find().sort({ _id: 1 }).lean(),
+    Brand.find().sort({ name: 1 }).lean(),
+    ProductType.find().lean(),
+  ]);
+
+  const categoryById = new Map(categories.map((c) => [String(c._id), c]));
+  const brandById = new Map(brands.map((b) => [String(b._id), b]));
+  /** The slugs of a product's category and of every category above it. */
+  const categoryPath = (id: unknown): string[] => {
+    const category = categoryById.get(String(id));
+    return category ? [category.slug, ...categoryPath(category.parent)] : [];
+  };
+
+  // The filters of the category's product type; colour is the one that works across types.
+  const category = categories.find((c) => c.slug === query.category);
+  const fields = types
+    .filter((type) => !category || String(type._id) === String(category.productType))
+    .flatMap(visibleFields)
+    .filter((field) => field.filter && (category || field.key === "colour"));
+  const fieldKeys = [...new Set(fields.map((field) => field.key))];
+
+  const rawValue = (row: Row, key: string): unknown =>
+    row.axes[key] ?? (row.product.values as Record<string, unknown>)[key];
+  // Text in four languages is one choice, known by its English.
+  const textValue = (raw: unknown, language: Locale) =>
+    typeof raw === "object" && raw ? inLocale(raw, language) : String(raw);
+
+  const choices: Record<string, Choices> = {
+    category: {
+      picked: query.category === undefined ? [] : [query.category],
+      valuesOf: ({ product }) => categoryPath(product.category),
+    },
+    brand: {
+      picked: query.brand,
+      valuesOf: ({ product }) => [brandById.get(String(product.brand))?.slug ?? ""],
+    },
+    store: { picked: query.store, valuesOf: ({ offer }) => [offer?.store.slug ?? ""] },
+    condition: {
+      picked: query.condition,
+      valuesOf: ({ offer }) => (offer ? [offer.condition, offer.grade ?? ""] : []),
+    },
+    rating: {
+      picked: query.rating ? [String(query.rating)] : [],
+      valuesOf: ({ product }) =>
+        [4, 3, 2, 1].filter((stars) => product.rating >= stars).map(String),
+    },
+    inStock: {
+      picked: query.inStock ? ["true"] : [],
+      valuesOf: ({ offer }) => [String(!!offer && offer.stock > 0)],
+    },
+    discount: {
+      picked: query.discount ? ["true"] : [],
+      valuesOf: ({ offer }) => [String(offer?.compareAtCents != null)],
+    },
+  };
+  const ranges: Record<string, Range> = {
+    price: {
+      min: query.minPriceCents,
+      max: query.maxPriceCents,
+      valueOf: ({ offer }) => offer?.priceCents,
+    },
+  };
+  for (const key of fieldKeys) {
+    const picked = query.field
+      .filter((entry) => entry.startsWith(`${key}:`))
+      .map((entry) => entry.slice(key.length + 1));
+    if (fields.find((field) => field.key === key)?.kind === "number") {
+      const [min, max] = (picked[0] ?? "").split("-").map((end) => (end ? Number(end) : undefined));
+      const valueOf = (row: Row) => rawValue(row, key) as number | undefined;
+      ranges[`field:${key}`] = { min, max, valueOf };
+    } else {
+      const valuesOf = (row: Row) => {
+        const raw = rawValue(row, key);
+        return raw == null ? [] : [textValue(raw, "en")];
+      };
+      choices[`field:${key}`] = { picked, valuesOf };
+    }
+  }
+
+  const tests: { name: string; passes: (row: Row) => boolean }[] = [];
+  for (const [name, { picked, valuesOf }] of Object.entries(choices)) {
+    if (!picked.length) continue;
+    tests.push({ name, passes: (row) => valuesOf(row).some((value) => picked.includes(value)) });
+  }
+  for (const [name, { min, max, valueOf }] of Object.entries(ranges)) {
+    if (min === undefined && max === undefined) continue;
+    const passes = (row: Row) => {
+      const value = valueOf(row);
+      return value !== undefined && value >= (min ?? -Infinity) && value <= (max ?? Infinity);
+    };
+    tests.push({ name, passes });
+  }
+  const matching = (except?: string) =>
+    rows.filter((row) => tests.every(({ name, passes }) => name === except || passes(row)));
+
+  /** How many products each value of a filter would show. */
+  const counter = (name: string) => {
+    const products = new Map<string, Set<string>>();
+    for (const row of matching(name)) {
+      for (const value of choices[name]!.valuesOf(row)) {
+        const ids = products.get(value) ?? new Set();
+        products.set(value, ids.add(String(row.product._id)));
+      }
+    }
+    return (value: string) => products.get(value)?.size ?? 0;
+  };
+  const counts = <T extends string>(name: string, values: readonly T[]) => {
+    const countOf = counter(name);
+    return values.map((value) => ({ value, count: countOf(value) }));
+  };
+  /** The values that would show something, and the picked ones, so they can be unpicked. */
+  const options = (name: string, labels: [value: string, label: string][]) => {
+    const countOf = counter(name);
+    return [...new Map(labels)]
+      .map(([value, label]) => ({ value, label, count: countOf(value) }))
+      .filter(({ value, count }) => count > 0 || choices[name]!.picked.includes(value));
+  };
+  const mostFirst = (a: { count: number }, b: { count: number }) => b.count - a.count;
+  const range = (name: string) => {
+    const values = matching(name).flatMap((row) => ranges[name]!.valueOf(row) ?? []);
+    return values.length ? { min: Math.min(...values), max: Math.max(...values) } : undefined;
+  };
+
+  const fieldFilters = fieldKeys.flatMap((key): FieldFilter[] => {
+    const name = `field:${key}`;
+    const same = fields.filter((field) => field.key === key);
+    const { kind, label, unit } = same[0]!;
+    const filter = { key, label: inLocale(label, locale), kind, unit: unit ?? undefined };
+    if (kind === "number") {
+      const found = range(name);
+      return found ? [{ ...filter, range: found }] : [];
+    }
+    const found =
+      kind === "choice"
+        ? options(
+            name,
+            same.flatMap((field) =>
+              (field.choices ?? []).map((c): [string, string] => [
+                c.key,
+                inLocale(c.label, locale),
+              ]),
+            ),
+          )
+        : options(
+            name,
+            rows.flatMap((row): [string, string][] => {
+              const raw = rawValue(row, key);
+              return raw == null ? [] : [[textValue(raw, "en"), textValue(raw, locale)]];
+            }),
+          ).sort(mostFirst);
+    return found.length ? [{ ...filter, options: found }] : [];
+  });
+
+  const byProduct = new Map<string, Row[]>();
+  for (const row of matching()) {
+    const key = String(row.product._id);
+    byProduct.set(key, [...(byProduct.get(key) ?? []), row]);
+  }
+  // Equal products keep the order of their ids, so none shows on two pages.
+  const cards = [...byProduct.values()]
+    .map(toCard)
+    .sort((a, b) => ORDER[query.sort](a, b) || bestSelling(a, b));
+
+  return {
+    products: cards
+      .slice((query.page - 1) * PAGE_SIZE, query.page * PAGE_SIZE)
+      .map(({ product, best, usedFromCents, sellerCount }) => ({
+        slug: product.slug,
+        title: inLocale(product.title, locale),
+        brand: brandById.get(String(product.brand))?.name ?? "",
+        image: product.images[0],
+        rating: product.rating,
+        ratingCount: product.ratingCount,
+        offer: best && {
+          priceCents: best.priceCents,
+          compareAtCents: best.compareAtCents ?? undefined,
+          condition: best.condition,
+          inStock: best.stock > 0,
+          store: best.store.name,
+        },
+        usedFromCents,
+        sellerCount,
+      })),
+    total: cards.length,
+    page: query.page,
+    pageSize: PAGE_SIZE,
+    filters: {
+      category: options(
+        "category",
+        categories.map((c) => [c.slug, inLocale(c.name, locale)]),
+      ),
+      brand: options(
+        "brand",
+        brands.map((b) => [b.slug, b.name]),
+      ).sort(mostFirst),
+      store: options(
+        "store",
+        rows.flatMap(({ offer }): [string, string][] =>
+          offer ? [[offer.store.slug ?? "", offer.store.name]] : [],
+        ),
+      ).sort(mostFirst),
+      condition: counts("condition", CONDITION_FILTERS),
+      rating: counts("rating", ["4", "3", "2", "1"]),
+      inStock: counter("inStock")("true"),
+      discount: counter("discount")("true"),
+      price: range("price"),
+      fields: fieldFilters,
+    },
+  };
+}

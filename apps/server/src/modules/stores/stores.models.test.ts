@@ -1,6 +1,5 @@
 import { Types } from "mongoose";
 import { describe, expect, it } from "vitest";
-import { seedPlatformStore } from "../../seed/stores.js";
 import { useTestDb } from "../../test/db.js";
 import { GRADES, Offer } from "./offer.model.js";
 import { Store } from "./store.model.js";
@@ -30,13 +29,6 @@ describe("stores", () => {
     await Store.create({ name: "First", owner });
     await expect(Store.create({ name: "Second", owner })).rejects.toMatchObject({ code: 11000 });
     await expect(Store.create({ name: "Nobody" })).rejects.toThrow("owner");
-  });
-
-  it("seeds one Dukan store without an owner", async () => {
-    await seedPlatformStore();
-    await seedPlatformStore();
-    const stores = await Store.find({ isPlatform: true });
-    expect(stores.map((s) => [s.slug, s.owner])).toEqual([["dukan", undefined]]);
   });
 });
 

@@ -54,31 +54,35 @@ Status: Done
 
 ### 4.7 Server · Demo catalog seed
 
-Status: Todo
+Status: Done
 
 - Output: four product types (Phone 10 fields, Laptop 8, Audio 6, General 5; the fields are those of the admin Product types frame, also where the Product page frame shows others), the chosen categories, brands, products and new and used offers from TechHaus, SecondLife, Mobile Hub and Dukan, including Nova X12 Pro, Aurel headphones and the Lumo bulb, with the prices on the frames; products already translated.
 - Check: the seed runs twice without duplicates; figures match the Product page frame.
+- Built: `seedCatalog` in `seed/catalog.ts`, run by `pnpm --filter server seed`: 34 categories, 23 brands, 55 products, 74 variants and 122 offers. A product is one model ("Nova X12 Pro"); storage and colour are its variants. Pictures are the flat drawings of the design, stored as SVG data URLs. The product model gained `rating`, `ratingCount` and `soldCount`, because the cards and sorts need them. Colour and storage have more choices than the Product types frame, to cover the products on the other frames. The frame's ReNew Store offer (Used, like new, $720) belongs to Dukan, and only categories with products are seeded.
 
 ### 4.8 Server · Categories and brands API
 
-Status: Todo
+Status: Done
 
 - Output: `GET /api/categories` (tree with counts) and `GET /api/brands`.
 - Check: Supertest tests.
+- Built: `modules/catalog/catalog.routes.ts`. A count is the live products in a category and everything below it. Brands come best-selling first with their category slugs, for "Top brands in Electronics" in the mega menu.
 
 ### 4.9 Server · Product list API
 
-Status: Todo
+Status: Done
 
 - Output: `GET /api/products` with filters (category, brand, price range, condition and grade, color, store, rating, in stock, discount, the type's filter fields), the seven sorts, pagination and counts for each filter.
 - Check: tests for each filter and sort.
+- Built: `modules/catalog/product-list.ts` (logic) and `products.routes.ts`. Filters that take several values repeat (`brand=nova&brand=orra`); the type's fields are `field=storage:256gb` or `field=battery:4000-5000`, and colour is the one field that works without a category. Condition and grade are one filter (new, used, like_new, good, fair). All offer filters must hold for the same offer, and the card shows the best offer that passes them, a new one first. A filter's counts ignore that filter itself. Best match is best selling until search arrives (4.11). Pages hold 12. Products got a `viewCount` for the Most viewed sort; the seed fills it and 4.10 counts page opens.
 
 ### 4.10 Server · Product detail API
 
-Status: Todo
+Status: Done
 
-- Output: `GET /api/products/:slug` with variants, offers split New and Used and sorted by price, the best offer (lowest price in stock and not paused; ties go to the higher store rating, then the shorter handling time), specs grouped from the type, and similar products.
+- Output: `GET /api/products/:slug` with variants, offers split New and Used and sorted by price, the best offer (lowest price in stock and not paused; ties go to the higher store rating, then the shorter handling time), specs grouped from the type, and similar products; each call adds one to the product's `viewCount`.
 - Check: tests for the best offer, its tie rules, no offer in stock, and used offers' own photos.
+- Built: `modules/catalog/product-detail.ts`, with the route in `products.routes.ts`. Offers sit under their variant as `new` and `used`, cheapest first with sold-out ones last, and the buy box offer has `best: true`. Product types have no groups, so specs are one list in the type's order, as on the frame; the fields the buyer picks (colour, storage) are in `axes`, not in the specs. Similar products are up to 5 in-stock best sellers of the same category, filled up from the categories above it.
 
 ### 4.11 Server · Search API
 

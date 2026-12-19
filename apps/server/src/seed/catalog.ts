@@ -1,0 +1,136 @@
+import type { Types } from "mongoose";
+import { slugify } from "../lib/slug.js";
+import { Brand } from "../modules/catalog/brand.model.js";
+import { Category } from "../modules/catalog/category.model.js";
+import { Product } from "../modules/catalog/product.model.js";
+import { ProductType } from "../modules/catalog/product-type.model.js";
+import { Variant } from "../modules/catalog/variant.model.js";
+import { Offer } from "../modules/stores/offer.model.js";
+import { Store } from "../modules/stores/store.model.js";
+import { User } from "../modules/users/user.model.js";
+import { CATEGORIES, COLOURS, GRADE_NOTES, STORES, TYPES, type StoreKey } from "./catalog-data.js";
+import { drawing } from "./drawing.js";
+import { PRODUCTS, type ProductSeed } from "./products-data.js";
+
+// Documents are saved one by one, not with updateOne, so the models' own checks run on the seed.
+
+async function seedStores() {
+  const ids = {} as Record<StoreKey, Types.ObjectId>;
+  for (const [key, { owner: email, ...seed }] of Object.entries(STORES)) {
+    const owner = email && (await User.findOne({ email }).orFail())._id;
+    const { name, city, startedAt, rating, ratingCount, happyPercent } = seed;
+    const fields = { name, city, startedAt, rating, ratingCount, happyPercent };
+    const which = owner ? { owner } : { isPlatform: true };
+    const store = (await Store.findOne(which)) ?? new Store(which);
+    ids[key as StoreKey] = (await store.set(fields).save())._id;
+  }
+  return ids;
+}
+
+async function seedCategories() {
+  const types = new Map<string, Types.ObjectId>();
+  for (const { name, fields } of TYPES) {
+    const type = (await ProductType.findOne({ name })) ?? new ProductType({ name });
+    types.set(name, (await type.set({ fields }).save())._id);
+  }
+  const ids = new Map<string, Types.ObjectId>();
+  const add = async (list: typeof CATEGORIES, parent?: Types.ObjectId) => {
+    // In order: the category tree lists the oldest first.
+    for (const { slug, name, icon, type = "General", children = [] } of list) {
+      const category = (await Category.findOne({ slug })) ?? new Category({ slug });
+      category.set({ name, icon, parent, productType: types.get(type) });
+      ids.set(slug, (await category.save())._id);
+      await add(children, category._id);
+    }
+  };
+  await add(CATEGORIES);
+  return ids;
+}
+
+async function seedBrands(categories: Map<string, Types.ObjectId>) {
+  const ids = new Map<string, Types.ObjectId>();
+  for (const name of new Set(PRODUCTS.map((p) => p.brand))) {
+    const slug = slugify(name);
+    const own = new Set(PRODUCTS.filter((p) => p.brand === name).map((p) => p.category));
+    const brand = (await Brand.findOne({ slug })) ?? new Brand({ slug });
+    brand.set({ name, categories: [...own].map((category) => categories.get(category)) });
+    ids.set(name, (await brand.save())._id);
+  }
+  return ids;
+}
+
+async function seedProduct(
+  seed: ProductSeed,
+  refs: { brand?: Types.ObjectId; category?: Types.ObjectId; createdBy: Types.ObjectId },
+  createdAt: Date,
+  stores: Record<StoreKey, Types.ObjectId>,
+) {
+  const slug = slugify(seed.title.en);
+  const picture = (colour = seed.offers[0]!.axes.colour) =>
+    drawing(seed.shape, COLOURS[colour ?? seed.colour ?? "graphite"].hex);
+  const [rating, ratingCount, soldCount = ratingCount * 5] = seed.rating;
+
+  const product = (await Product.findOne({ slug })) ?? new Product({ slug, createdAt });
+  product.set({
+    ...refs,
+    title: seed.title,
+    description: seed.description,
+    images: [...new Set(seed.offers.map((o) => picture(o.axes.colour)))],
+    values: seed.values,
+    status: "live",
+    rating,
+    ratingCount,
+    soldCount,
+    // Views per sale differ, so "most viewed" is not the same list as "best selling".
+    viewCount: soldCount * (10 + (slug.length % 7)),
+  });
+  await product.save();
+
+  for (const offer of seed.offers) {
+    const sku = [slug, ...Object.values(offer.axes)].join("-").toUpperCase();
+    const variant = (await Variant.findOne({ sku })) ?? new Variant({ sku });
+    await variant.set({ product: product._id, axes: offer.axes }).save();
+
+    const which = {
+      store: stores[offer.store],
+      variant: variant._id,
+      condition: offer.grade ? ("used" as const) : ("new" as const),
+      ...(offer.grade && { grade: offer.grade }),
+    };
+    const doc = (await Offer.findOne(which)) ?? new Offer(which);
+    doc.set({
+      priceCents: offer.price * 100,
+      compareAtCents: offer.was && offer.was * 100,
+      stock: offer.stock ?? (offer.grade ? 1 : 10),
+      handlingDays: STORES[offer.store].handlingDays,
+      warrantyMonths: seed.warranty === false ? 0 : offer.grade ? 6 : 12,
+      photos: offer.grade ? [picture(offer.axes.colour)] : [],
+      note: offer.grade && (offer.note ?? GRADE_NOTES[offer.grade]),
+      paused: false,
+    });
+    await doc.save();
+  }
+}
+
+/**
+ * Creates the demo stores, product types, categories, brands, products and offers, or puts them
+ * back to their seed state. Safe to run twice; run seedAccounts first, for the store owners.
+ */
+export async function seedCatalog() {
+  const createdBy = (await User.findOne({ isOwner: true }).orFail())._id;
+  const stores = await seedStores();
+  const categories = await seedCategories();
+  const brands = await seedBrands(categories);
+  // At the same time, because one by one takes minutes against Atlas. The creation dates are fixed
+  // and one hour apart, so "newest" has one order.
+  await Promise.all(
+    PRODUCTS.map((seed, i) =>
+      seedProduct(
+        seed,
+        { brand: brands.get(seed.brand), category: categories.get(seed.category), createdBy },
+        new Date(Date.UTC(2026, 11, 10, i)),
+        stores,
+      ),
+    ),
+  );
+}

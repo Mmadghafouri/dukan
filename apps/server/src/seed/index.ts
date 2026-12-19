@@ -2,7 +2,7 @@ import mongoose from "mongoose";
 import { connectDb } from "../lib/db.js";
 import { env } from "../lib/env.js";
 import { seedAccounts } from "./accounts.js";
-import { seedPlatformStore } from "./stores.js";
+import { seedCatalog } from "./catalog.js";
 
 const { OWNER_EMAIL, OWNER_PASSWORD, OWNER_NAME } = env;
 if (!OWNER_EMAIL || !OWNER_PASSWORD) {
@@ -18,8 +18,8 @@ try {
     email: OWNER_EMAIL,
     password: OWNER_PASSWORD,
   });
-  await seedPlatformStore();
-  console.log("Seeded the Owner admin, 4 demo accounts and the Dukan store.");
+  await seedCatalog();
+  console.log("Seeded the Owner admin, 4 demo accounts, 4 stores and the demo catalog.");
 } finally {
   await mongoose.disconnect();
 }
