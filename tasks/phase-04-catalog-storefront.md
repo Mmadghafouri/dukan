@@ -150,17 +150,19 @@ Status: Done
 
 ### 4.19 Client · Product list, desktop
 
-Status: Todo
+Status: Done
 
 - Output: `/search`, `/c/[category]`, `/b/[brand]` with filters sidebar, removable chips with Clear all, sort bar, grid and pagination; all state in the URL with nuqs.
 - Check: matches A v2 · Product list; the back button restores filters.
+- Built: `views/product-list`, `widgets/filters` and `modules/catalog/use-list-filters.ts`; the URL uses the names of `GET /api/products`. Each change is one Back step. Condition is All / New / Used, because nothing is picked at first. Added from the PRD: sellers, and every filter of the category's type (a slider for numbers). Rating offers 4+ and 3+. Left out because the data does not exist: shipping per card and a colour dot for colours outside the demo catalog (they show grey). "Sold by Dukan" is the Dukan box under Sellers. With only used products listed, cards are the used deal cards of Home. The header's search box shows the open search. A category or brand that does not exist gives the default 404 page until 4.25, which also adds the full No results page. Category and brand pages have no browser-tab title of their own yet: names load in the browser.
 
 ### 4.20 Client · Product list, mobile
 
-Status: Todo
+Status: Done
 
 - Output: mobile list with the filter and sort bottom sheets and the swipe row of chips.
 - Check: matches mobile Product list, Sort sheet and Filter sheet.
+- Built: the same view and filter panel under 1024 px, so tablets get the sheets too. The sheet applies each change at once, like the frame. Load more keeps the page in the URL, so a reload or Back shows the same products. Sorting has the PRD's seven choices, not the frame's "Biggest discount". Categories come last in the sheet; they are not on the frame. Left out because the API has no such filters: free delivery and top sellers.
 
 ### 4.21 Client · Product page, top
 

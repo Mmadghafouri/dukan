@@ -8,7 +8,9 @@ import { SearchBox } from "./search-box";
 const push = vi.hoisted(() => vi.fn());
 const api = vi.hoisted(() => ({ GET: vi.fn(), POST: vi.fn(), DELETE: vi.fn() }));
 vi.mock("@/lib/api", () => ({ api }));
+vi.mock("next/navigation", () => ({ useSearchParams: () => new URLSearchParams() }));
 vi.mock("@/i18n/navigation", () => ({
+  usePathname: () => "/",
   useRouter: () => ({ push }),
   Link: (props: React.ComponentProps<"a">) => <a {...props} />,
 }));

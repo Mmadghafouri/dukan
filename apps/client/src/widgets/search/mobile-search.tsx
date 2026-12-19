@@ -6,13 +6,18 @@ import { useTranslations } from "next-intl";
 import { useRef } from "react";
 import { cn } from "@/lib/utils";
 import { SearchPanel } from "./search-panel";
+import { Searched } from "./searched";
 import { useSearchBox } from "./use-search-box";
 
 /** The search pill of the mobile headers; it opens the search screen (M-Search, M-Search-Typing). */
 export function MobileSearch({ className }: { className?: string }) {
+  return <Searched>{(q) => <Box searched={q} className={className} />}</Searched>;
+}
+
+function Box({ searched, className }: { searched: string; className?: string }) {
   const t = useTranslations("Search");
   const input = useRef<HTMLInputElement>(null);
-  const { text, setText, open, setOpen, panel, onSubmit, onKeyDown } = useSearchBox();
+  const { text, setText, open, setOpen, panel, onSubmit, onKeyDown } = useSearchBox(searched);
 
   return (
     <Dialog.Root open={open} onOpenChange={setOpen}>
@@ -23,7 +28,9 @@ export function MobileSearch({ className }: { className?: string }) {
         )}
       >
         <Search className="size-4.5 flex-none text-ink" strokeWidth={1.8} aria-hidden />
-        <span className="truncate">{t("placeholder")}</span>
+        <span className={cn("truncate", searched && "text-ink")}>
+          {searched || t("placeholder")}
+        </span>
       </Dialog.Trigger>
       <Dialog.Portal>
         <Dialog.Popup

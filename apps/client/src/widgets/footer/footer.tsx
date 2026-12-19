@@ -1,4 +1,5 @@
 import { useTranslations } from "next-intl";
+import { Suspense } from "react";
 import { Logo } from "@/components/logo";
 import { Link } from "@/i18n/navigation";
 import { LanguageSelect } from "./language-select";
@@ -19,9 +20,9 @@ export function Footer() {
       title: t("shop"),
       links: [
         [t("allCategories"), "/search"],
-        [t("flashDeals"), "/search"],
+        [t("flashDeals"), "/search?discount=true"],
         [t("usedDeals"), "/search?condition=used"],
-        [t("newArrivals"), "/search?sort=new"],
+        [t("newArrivals"), "/search?sort=newest"],
         [t("brands"), "/search"],
       ],
     },
@@ -88,7 +89,9 @@ export function Footer() {
         ))}
         <div className="flex flex-col gap-2.5 md:col-span-2">
           <h2 className="text-sm font-bold text-ink">{t("language")}</h2>
-          <LanguageSelect label={t("language")} />
+          <Suspense fallback={<div className="h-11.5" />}>
+            <LanguageSelect label={t("language")} />
+          </Suspense>
           <h2 className="mt-1.5 text-sm font-bold text-ink">{t("currency")}</h2>
           <p>{t("usd")}</p>
         </div>

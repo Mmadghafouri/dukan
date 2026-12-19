@@ -1,4 +1,5 @@
 import { useTranslations } from "next-intl";
+import { Suspense } from "react";
 import { Logo } from "@/components/logo";
 import { Link } from "@/i18n/navigation";
 import { SearchBox } from "@/widgets/search/search-box";
@@ -21,7 +22,9 @@ export function Header() {
           </Link>
           <SearchBox />
           <div className="flex items-center gap-1">
-            <LanguageMenu />
+            <Suspense>
+              <LanguageMenu />
+            </Suspense>
             <AccountSlot />
           </div>
         </div>

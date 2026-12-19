@@ -46,3 +46,20 @@ export function formatDate(
     ...(locale === "ckb" ? kurdish : options),
   }).format(new Date(date));
 }
+
+/** Turns typed Persian (۰–۹) and Arabic-Indic (٠–٩) digits into 0–9. */
+export function latinDigits(text: string) {
+  return text
+    .replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 0x06f0))
+    .replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660));
+}
+
+/** The number in a typed price or size ("$1,200", "۶٫۵"), or undefined when there is none. */
+export function parseNumber(text: string) {
+  const value = parseFloat(
+    latinDigits(text)
+      .replace("٫", ".")
+      .replace(/[^\d.]/g, ""),
+  );
+  return Number.isNaN(value) ? undefined : value;
+}

@@ -5,11 +5,19 @@ import { useRouter } from "@/i18n/navigation";
 import { useRememberSearch } from "@/modules/search/use-search";
 import { searchPath } from "./search-panel";
 
-/** The state and keys shared by the desktop box and the mobile search screen. */
-export function useSearchBox() {
+/**
+ * The state and keys shared by the desktop box and the mobile search screen. They start with the
+ * words of the open search, and follow them.
+ */
+export function useSearchBox(searched: string) {
   const router = useRouter();
   const remember = useRememberSearch();
-  const [text, setText] = useState("");
+  const [text, setText] = useState(searched);
+  const [last, setLast] = useState(searched);
+  if (searched !== last) {
+    setLast(searched);
+    setText(searched);
+  }
   const [open, setOpen] = useState(false);
   const words = text.trim();
 

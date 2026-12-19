@@ -1,6 +1,6 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, queryOptions, useQueries, useQuery } from "@tanstack/react-query";
 import { useLocale } from "next-intl";
 import { api } from "@/lib/api";
 import type { paths } from "@/lib/api-types";
@@ -29,18 +29,55 @@ export function useBrands() {
   });
 }
 
-/** One page of products. Give `enabled: false` to wait, for example until its section is near. */
-export function useProducts(
-  query: NonNullable<paths["/api/products"]["get"]["parameters"]["query"]>,
-  { enabled = true } = {},
-) {
-  return useQuery({
-    queryKey: ["products", useLocale(), query],
-    enabled,
+export type ProductsQuery = NonNullable<paths["/api/products"]["get"]["parameters"]["query"]>;
+export type ProductsPage =
+  paths["/api/products"]["get"]["responses"]["200"]["content"]["application/json"];
+
+const productsOptions = (query: ProductsQuery, locale: string) =>
+  queryOptions({
+    queryKey: ["products", locale, query],
     queryFn: async () => {
       const { data, response } = await api.GET("/api/products", { params: { query } });
       if (!data) throw new Error(`GET /api/products answered ${response.status}`);
       return data;
     },
   });
+
+/** One page of products. Give `enabled: false` to wait, for example until its section is near. */
+export function useProducts(query: ProductsQuery, { enabled = true } = {}) {
+  return useQuery({ ...productsOptions(query, useLocale()), enabled });
+}
+
+/**
+ * The product list. While a new page loads, the last one stays. With `all`, the pages before it
+ * are listed too, for Load more. A product still on its way is undefined.
+ */
+export function useProductList({ page, ...query }: ProductsQuery & { page: number }, all: boolean) {
+  const locale = useLocale();
+  const main = useQuery({
+    ...productsOptions({ ...query, page }, locale),
+    placeholderData: keepPreviousData,
+  });
+  const { data, isPlaceholderData } = main;
+  const lastPage = data ? Math.max(1, Math.ceil(data.total / data.pageSize)) : 1;
+  const before = useQueries({
+    queries: Array.from({ length: all && data && page <= lastPage ? page - 1 : 0 }, (_, i) =>
+      productsOptions({ ...query, page: i + 1 }, locale),
+    ),
+  });
+
+  const products: (ProductsPage["products"][number] | undefined)[] = data
+    ? [
+        ...before.flatMap(
+          (q) => q.data?.products ?? Array<undefined>(data.pageSize).fill(undefined),
+        ),
+        // The page that stays is already among the ones before
+        ...(isPlaceholderData && before.length
+          ? Array<undefined>(Math.min(data.pageSize, data.total - (page - 1) * data.pageSize)).fill(
+              undefined,
+            )
+          : data.products),
+      ]
+    : [];
+  return { ...main, products, lastPage };
 }

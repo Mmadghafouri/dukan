@@ -1,9 +1,11 @@
+import { Suspense } from "react";
 import { Dock } from "@/widgets/dock/dock";
 import { Footer } from "@/widgets/footer/footer";
 import { Header } from "@/widgets/header/header";
 import { MobileHeader } from "@/widgets/header/mobile-header";
 
-// Store chrome for every page except full-screen ones like Sign in
+// Store chrome for every page except full-screen ones like Sign in. On pages with a [param], parts
+// that ask which page is open are not in the prerendered shell; Suspense lets them follow it.
 export default function StoreLayout({ children }: { children: React.ReactNode }) {
   return (
     // 98 px under 768: the dock (66) plus 16 above and below it never covers the page's end
@@ -12,10 +14,14 @@ export default function StoreLayout({ children }: { children: React.ReactNode })
       <div className="max-md:hidden">
         <Header />
       </div>
-      <MobileHeader />
+      <Suspense fallback={<div className="h-17 md:hidden" />}>
+        <MobileHeader />
+      </Suspense>
       {children}
       <Footer />
-      <Dock />
+      <Suspense>
+        <Dock />
+      </Suspense>
     </div>
   );
 }

@@ -12,13 +12,22 @@ export const SheetClose = Base.Close;
 
 // Bottom sheet: 28 px top radius, grab handle, dimmed page. It follows the finger while
 // dragged (Base UI's --drawer-swipe-movement-y) and slides away when swiped down.
+// With an `action` (Filter sheet) Close moves to the start and the title to the centre; a `footer`
+// stays below the scrolling content.
 export function SheetContent({
   title,
+  action,
+  footer,
   className,
   children,
   ...props
-}: Base.Popup.Props & { title: string }) {
+}: Base.Popup.Props & { title: string; action?: React.ReactNode; footer?: React.ReactNode }) {
   const t = useTranslations("Common");
+  const close = (
+    <Base.Close className={closeButtonClass} aria-label={t("close")}>
+      <X className="size-5" strokeWidth={1.8} aria-hidden />
+    </Base.Close>
+  );
   return (
     <Base.Portal>
       <Base.Backdrop className="fixed inset-0 z-50 bg-ink opacity-[calc(0.45*(1-var(--drawer-swipe-progress)))] transition-opacity duration-(--duration-base) ease-out data-ending-style:opacity-0 data-starting-style:opacity-0 data-swiping:duration-0" />
@@ -34,15 +43,22 @@ export function SheetContent({
             aria-hidden
             className="mx-auto mt-2 h-1.25 w-10 shrink-0 rounded-full bg-line-control"
           />
-          <div className="flex items-center gap-3 px-5 pt-3 pb-2">
-            <Base.Title className="min-w-0 flex-1 text-lg font-extrabold">{title}</Base.Title>
-            <Base.Close className={closeButtonClass} aria-label={t("close")}>
-              <X className="size-5" strokeWidth={1.8} aria-hidden />
-            </Base.Close>
-          </div>
+          {action ? (
+            <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 px-5 pt-3 pb-2">
+              {close}
+              <Base.Title className="text-lg font-extrabold">{title}</Base.Title>
+              <div className="justify-self-end">{action}</div>
+            </div>
+          ) : (
+            <div className="flex items-center gap-3 px-5 pt-3 pb-2">
+              <Base.Title className="min-w-0 flex-1 text-lg font-extrabold">{title}</Base.Title>
+              {close}
+            </div>
+          )}
           <Base.Content className="overflow-y-auto overscroll-contain px-5">
             {children}
           </Base.Content>
+          {footer && <div className="border-t border-line-divider px-5 pt-3">{footer}</div>}
         </Base.Popup>
       </Base.Viewport>
     </Base.Portal>

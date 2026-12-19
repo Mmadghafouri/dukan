@@ -6,14 +6,19 @@ import { useTranslations } from "next-intl";
 import { useRef } from "react";
 import { cn } from "@/lib/utils";
 import { SearchPanel } from "./search-panel";
+import { Searched } from "./searched";
 import { useSearchBox } from "./use-search-box";
 
 // The header's search with its grouped dropdown (Home states · Search, empty and typing).
 // Arrow keys move real focus through the panel's links, so each one is read and opened as a link.
 export function SearchBox() {
+  return <Searched>{(q) => <Box searched={q} />}</Searched>;
+}
+
+function Box({ searched }: { searched: string }) {
   const t = useTranslations("Search");
   const input = useRef<HTMLInputElement>(null);
-  const { text, setText, open, setOpen, panel, onSubmit, onKeyDown } = useSearchBox();
+  const { text, setText, open, setOpen, panel, onSubmit, onKeyDown } = useSearchBox(searched);
 
   return (
     <form
