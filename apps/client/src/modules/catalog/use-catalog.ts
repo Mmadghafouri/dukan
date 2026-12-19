@@ -44,6 +44,23 @@ export function useStore(slug: string) {
   });
 }
 
+/** Everything on a product's page; null when no live product has the slug. */
+export function useProduct(slug: string) {
+  return useQuery({
+    queryKey: ["product", useLocale(), slug],
+    queryFn: async () => {
+      const { data, response } = await api.GET("/api/products/{slug}", {
+        params: { path: { slug } },
+      });
+      if (response.status === 404) return null;
+      if (!data) throw new Error(`GET /api/products answered ${response.status}`);
+      return data;
+    },
+    // The server counts each call as a view; coming back to the tab is not one
+    refetchOnWindowFocus: false,
+  });
+}
+
 export type ProductsQuery = NonNullable<paths["/api/products"]["get"]["parameters"]["query"]>;
 export type ProductsPage =
   paths["/api/products"]["get"]["responses"]["200"]["content"]["application/json"];

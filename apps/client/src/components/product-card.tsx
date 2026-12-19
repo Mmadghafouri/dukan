@@ -123,7 +123,7 @@ export function ProductCard({
           )}
         </div>
         <Link
-          href={`/p/${product.slug}`}
+          href={`/p/${product.slug}${kind === "used" ? "?condition=used" : ""}`}
           className="line-clamp-2 min-h-[2lh] text-[13.5px] leading-[1.4] text-ink after:absolute after:inset-0 focus-visible:shadow-none max-md:text-[13px] rtl:leading-normal"
         >
           {product.title}

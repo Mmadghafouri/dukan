@@ -5,8 +5,8 @@ import { useLocale, useTranslations } from "next-intl";
 import { formatMonth, formatNumber } from "@/i18n/format";
 import type { Locale } from "@/i18n/routing";
 import type { components } from "@/lib/api-types";
+import { useShare } from "@/lib/use-share";
 import { cn } from "@/lib/utils";
-import { notify } from "@/ui/toaster";
 
 export type Store = components["schemas"]["Store"];
 
@@ -22,20 +22,7 @@ export function StoreCard({ store }: { store: Store }) {
   const n = (value: number, options?: Intl.NumberFormatOptions) =>
     formatNumber(value, locale, options);
 
-  async function share() {
-    const url = window.location.origin + window.location.pathname;
-    if (navigator.share) {
-      // Closing the share sheet rejects; there is nothing to tell
-      await navigator.share({ title: name, url }).catch(() => {});
-      return;
-    }
-    try {
-      await navigator.clipboard.writeText(url);
-      notify.success(t("linkCopied"));
-    } catch {
-      notify.error(t("linkNotCopied"));
-    }
-  }
+  const share = useShare();
 
   // Before its first rating a store has no score or happy buyers to show
   const figures = [
@@ -109,7 +96,7 @@ export function StoreCard({ store }: { store: Store }) {
         <button
           type="button"
           aria-label={t("share")}
-          onClick={share}
+          onClick={() => share(name)}
           className="flex size-11 flex-none cursor-pointer items-center justify-center rounded-full bg-soft transition-colors duration-(--duration-fast) hover:border-text-label md:rounded-md md:border md:border-line-control md:bg-surface"
         >
           <Share2 className="size-4.5" strokeWidth={1.8} aria-hidden />

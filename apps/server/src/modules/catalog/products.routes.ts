@@ -151,6 +151,10 @@ const detailResponse = z
       z.object({
         id: z.string(),
         axes: z.record(z.string(), z.string()).meta({ description: "Option value by axis key" }),
+        image: z
+          .string()
+          .optional()
+          .meta({ description: "The one of the product's pictures that shows this variant" }),
         new: offers,
         used: offers,
       }),

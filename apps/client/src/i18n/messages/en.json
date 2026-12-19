@@ -3,7 +3,9 @@
     "close": "Close",
     "decrease": "Decrease",
     "increase": "Increase",
-    "counter": "{count} of {max}"
+    "counter": "{count} of {max}",
+    "linkCopied": "Link copied",
+    "linkNotCopied": "The link could not be copied"
   },
   "DevUi": {
     "title": "UI kit",
@@ -69,6 +71,46 @@
       "fair": "Fair"
     },
     "inStock": "{n} in stock"
+  },
+  "ProductPage": {
+    "option": "{name}, {option}",
+    "newFrom": "New · from <price></price>",
+    "usedFrom": "Used · from <price></price>",
+    "newNone": "New · none",
+    "usedNone": "Used · none",
+    "photo": "Photo {n}",
+    "photoOf": "{n} / {total}",
+    "photos": "Photos",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "sellerPhotos": "Seller photos · {name}",
+    "sold": "{n} sold",
+    "happy": "{percent} happy buyers",
+    "best": "Best offer",
+    "newBox": "New, sealed box",
+    "usedGrade": "Used · {grade}",
+    "warranty": "{n}-month seller warranty",
+    "ships": "{count, plural, one {Ships within {n} day} other {Ships within {n} days}}",
+    "note": "Condition note",
+    "onlyLeft": "Only {n} left at this price",
+    "freeShipping": "Free shipping on seller packages over $50",
+    "returns": "7-day returns after delivery",
+    "otherNew": "{count, plural, one {{n} more new offer} other {{n} more new offers}}",
+    "otherUsed": "{count, plural, one {{n} more used offer} other {{n} more used offers}}",
+    "choose": "Choose",
+    "noOffer": "No seller has this choice in stock right now.",
+    "available": "In stock now",
+    "highlights": "Highlights",
+    "description": "Description",
+    "more": "Read more",
+    "less": "Show less",
+    "specs": "Specifications",
+    "specCount": "{count, plural, one {{n} spec} other {{n} specs}}",
+    "allSpecs": "Show all {n} specs",
+    "fewerSpecs": "Show fewer",
+    "similar": "Similar products",
+    "failed": "The product did not load",
+    "sections": "Product sections"
   },
   "Search": {
     "label": "Search",
@@ -231,7 +273,8 @@
     "account": "Account",
     "back": "Back",
     "notifications": "Notifications",
-    "lists": "Favorite lists"
+    "lists": "Favorite lists",
+    "share": "Share product"
   },
   "SignIn": {
     "signIn": "Sign in",
@@ -420,8 +463,6 @@
     "verified": "Verified seller",
     "since": "On Dukan since {date}",
     "share": "Share store",
-    "linkCopied": "Store link copied",
-    "linkNotCopied": "The link could not be copied",
     "ratings": "{count, plural, one {{n} rating} other {{n} ratings}}",
     "happy": "happy buyers",
     "shipping": "avg. shipping",

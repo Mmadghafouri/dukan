@@ -113,6 +113,7 @@ export async function openProduct(slug: string, locale: Locale) {
     variants: variants.map((variant) => ({
       id: String(variant._id),
       axes: axesOf(variant),
+      image: variant.image ?? undefined,
       new: offersOf(variant._id, "new"),
       used: offersOf(variant._id, "used"),
     })),

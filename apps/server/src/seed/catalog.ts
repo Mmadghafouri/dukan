@@ -109,7 +109,9 @@ async function seedProduct(
   for (const offer of seed.offers) {
     const sku = [slug, ...Object.values(offer.axes)].join("-").toUpperCase();
     const variant = (await Variant.findOne({ sku })) ?? new Variant({ sku });
-    await variant.set({ product: product._id, axes: offer.axes }).save();
+    await variant
+      .set({ product: product._id, axes: offer.axes, image: picture(offer.axes.colour) })
+      .save();
 
     const which = {
       store: stores[offer.store],

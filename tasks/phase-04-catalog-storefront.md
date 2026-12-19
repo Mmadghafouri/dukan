@@ -166,17 +166,20 @@ Status: Done
 
 ### 4.21 Client · Product page, top
 
-Status: Todo
+Status: In progress
 
 - Output: `/p/[slug]` with gallery and zoom, variant selectors, New / Used toggle, buy box and other sellers (Add to cart comes in phase 5); seller names link to the storefront.
 - Check: matches the top of A v2 · Product page.
+- Built: `views/product`. The page opens on the variant with the lowest price in stock; a pick always lands on a variant that exists, so it can change another pick (only Graphite comes in 512 GB). A sold-out choice lists the variants in stock. The condition is in the URL, and used deal cards open on it. Variants got an optional `image` in the model, the API and the seed (run the seed again to see it), so a colour shows its own picture. Other sellers have Choose, as on the mobile frame, on desktop too; Add to cart comes in phase 5. The condition note is grey, not the frame's cream (design rules). Left out because the data does not exist: the arrival date and Deliver to (phase 5), and Add to a list (phase 7).
+- Left: (1) the owner reports that picking a colour does not change the picture. The seed has run and the API on port 4000 gives every Nova X12 Pro variant its `image`; not reproduced yet, the browser check against the owner's servers was stopped. (2) Small gaps: the picture does not morph from the card to the page, the section links do not underline the active one, the browser tab says only Dukan, and the page was not opened in Arabic or Kurdish. (3) Owner: add a subtask for price history, or drop it. (4) 4.21 and 4.22 are not committed.
 
 ### 4.22 Client · Product page, sections and mobile
 
-Status: Todo
+Status: Done
 
 - Output: description, spec table, similar products; the mobile product page with its sticky header.
 - Check: matches A v2 · Product page and mobile Product page (reviews and questions come in phase 7).
+- Built: in the same view. Highlights are the first four specs. On mobile the header shows Share in place of the bell, the description opens with Read more and the specs after the first five with Show all. Between 768 and 1279 px, which have no frame, the top has two columns. Left out: price history, which is on the frames but has no subtask and no data. The mobile bar with Add to cart comes in phase 5, Recently viewed in phase 7.
 
 ### 4.23 Client · Categories tab
 

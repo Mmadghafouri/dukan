@@ -3,7 +3,9 @@
     "close": "إغلاق",
     "decrease": "إنقاص",
     "increase": "زيادة",
-    "counter": "{count} من {max}"
+    "counter": "{count} من {max}",
+    "linkCopied": "نُسخ الرابط",
+    "linkNotCopied": "تعذّر نسخ الرابط"
   },
   "DevUi": {
     "title": "مجموعة الواجهة",
@@ -69,6 +71,46 @@
       "fair": "مقبول"
     },
     "inStock": "{n} متوفر"
+  },
+  "ProductPage": {
+    "option": "{name}، {option}",
+    "newFrom": "جديد · من <price></price>",
+    "usedFrom": "مستعمل · من <price></price>",
+    "newNone": "جديد · غير متوفر",
+    "usedNone": "مستعمل · غير متوفر",
+    "photo": "الصورة {n}",
+    "photoOf": "{n} من {total}",
+    "photos": "الصور",
+    "zoomIn": "تكبير",
+    "zoomOut": "تصغير",
+    "sellerPhotos": "صور البائع · {name}",
+    "sold": "بيع منه {n}",
+    "happy": "{percent} مشترون راضون",
+    "best": "أفضل عرض",
+    "newBox": "جديد، علبة مختومة",
+    "usedGrade": "مستعمل · {grade}",
+    "warranty": "{count, plural, one {ضمان البائع لشهر واحد} two {ضمان البائع لشهرين} few {ضمان البائع {n} أشهر} many {ضمان البائع {n} شهرًا} other {ضمان البائع {n} شهر}}",
+    "ships": "{count, plural, one {يُشحن خلال يوم واحد} two {يُشحن خلال يومين} few {يُشحن خلال {n} أيام} many {يُشحن خلال {n} يومًا} other {يُشحن خلال {n} يوم}}",
+    "note": "ملاحظة الحالة",
+    "onlyLeft": "بقي {n} فقط بهذا السعر",
+    "freeShipping": "شحن مجاني لطرود البائع فوق ٥٠ دولارًا",
+    "returns": "الإرجاع خلال ٧ أيام من التسليم",
+    "otherNew": "{count, plural, one {عرض جديد آخر} two {عرضان جديدان آخران} few {{n} عروض جديدة أخرى} many {{n} عرضًا جديدًا آخر} other {{n} عرض جديد آخر}}",
+    "otherUsed": "{count, plural, one {عرض مستعمل آخر} two {عرضان مستعملان آخران} few {{n} عروض مستعملة أخرى} many {{n} عرضًا مستعملًا آخر} other {{n} عرض مستعمل آخر}}",
+    "choose": "اختيار",
+    "noOffer": "لا يتوفر هذا الخيار لدى أي بائع الآن.",
+    "available": "متوفر الآن",
+    "highlights": "أبرز المزايا",
+    "description": "الوصف",
+    "more": "اقرأ المزيد",
+    "less": "عرض أقل",
+    "specs": "المواصفات",
+    "specCount": "{count, plural, one {مواصفة واحدة} two {مواصفتان} few {{n} مواصفات} many {{n} مواصفة} other {{n} مواصفة}}",
+    "allSpecs": "عرض كل المواصفات ({n})",
+    "fewerSpecs": "عرض أقل",
+    "similar": "منتجات مشابهة",
+    "failed": "تعذّر تحميل المنتج",
+    "sections": "أقسام المنتج"
   },
   "Search": {
     "label": "بحث",
@@ -231,7 +273,8 @@
     "account": "الحساب",
     "back": "رجوع",
     "notifications": "الإشعارات",
-    "lists": "قوائم المفضلة"
+    "lists": "قوائم المفضلة",
+    "share": "مشاركة المنتج"
   },
   "SignIn": {
     "signIn": "تسجيل الدخول",
@@ -420,8 +463,6 @@
     "verified": "بائع موثّق",
     "since": "على Dukan منذ {date}",
     "share": "مشاركة المتجر",
-    "linkCopied": "نُسخ رابط المتجر",
-    "linkNotCopied": "تعذّر نسخ الرابط",
     "ratings": "{count, plural, one {تقييم واحد} two {تقييمان} few {{n} تقييمات} many {{n} تقييمًا} other {{n} تقييم}}",
     "happy": "مشترون راضون",
     "shipping": "متوسط الشحن",

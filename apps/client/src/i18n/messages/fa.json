@@ -3,7 +3,9 @@
     "close": "بستن",
     "decrease": "کم کردن",
     "increase": "زیاد کردن",
-    "counter": "{count} از {max}"
+    "counter": "{count} از {max}",
+    "linkCopied": "پیوند کپی شد",
+    "linkNotCopied": "پیوند کپی نشد"
   },
   "DevUi": {
     "title": "کیت رابط کاربری",
@@ -69,6 +71,46 @@
       "fair": "متوسط"
     },
     "inStock": "{n} عدد موجود"
+  },
+  "ProductPage": {
+    "option": "{name}، {option}",
+    "newFrom": "نو · از <price></price>",
+    "usedFrom": "دست‌دوم · از <price></price>",
+    "newNone": "نو · ناموجود",
+    "usedNone": "دست‌دوم · ناموجود",
+    "photo": "عکس {n}",
+    "photoOf": "{n} از {total}",
+    "photos": "عکس‌ها",
+    "zoomIn": "بزرگ‌نمایی",
+    "zoomOut": "کوچک‌نمایی",
+    "sellerPhotos": "عکس‌های فروشنده · {name}",
+    "sold": "{n} فروش",
+    "happy": "{percent} خریداران راضی",
+    "best": "بهترین پیشنهاد",
+    "newBox": "نو، جعبه پلمب",
+    "usedGrade": "دست‌دوم · {grade}",
+    "warranty": "{n} ماه ضمانت فروشنده",
+    "ships": "ارسال ظرف {n} روز",
+    "note": "توضیح وضعیت",
+    "onlyLeft": "فقط {n} عدد با این قیمت مانده",
+    "freeShipping": "ارسال رایگان برای بسته‌های بالای ۵۰ دلار",
+    "returns": "بازگشت تا ۷ روز پس از تحویل",
+    "otherNew": "{n} پیشنهاد نو دیگر",
+    "otherUsed": "{n} پیشنهاد دست‌دوم دیگر",
+    "choose": "انتخاب",
+    "noOffer": "هیچ فروشنده‌ای اکنون این انتخاب را موجود ندارد.",
+    "available": "اکنون موجود",
+    "highlights": "ویژگی‌های برجسته",
+    "description": "توضیحات",
+    "more": "بیشتر بخوانید",
+    "less": "نمایش کمتر",
+    "specs": "مشخصات",
+    "specCount": "{n} مشخصه",
+    "allSpecs": "نمایش هر {n} مشخصه",
+    "fewerSpecs": "نمایش کمتر",
+    "similar": "کالاهای مشابه",
+    "failed": "کالا بارگیری نشد",
+    "sections": "بخش‌های کالا"
   },
   "Search": {
     "label": "جستجو",
@@ -231,7 +273,8 @@
     "account": "حساب",
     "back": "بازگشت",
     "notifications": "اعلان‌ها",
-    "lists": "فهرست‌های علاقه‌مندی"
+    "lists": "فهرست‌های علاقه‌مندی",
+    "share": "اشتراک‌گذاری کالا"
   },
   "SignIn": {
     "signIn": "ورود",
@@ -420,8 +463,6 @@
     "verified": "فروشنده تأییدشده",
     "since": "در Dukan از {date}",
     "share": "اشتراک‌گذاری فروشگاه",
-    "linkCopied": "پیوند فروشگاه کپی شد",
-    "linkNotCopied": "پیوند کپی نشد",
     "ratings": "{count, plural, other {{n} امتیاز}}",
     "happy": "خریداران راضی",
     "shipping": "میانگین ارسال",

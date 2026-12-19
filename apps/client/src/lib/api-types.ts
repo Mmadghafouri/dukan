@@ -2253,6 +2253,8 @@ export interface components {
         axes: {
           [key: string]: string;
         };
+        /** @description The one of the product's pictures that shows this variant */
+        image?: string;
         /** @description Cheapest first, sold-out offers last. None is best when all are sold out */
         new: components["schemas"]["Offer"][];
         /** @description Cheapest first, sold-out offers last. None is best when all are sold out */

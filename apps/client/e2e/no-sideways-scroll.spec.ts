@@ -6,6 +6,7 @@ const params: Record<string, string> = {
   category: "phones",
   brand: "nova",
   seller: "techhaus",
+  slug: "nova-x12-pro",
   missing: "no-such-page",
 };
 
