@@ -70,16 +70,17 @@ Status: Done
 
 ### 4.9 Server · Product list API
 
-Status: Todo
+Status: Done
 
 - Output: `GET /api/products` with filters (category, brand, price range, condition and grade, color, store, rating, in stock, discount, the type's filter fields), the seven sorts, pagination and counts for each filter.
 - Check: tests for each filter and sort.
+- Built: `modules/catalog/product-list.ts` (logic) and `products.routes.ts`. Filters that take several values repeat (`brand=nova&brand=orra`); the type's fields are `field=storage:256gb` or `field=battery:4000-5000`, and colour is the one field that works without a category. Condition and grade are one filter (new, used, like_new, good, fair). All offer filters must hold for the same offer, and the card shows the best offer that passes them, a new one first. A filter's counts ignore that filter itself. Best match is best selling until search arrives (4.11). Pages hold 12. Products got a `viewCount` for the Most viewed sort; the seed fills it and 4.10 counts page opens.
 
 ### 4.10 Server · Product detail API
 
 Status: Todo
 
-- Output: `GET /api/products/:slug` with variants, offers split New and Used and sorted by price, the best offer (lowest price in stock and not paused; ties go to the higher store rating, then the shorter handling time), specs grouped from the type, and similar products.
+- Output: `GET /api/products/:slug` with variants, offers split New and Used and sorted by price, the best offer (lowest price in stock and not paused; ties go to the higher store rating, then the shorter handling time), specs grouped from the type, and similar products; each call adds one to the product's `viewCount`.
 - Check: tests for the best offer, its tie rules, no offer in stock, and used offers' own photos.
 
 ### 4.11 Server · Search API

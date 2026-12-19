@@ -19,6 +19,8 @@ const productSchema = new Schema(
     rating: { type: Number, min: 0, max: 5, default: 0 },
     ratingCount: { type: Number, min: 0, default: 0 },
     soldCount: { type: Number, min: 0, default: 0 },
+    // Times the product page was opened, for the "most viewed" sort.
+    viewCount: { type: Number, min: 0, default: 0 },
     createdBy: { type: Schema.Types.ObjectId, ref: "User", required: true },
   },
   { timestamps: true, minimize: false },

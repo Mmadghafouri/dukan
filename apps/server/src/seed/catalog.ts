@@ -81,6 +81,8 @@ async function seedProduct(
     rating,
     ratingCount,
     soldCount,
+    // Views per sale differ, so "most viewed" is not the same list as "best selling".
+    viewCount: soldCount * (10 + (slug.length % 7)),
   });
   await product.save();
 
