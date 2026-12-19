@@ -13,7 +13,8 @@
     "selection": "Selection controls",
     "overlays": "Overlays",
     "feedback": "Feedback",
-    "formatting": "Prices, numbers and dates"
+    "formatting": "Prices, numbers and dates",
+    "products": "Product pieces"
   },
   "Header": {
     "demo": "Demo store · payments run in Stripe test mode · orders update every 10 s",
@@ -28,6 +29,32 @@
     "fa": "Persian",
     "ar": "Arabic",
     "ckb": "Kurdish (Sorani)"
+  },
+  "Categories": {
+    "all": "All categories",
+    "phones": "Phones",
+    "laptops": "Laptops",
+    "audio": "Audio",
+    "home": "Home",
+    "fashion": "Fashion",
+    "beauty": "Beauty",
+    "used": "Used deals",
+    "departments": "Departments",
+    "seeAll": "See all in {name}",
+    "topBrands": "Top brands in {name}",
+    "thisWeek": "This week",
+    "promo": "Up to 25% off laptops and audio",
+    "shopDeal": "Shop the deal",
+    "failed": "Categories did not load",
+    "failedText": "Check your connection and try again.",
+    "retry": "Try again"
+  },
+  "Product": {
+    "rating": "Rated {value} out of 5",
+    "oldPrice": "Old price",
+    "soldOut": "Sold out",
+    "usedFrom": "Used from <price></price>",
+    "sellers": "{count, plural, one {{n} seller} other {{n} sellers}}"
   },
   "Footer": {
     "tagline": "One catalog, many sellers, new and used. Compare offers and pick the best price.",

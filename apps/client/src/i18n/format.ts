@@ -13,17 +13,21 @@ const numberingSystem: Record<Locale, string> = {
 // (same script and digits); upgrade to "ckb" once browsers include it.
 const formatLocale: Record<Locale, string> = { en: "en", fa: "fa", ar: "ar", ckb: "ar" };
 
-// Money is stored in integer cents; every price is in US dollars
+// Money is stored in integer cents; every price is in US dollars. Whole dollars show no cents ($899).
 export function formatPrice(cents: number, locale: Locale) {
   return new Intl.NumberFormat(formatLocale[locale], {
     style: "currency",
     currency: "USD",
+    trailingZeroDisplay: "stripIfInteger",
     numberingSystem: numberingSystem[locale],
-  }).format(cents / 100);
+  })
+    .format(cents / 100)
+    .replace("US$", () => "$"); // Arabic locale data writes US$
 }
 
-export function formatNumber(value: number, locale: Locale) {
+export function formatNumber(value: number, locale: Locale, options?: Intl.NumberFormatOptions) {
   return new Intl.NumberFormat(formatLocale[locale], {
+    ...options,
     numberingSystem: numberingSystem[locale],
   }).format(value);
 }

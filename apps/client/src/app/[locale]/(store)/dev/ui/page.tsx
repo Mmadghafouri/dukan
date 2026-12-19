@@ -7,6 +7,7 @@ import { ControlsDemo } from "./controls-demo";
 import { FeedbackDemo } from "./feedback-demo";
 import { FieldsDemo } from "./fields-demo";
 import { OverlaysDemo } from "./overlays-demo";
+import { ProductsDemo } from "./products-demo";
 
 export const metadata: Metadata = { title: "UI kit · Dukan" };
 
@@ -99,6 +100,10 @@ export default async function DevUiPage() {
             </Button>
           </div>
         </div>
+      </Section>
+
+      <Section id="h-products" title={t("products")}>
+        <ProductsDemo />
       </Section>
 
       <Section id="h-fields" title={t("fields")}>

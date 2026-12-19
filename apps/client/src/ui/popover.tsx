@@ -13,16 +13,28 @@ export const PopoverTrigger = Base.Trigger;
 export const PopoverTitle = Base.Title;
 export const PopoverClose = Base.Close;
 
-// 16 px from the screen edges at most, so it fits at 320 px
+// 16 px from the screen edges at most, so it fits at 320 px. `dim` darkens the page behind it.
 export function PopoverContent({
   className,
   align = "end",
   sideOffset = 8,
+  alignOffset,
+  dim = false,
   ...props
-}: Base.Popup.Props & Pick<Base.Positioner.Props, "align" | "sideOffset">) {
+}: Base.Popup.Props &
+  Pick<Base.Positioner.Props, "align" | "sideOffset" | "alignOffset"> & { dim?: boolean }) {
   return (
     <Base.Portal>
-      <Base.Positioner align={align} sideOffset={sideOffset} collisionPadding={16} className="z-50">
+      {dim && (
+        <Base.Backdrop className="fixed inset-0 z-40 bg-ink/28 transition-opacity duration-(--duration-base) ease-out data-ending-style:opacity-0 data-starting-style:opacity-0" />
+      )}
+      <Base.Positioner
+        align={align}
+        sideOffset={sideOffset}
+        alignOffset={alignOffset}
+        collisionPadding={16}
+        className="z-50"
+      >
         <Base.Popup
           className={cn(floatingClass, "w-80 max-w-[calc(100vw-2rem)] p-4", className)}
           {...props}

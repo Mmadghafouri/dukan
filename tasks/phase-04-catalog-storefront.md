@@ -110,17 +110,19 @@ Status: Done
 
 ### 4.14 Client · Product pieces
 
-Status: Todo
+Status: Done
 
 - Output: the API client sends the page's language as `Accept-Language`; `components/` Clean float product card, compact card, Price (`bdi`, tabular figures, rolls to new values), rating, brand wordmark tile.
 - Check: matches the UI kit and Home cards; the heart is shown but saving comes in phase 7.
+- Built: `product-card`, `compact-card`, `price`, `rating` and `brand-tile` in `components/`, shown with live products in the Product pieces section of `/dev/ui`. The used price sits on the picture as "Used from $640" (Product list frame), next to the seller count. Whole-dollar prices drop their cents everywhere ($899), like the frames. The brand tile shows only the name: the API has no "Official store" figure. The flash deal and used deal versions of the card come with their sections (4.17, 4.18).
 
 ### 4.15 Client · Category menu
 
-Status: Todo
+Status: Done
 
 - Output: the header's second row (All categories, category links, Used deals in red) and the categories mega menu.
 - Check: matches the Home states Categories mega menu frame.
+- Built: `category-nav` and `category-menu` in `widgets/header`. Pointing at a department, the arrow keys or a tap shows its categories; a "See all in …" link, not on the frame, opens the department itself. The promo says up to 25%, the biggest laptop and audio discount in the demo catalog, not the frame's 30%. The delivery address chip waits for addresses (phase 5); "Sell on Dukan" is left to the footer. The links lead to pages built in 4.19.
 
 ### 4.16 Client · Search
 
