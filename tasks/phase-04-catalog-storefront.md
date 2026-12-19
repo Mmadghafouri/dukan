@@ -78,10 +78,11 @@ Status: Done
 
 ### 4.10 Server · Product detail API
 
-Status: Todo
+Status: Done
 
 - Output: `GET /api/products/:slug` with variants, offers split New and Used and sorted by price, the best offer (lowest price in stock and not paused; ties go to the higher store rating, then the shorter handling time), specs grouped from the type, and similar products; each call adds one to the product's `viewCount`.
 - Check: tests for the best offer, its tie rules, no offer in stock, and used offers' own photos.
+- Built: `modules/catalog/product-detail.ts`, with the route in `products.routes.ts`. Offers sit under their variant as `new` and `used`, cheapest first with sold-out ones last, and the buy box offer has `best: true`. Product types have no groups, so specs are one list in the type's order, as on the frame; the fields the buyer picks (colour, storage) are in `axes`, not in the specs. Similar products are up to 5 in-stock best sellers of the same category, filled up from the categories above it.
 
 ### 4.11 Server · Search API
 

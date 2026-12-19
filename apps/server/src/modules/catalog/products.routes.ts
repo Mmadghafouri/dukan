@@ -2,9 +2,11 @@ import { Router } from "express";
 import { z } from "zod";
 import type { ZodOpenApiPathsObject } from "zod-openapi";
 import { errorResponse } from "../../lib/openapi.js";
+import { HttpError } from "../../middleware/errors.js";
 import { validate } from "../../middleware/validate.js";
 import { json } from "../auth/auth.routes.js";
-import { CONDITIONS } from "../stores/offer.model.js";
+import { CONDITIONS, GRADES } from "../stores/offer.model.js";
+import { openProduct } from "./product-detail.js";
 import { CONDITION_FILTERS, listProducts, SORTS } from "./product-list.js";
 import { FIELD_KINDS } from "./product-type.model.js";
 
@@ -40,31 +42,31 @@ const count = z.int().meta({ description: "Products it would show with the other
 const option = z.object({ value: z.string(), label: z.string(), count });
 const range = z.object({ min: z.number(), max: z.number() });
 
-const listResponse = z.object({
-  products: z.array(
-    z
+const productCard = z
+  .object({
+    slug: z.string(),
+    title: z.string(),
+    brand: z.string(),
+    image: z.string().optional(),
+    rating: z.number(),
+    ratingCount: z.int(),
+    offer: z
       .object({
-        slug: z.string(),
-        title: z.string(),
-        brand: z.string(),
-        image: z.string().optional(),
-        rating: z.number(),
-        ratingCount: z.int(),
-        offer: z
-          .object({
-            priceCents: z.int(),
-            compareAtCents: z.int().optional(),
-            condition: z.enum(CONDITIONS),
-            inStock: z.boolean(),
-            store: z.string(),
-          })
-          .optional()
-          .meta({ description: "The best offer that passes the filters, a new one if there is" }),
-        usedFromCents: z.int().optional(),
-        sellerCount: z.int().meta({ description: "Stores with a matching offer in stock" }),
+        priceCents: z.int(),
+        compareAtCents: z.int().optional(),
+        condition: z.enum(CONDITIONS),
+        inStock: z.boolean(),
+        store: z.string(),
       })
-      .meta({ id: "ProductCard" }),
-  ),
+      .optional()
+      .meta({ description: "The best offer that passes the filters, a new one if there is" }),
+    usedFromCents: z.int().optional(),
+    sellerCount: z.int().meta({ description: "Stores with a matching offer in stock" }),
+  })
+  .meta({ id: "ProductCard" });
+
+const listResponse = z.object({
+  products: z.array(productCard),
   total: z.int(),
   page: z.int(),
   pageSize: z.int(),
@@ -90,11 +92,88 @@ const listResponse = z.object({
   }),
 });
 
+const named = z.object({ slug: z.string(), name: z.string() });
+
+const offer = z
+  .object({
+    id: z.string(),
+    best: z.boolean().meta({ description: "The buy box offer of this variant and condition" }),
+    grade: z.enum(GRADES).optional().meta({ description: "Used offers only" }),
+    priceCents: z.int(),
+    compareAtCents: z.int().optional(),
+    stock: z.int(),
+    handlingDays: z.int(),
+    warrantyMonths: z.int().meta({ description: "0 for no seller warranty" }),
+    photos: z.array(z.string()).meta({ description: "The seller's own; empty for a new offer" }),
+    note: z.string().optional().meta({ description: "The condition note of a used offer" }),
+    store: named.extend({
+      logo: z.string().optional(),
+      rating: z.number(),
+      happyPercent: z.number(),
+    }),
+  })
+  .meta({ id: "Offer" });
+const offers = z.array(offer).meta({
+  description: "Cheapest first, sold-out offers last. None is best when all are sold out",
+});
+
+const detailResponse = z
+  .object({
+    slug: z.string(),
+    title: z.string(),
+    description: z.string().optional(),
+    images: z.array(z.string()),
+    brand: named,
+    categories: z.array(named).meta({ description: "From the department down to its own" }),
+    rating: z.number(),
+    ratingCount: z.int(),
+    soldCount: z.int(),
+    axes: z
+      .array(
+        z.object({
+          key: z.string(),
+          label: z.string(),
+          options: z.array(z.object({ value: z.string(), label: z.string() })),
+        }),
+      )
+      .meta({ description: "What the buyer picks, such as colour and storage" }),
+    variants: z.array(
+      z.object({
+        id: z.string(),
+        axes: z.record(z.string(), z.string()).meta({ description: "Option value by axis key" }),
+        new: offers,
+        used: offers,
+      }),
+    ),
+    specs: z
+      .array(
+        z.object({
+          key: z.string(),
+          label: z.string(),
+          value: z.union([z.string(), z.number()]),
+          unit: z.string().optional(),
+        }),
+      )
+      .meta({ description: "In the order of the product type, without the axes" }),
+    similar: z.array(productCard),
+  })
+  .meta({ id: "Product" });
+const slugParams = z.object({ slug: z.string() });
+
 export const productsRouter = Router();
 
 productsRouter.get("/", validate({ query: listQuery }), async (req, res) => {
   const query = req.query as unknown as z.infer<typeof listQuery>;
   const body: z.infer<typeof listResponse> = await listProducts(query, req.locale);
+  res.json(body);
+});
+
+productsRouter.get("/:slug", validate({ params: slugParams }), async (req, res) => {
+  const body: z.infer<typeof detailResponse> | null = await openProduct(
+    req.params.slug as string,
+    req.locale,
+  );
+  if (!body) throw new HttpError(404, "not_found", "No such product");
   res.json(body);
 });
 
@@ -106,6 +185,16 @@ export const productsPaths: ZodOpenApiPathsObject = {
       responses: {
         "200": { description: "One page of products", content: json(listResponse) },
         "400": errorResponse("A filter is not valid"),
+      },
+    },
+  },
+  "/api/products/{slug}": {
+    get: {
+      summary: "Everything on a product's page; each call counts one view",
+      requestParams: { path: slugParams },
+      responses: {
+        "200": { description: "The product", content: json(detailResponse) },
+        "404": errorResponse("No live product has this slug"),
       },
     },
   },

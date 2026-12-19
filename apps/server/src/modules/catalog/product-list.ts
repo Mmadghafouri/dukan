@@ -78,7 +78,7 @@ async function loadRows() {
 type Row = Awaited<ReturnType<typeof loadRows>>[number];
 
 /** Best offer first: in stock, new, lowest price, higher store rating, shorter handling time. */
-const byBestOffer = (a: OfferRow, b: OfferRow) =>
+export const byBestOffer = (a: OfferRow, b: OfferRow) =>
   Number(b.stock > 0) - Number(a.stock > 0) ||
   CONDITIONS.indexOf(a.condition) - CONDITIONS.indexOf(b.condition) ||
   a.priceCents - b.priceCents ||
