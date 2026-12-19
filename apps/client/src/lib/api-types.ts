@@ -1991,22 +1991,33 @@ export interface paths {
         };
       };
     };
-    /** Clear the signed-in user's recent searches */
+    /** Forget one of the signed-in user's recent searches, or all without q */
     delete: {
       parameters: {
-        query?: never;
+        query?: {
+          q?: string;
+        };
         header?: never;
         path?: never;
         cookie?: never;
       };
       requestBody?: never;
       responses: {
-        /** @description Cleared */
+        /** @description Forgotten */
         204: {
           headers: {
             [name: string]: unknown;
           };
           content?: never;
+        };
+        /** @description The query is empty or longer than 100 characters */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
         };
         /** @description Not signed in */
         401: {
@@ -2179,6 +2190,7 @@ export interface components {
       slug: string;
       name: string;
       icon?: string;
+      /** @description Its own picture, else that of its best-selling product */
       image?: string;
       /** @description Live products in it and in everything below it */
       count: number;
@@ -2197,11 +2209,15 @@ export interface components {
         compareAtCents?: number;
         /** @enum {string} */
         condition: "new" | "used";
+        /** @enum {string} */
+        grade?: "like_new" | "good" | "fair";
         inStock: boolean;
         stock: number;
         store: string;
       };
       usedFromCents?: number;
+      /** @description Lowest new price in stock, whatever the filters */
+      newFromCents?: number;
       /** @description Stores with a matching offer in stock */
       sellerCount: number;
     };
@@ -2237,6 +2253,8 @@ export interface components {
         axes: {
           [key: string]: string;
         };
+        /** @description The one of the product's pictures that shows this variant */
+        image?: string;
         /** @description Cheapest first, sold-out offers last. None is best when all are sold out */
         new: components["schemas"]["Offer"][];
         /** @description Cheapest first, sold-out offers last. None is best when all are sold out */
@@ -2283,6 +2301,7 @@ export interface components {
       name: string;
       logo?: string;
       city?: string;
+      description?: string;
       /** Format: date-time */
       startedAt: string;
       trust: {
@@ -2294,6 +2313,8 @@ export interface components {
         soldCount: number;
         replyHours?: number;
       };
+      /** @description The longest seller warranty among its offers; 0 for none */
+      warrantyMonths: number;
       productCount: number;
       /** @description The level below the departments, such as Phones; most products first */
       categories: {

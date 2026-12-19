@@ -1,15 +1,13 @@
 "use client";
 
 import { useRef } from "react";
+import { latinDigits } from "@/i18n/format";
 
 const LENGTH = 6;
 
 /** Keeps only digits, turning Persian (۰–۹) and Arabic-Indic (٠–٩) digits into 0–9. */
 export function toLatinDigits(text: string) {
-  return text
-    .replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 0x06f0))
-    .replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660))
-    .replace(/\D/g, "");
+  return latinDigits(text).replace(/\D/g, "");
 }
 
 // Six boxes for an emailed code. Focus selects the digit, so typing replaces it and moves on;

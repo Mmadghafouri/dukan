@@ -256,6 +256,12 @@ describe("GET /api/products/:slug", () => {
     expect(similar[0].offer).toMatchObject({ priceCents: 1000, inStock: true });
   });
 
+  it("gives a variant its own picture, when it has one", async () => {
+    await Variant.updateOne({ _id: black._id }, { image: "black.jpg" });
+    const { variants } = await open();
+    expect(variants.map((v: { image?: string }) => v.image)).toEqual(["black.jpg", undefined]);
+  });
+
   it("counts every call as a view, without touching updatedAt", async () => {
     const before = await Product.findOne({ slug: "x1" }).orFail();
     await open();

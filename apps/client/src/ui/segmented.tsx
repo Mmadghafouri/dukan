@@ -6,7 +6,7 @@ import { motion } from "motion/react";
 import { useId } from "react";
 import { cn } from "@/lib/utils";
 
-type Option = { value: string; label: string };
+type Option = { value: string; label: React.ReactNode };
 
 // Grey track, white thumb that slides to the chosen option. A radio group underneath, so
 // arrow keys move between options. Track radius 14, segment 10 (outer minus the 4 px padding).

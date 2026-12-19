@@ -1,5 +1,6 @@
 import { model, Schema, type HydratedDocument, type InferSchemaType } from "mongoose";
 import { slugify } from "../../lib/slug.js";
+import { translatedSchema } from "../../lib/translated.js";
 
 const storeSchema = new Schema(
   {
@@ -8,6 +9,8 @@ const storeSchema = new Schema(
     slug: { type: String, unique: true, immutable: true },
     logo: String,
     city: String,
+    // The About text of the store page.
+    description: translatedSchema,
     startedAt: { type: Date, default: Date.now },
     // Only the built-in Dukan store has no owner.
     owner: {

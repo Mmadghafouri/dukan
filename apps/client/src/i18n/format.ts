@@ -13,17 +13,21 @@ const numberingSystem: Record<Locale, string> = {
 // (same script and digits); upgrade to "ckb" once browsers include it.
 const formatLocale: Record<Locale, string> = { en: "en", fa: "fa", ar: "ar", ckb: "ar" };
 
-// Money is stored in integer cents; every price is in US dollars
+// Money is stored in integer cents; every price is in US dollars. Whole dollars show no cents ($899).
 export function formatPrice(cents: number, locale: Locale) {
   return new Intl.NumberFormat(formatLocale[locale], {
     style: "currency",
     currency: "USD",
+    trailingZeroDisplay: "stripIfInteger",
     numberingSystem: numberingSystem[locale],
-  }).format(cents / 100);
+  })
+    .format(cents / 100)
+    .replace("US$", () => "$"); // Arabic locale data writes US$
 }
 
-export function formatNumber(value: number, locale: Locale) {
+export function formatNumber(value: number, locale: Locale, options?: Intl.NumberFormatOptions) {
   return new Intl.NumberFormat(formatLocale[locale], {
+    ...options,
     numberingSystem: numberingSystem[locale],
   }).format(value);
 }
@@ -41,4 +45,27 @@ export function formatDate(
     numberingSystem: numberingSystem[locale],
     ...(locale === "ckb" ? kurdish : options),
   }).format(new Date(date));
+}
+
+/** "March 2023". Persian locale data puts the year first in its own calendar; speech does not. */
+export function formatMonth(date: string, locale: Locale) {
+  const text = formatDate(date, locale, { month: "long", year: "numeric" });
+  return locale === "fa" ? text.replace(/^([۰-۹]+)\s+(.+)$/, "$2 $1") : text;
+}
+
+/** Turns typed Persian (۰–۹) and Arabic-Indic (٠–٩) digits into 0–9. */
+export function latinDigits(text: string) {
+  return text
+    .replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 0x06f0))
+    .replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660));
+}
+
+/** The number in a typed price or size ("$1,200", "۶٫۵"), or undefined when there is none. */
+export function parseNumber(text: string) {
+  const value = parseFloat(
+    latinDigits(text)
+      .replace("٫", ".")
+      .replace(/[^\d.]/g, ""),
+  );
+  return Number.isNaN(value) ? undefined : value;
 }

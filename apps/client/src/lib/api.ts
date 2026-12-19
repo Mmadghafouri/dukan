@@ -35,3 +35,11 @@ export async function fetchWithRefresh(request: Request) {
 // shortcut: relative URLs only work in the browser; server components will need an absolute
 // API_URL base (and the request's cookies) once the first one fetches data.
 export const api = createClient<paths>({ baseUrl: "", fetch: fetchWithRefresh });
+
+// The server answers in the page's language, which can differ from the browser's
+api.use({
+  onRequest({ request }) {
+    request.headers.set("Accept-Language", document.documentElement.lang);
+    return request;
+  },
+});

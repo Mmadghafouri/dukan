@@ -12,6 +12,8 @@ const variantSchema = new Schema(
       set: (axes: Record<string, string>) =>
         Object.fromEntries(Object.entries(axes).sort(([a], [b]) => (a < b ? -1 : 1))),
     },
+    // The one of the product's pictures that shows this variant, such as its colour.
+    image: String,
     sku: { type: String, required: true, unique: true },
   },
   { timestamps: true, minimize: false },

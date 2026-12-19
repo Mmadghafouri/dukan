@@ -110,94 +110,108 @@ Status: Done
 
 ### 4.14 Client · Product pieces
 
-Status: Todo
+Status: Done
 
 - Output: the API client sends the page's language as `Accept-Language`; `components/` Clean float product card, compact card, Price (`bdi`, tabular figures, rolls to new values), rating, brand wordmark tile.
 - Check: matches the UI kit and Home cards; the heart is shown but saving comes in phase 7.
+- Built: `product-card`, `compact-card`, `price`, `rating` and `brand-tile` in `components/`, shown with live products in the Product pieces section of `/dev/ui`. The used price sits on the picture as "Used from $640" (Product list frame), next to the seller count. Whole-dollar prices drop their cents everywhere ($899), like the frames. The brand tile shows only the name: the API has no "Official store" figure. The flash deal and used deal versions of the card come with their sections (4.17, 4.18).
 
 ### 4.15 Client · Category menu
 
-Status: Todo
+Status: Done
 
 - Output: the header's second row (All categories, category links, Used deals in red) and the categories mega menu.
 - Check: matches the Home states Categories mega menu frame.
+- Built: `category-nav` and `category-menu` in `widgets/header`. Pointing at a department, the arrow keys or a tap shows its categories; a "See all in …" link, not on the frame, opens the department itself. The promo says up to 25%, the biggest laptop and audio discount in the demo catalog, not the frame's 30%. The delivery address chip waits for addresses (phase 5); "Sell on Dukan" is left to the footer. The links lead to pages built in 4.19.
 
 ### 4.16 Client · Search
 
-Status: Todo
+Status: Done
 
 - Output: header search with a grouped dropdown (250 ms debounce, recent and popular when empty, Enter opens `/search?q=`); mobile Search before and while typing.
 - Check: matches the Home states Search frames, M-Search and M-Search-Typing.
+- Built: `widgets/search` (the panel is shared) and `modules/search`. Arrow keys move through the results, Esc closes. On mobile the pill of every header opens a full-screen search, not a page, because `/search` is the product list. Counts are the products found, and a category or brand with some opens `/search?q=…&category=…` (or `&brand=…`), which 4.19 must read; 4.19 also fills the box from `?q=`. `DELETE /api/search/history?q=` was added to remove one recent search. The flash deals line shows the biggest real discount.
 
 ### 4.17 Client · Home, top half
 
-Status: Todo
+Status: Done
 
 - Output: hero carousel (4.5 s, dots), Used box and For sellers box, Shop by category, trust strip, flash deals with countdown.
 - Check: matches A v2 · Home down to flash deals.
+- Built: `views/home`, in the section order of `GET /api/home`. Slides stop for good on a pick or keyboard focus. The hero picture's circle is page grey, the rule for every product picture, not the frame's white. Left out because the data does not exist: the badges on category tiles and the share-sold bar on flash deals. The timer counts total hours (a week of deals starts at 168), and the arrows show only when the deals do not all fit. Mobile Home's header shows the wordmark where Deliver to goes (phase 5).
 
 ### 4.18 Client · Home, bottom half and mobile
 
-Status: Todo
+Status: Done
 
 - Output: used deals, best sellers, fashion tabs, new arrivals, category rails, top brands (3.5 s rotation); the mobile Home.
 - Check: matches A v2 · Home and mobile Home.
+- Built: product cards gained `grade` and `newFromCents` in the API for the grade label and the saving. Mobile shows only the sections of M-Home: slides, five categories, flash deals, Used box and four best sellers. Sections load their products when they are about to scroll in. Fashion tabs are the catalog's (no Kids category exists); its cards show rating and sellers, not swatches and sizes. New arrivals say New, not a day. Brands have no tagline. Recently viewed comes in phase 7.
 
 ### 4.19 Client · Product list, desktop
 
-Status: Todo
+Status: Done
 
 - Output: `/search`, `/c/[category]`, `/b/[brand]` with filters sidebar, removable chips with Clear all, sort bar, grid and pagination; all state in the URL with nuqs.
 - Check: matches A v2 · Product list; the back button restores filters.
+- Built: `views/product-list`, `widgets/filters` and `modules/catalog/use-list-filters.ts`; the URL uses the names of `GET /api/products`. Each change is one Back step. Condition is All / New / Used, because nothing is picked at first. Added from the PRD: sellers, and every filter of the category's type (a slider for numbers). Rating offers 4+ and 3+. Left out because the data does not exist: shipping per card and a colour dot for colours outside the demo catalog (they show grey). "Sold by Dukan" is the Dukan box under Sellers. With only used products listed, cards are the used deal cards of Home. The header's search box shows the open search. A category or brand that does not exist gives the default 404 page until 4.25, which also adds the full No results page. Category and brand pages have no browser-tab title of their own yet: names load in the browser.
 
 ### 4.20 Client · Product list, mobile
 
-Status: Todo
+Status: Done
 
 - Output: mobile list with the filter and sort bottom sheets and the swipe row of chips.
 - Check: matches mobile Product list, Sort sheet and Filter sheet.
+- Built: the same view and filter panel under 1024 px, so tablets get the sheets too. The sheet applies each change at once, like the frame. Load more keeps the page in the URL, so a reload or Back shows the same products. Sorting has the PRD's seven choices, not the frame's "Biggest discount". Categories come last in the sheet; they are not on the frame. Left out because the API has no such filters: free delivery and top sellers.
 
 ### 4.21 Client · Product page, top
 
-Status: Todo
+Status: In progress
 
 - Output: `/p/[slug]` with gallery and zoom, variant selectors, New / Used toggle, buy box and other sellers (Add to cart comes in phase 5); seller names link to the storefront.
 - Check: matches the top of A v2 · Product page.
+- Built: `views/product`. The page opens on the variant with the lowest price in stock; a pick always lands on a variant that exists, so it can change another pick (only Graphite comes in 512 GB). A sold-out choice lists the variants in stock. The condition is in the URL, and used deal cards open on it. Variants got an optional `image` in the model, the API and the seed (run the seed again to see it), so a colour shows its own picture. Other sellers have Choose, as on the mobile frame, on desktop too; Add to cart comes in phase 5. The condition note is grey, not the frame's cream (design rules). Left out because the data does not exist: the arrival date and Deliver to (phase 5), and Add to a list (phase 7).
+- Left: (1) the owner reports that picking a colour does not change the picture. The seed has run and the API on port 4000 gives every Nova X12 Pro variant its `image`; not reproduced yet, the browser check against the owner's servers was stopped. (2) Small gaps: the picture does not morph from the card to the page, the section links do not underline the active one, the browser tab says only Dukan, and the page was not opened in Arabic or Kurdish. (3) Owner: add a subtask for price history, or drop it. (4) 4.21 and 4.22 are not committed.
 
 ### 4.22 Client · Product page, sections and mobile
 
-Status: Todo
+Status: Done
 
 - Output: description, spec table, similar products; the mobile product page with its sticky header.
 - Check: matches A v2 · Product page and mobile Product page (reviews and questions come in phase 7).
+- Built: in the same view. Highlights are the first four specs. On mobile the header shows Share in place of the bell, the description opens with Read more and the specs after the first five with Show all. Between 768 and 1279 px, which have no frame, the top has two columns. Left out: price history, which is on the frames but has no subtask and no data. The mobile bar with Add to cart comes in phase 5, Recently viewed in phase 7.
 
 ### 4.23 Client · Categories tab
 
-Status: Todo
+Status: Done
 
 - Output: mobile `/categories` with department tiles, dark hero, quick-pick bubbles, bento groups, brand wordmarks and trending rail.
 - Check: matches M-Categories.
+- Built: `views/categories`; the open department is in the URL, so Back returns to it. Pictures come from the API: a category without one gets that of its best-selling product. From the real data instead of the frame's texts: "13 on sale" for the promo label and the types for the promo line. Brand tiles have no "Official store" line, and there is no All brands link (no such page). Large screens, which have no frame, show the same page as a centred column.
 
 ### 4.24 Client · Seller storefront
 
-Status: Todo
+Status: Done
 
 - Output: `/s/[seller]` with the plain store card, five trust figures, Products and About (Reviews comes in phase 7); mobile with tabs and chips.
 - Check: matches A v2 · Seller storefront and M-Store for TechHaus.
+- Built: `views/store`, on the product list of 4.19 with the store fixed, so every filter and sort works there. Stores got a `description` in four languages (seeded; run the seed again to see it) and the API a `warrantyMonths`. Cards show the stock instead of the sellers. Share opens the device's share sheet, or copies the link. Differences from the frame: "sales", not "in the last year"; the longest warranty, not one for every item; no "Ask a question" (questions belong to products, phase 7). City names are shown as stored, in English.
 
 ### 4.25 Client · About, Page not found, No results
 
-Status: Todo
+Status: Done
 
 - Output: `/about`, the not-found page and the no-results state on the list page (with Did you mean from the search API), on desktop and mobile.
 - Check: matches their frames.
+- Built: `views/about`, `views/not-found`, `views/product-list/no-results.tsx`. Any unknown address gives Page not found with status 404; a category, brand or store that does not exist shows the same page with status 200, because its name is only looked up in the browser. No results shows for a search; an empty category keeps its filters beside it. A search with a typo already lists the corrected products, so Did you mean appears when the filters hide those. Closest matches are the same search without the filters, then popular products when there are fewer than four. About shows the real numbers and the prices of Home's first slide.
 
 ### 4.26 Client · Help, Terms and Privacy
 
-Status: Todo
+Status: Done
 
 - Output: `/help`, `/terms`, `/privacy` built from the About page pattern (no frames exist).
 - Check: linked from the footer; pass the no-sideways-scroll test.
+- Built: one view, `views/info`, for the three pages; the footer opens the right topic (`/help#returns`). The sign-in pages link to them too, and the footer got About Dukan. Contact us has no address yet: it says there is no support team.
 
 ### 4.27 Client · Persian pass
 

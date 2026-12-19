@@ -50,7 +50,7 @@ export const NO_FILTERS: ProductFilters = {
 
 type OfferRow = {
   condition: (typeof CONDITIONS)[number];
-  grade?: string | null;
+  grade?: (typeof GRADES)[number] | null;
   priceCents: number;
   compareAtCents?: number | null;
   stock: number;
@@ -309,6 +309,13 @@ export async function listProducts(query: ProductFilters, locale: Locale, ids?: 
     const key = String(row.product._id);
     byProduct.set(key, [...(byProduct.get(key) ?? []), row]);
   }
+  // What a used offer is compared with; the filters may have left the new offers out.
+  const newFrom = new Map<string, number>();
+  for (const { product, offer } of rows) {
+    if (offer?.condition !== "new" || offer.stock <= 0) continue;
+    const key = String(product._id);
+    newFrom.set(key, Math.min(newFrom.get(key) ?? Infinity, offer.priceCents));
+  }
   // Equal products keep the order of their ids, so none shows on two pages.
   const cards = [...byProduct.values()]
     .map(toCard)
@@ -333,11 +340,13 @@ export async function listProducts(query: ProductFilters, locale: Locale, ids?: 
           priceCents: best.priceCents,
           compareAtCents: best.compareAtCents ?? undefined,
           condition: best.condition,
+          grade: best.grade ?? undefined,
           inStock: best.stock > 0,
           stock: best.stock,
           store: best.store.name,
         },
         usedFromCents,
+        newFromCents: newFrom.get(String(product._id)),
         sellerCount,
       })),
     total: cards.length,

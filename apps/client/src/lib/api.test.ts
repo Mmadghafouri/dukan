@@ -1,5 +1,5 @@
 import { afterEach, expect, test, vi } from "vitest";
-import { fetchWithRefresh } from "./api";
+import { api, fetchWithRefresh } from "./api";
 
 const unauthorized = () => Response.json({ error: { code: "unauthorized" } }, { status: 401 });
 
@@ -13,6 +13,17 @@ function stubFetch(...responses: Response[]) {
 }
 
 afterEach(() => vi.unstubAllGlobals());
+
+test("sends the page's language", async () => {
+  document.documentElement.lang = "fa";
+  let sent: string | null = null;
+  vi.stubGlobal("fetch", (request: Request) => {
+    sent = request.headers.get("Accept-Language");
+    return Promise.resolve(Response.json({ categories: [] }));
+  });
+  await api.GET("/api/categories", { baseUrl: "http://x" });
+  expect(sent).toBe("fa");
+});
 
 test("refreshes once on an expired session and retries the request", async () => {
   const calls = stubFetch(unauthorized(), new Response(null), Response.json({ ok: true }));

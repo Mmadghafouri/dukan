@@ -249,9 +249,13 @@ describe("/api/search/history", () => {
       [5, 12, 11, 10, 9, 8, 7, 6, 4, 3].map((n) => `search ${n}`),
     );
 
-    expect((await request(app).delete("/api/search/history").set("Cookie", cookie)).status).toBe(
-      204,
+    const forget = (path: string) => request(app).delete(path).set("Cookie", cookie);
+    expect((await forget("/api/search/history?q=search%2012")).status).toBe(204);
+    expect((await history(cookie)).recent).toEqual(
+      [5, 11, 10, 9, 8, 7, 6, 4, 3].map((n) => `search ${n}`),
     );
+    expect((await forget("/api/search/history?q=")).status).toBe(400);
+    expect((await forget("/api/search/history")).status).toBe(204);
     expect((await history(cookie)).recent).toEqual([]);
   });
 

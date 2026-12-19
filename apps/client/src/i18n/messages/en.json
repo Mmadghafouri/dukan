@@ -3,7 +3,9 @@
     "close": "Close",
     "decrease": "Decrease",
     "increase": "Increase",
-    "counter": "{count} of {max}"
+    "counter": "{count} of {max}",
+    "linkCopied": "Link copied",
+    "linkNotCopied": "The link could not be copied"
   },
   "DevUi": {
     "title": "UI kit",
@@ -13,7 +15,8 @@
     "selection": "Selection controls",
     "overlays": "Overlays",
     "feedback": "Feedback",
-    "formatting": "Prices, numbers and dates"
+    "formatting": "Prices, numbers and dates",
+    "products": "Product pieces"
   },
   "Header": {
     "demo": "Demo store · payments run in Stripe test mode · orders update every 10 s",
@@ -28,6 +31,210 @@
     "fa": "Persian",
     "ar": "Arabic",
     "ckb": "Kurdish (Sorani)"
+  },
+  "Categories": {
+    "all": "All categories",
+    "phones": "Phones",
+    "laptops": "Laptops",
+    "audio": "Audio",
+    "home": "Home",
+    "fashion": "Fashion",
+    "beauty": "Beauty",
+    "sports": "Sports",
+    "books": "Books",
+    "used": "Used deals",
+    "departments": "Departments",
+    "seeAll": "See all in {name}",
+    "topBrands": "Top brands in {name}",
+    "thisWeek": "This week",
+    "promo": "Up to 25% off laptops and audio",
+    "shopDeal": "Shop the deal",
+    "failed": "Categories did not load",
+    "failedText": "Check your connection and try again.",
+    "retry": "Try again"
+  },
+  "Product": {
+    "rating": "Rated {value} out of 5",
+    "oldPrice": "Old price",
+    "soldOut": "Sold out",
+    "usedFrom": "Used from <price></price>",
+    "sellers": "{count, plural, one {{n} seller} other {{n} sellers}}",
+    "left": "{n} left",
+    "usedBrand": "Used · {brand}",
+    "save": "Save <price></price>",
+    "newPrice": "New <price></price>",
+    "isNew": "New",
+    "grades": {
+      "new": "New",
+      "like_new": "Like new",
+      "good": "Good",
+      "fair": "Fair"
+    },
+    "inStock": "{n} in stock"
+  },
+  "ProductPage": {
+    "option": "{name}, {option}",
+    "newFrom": "New · from <price></price>",
+    "usedFrom": "Used · from <price></price>",
+    "newNone": "New · none",
+    "usedNone": "Used · none",
+    "photo": "Photo {n}",
+    "photoOf": "{n} / {total}",
+    "photos": "Photos",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "sellerPhotos": "Seller photos · {name}",
+    "sold": "{n} sold",
+    "happy": "{percent} happy buyers",
+    "best": "Best offer",
+    "newBox": "New, sealed box",
+    "usedGrade": "Used · {grade}",
+    "warranty": "{n}-month seller warranty",
+    "ships": "{count, plural, one {Ships within {n} day} other {Ships within {n} days}}",
+    "note": "Condition note",
+    "onlyLeft": "Only {n} left at this price",
+    "freeShipping": "Free shipping on seller packages over $50",
+    "returns": "7-day returns after delivery",
+    "otherNew": "{count, plural, one {{n} more new offer} other {{n} more new offers}}",
+    "otherUsed": "{count, plural, one {{n} more used offer} other {{n} more used offers}}",
+    "choose": "Choose",
+    "noOffer": "No seller has this choice in stock right now.",
+    "available": "In stock now",
+    "highlights": "Highlights",
+    "description": "Description",
+    "more": "Read more",
+    "less": "Show less",
+    "specs": "Specifications",
+    "specCount": "{count, plural, one {{n} spec} other {{n} specs}}",
+    "allSpecs": "Show all {n} specs",
+    "fewerSpecs": "Show fewer",
+    "similar": "Similar products",
+    "failed": "The product did not load",
+    "sections": "Product sections"
+  },
+  "Search": {
+    "label": "Search",
+    "placeholder": "Search products, brands and sellers",
+    "clear": "Clear search",
+    "cancel": "Cancel",
+    "recent": "Recent searches",
+    "clearAll": "Clear all",
+    "remove": "Remove {q}",
+    "popular": "Popular right now",
+    "dealsEnd": "Flash deals end in <time></time>",
+    "upTo": "Up to <percent></percent> off",
+    "products": "Products",
+    "categories": "Categories",
+    "brands": "Brands",
+    "sellers": "Sellers",
+    "items": "{count, plural, one {{n} item} other {{n} items}}",
+    "seeAll": "See all {n} results for “{q}”",
+    "none": "Nothing matches “{q}”",
+    "noneText": "Check the spelling or try a shorter word.",
+    "failed": "Search is not available right now. Try again in a moment.",
+    "move": "to move",
+    "enter": "Enter",
+    "open": "to open",
+    "esc": "Esc",
+    "toClose": "to close"
+  },
+  "ProductList": {
+    "category": "Category",
+    "condition": "Condition",
+    "all": "All",
+    "used": "Used",
+    "usedGrade": "Used · {grade}",
+    "brand": "Brand",
+    "searchBrands": "Search brands",
+    "noBrand": "No brand matches",
+    "selected": "{n} selected",
+    "price": "Price",
+    "min": "Min",
+    "max": "Max",
+    "rating": "Rating",
+    "any": "Any",
+    "starsUp": "{count, plural, one {{n} star and up} other {{n} stars and up}}",
+    "availability": "Availability and deals",
+    "inStock": "In stock only",
+    "discount": "Has a discount",
+    "applied": "Applied:",
+    "removeFilter": "Remove filter",
+    "between": "<min></min> to <max></max>",
+    "from": "From <min></min>",
+    "upTo": "Up to <max></max>",
+    "sort": "Sort",
+    "sortBy": "Sort by",
+    "filters": "Filters",
+    "show": "Show {items}",
+    "allProducts": "All products",
+    "results": "Results for “{q}”",
+    "summary": "{items} from {sellers}",
+    "showing": "Showing <b>{from} to {to}</b> of <b>{total}</b> results",
+    "shownOf": "Showing {shown} of {total}",
+    "loadMore": "Load more",
+    "bestOffer": "Prices include the best offer per product",
+    "pages": "Pages",
+    "page": "Page {n}",
+    "previousPage": "Previous page",
+    "nextPage": "Next page",
+    "noMatch": "No products match",
+    "fewerFilters": "Try fewer filters.",
+    "clearFilters": "Clear filters",
+    "failed": "The products did not load",
+    "sorts": {
+      "relevance": "Best match",
+      "best_selling": "Best selling",
+      "most_viewed": "Most viewed",
+      "newest": "Newest",
+      "price_asc": "Price: low to high",
+      "price_desc": "Price: high to low",
+      "top_rated": "Top rated"
+    }
+  },
+  "Home": {
+    "title": "Dukan: new and used from many sellers",
+    "pick": "This week’s pick",
+    "featured": "Featured products",
+    "compare": "Compare offers",
+    "how": "How it works",
+    "usedEyebrow": "Used, checked",
+    "usedTitle": "Same phone, smaller receipt.",
+    "browseUsed": "Browse used",
+    "receipt": "Receipt",
+    "saved": "Saved",
+    "forSellers": "For sellers",
+    "openStore": "Open your store in 5 minutes",
+    "fee": "Only 5% per sale",
+    "byCategory": "Shop by category",
+    "allCategories": "All {n} categories",
+    "shipping": "Free shipping",
+    "shippingText": "On seller packages over $50",
+    "returns": "7-day returns",
+    "returnsText": "Refund straight to your wallet",
+    "payments": "Secure payments",
+    "paymentsText": "Card or wallet, protected",
+    "tracking": "Live order tracking",
+    "trackingText": "Watch every step in real time",
+    "flash": "Flash deals",
+    "endsIn": "Time left",
+    "viewAll": "View all",
+    "previous": "Previous deals",
+    "next": "Next deals",
+    "best": "Best sellers",
+    "fashion": "Fashion",
+    "viewAllFashion": "View all fashion",
+    "usedDeals": "Used deals, checked and graded",
+    "usedDealsText": "Every used offer shows its grade, its own photos and the seller’s note.",
+    "viewAllUsed": "View all used",
+    "arrivals": "New arrivals",
+    "arrivalsText": "Just landed in the catalog",
+    "brands": "Top brands",
+    "brandsHint": "Changes every few seconds · click a brand to stop",
+    "brandsPaused": "Paused on your pick",
+    "brandOfMoment": "Brand of the moment",
+    "shopAll": "Shop all",
+    "failed": "The home page did not load",
+    "failedText": "Check your connection and try again."
   },
   "Footer": {
     "tagline": "One catalog, many sellers, new and used. Compare offers and pick the best price.",
@@ -55,7 +262,8 @@
     "usd": "US dollar ($)",
     "legal": "© 2026 Dukan · Portfolio demo: payments, shipping and approvals are simulated",
     "terms": "Terms",
-    "privacy": "Privacy"
+    "privacy": "Privacy",
+    "about": "About Dukan"
   },
   "Mobile": {
     "main": "Main",
@@ -64,9 +272,9 @@
     "cart": "Cart",
     "account": "Account",
     "back": "Back",
-    "search": "Search phones, brands",
     "notifications": "Notifications",
-    "lists": "Favorite lists"
+    "lists": "Favorite lists",
+    "share": "Share product"
   },
   "SignIn": {
     "signIn": "Sign in",
@@ -229,5 +437,217 @@
     "minutesAgo": "{n} min ago",
     "hoursAgo": "{n} h ago",
     "daysAgo": "{n} d ago"
+  },
+  "CategoriesTab": {
+    "title": "Categories",
+    "departments": "{count, plural, one {{n} department} other {{n} departments}}",
+    "onSale": "{n} on sale",
+    "shopAll": "Shop all {n}",
+    "quickPicks": "Quick picks",
+    "byType": "Shop by type",
+    "seeAll": "See all",
+    "trending": "Trending in {name}",
+    "notSure": "Not sure where it lives?",
+    "seeAllItems": "Browse all {items}"
+  },
+  "Store": {
+    "sections": "Store sections",
+    "products": "Products",
+    "about": "About",
+    "all": "All",
+    "allProducts": "All products",
+    "categories": "Store categories",
+    "soldBy": "{items}, sold and shipped by {name}",
+    "prices": "{name} prices",
+    "pricesFrom": "{name} prices, shipped from {city}",
+    "verified": "Verified seller",
+    "since": "On Dukan since {date}",
+    "share": "Share store",
+    "ratings": "{count, plural, one {{n} rating} other {{n} ratings}}",
+    "happy": "happy buyers",
+    "shipping": "avg. shipping",
+    "sales": "{count, plural, one {sale} other {sales}}",
+    "reply": "typical reply time",
+    "days": "{count, plural, one {{n} day} other {{n} days}}",
+    "hours": "{count, plural, one {{n} hour} other {{n} hours}}",
+    "aboutName": "About {name}",
+    "noDescription": "This seller has not written about the store yet.",
+    "shipsFrom": "Ships from {city}",
+    "within": "Usually sent within {time}",
+    "returns": "Returns within {n} days",
+    "returnsText": "The refund goes to your wallet",
+    "warranty": "{count, plural, one {{n}-month seller warranty} other {Up to {n} months of seller warranty}}",
+    "warrantyText": "Each offer shows its own",
+    "replies": "Replies in about {time}",
+    "repliesText": "Questions about products",
+    "failed": "The store did not load"
+  },
+  "NotFound": {
+    "crumb": "Page not found",
+    "error": "Error 404",
+    "title": "We can’t find that page",
+    "text": "The link may be old, or the product was removed by its seller. Search for it, or start from one of the places below.",
+    "goHome": "Go to the home page",
+    "track": "Track an order",
+    "emptyBox": "This box is empty",
+    "browse": "Browse a category"
+  },
+  "NoResults": {
+    "title": "No results for “{q}”",
+    "nothing": "Nothing in {items} matches that.",
+    "nothingFiltered": "Nothing in {items} matches that with your current filters.",
+    "didYouMean": "Did you mean",
+    "spelling": "Check the spelling",
+    "spellingTry": "Try “{meant}” instead of “{q}”.",
+    "spellingText": "One wrong letter can hide a product.",
+    "words": "Use fewer words",
+    "wordsText": "Search for the brand or the kind of product, then filter from there.",
+    "filter": "Remove a filter",
+    "filterText": "Your filters may hide what you are looking for.",
+    "closest": "Closest matches",
+    "closestText": "Your search without the filters",
+    "popularSearches": "Popular searches"
+  },
+  "About": {
+    "title": "About",
+    "eyebrow": "About Dukan",
+    "heading": "One catalog. Many sellers. You pick the price.",
+    "intro": "Dukan is a portfolio project: a full multi-vendor marketplace where every product is listed once and sellers compete on price, condition and delivery. It runs on test payments, so you can try every part of it.",
+    "start": "Start shopping",
+    "numbers": "In numbers",
+    "products": "products in the catalog",
+    "sellers": "sellers, new and used",
+    "languages": "languages, 3 right to left",
+    "commission": "commission per sale",
+    "shows": "What it shows",
+    "showsText": "The parts of a real marketplace, end to end.",
+    "features": {
+      "offers": {
+        "title": "One product, many offers",
+        "text": "Each phone exists once. Sellers add their price, stock and condition to it, so you compare offers on one page."
+      },
+      "used": {
+        "title": "New and used side by side",
+        "text": "Used offers carry a grade (like new, good, fair) and seller photos, next to the new price."
+      },
+      "wallet": {
+        "title": "Wallet and Stripe",
+        "text": "Top up a wallet, then pay with it, a card, or both. Refunds go to the wallet."
+      },
+      "panels": {
+        "title": "Three panels",
+        "text": "Buyers track orders and lists, sellers run offers and payouts, admins handle the catalog and money."
+      },
+      "orders": {
+        "title": "Orders that move",
+        "text": "Packages advance from Paid to Delivered on their own in demo mode, with live updates."
+      },
+      "languages": {
+        "title": "Four languages",
+        "text": "English, Persian, Arabic and Kurdish. Three of them read right to left."
+      }
+    },
+    "built": "How it is built",
+    "builtText": "Two apps in one pnpm monorepo that talk over a REST API described with OpenAPI.",
+    "client": "Client",
+    "server": "Server",
+    "quality": "Quality"
+  },
+  "Info": {
+    "help": {
+      "title": "Help",
+      "heading": "How can we help?",
+      "intro": "Short answers about buying and selling on Dukan. This is a demo store: payments are tests and nothing is really shipped.",
+      "ordering": {
+        "title": "Placing an order",
+        "text": "Pick a product, compare the sellers’ offers and add one to your cart. One checkout covers every seller; each seller sends a package of its own."
+      },
+      "track": {
+        "title": "Tracking an order",
+        "text": "Each package moves from Paid to Checking, Sending and Delivered. You can cancel it until it is sent."
+      },
+      "shipping": {
+        "title": "Shipping",
+        "text": "Shipping costs $4.99 for each seller’s package, and is free when the items in it come to $50 or more."
+      },
+      "returns": {
+        "title": "Returns and refunds",
+        "text": "Ask for a return within 7 days of delivery and say why. Once it is approved, what you paid for the package goes to your wallet."
+      },
+      "wallet": {
+        "title": "Wallet and payments",
+        "text": "Pay with your wallet, a card or both. Cards run in Stripe test mode: use 4242 4242 4242 4242, never a real card."
+      },
+      "used": {
+        "title": "Used products",
+        "text": "Every used offer has a grade: like new, good or fair. The seller adds photos of the item itself and a note about its marks."
+      },
+      "selling": {
+        "title": "Selling and fees",
+        "text": "Apply from your account to open a store. Dukan keeps 5% of the item price; the shipping fee is all yours. Earnings can be withdrawn once the 7-day return window closes."
+      },
+      "contact": {
+        "title": "Contact us",
+        "text": "Dukan is a portfolio demo, so there is no support team behind it. For a question about an item, ask its seller on the product page."
+      }
+    },
+    "terms": {
+      "title": "Terms",
+      "heading": "The rules, in plain words",
+      "intro": "Dukan is a demo marketplace made for a portfolio. By using it you agree to the points below.",
+      "demo": {
+        "title": "It is a demo",
+        "text": "Products, stores and prices are examples. No order is a real purchase, no money changes hands and nothing is delivered."
+      },
+      "account": {
+        "title": "Your account",
+        "text": "Use an email you can open and keep your password to yourself. An account that breaks these rules can be blocked."
+      },
+      "orders": {
+        "title": "Orders and payments",
+        "text": "Payments run in Stripe test mode. Never enter a real card number. Wallet money exists only inside the demo."
+      },
+      "returns": {
+        "title": "Cancelling and returning",
+        "text": "Cancel a package before it is sent, or ask to return it within 7 days of delivery. Refunds go to the wallet."
+      },
+      "sellers": {
+        "title": "Sellers",
+        "text": "Describe items honestly, grade used ones fairly and use your own photos. Dukan keeps a 5% commission on the item price."
+      },
+      "conduct": {
+        "title": "Fair use",
+        "text": "Do not post anything illegal, hurtful or private about someone else. Content like that is removed."
+      }
+    },
+    "privacy": {
+      "title": "Privacy",
+      "heading": "What we keep, and why",
+      "intro": "Dukan keeps only what the demo needs to work. It shows no ads and does not track you on other sites.",
+      "collect": {
+        "title": "What we store",
+        "text": "Your name, email, picture, language, last 10 searches and the devices you are signed in on, plus the orders and addresses you add."
+      },
+      "cookies": {
+        "title": "Cookies",
+        "text": "A few cookies keep you signed in and remember your language. There are no advertising cookies."
+      },
+      "payments": {
+        "title": "Card details",
+        "text": "Test card details go straight to Stripe. They never reach our server."
+      },
+      "sharing": {
+        "title": "Who sees it",
+        "text": "A seller sees what it needs to send your package. Google or Telegram is involved only if you sign in with it. We do not sell data."
+      },
+      "security": {
+        "title": "How it is protected",
+        "text": "Passwords are stored scrambled, never as text. You can see your sessions and sign out any device from your profile."
+      },
+      "deletion": {
+        "title": "How long we keep it",
+        "text": "The demo is cleared from time to time, and accounts can be deleted with everything in them. Do not keep anything here that you need."
+      }
+    }
   }
 }

@@ -14,6 +14,43 @@
   --color-peach: #ffe6d5;
   --color-live: #12b76a;
 
+  /* Home: the hero banner, text on peach, and the icon tiles of Shop by category */
+  --color-hero: #f1f3f6;
+  --color-peach-text: #93370d;
+  --color-tile-red: #ffe4e8;
+  --color-tile-blue: #e3edfb;
+  --color-tile-blue-ink: #2f5da8;
+  --color-tile-violet: #f1e8ff;
+  --color-tile-violet-ink: #6b3fc9;
+  --color-tile-green: #e3f5ea;
+  --color-tile-green-ink: #1f7a47;
+  --color-tile-orange: #ffebdd;
+  --color-tile-orange-ink: #c2410c;
+  --color-tile-pink: #fde7f3;
+  --color-tile-pink-ink: #be185d;
+  --color-tile-teal: #e0f2f1;
+  --color-tile-teal-ink: #0f766e;
+
+  /* The colour filter's dots, by the colour's key in the catalog (with - for _) */
+  --color-swatch-graphite: #2a2f3a;
+  --color-swatch-silver: #c8cdd4;
+  --color-swatch-blue: #5878a8;
+  --color-swatch-coral: #e07b67;
+  --color-swatch-red: #e5243b;
+  --color-swatch-sage: #7d9a84;
+  --color-swatch-lilac: #9b8bc4;
+  --color-swatch-gold: #c9a86a;
+  --color-swatch-black: #24252c;
+  --color-swatch-white: #e2e2e2;
+  --color-swatch-cream: #e9dfd3;
+  --color-swatch-plum: #4a2f3a;
+  --color-swatch-space-grey: #9aa6b2;
+  --color-swatch-sand: #c9b8a6;
+  --color-swatch-midnight: #3b3550;
+  --color-swatch-yellow: #ffb800;
+  --color-swatch-brown: #8a5a3c;
+  --color-swatch-camel: #b5442f;
+
   /* Lines */
   --color-line-card: #ecedf0;
   --color-line-control: #e1e3e8;

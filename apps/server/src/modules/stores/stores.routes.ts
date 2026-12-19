@@ -2,6 +2,7 @@ import { Router } from "express";
 import { z } from "zod";
 import type { ZodOpenApiPathsObject } from "zod-openapi";
 import { errorResponse } from "../../lib/openapi.js";
+import { inLocale } from "../../lib/translated.js";
 import { HttpError } from "../../middleware/errors.js";
 import { validate } from "../../middleware/validate.js";
 import { json } from "../auth/auth.routes.js";
@@ -19,6 +20,7 @@ const storeResponse = z
     name: z.string(),
     logo: z.string().optional(),
     city: z.string().optional(),
+    description: z.string().optional(),
     startedAt: z.iso.datetime(),
     trust: z.object({
       rating: z.number(),
@@ -31,6 +33,9 @@ const storeResponse = z
       soldCount: z.int(),
       replyHours: z.number().optional(),
     }),
+    warrantyMonths: z
+      .int()
+      .meta({ description: "The longest seller warranty among its offers; 0 for none" }),
     productCount: z.int(),
     categories: z.array(option).meta({
       description: "The level below the departments, such as Phones; most products first",
@@ -46,12 +51,18 @@ storesRouter.get("/:slug", validate({ params: slugParams }), async (req, res) =>
   const store = await Store.findOne({ slug }).lean();
   if (!store) throw new HttpError(404, "not_found", "No such store");
 
-  const [{ total, filters }, categories, [shipping]] = await Promise.all([
+  const [{ total, filters }, categories, [offers]] = await Promise.all([
     listProducts({ ...NO_FILTERS, store: [slug] }, req.locale),
     Category.find().select("slug parent").lean(),
-    Offer.aggregate<{ days: number }>([
+    Offer.aggregate<{ days: number; warranty: number }>([
       { $match: { store: store._id, paused: false } },
-      { $group: { _id: null, days: { $avg: "$handlingDays" } } },
+      {
+        $group: {
+          _id: null,
+          days: { $avg: "$handlingDays" },
+          warranty: { $max: "$warrantyMonths" },
+        },
+      },
     ]),
   ]);
   const departments = new Set(categories.filter((c) => !c.parent).map((c) => String(c._id)));
@@ -64,16 +75,18 @@ storesRouter.get("/:slug", validate({ params: slugParams }), async (req, res) =>
     name: store.name,
     logo: store.logo ?? undefined,
     city: store.city ?? undefined,
+    description: store.description ? inLocale(store.description, req.locale) : undefined,
     startedAt: store.startedAt.toISOString(),
     trust: {
       rating: store.rating,
       ratingCount: store.ratingCount,
       happyPercent: store.happyPercent,
-      handlingDays: shipping && Math.round(shipping.days),
+      handlingDays: offers && Math.round(offers.days),
       // Stores saved before this field existed do not have it, and lean() adds no defaults.
       soldCount: store.soldCount ?? 0,
       replyHours: store.replyHours ?? undefined,
     },
+    warrantyMonths: offers?.warranty ?? 0,
     productCount: total,
     categories: filters.category
       .filter(({ value }) => shown.has(value))
