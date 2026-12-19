@@ -6,6 +6,7 @@ import { buildSpec } from "./lib/openapi.js";
 import { authPaths, authRouter } from "./modules/auth/auth.routes.js";
 import { googlePaths, googleRouter } from "./modules/auth/google.routes.js";
 import { telegramPaths, telegramRouter } from "./modules/auth/telegram.routes.js";
+import { catalogPaths, catalogRouter } from "./modules/catalog/catalog.routes.js";
 import { uploadsPaths, uploadsRouter } from "./modules/uploads/uploads.routes.js";
 import { mePaths, meRouter } from "./modules/users/me.routes.js";
 import { errorHandler, notFound } from "./middleware/errors.js";
@@ -43,6 +44,7 @@ export function createApp() {
     ...telegramPaths,
     ...mePaths,
     ...uploadsPaths,
+    ...catalogPaths,
   });
   app.use(express.json());
   app.use(readLocale);
@@ -61,6 +63,7 @@ export function createApp() {
   app.use("/api/auth", authRouter);
   app.use("/api/me", meRouter);
   app.use("/api/uploads", uploadsRouter);
+  app.use("/api", catalogRouter);
   app.use("/api", notFound);
   app.use(errorHandler);
 

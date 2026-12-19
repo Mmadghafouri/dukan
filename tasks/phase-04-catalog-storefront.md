@@ -62,10 +62,11 @@ Status: Done
 
 ### 4.8 Server · Categories and brands API
 
-Status: Todo
+Status: Done
 
 - Output: `GET /api/categories` (tree with counts) and `GET /api/brands`.
 - Check: Supertest tests.
+- Built: `modules/catalog/catalog.routes.ts`. A count is the live products in a category and everything below it. Brands come best-selling first with their category slugs, for "Top brands in Electronics" in the mega menu.
 
 ### 4.9 Server · Product list API
 
