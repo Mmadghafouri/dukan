@@ -14,6 +14,23 @@
   --color-peach: #ffe6d5;
   --color-live: #12b76a;
 
+  /* Home: the hero banner, text on peach, and the icon tiles of Shop by category */
+  --color-hero: #f1f3f6;
+  --color-peach-text: #93370d;
+  --color-tile-red: #ffe4e8;
+  --color-tile-blue: #e3edfb;
+  --color-tile-blue-ink: #2f5da8;
+  --color-tile-violet: #f1e8ff;
+  --color-tile-violet-ink: #6b3fc9;
+  --color-tile-green: #e3f5ea;
+  --color-tile-green-ink: #1f7a47;
+  --color-tile-orange: #ffebdd;
+  --color-tile-orange-ink: #c2410c;
+  --color-tile-pink: #fde7f3;
+  --color-tile-pink-ink: #be185d;
+  --color-tile-teal: #e0f2f1;
+  --color-tile-teal-ink: #0f766e;
+
   /* Lines */
   --color-line-card: #ecedf0;
   --color-line-control: #e1e3e8;

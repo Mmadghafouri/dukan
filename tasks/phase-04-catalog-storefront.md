@@ -126,24 +126,27 @@ Status: Done
 
 ### 4.16 Client · Search
 
-Status: Todo
+Status: Done
 
 - Output: header search with a grouped dropdown (250 ms debounce, recent and popular when empty, Enter opens `/search?q=`); mobile Search before and while typing.
 - Check: matches the Home states Search frames, M-Search and M-Search-Typing.
+- Built: `widgets/search` (the panel is shared) and `modules/search`. Arrow keys move through the results, Esc closes. On mobile the pill of every header opens a full-screen search, not a page, because `/search` is the product list. Counts are the products found, and a category or brand with some opens `/search?q=…&category=…` (or `&brand=…`), which 4.19 must read; 4.19 also fills the box from `?q=`. `DELETE /api/search/history?q=` was added to remove one recent search. The flash deals line shows the biggest real discount.
 
 ### 4.17 Client · Home, top half
 
-Status: Todo
+Status: Done
 
 - Output: hero carousel (4.5 s, dots), Used box and For sellers box, Shop by category, trust strip, flash deals with countdown.
 - Check: matches A v2 · Home down to flash deals.
+- Built: `views/home`, in the section order of `GET /api/home`. Slides stop for good on a pick or keyboard focus. The hero picture's circle is page grey, the rule for every product picture, not the frame's white. Left out because the data does not exist: the badges on category tiles and the share-sold bar on flash deals. The timer counts total hours (a week of deals starts at 168), and the arrows show only when the deals do not all fit. Mobile Home's header shows the wordmark where Deliver to goes (phase 5).
 
 ### 4.18 Client · Home, bottom half and mobile
 
-Status: Todo
+Status: Done
 
 - Output: used deals, best sellers, fashion tabs, new arrivals, category rails, top brands (3.5 s rotation); the mobile Home.
 - Check: matches A v2 · Home and mobile Home.
+- Built: product cards gained `grade` and `newFromCents` in the API for the grade label and the saving. Mobile shows only the sections of M-Home: slides, five categories, flash deals, Used box and four best sellers. Sections load their products when they are about to scroll in. Fashion tabs are the catalog's (no Kids category exists); its cards show rating and sellers, not swatches and sizes. New arrivals say New, not a day. Brands have no tagline. Recently viewed comes in phase 7.
 
 ### 4.19 Client · Product list, desktop
 

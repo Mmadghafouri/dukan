@@ -59,6 +59,7 @@ export const productCard = z
         priceCents: z.int(),
         compareAtCents: z.int().optional(),
         condition: z.enum(CONDITIONS),
+        grade: z.enum(GRADES).optional(),
         inStock: z.boolean(),
         stock: z.int(),
         store: z.string(),
@@ -66,6 +67,10 @@ export const productCard = z
       .optional()
       .meta({ description: "The best offer that passes the filters, a new one if there is" }),
     usedFromCents: z.int().optional(),
+    newFromCents: z
+      .int()
+      .optional()
+      .meta({ description: "Lowest new price in stock, whatever the filters" }),
     sellerCount: z.int().meta({ description: "Stores with a matching offer in stock" }),
   })
   .meta({ id: "ProductCard" });

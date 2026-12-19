@@ -1991,22 +1991,33 @@ export interface paths {
         };
       };
     };
-    /** Clear the signed-in user's recent searches */
+    /** Forget one of the signed-in user's recent searches, or all without q */
     delete: {
       parameters: {
-        query?: never;
+        query?: {
+          q?: string;
+        };
         header?: never;
         path?: never;
         cookie?: never;
       };
       requestBody?: never;
       responses: {
-        /** @description Cleared */
+        /** @description Forgotten */
         204: {
           headers: {
             [name: string]: unknown;
           };
           content?: never;
+        };
+        /** @description The query is empty or longer than 100 characters */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
         };
         /** @description Not signed in */
         401: {
@@ -2197,11 +2208,15 @@ export interface components {
         compareAtCents?: number;
         /** @enum {string} */
         condition: "new" | "used";
+        /** @enum {string} */
+        grade?: "like_new" | "good" | "fair";
         inStock: boolean;
         stock: number;
         store: string;
       };
       usedFromCents?: number;
+      /** @description Lowest new price in stock, whatever the filters */
+      newFromCents?: number;
       /** @description Stores with a matching offer in stock */
       sellerCount: number;
     };

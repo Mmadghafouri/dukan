@@ -154,6 +154,7 @@ describe("GET /api/products", () => {
         store: "Alpha",
       },
       usedFromCents: 30000,
+      newFromCents: 50000,
       sellerCount: 2,
     });
     expect(body.products[3].offer.inStock).toBe(false);
@@ -204,7 +205,11 @@ describe("GET /api/products", () => {
     // x1 comes in red and has stock, but its red offer is sold out.
     expect(await slugs("field=colour:red&inStock=true")).toEqual(["fold"]);
     const [card] = (await list("condition=used&brand=nova")).products;
-    expect(card).toMatchObject({ slug: "x1", offer: { priceCents: 30000, condition: "used" } });
+    expect(card).toMatchObject({
+      slug: "x1",
+      offer: { priceCents: 30000, condition: "used", grade: "good" },
+      newFromCents: 50000,
+    });
   });
 
   it("counts every filter with the other filters on", async () => {

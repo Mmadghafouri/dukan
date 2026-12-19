@@ -1,11 +1,12 @@
 "use client";
 
-import { Bell, ChevronLeft, Heart, Search } from "lucide-react";
+import { Bell, ChevronLeft, Heart } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Logo } from "@/components/logo";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
+import { MobileSearch } from "@/widgets/search/mobile-search";
 
-// Tab roots show the logo instead of Back (PRD, Mobile). Home gets its own header in phase 4.
+// Tab roots show the logo instead of Back (PRD, Mobile)
 const roots = ["/", "/categories", "/account"];
 
 const iconButton =
@@ -18,6 +19,24 @@ export function MobileHeader() {
   const pathname = usePathname();
   const router = useRouter();
   const isRoot = roots.includes(pathname);
+
+  // Home (M-Home): the logo and bell, then a taller search pill; it scrolls away with the page.
+  // shortcut: the wordmark stands where "Deliver to" goes once addresses exist (phase 5).
+  if (pathname === "/") {
+    return (
+      <header className="flex flex-col gap-4 px-5 pt-4 md:hidden">
+        <div className="flex items-center justify-between">
+          <Link href="/" aria-label={t("home")}>
+            <Logo />
+          </Link>
+          <Link href="/notifications" aria-label={t("notifications")} className={iconButton}>
+            <Bell className="size-5" strokeWidth={1.8} aria-hidden />
+          </Link>
+        </div>
+        <MobileSearch className="h-12 flex-none gap-2.5 rounded-[16px] px-4 text-sm" />
+      </header>
+    );
+  }
 
   return (
     <header className="sticky top-0 z-30 flex items-center gap-2 bg-page px-5 pt-4 pb-2 md:hidden">
@@ -36,13 +55,7 @@ export function MobileHeader() {
           <ChevronLeft className="size-5 rtl:-scale-x-100" strokeWidth={2} aria-hidden />
         </button>
       )}
-      <Link
-        href="/search"
-        className="flex h-11 min-w-0 flex-1 items-center gap-2 overflow-hidden rounded-lg bg-surface px-3.5 text-[13.5px] whitespace-nowrap text-text-label"
-      >
-        <Search className="size-4.5 flex-none text-ink" strokeWidth={1.8} aria-hidden />
-        <span className="truncate">{t("search")}</span>
-      </Link>
+      <MobileSearch />
       <Link href="/notifications" aria-label={t("notifications")} className={iconButton}>
         <Bell className="size-5" strokeWidth={1.8} aria-hidden />
       </Link>

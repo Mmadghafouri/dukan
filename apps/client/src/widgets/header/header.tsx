@@ -1,12 +1,13 @@
 import { useTranslations } from "next-intl";
 import { Logo } from "@/components/logo";
 import { Link } from "@/i18n/navigation";
+import { SearchBox } from "@/widgets/search/search-box";
 import { AccountSlot } from "./account-slot";
 import { CategoryNav } from "./category-nav";
 import { LanguageMenu } from "./language-menu";
 
-// Desktop header (A v2 · Home): demo bar, then logo, language and account, then
-// the category row. Search, notifications, cart and the delivery address join it in phases 4 to 6.
+// Desktop header (A v2 · Home): demo bar, then logo, search, language and account, then the
+// category row. Notifications, cart and the delivery address join it in phases 5 and 6.
 export function Header() {
   const t = useTranslations("Header");
   return (
@@ -18,7 +19,8 @@ export function Header() {
           <Link href="/" aria-label={t("home")}>
             <Logo />
           </Link>
-          <div className="ms-auto flex items-center gap-1">
+          <SearchBox />
+          <div className="flex items-center gap-1">
             <LanguageMenu />
             <AccountSlot />
           </div>

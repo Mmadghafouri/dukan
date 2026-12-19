@@ -56,6 +56,27 @@ test("says sold out, without a discount, when there is nothing to sell", () => {
   expect(container.textContent).not.toMatch(/\$|%|sellers/);
 });
 
+test("a used deal shows its grade and what it saves; a flash deal shows the stock left", () => {
+  const used = {
+    ...product,
+    offer: {
+      ...offer,
+      priceCents: 64000,
+      compareAtCents: undefined,
+      condition: "used" as const,
+      grade: "good" as const,
+    },
+    newFromCents: 89900,
+  };
+  const { container, rerender } = render(intl(<ProductCard product={used} kind="used" />));
+  for (const text of ["Good", "Used · Nova", "Save $259", "$640", "New $899"]) {
+    expect(container.textContent).toContain(text);
+  }
+  expect(container.textContent).not.toContain("Used from");
+  rerender(intl(<ProductCard product={product} kind="deal" />));
+  expect(container.textContent).toContain("12 left");
+});
+
 test("a price rolls to its new value", async () => {
   const { container, rerender } = render(intl(<Price cents={49850} />));
   expect(container.textContent).toBe("$498.50");

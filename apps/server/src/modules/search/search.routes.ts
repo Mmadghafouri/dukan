@@ -24,6 +24,7 @@ const CLOSEST = 2;
 const RECENT = 10;
 
 const search = z.object({ q: z.string().trim().min(1).max(100) });
+const forget = search.partial();
 
 const group = named.extend({
   count: z.int().meta({ description: "Products found in it; 0 when only its name matches" }),
@@ -143,8 +144,12 @@ searchRouter.post("/history", searchLimit, validate({ body: search }), async (re
   res.status(204).end();
 });
 
-searchRouter.delete("/history", requireAuth, async (req, res) => {
-  await User.updateOne({ _id: req.user!._id }, { recentSearches: [] });
+searchRouter.delete("/history", requireAuth, validate({ query: forget }), async (req, res) => {
+  const { q } = req.query as z.infer<typeof forget>;
+  await User.updateOne(
+    { _id: req.user!._id },
+    q ? { $pull: { recentSearches: q } } : { recentSearches: [] },
+  );
   res.status(204).end();
 });
 
@@ -186,9 +191,11 @@ export const searchPaths: ZodOpenApiPathsObject = {
       },
     },
     delete: {
-      summary: "Clear the signed-in user's recent searches",
+      summary: "Forget one of the signed-in user's recent searches, or all without q",
+      requestParams: { query: forget },
       responses: {
-        "204": { description: "Cleared" },
+        "204": { description: "Forgotten" },
+        "400": notValid,
         "401": errorResponse("Not signed in"),
         "403": errorResponse("The account is blocked"),
       },
