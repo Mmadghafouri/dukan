@@ -1,5 +1,5 @@
 import type { GRADES } from "../modules/stores/offer.model.js";
-import { same, t, type Colour, type StoreKey, type Text } from "./catalog-data.js";
+import { digits, same, t, type Colour, type StoreKey, type Text } from "./catalog-data.js";
 import type { Shape } from "./drawing.js";
 
 type Axes = { colour?: Colour; storage?: string; memory?: string };
@@ -43,13 +43,18 @@ const used = (
 ): OfferSeed => ({ store, grade, price, axes, ...extra });
 
 const oled = (hz: string) =>
-  t(`OLED, ${hz} Hz`, `OLED، ${hz} هرتز`, `OLED، ${hz} هرتز`, `OLED، ${hz} هێرتز`);
+  t(
+    `OLED, ${hz} Hz`,
+    `OLED، ${digits(hz, "۰")} هرتز`,
+    `OLED، ${digits(hz, "٠")} هرتز`,
+    `OLED، ${digits(hz, "٠")} هێرتز`,
+  );
 const usbC = (n: number) =>
   t(
     `${n} USB-C, headphone jack`,
-    `${n} درگاه USB-C، جک هدفون`,
-    `${n} منافذ USB-C، منفذ سماعة`,
-    `${n} دەرچەی USB-C، دەرچەی هێدفۆن`,
+    `${digits(n, "۰")} درگاه USB-C، جک هدفون`,
+    `${digits(n, "٠")} منافذ USB-C، منفذ سماعة`,
+    `${digits(n, "٠")} دەرچەی USB-C، دەرچەی هێدفۆن`,
   );
 const cotton = t("Cotton", "پنبه", "قطن", "لۆکە");
 const fabric = t("Fabric", "پارچه", "قماش", "قوماش");

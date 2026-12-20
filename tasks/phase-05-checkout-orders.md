@@ -12,10 +12,11 @@ PRD: Marketplace money, Shopping flows (Cart, Checkout, Orders and packages, Can
 
 ### 5.1 Owner · Confirm the map provider
 
-Status: Todo
+Status: Done
 
 - Output: Leaflet with OpenStreetMap confirmed or replaced; the PRD open question is ticked.
 - Check: the decision is written in the PRD.
+- Decided 20 Dec 2026: Leaflet with OpenStreetMap; address search goes through the server, at most one request a second.
 
 ### 5.2 Server · Platform settings
 

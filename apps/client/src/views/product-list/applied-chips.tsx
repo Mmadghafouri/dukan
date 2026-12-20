@@ -6,6 +6,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { Price } from "@/components/price";
 import { formatNumber } from "@/i18n/format";
 import type { Locale } from "@/i18n/routing";
+import { useUnit } from "@/i18n/use-unit";
 import { cn } from "@/lib/utils";
 import type { ProductsPage } from "@/modules/catalog/use-catalog";
 import { toggled, type ListFilters } from "@/modules/catalog/use-list-filters";
@@ -21,6 +22,7 @@ export function useApplied({ state, fixed, set }: ListFilters, choices?: Product
   const t = useTranslations("ProductList");
   const tp = useTranslations("Product");
   const locale = useLocale() as Locale;
+  const unitName = useUnit();
   const applied: Applied[] = [];
   if (!choices) return applied;
 
@@ -64,7 +66,8 @@ export function useApplied({ state, fixed, set }: ListFilters, choices?: Product
     const number = (end?: string) => <bdi>{formatNumber(Number(end), locale)}</bdi>;
     const label = field.range ? (
       <>
-        {field.label}: {range(!!low, !!high, number(low), number(high))} {field.unit}
+        {field.label}: {range(!!low, !!high, number(low), number(high))}{" "}
+        {field.unit && unitName(field.unit)}
       </>
     ) : (
       nameOf(field.options ?? [], value)

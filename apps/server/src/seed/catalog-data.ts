@@ -28,13 +28,16 @@ export type Colour = keyof typeof COLOURS;
 
 /** Text that reads the same in every language, such as "44 mm". */
 export const same = (text: string) => t(text, text, text, text);
+/** The text with its digits as Persian, or as Arabic and Kurdish, write them. */
+export const digits = (text: string | number, zero: "۰" | "٠") =>
+  String(text).replace(/\d/g, (d) => String.fromCharCode(zero.charCodeAt(0) + Number(d)));
 const size = (n: number, unit: "GB" | "TB" = "GB") => ({
   key: `${n}${unit.toLowerCase()}`,
   label: t(
     `${n} ${unit}`,
-    `${n} ${unit === "GB" ? "گیگابایت" : "ترابایت"}`,
-    `${n} ${unit === "GB" ? "غيغابايت" : "تيرابايت"}`,
-    `${n} ${unit === "GB" ? "گیگابایت" : "تێرابایت"}`,
+    `${digits(n, "۰")} ${unit === "GB" ? "گیگابایت" : "ترابایت"}`,
+    `${digits(n, "٠")} ${unit === "GB" ? "غيغابايت" : "تيرابايت"}`,
+    `${digits(n, "٠")} ${unit === "GB" ? "گیگابایت" : "تێرابایت"}`,
   ),
 });
 const colours = (...keys: Colour[]) => keys.map((key) => ({ key, label: COLOURS[key].label }));

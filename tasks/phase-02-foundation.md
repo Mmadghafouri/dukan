@@ -1,6 +1,6 @@
 # Phase 2: Foundation
 
-Status: In progress
+Status: Done
 
 **Main task:** both apps are ready to build features on: config, errors, database, tests, API types, design tokens, UI primitives, languages and CI.
 
@@ -153,9 +153,9 @@ Status: Done
 
 ### 2.20 Repo · CI
 
-Status: In progress
+Status: Done
 
 - Output: `.github/workflows/ci.yml` running, for each app, typecheck, Prettier check and tests (plus the Playwright check for the client) on pull requests and pushes to `main`, with the pnpm cache; lint-staged pre-commit hook running ESLint and Prettier.
 - Owner: turn on branch protection for `main` (required checks, review, no direct pushes).
 - Check: CI is green on the pull request.
-- Note: the format check runs Prettier on each app's folder; root files are formatted by the pre-commit hook. ESLint is in the hook, not CI (PRD, CI and quality). Waits for a GitHub repository with a `main` branch.
+- Note: the format check runs Prettier on each app's folder; root files are formatted by the pre-commit hook. ESLint is in the hook, not CI (PRD, CI and quality). CI is green on `main`. `main` is protected since 20 Dec 2026, for admins too: changes need a pull request and all seven checks. No approval is required, because GitHub does not let a sole owner approve their own pull request.

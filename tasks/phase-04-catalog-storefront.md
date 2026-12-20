@@ -1,6 +1,6 @@
 # Phase 4: Catalog and storefront
 
-Status: In progress
+Status: Done
 
 **Main task:** the shared catalog exists with demo data, and visitors can browse it: Home, search, product lists with filters, product pages, seller storefronts and the static pages.
 
@@ -166,12 +166,12 @@ Status: Done
 
 ### 4.21 Client · Product page, top
 
-Status: In progress
+Status: Done
 
 - Output: `/p/[slug]` with gallery and zoom, variant selectors, New / Used toggle, buy box and other sellers (Add to cart comes in phase 5); seller names link to the storefront.
 - Check: matches the top of A v2 · Product page.
 - Built: `views/product`. The page opens on the variant with the lowest price in stock; a pick always lands on a variant that exists, so it can change another pick (only Graphite comes in 512 GB). A sold-out choice lists the variants in stock. The condition is in the URL, and used deal cards open on it. Variants got an optional `image` in the model, the API and the seed (run the seed again to see it), so a colour shows its own picture. Other sellers have Choose, as on the mobile frame, on desktop too; Add to cart comes in phase 5. The condition note is grey, not the frame's cream (design rules). Left out because the data does not exist: the arrival date and Deliver to (phase 5), and Add to a list (phase 7).
-- Left: (1) the owner reports that picking a colour does not change the picture. The seed has run and the API on port 4000 gives every Nova X12 Pro variant its `image`; not reproduced yet, the browser check against the owner's servers was stopped. (2) Small gaps: the picture does not morph from the card to the page, the section links do not underline the active one, the browser tab says only Dukan, and the page was not opened in Arabic or Kurdish. (3) Owner: add a subtask for price history, or drop it. (4) 4.21 and 4.22 are not committed.
+- Then: the card's picture moves to the product page (React's `ViewTransition`; the skeleton shows that picture while the product loads; browser Back does not animate). The section links underline the one picked. The browser tab names the product, and the category, brand and store pages too; that request counts as one view an hour per language. The colour report was checked on seven products, new and used, on desktop, and on the Nova X12 Pro on mobile: every pick changed the picture, so nothing was changed for it. Opened in Arabic and Kurdish at 320 to 1440 px. Price history is now 7.15 and 7.16.
 
 ### 4.22 Client · Product page, sections and mobile
 
@@ -215,7 +215,8 @@ Status: Done
 
 ### 4.27 Client · Persian pass
 
-Status: Todo
+Status: Done
 
 - Output: every page from this phase checked in `/fa`; fixes for any mirroring or overflow problems; all new routes added to the Playwright test.
 - Check: matches the RTL Home and M-RTL-Home frames; the Playwright test passes for every route.
+- Built: the Playwright test reads its routes from the folders, so the new ones were already in it (34 checks, English and Persian). Fixed: the footer's logo and store badges were on the left; the brand was cut off on used deals; units (inch, mAh, gram and others) are now words in the page's language; storage sizes and a few specs have Persian or Arabic digits (seed: run it again to see them); the Sort button on mobile has more room. Still in English: store and city names, sizes such as "44 mm" and the store badges. Arabic titles and descriptions in the seed still use 0 to 9.

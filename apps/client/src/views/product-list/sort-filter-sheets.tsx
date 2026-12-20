@@ -15,7 +15,7 @@ import { Sheet, SheetClose, SheetContent, SheetTrigger } from "@/ui/sheet";
 import { FilterPanel } from "@/widgets/filters/filter-panel";
 
 const trigger =
-  "flex h-11 min-w-0 cursor-pointer items-center justify-center gap-2 rounded-lg bg-surface px-3 text-sm font-bold whitespace-nowrap";
+  "flex h-11 min-w-0 cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-surface px-2.5 text-sm font-bold whitespace-nowrap";
 
 /** Sort and Filters, side by side, each with its bottom sheet (M-Products, Sort and Filter). */
 export function SortFilterSheets({
