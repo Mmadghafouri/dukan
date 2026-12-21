@@ -136,7 +136,7 @@ export function CategoriesCard() {
                     aria-hidden
                   />
                 </span>
-                <span className="max-w-full truncate text-xs font-semibold md:text-[13.5px] md:font-bold">
+                <span className="line-clamp-2 max-w-full text-xs leading-[1.25] font-semibold wrap-break-word max-[359px]:text-[11px] md:text-[13.5px] md:font-bold">
                   {tc(key)}
                 </span>
                 {/* Keeps its line while the count loads */}
