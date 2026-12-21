@@ -6,10 +6,12 @@ import { buildSpec } from "./lib/openapi.js";
 import { authPaths, authRouter } from "./modules/auth/auth.routes.js";
 import { googlePaths, googleRouter } from "./modules/auth/google.routes.js";
 import { telegramPaths, telegramRouter } from "./modules/auth/telegram.routes.js";
+import { cartPaths, cartRouter } from "./modules/cart/cart.routes.js";
 import { catalogPaths, catalogRouter } from "./modules/catalog/catalog.routes.js";
 import { productsPaths, productsRouter } from "./modules/catalog/products.routes.js";
 import { homePaths, homeRouter } from "./modules/home/home.routes.js";
 import { searchPaths, searchRouter } from "./modules/search/search.routes.js";
+import { settingsPaths, settingsRouter } from "./modules/settings/settings.routes.js";
 import { storesPaths, storesRouter } from "./modules/stores/stores.routes.js";
 import { uploadsPaths, uploadsRouter } from "./modules/uploads/uploads.routes.js";
 import { mePaths, meRouter } from "./modules/users/me.routes.js";
@@ -53,6 +55,8 @@ export function createApp() {
     ...searchPaths,
     ...storesPaths,
     ...homePaths,
+    ...settingsPaths,
+    ...cartPaths,
   });
   app.use(express.json());
   app.use(readLocale);
@@ -74,6 +78,8 @@ export function createApp() {
   app.use("/api/search", searchRouter);
   app.use("/api/stores", storesRouter);
   app.use("/api/home", homeRouter);
+  app.use("/api/settings", settingsRouter);
+  app.use("/api/cart", cartRouter);
   app.use("/api/products", productsRouter);
   app.use("/api", catalogRouter);
   app.use("/api", notFound);

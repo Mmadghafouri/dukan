@@ -4,6 +4,7 @@ import { env } from "../lib/env.js";
 import { seedAccounts } from "./accounts.js";
 import { seedCatalog } from "./catalog.js";
 import { seedHome, seedPopularSearches } from "./home.js";
+import { loadSettings } from "../modules/settings/settings.model.js";
 
 const { OWNER_EMAIL, OWNER_PASSWORD, OWNER_NAME } = env;
 if (!OWNER_EMAIL || !OWNER_PASSWORD) {
@@ -22,8 +23,10 @@ try {
   await seedCatalog();
   await seedHome();
   await seedPopularSearches();
+  // Created with its defaults once; an admin's changes are kept.
+  await loadSettings();
   console.log(
-    "Seeded the Owner admin, 4 demo accounts, 4 stores, the demo catalog and the home page.",
+    "Seeded the Owner admin, 4 demo accounts, 4 stores, the demo catalog, the home page and the settings.",
   );
 } finally {
   await mongoose.disconnect();
