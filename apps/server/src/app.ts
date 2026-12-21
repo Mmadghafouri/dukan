@@ -3,6 +3,8 @@ import { z } from "zod";
 import type { ZodOpenApiPathsObject } from "zod-openapi";
 import { dbState } from "./lib/db.js";
 import { buildSpec } from "./lib/openapi.js";
+import { addressesPaths, addressesRouter } from "./modules/addresses/addresses.routes.js";
+import { geocodePaths, geocodeRouter } from "./modules/addresses/geocode.routes.js";
 import { authPaths, authRouter } from "./modules/auth/auth.routes.js";
 import { googlePaths, googleRouter } from "./modules/auth/google.routes.js";
 import { telegramPaths, telegramRouter } from "./modules/auth/telegram.routes.js";
@@ -57,6 +59,8 @@ export function createApp() {
     ...homePaths,
     ...settingsPaths,
     ...cartPaths,
+    ...addressesPaths,
+    ...geocodePaths,
   });
   app.use(express.json());
   app.use(readLocale);
@@ -80,6 +84,8 @@ export function createApp() {
   app.use("/api/home", homeRouter);
   app.use("/api/settings", settingsRouter);
   app.use("/api/cart", cartRouter);
+  app.use("/api/addresses", addressesRouter);
+  app.use("/api/geocode", geocodeRouter);
   app.use("/api/products", productsRouter);
   app.use("/api", catalogRouter);
   app.use("/api", notFound);
