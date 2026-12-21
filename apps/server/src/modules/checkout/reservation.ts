@@ -7,25 +7,30 @@ export const HOLD_MINUTES = 15;
 
 type Item = { offer: Types.ObjectId | string; quantity: number };
 
+/** Takes the items off their offers' stock, all or none (409 `out_of_stock`). */
+async function take(items: Item[], session: mongoose.ClientSession) {
+  for (const { offer, quantity } of items) {
+    const taken = await Offer.updateOne(
+      { _id: offer, stock: { $gte: quantity } },
+      { $inc: { stock: -quantity } },
+      { session },
+    );
+    if (!taken.modifiedCount) {
+      throw new HttpError(409, "out_of_stock", "An item in the cart no longer has enough stock");
+    }
+  }
+}
+
 /**
  * Takes the items off their offers' stock for 15 minutes, all or none: 409 `out_of_stock`
  * if any offer has fewer left. `ref` names the payment it waits for.
  */
-export async function reserve(user: Types.ObjectId, ref: string, items: Item[]) {
+export async function reserve(user: Types.ObjectId, ref: string, items: Item[], draft?: unknown) {
   await releaseExpired();
   return mongoose.connection.transaction(async (session) => {
-    for (const { offer, quantity } of items) {
-      const taken = await Offer.updateOne(
-        { _id: offer, stock: { $gte: quantity } },
-        { $inc: { stock: -quantity } },
-        { session },
-      );
-      if (!taken.modifiedCount) {
-        throw new HttpError(409, "out_of_stock", "An item in the cart no longer has enough stock");
-      }
-    }
+    await take(items, session);
     const expiresAt = new Date(Date.now() + HOLD_MINUTES * 60_000);
-    const [held] = await Reservation.create([{ user, ref, items, expiresAt }], { session });
+    const [held] = await Reservation.create([{ user, ref, items, expiresAt, draft }], { session });
     return held!;
   });
 }
@@ -47,16 +52,19 @@ export async function release(ref: string) {
 }
 
 /**
- * Marks a held reservation used by its order, keeping the stock off. False if it had already
- * expired or been released: the caller must then not place the order as is.
+ * Marks a hold used by its order, in the order's transaction, keeping the stock off. A hold
+ * that ran out or was released (a card paid late, or retried after a failure) takes its stock
+ * again, or throws 409 `out_of_stock` if it is gone. False if an order already used the hold.
  */
-export async function confirmHold(ref: string, session?: mongoose.ClientSession) {
-  const held = await Reservation.findOneAndUpdate(
-    { ref, status: "held", expiresAt: { $gt: new Date() } },
+export async function claimHold(ref: string, session: mongoose.ClientSession) {
+  const hold = await Reservation.findOneAndUpdate(
+    { ref, status: { $ne: "used" } },
     { status: "used" },
     { session },
   );
-  return Boolean(held);
+  if (!hold) return false;
+  if (hold.status === "released") await take(hold.items, session);
+  return true;
 }
 
 /** Releases every hold past its 15 minutes. Returns how many it released. */

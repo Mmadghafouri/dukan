@@ -7,6 +7,7 @@ import { errorResponse } from "../../lib/openapi.js";
 import { requireStripe } from "../../lib/stripe.js";
 import { HttpError } from "../../middleware/errors.js";
 import { release } from "../checkout/reservation.js";
+import { placeCardOrder } from "../orders/place.js";
 import { creditDeposit } from "../wallets/deposits.js";
 
 /** Stripe's events. Mounted before express.json(): the signature is over the raw body. */
@@ -29,6 +30,7 @@ stripeWebhookRouter.post("/", express.raw({ type: "application/json" }), async (
   if (event.type === "payment_intent.succeeded") {
     const intent = event.data.object;
     if (intent.metadata.purpose === "deposit") await creditDeposit(intent);
+    else if (intent.metadata.purpose === "order") await placeCardOrder(intent);
   } else if (event.type === "payment_intent.payment_failed") {
     // A failed card puts back the stock held for it.
     await release(event.data.object.id);
@@ -41,7 +43,7 @@ export const stripeWebhookPaths: ZodOpenApiPathsObject = {
     post: {
       summary: "Stripe's events (signed); not for the client",
       description:
-        "payment_intent.succeeded credits a deposit once; payment_intent.payment_failed releases the stock held for the payment.",
+        "payment_intent.succeeded credits a deposit or places a card order, once; payment_intent.payment_failed releases the stock held for the payment.",
       requestParams: { header: z.object({ "stripe-signature": z.string() }) },
       requestBody: { content: { "application/json": { schema: z.object({}).loose() } } },
       responses: {

@@ -19,6 +19,8 @@ const reservationSchema = new Schema(
     ],
     status: { type: String, enum: RESERVATION_STATUSES, default: "held" },
     expiresAt: { type: Date, required: true },
+    // A card payment's order, placed by the webhook once the card succeeds.
+    draft: Schema.Types.Mixed,
   },
   { timestamps: true },
 );

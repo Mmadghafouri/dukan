@@ -1,0 +1,104 @@
+import { model, Schema } from "mongoose";
+import { ADDRESS_LABELS } from "../addresses/address.model.js";
+import { CONDITIONS, GRADES } from "../stores/offer.model.js";
+
+export const PACKAGE_STATUSES = [
+  "paid",
+  "checking",
+  "sending",
+  "delivered",
+  "cancelled",
+  "returned",
+] as const;
+export type PackageStatus = (typeof PACKAGE_STATUSES)[number];
+
+const wholeNumber = { validator: Number.isInteger, message: "{PATH} must be a whole number" };
+const cents = { type: Number, required: true, min: 0, validate: wholeNumber };
+
+/** One checkout: the buyer, where it goes and how it was paid. Its packages hold the items. */
+const orderSchema = new Schema(
+  {
+    number: { type: String, required: true, unique: true },
+    user: { type: Schema.Types.ObjectId, ref: "User", required: true },
+    // A copy, so editing or deleting the address later leaves the order as it was.
+    address: {
+      label: { type: String, enum: ADDRESS_LABELS },
+      fullName: String,
+      phone: String,
+      street: String,
+      building: String,
+      city: String,
+      country: String,
+      lat: Number,
+      lng: Number,
+    },
+    discount: { type: { code: String, cents }, default: undefined },
+    itemsTotalCents: cents,
+    shippingCents: cents,
+    totalCents: cents,
+    walletCents: cents,
+    cardCents: cents,
+    paymentIntentId: String,
+  },
+  { timestamps: true },
+);
+orderSchema.index({ user: 1, createdAt: -1 });
+// Stripe can send the same payment twice: it places one order at most.
+orderSchema.index(
+  { paymentIntentId: 1 },
+  { unique: true, partialFilterExpression: { paymentIntentId: { $type: "string" } } },
+);
+
+/** The part of an order one store sends. Prices, names and the commission rate are copies. */
+const packageSchema = new Schema(
+  {
+    order: { type: Schema.Types.ObjectId, ref: "Order", required: true, index: true },
+    user: { type: Schema.Types.ObjectId, ref: "User", required: true },
+    store: { type: Schema.Types.ObjectId, ref: "Store", required: true, index: true },
+    storeSnapshot: { name: String, slug: String, logo: String, isPlatform: Boolean },
+    items: [
+      new Schema(
+        {
+          offer: { type: Schema.Types.ObjectId, ref: "Offer", required: true },
+          productSlug: String,
+          // shortcut: title and options are kept in the buyer's language at checkout; keep all
+          // four when the seller panel (phase 8) needs them in the seller's.
+          title: String,
+          image: String,
+          options: [new Schema({ label: String, value: String }, { _id: false })],
+          condition: { type: String, enum: CONDITIONS },
+          grade: { type: String, enum: GRADES },
+          priceCents: cents,
+          quantity: { type: Number, required: true, min: 1, validate: wholeNumber },
+        },
+        { _id: false },
+      ),
+    ],
+    itemsTotalCents: cents,
+    shippingCents: cents,
+    discountShareCents: cents,
+    commissionPercent: { type: Number, required: true, min: 0, max: 100 },
+    commissionCents: cents,
+    status: { type: String, enum: PACKAGE_STATUSES, default: "paid" },
+    history: [
+      new Schema({ status: { type: String, enum: PACKAGE_STATUSES }, at: Date }, { _id: false }),
+    ],
+    deliveredAt: Date,
+    // Delivery + 7 days: when the seller's pending earning becomes available (phase 6).
+    earningAvailableAt: Date,
+  },
+  { timestamps: true },
+);
+
+export const Order = model("Order", orderSchema);
+export const Package = model("Package", packageSchema);
+/** The next order number, SA-10001 up. Numbers skipped by a failed checkout stay unused. */
+const Counter = model("Counter", new Schema({ _id: String, seq: Number }));
+export async function nextOrderNumber() {
+  const counter = await Counter.findOneAndUpdate(
+    { _id: "order" },
+    { $inc: { seq: 1 } },
+    { upsert: true, returnDocument: "after" },
+  ).orFail();
+  return `SA-${10000 + counter.seq!}`;
+}

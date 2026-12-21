@@ -1,11 +1,11 @@
-import { Types } from "mongoose";
+import mongoose, { Types } from "mongoose";
 import { beforeEach, describe, expect, it } from "vitest";
 import { createApp } from "../../app.js";
 import { useTestDb } from "../../test/db.js";
 import { sendStripeEvent } from "../../test/stripe.js";
 import { Offer } from "../stores/offer.model.js";
 import { Reservation } from "./reservation.model.js";
-import { confirmHold, release, releaseExpired, reserve } from "./reservation.js";
+import { claimHold, release, releaseExpired, reserve } from "./reservation.js";
 
 useTestDb({ replSet: true });
 
@@ -14,6 +14,7 @@ let phone: Types.ObjectId;
 let bulb: Types.ObjectId;
 
 const stockOf = async (id: Types.ObjectId) => (await Offer.findById(id).orFail()).stock;
+const claim = (ref: string) => mongoose.connection.transaction((s) => claimHold(ref, s));
 const expire = (ref: string) =>
   Reservation.updateOne({ ref }, { expiresAt: new Date(Date.now() - 1000) });
 
@@ -60,7 +61,21 @@ describe("stock reservation", () => {
     expect(await release("pi_c")).toBe(true);
     expect(await release("pi_c")).toBe(false);
     expect(await stockOf(phone)).toBe(3);
-    expect(await confirmHold("pi_c")).toBe(false);
+  });
+
+  it("a released hold claimed by a late payment takes its stock again, if it is still there", async () => {
+    await reserve(user, "pi_c", [{ offer: phone, quantity: 2 }]);
+    await release("pi_c");
+    expect(await claim("pi_c")).toBe(true);
+    expect(await stockOf(phone)).toBe(1);
+    expect(await claim("pi_c")).toBe(false);
+    expect(await stockOf(phone)).toBe(1);
+
+    await reserve(user, "pi_c2", [{ offer: phone, quantity: 1 }]);
+    await release("pi_c2");
+    await Offer.updateOne({ _id: phone }, { stock: 0 });
+    await expect(claim("pi_c2")).rejects.toMatchObject({ code: "out_of_stock" });
+    expect((await Reservation.findOne({ ref: "pi_c2" }))!.status).toBe("released");
   });
 
   it("puts the stock back when Stripe reports the card failed", async () => {
@@ -81,8 +96,7 @@ describe("stock reservation", () => {
     await expire("pi_e");
     expect(await releaseExpired()).toBe(1);
     expect(await stockOf(phone)).toBe(2);
-    expect(await confirmHold("pi_e")).toBe(false);
-    expect(await confirmHold("pi_f")).toBe(true);
+    expect(await claim("pi_f")).toBe(true);
     // A used hold keeps its stock off and is never released.
     expect(await release("pi_f")).toBe(false);
     expect(await stockOf(phone)).toBe(2);
