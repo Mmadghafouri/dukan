@@ -60,32 +60,42 @@ Status: Done
 
 ### 5.7 Server · Wallet deposits
 
-Status: Todo
+Status: In progress
 
 - Owner: create a Stripe account in test mode; put `STRIPE_SECRET_KEY`, `STRIPE_PUBLISHABLE_KEY` and `STRIPE_WEBHOOK_SECRET` in `.env`; install the Stripe CLI.
 - Output: `POST /api/wallet/deposits` ($5 to $10,000) returns a PaymentIntent client secret for Stripe's inline Payment Element (no redirect); the `payment_intent.succeeded` webhook credits the wallet once.
 - Check: a test card deposit shows in the balance; a repeated webhook does not credit twice.
+- Built (waits for the Stripe keys for the live test-card check): `lib/stripe.ts` (503 `payments_off` without `STRIPE_SECRET_KEY`), `POST /api/wallet/deposits` (`amountCents` 500 to 1,000,000) creating a PaymentIntent with `automatic_payment_methods.allow_redirects: "never"` and `metadata { purpose: "deposit", userId }`, and `POST /api/stripe/webhook`, mounted before `express.json()` because the signature is over the raw body. `payment_intent.succeeded` for a deposit posts one `deposit` entry keyed on the PaymentIntent id; a unique ledger index on deposits makes a repeat (also at the same moment) change nothing. Added `GET /api/wallet` (balance and the latest 50 entries), which the check and 5.23 need and no subtask listed. Tests fake Stripe: the PaymentIntent call is mocked, webhooks are signed locally with the test secret. The publishable key goes in the client's `.env` (`NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY`).
+
+- Left to do (owner, then the check):
+  1. Create a Stripe account in test mode; put `STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET` in `apps/server/.env`, and `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` in `apps/client/.env`.
+  2. Install the Stripe CLI and run `stripe listen --forward-to localhost:4000/api/stripe/webhook` (it prints the webhook secret).
+  3. Run the live check: a $5 test-card deposit (4242 4242 4242 4242) shows in `GET /api/wallet`; resend the event with `stripe events resend <id>` and the balance stays the same. Then set 5.7 to Done.
+- Open decision (owner): seed USED20 ("Used items") as on the admin frame? It needs a fifth discount scope, by condition (new or used).
 
 ### 5.8 Server · Discount codes
 
-Status: Todo
+Status: Done
 
 - Output: discount code model (percent with optional cap, or fixed; scope cart, category, product or store; minimum total, dates, total uses, uses per user, first order only); a check-and-apply service that splits the discount across packages by their totals; seeded demo codes.
 - Check: tests for every limit and the split.
+- Built: `modules/discounts`. `Discount` (code of 4 to 16 letters or digits, kept upper case; percent with optional `maxCents`, or fixed `amountCents`; scope cart, category (with its subcategories), product or store; `minTotalCents` on the order's item total before the discount; `startsAt`, `endsAt` as the first moment it stops; `maxUses`, `maxUsesPerUser`, `firstOrderOnly`; `active` is the admin's Paused switch; `usedCount`) and `Redemption` (code, user, order). `checkDiscount()` refuses with 422 `invalid_code` and a message for the buyer, works the discount out on the eligible lines only (never more than them) and splits it with `splitDiscount()`: rounded shares, the last eligible package takes the remainder. `redeem()` counts a use inside the order's transaction (5.11) and refuses if the code was used up meanwhile. Seed: SAVE10, WELCOME5, AUDIO15, TECHHAUS10 (paused) and AUTUMN25 (used up) as on the admin frame, put back to that state on every seed. Changed: USED20 ("Used items") is not seeded, since its scope is a condition, not one of the four in the PRD.
 
 ### 5.9 Server · Checkout quote
 
-Status: Todo
+Status: Done
 
 - Output: `POST /api/checkout/quote` returns packages, shipping per package, discount, wallet use and the card amount.
 - Check: Sara's cart quotes $1,096.99.
+- Built: `POST /api/checkout/quote` with `{ code?, walletCents? }`. It takes the cart's available lines by package (409 `cart_empty` if none), the code's discount and each package's `discountShareCents` (free shipping still judged before the discount), the total, the wallet use (`walletCents`, by default the whole balance, never more than the balance or the total) and `cardCents`. Tested: Sara's cart is $1,096.99, $250 from the wallet and $846.99 by card; with SAVE10 it is $1,046.99. Until 5.11 adds orders, every buyer counts as on a first order (marked `shortcut:` in the code).
 
 ### 5.10 Server · Stock reservation
 
-Status: Todo
+Status: Done
 
 - Output: stock is held for 15 minutes when payment starts and released when payment fails or the time runs out.
 - Check: tests for release on failure and on expiry.
+- Built: `modules/checkout/reservation.ts`. `reserve(user, ref, items)` takes the stock off the offers for 15 minutes, all or none (409 `out_of_stock`); `ref` is the PaymentIntent id. `release(ref)` puts it back once; Stripe's `payment_intent.payment_failed` webhook calls it. `confirmHold(ref)` marks the hold used by its order, and answers false once the hold has expired or been released, so 5.11 must then not place the order. `releaseExpired()` runs before every new hold and every minute from `index.ts` (marked `shortcut:`, moves to a QStash schedule in phase 6).
 
 ### 5.11 Server · Place an order
 
