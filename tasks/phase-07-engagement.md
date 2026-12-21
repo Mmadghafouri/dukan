@@ -107,3 +107,17 @@ Status: Todo
 
 - Output: the Reviews tab on `/s/[seller]`.
 - Check: matches the Seller storefront Reviews tab on desktop and mobile.
+
+### 7.15 Server · Price history
+
+Status: Todo
+
+- Output: every change of a product's best new price is stored with its date (offer added, price changed, paused or sold out); the seed adds six months of past prices; `GET /api/products/:slug/price-history` with the lowest, highest and current price.
+- Check: tests that a changed offer adds a point and that an unchanged best price does not.
+
+### 7.16 Client · Price history on the product page
+
+Status: Todo
+
+- Output: the price history section in its place on the product page, on desktop and mobile; a product with a single price shows no chart.
+- Check: matches A v2 · Product page and M-Product, in English and Persian (dates and digits too).

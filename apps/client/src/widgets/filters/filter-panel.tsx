@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { formatNumber, formatPrice } from "@/i18n/format";
 import type { Locale } from "@/i18n/routing";
+import { useUnit } from "@/i18n/use-unit";
 import { useSmallScreen } from "@/lib/use-small-screen";
 import { cn } from "@/lib/utils";
 import type { ProductsPage } from "@/modules/catalog/use-catalog";
@@ -182,6 +183,7 @@ function FieldFilter({
   list: ListFilters;
 }) {
   const locale = useLocale() as Locale;
+  const unitName = useUnit();
   const own = state.field.filter((entry) => entry.startsWith(`${key}:`));
 
   if (range) {
@@ -191,7 +193,7 @@ function FieldFilter({
       .map((end) => (end && !Number.isNaN(Number(end)) ? Number(end) : undefined));
     return (
       <FilterRange
-        title={unit ? `${label} (${unit})` : label}
+        title={unit ? `${label} (${unitName(unit)})` : label}
         min={range.min}
         max={range.max}
         step={Number.isInteger(range.min) && Number.isInteger(range.max) ? 1 : 0.1}

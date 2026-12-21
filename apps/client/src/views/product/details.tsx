@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { formatNumber } from "@/i18n/format";
 import type { Locale } from "@/i18n/routing";
+import { useUnit } from "@/i18n/use-unit";
 import { cn } from "@/lib/utils";
 import { Button } from "@/ui/button";
 import type { Product } from "./pick";
@@ -21,12 +22,13 @@ const FIRST = 5;
 
 function SpecValue({ spec: { value, unit } }: { spec: Specs[number] }) {
   const locale = useLocale() as Locale;
+  const unitName = useUnit();
   // Words are in the page's language and follow its direction; "4,700 mAh" keeps its own
   if (typeof value === "string" && !unit) return value;
   return (
     <bdi>
       {typeof value === "number" ? formatNumber(value, locale) : value}
-      {unit && ` ${unit}`}
+      {unit && ` ${unitName(unit)}`}
     </bdi>
   );
 }
@@ -53,6 +55,37 @@ export function Highlights({ specs, className }: { specs: Specs; className?: str
         ))}
       </dl>
     </section>
+  );
+}
+
+/** Desktop links to the two sections below; the red underline slides to the one picked. */
+export function SectionLinks() {
+  const t = useTranslations("ProductPage");
+  const [active, setActive] = useState("description");
+  return (
+    <nav
+      aria-label={t("sections")}
+      className="flex gap-7 border-b border-line-control text-[14.5px] font-semibold text-text-label max-md:hidden"
+    >
+      {(["description", "specs"] as const).map((id) => (
+        <a
+          key={id}
+          href={`#${id}`}
+          aria-current={active === id ? "location" : undefined}
+          onClick={() => setActive(id)}
+          className="relative py-3 transition-colors duration-(--duration-fast) hover:text-ink aria-[current]:font-bold aria-[current]:text-ink"
+        >
+          {t(id)}
+          {active === id && (
+            <motion.span
+              layoutId="product-section"
+              transition={slide}
+              className="absolute inset-x-0 -bottom-px h-0.5 bg-brand"
+            />
+          )}
+        </a>
+      ))}
+    </nav>
   );
 }
 

@@ -4,7 +4,7 @@ import { WifiOff } from "lucide-react";
 import { notFound } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { parseAsStringLiteral, useQueryState } from "nuqs";
-import { useState } from "react";
+import { useEffect, useState, ViewTransition } from "react";
 import { Crumbs } from "@/components/crumbs";
 import { Price } from "@/components/price";
 import { ProductCard } from "@/components/product-card";
@@ -14,13 +14,14 @@ import { formatNumber } from "@/i18n/format";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { cn } from "@/lib/utils";
+import { openedCard, setOpenedCard } from "@/modules/catalog/opened-card";
 import { useProduct } from "@/modules/catalog/use-catalog";
 import { Button } from "@/ui/button";
 import { EmptyState } from "@/ui/empty-state";
 import { Segmented } from "@/ui/segmented";
 import { Skeleton } from "@/ui/skeleton";
 import { listPage } from "@/views/product-list/product-list-view";
-import { Description, Highlights, SpecTable } from "./details";
+import { Description, Highlights, SectionLinks, SpecTable } from "./details";
 import { Gallery } from "./gallery";
 import { OfferBox, offerColumn, SoldOutBox } from "./offer-box";
 import { Options } from "./options";
@@ -53,7 +54,7 @@ export function ProductView({ slug }: { slug: string }) {
       </main>
     );
   }
-  return product ? <Loaded product={product} /> : <ProductSkeleton />;
+  return product ? <Loaded product={product} /> : <ProductSkeleton slug={slug} />;
 }
 
 function Loaded({ product }: { product: Product }) {
@@ -70,6 +71,10 @@ function Loaded({ product }: { product: Product }) {
   const [variantId, setVariantId] = useState<string>();
   const [offerId, setOfferId] = useState<string>();
   const [photo, setPhoto] = useState<string>();
+
+  const [card] = useState(() => openedCard(product.slug));
+  // The next product may be opened from a link that has no picture
+  useEffect(() => setOpenedCard(undefined), []);
 
   const variantFor = (condition: Condition) =>
     variants.find(({ id }) => id === variantId) ?? cheapest(variants, condition) ?? variants[0];
@@ -116,6 +121,7 @@ function Loaded({ product }: { product: Product }) {
           onShow={setPhoto}
           off={offer?.compareAtCents ? offer.priceCents / offer.compareAtCents - 1 : 0}
           seller={sellerPhotos ? offer.store.name : undefined}
+          transitionName={card?.transitionName}
           className="self-stretch xl:row-span-2"
         />
 
@@ -195,19 +201,7 @@ function Loaded({ product }: { product: Product }) {
         )}
       </div>
 
-      {product.description && specs.length > 0 && (
-        <nav
-          aria-label={t("sections")}
-          className="flex gap-7 border-b border-line-control text-[14.5px] font-semibold text-text-label max-md:hidden"
-        >
-          <a href="#description" className="py-3 hover:text-ink">
-            {t("description")}
-          </a>
-          <a href="#specs" className="py-3 hover:text-ink">
-            {t("specs")}
-          </a>
-        </nav>
-      )}
+      {product.description && specs.length > 0 && <SectionLinks />}
       {product.description && <Description text={product.description} />}
       {specs.length > 0 && <SpecTable specs={specs} />}
 
@@ -228,12 +222,26 @@ function Loaded({ product }: { product: Product }) {
 }
 
 /** While the product is on its way, and in the prerendered page. */
-export function ProductSkeleton() {
+export function ProductSkeleton({ slug }: { slug?: string }) {
+  const card = openedCard(slug);
   return (
     <main className={listPage}>
       <Skeleton className="h-5 w-64 max-md:hidden" />
       <div className={top}>
-        <Skeleton className="h-85 rounded-3xl md:h-125 md:rounded-[20px]" />
+        {card ? (
+          <div className="h-85 rounded-3xl bg-surface p-1.5 md:h-125 md:rounded-[20px] md:border md:border-line-card md:bg-page md:p-0">
+            <ViewTransition name={card.transitionName} share="morph" default="none">
+              {/* eslint-disable-next-line @next/next/no-img-element -- data and Blob URLs; next/image needs remote patterns set first */}
+              <img
+                src={card.image}
+                alt=""
+                className="size-full rounded-xl bg-page object-contain"
+              />
+            </ViewTransition>
+          </div>
+        ) : (
+          <Skeleton className="h-85 rounded-3xl md:h-125 md:rounded-[20px]" />
+        )}
         <Skeleton className="h-75 rounded-3xl md:h-125 md:rounded-[20px]" />
         <Skeleton className="h-100 rounded-3xl md:h-125 md:rounded-[16px]" />
       </div>

@@ -1,10 +1,12 @@
 import { Heart } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
+import { useId, ViewTransition } from "react";
 import { formatNumber } from "@/i18n/format";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import type { components } from "@/lib/api-types";
 import { cn } from "@/lib/utils";
+import { setOpenedCard } from "@/modules/catalog/opened-card";
 import { Skeleton } from "@/ui/skeleton";
 import { Price } from "./price";
 import { Rating } from "./rating";
@@ -36,6 +38,8 @@ export function ProductCard({
 }) {
   const t = useTranslations("Product");
   const locale = useLocale() as Locale;
+  // Not the slug: a product can be in two sections of one page
+  const transitionName = useId();
   const { offer, sellerCount, usedFromCents, newFromCents } = product;
   const off = offer?.compareAtCents ? offer.priceCents / offer.compareAtCents - 1 : 0;
   const grade = kind === "used" ? offer?.grade : undefined;
@@ -60,8 +64,10 @@ export function ProductCard({
         )}
       >
         {product.image && (
-          // eslint-disable-next-line @next/next/no-img-element -- data and Blob URLs; next/image needs remote patterns set first
-          <img src={product.image} alt="" loading="lazy" className="size-full object-cover" />
+          <ViewTransition name={transitionName} share="morph" default="none">
+            {/* eslint-disable-next-line @next/next/no-img-element -- data and Blob URLs; next/image needs remote patterns set first */}
+            <img src={product.image} alt="" loading="lazy" className="size-full object-cover" />
+          </ViewTransition>
         )}
         {grade && (
           <span
@@ -101,7 +107,7 @@ export function ProductCard({
         )}
       </div>
       <div className={details}>
-        <div className="flex items-center justify-between gap-2 text-xs text-text-label max-md:text-[11px]">
+        <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 text-xs text-text-label max-md:text-[11px]">
           <span
             className={cn(
               "truncate font-bold tracking-[.06em] uppercase",
@@ -124,6 +130,13 @@ export function ProductCard({
         </div>
         <Link
           href={`/p/${product.slug}${kind === "used" ? "?condition=used" : ""}`}
+          onNavigate={() =>
+            setOpenedCard(
+              product.image
+                ? { slug: product.slug, image: product.image, transitionName }
+                : undefined,
+            )
+          }
           className="line-clamp-2 min-h-[2lh] text-[13.5px] leading-[1.4] text-ink after:absolute after:inset-0 focus-visible:shadow-none max-md:text-[13px] rtl:leading-normal"
         >
           {product.title}

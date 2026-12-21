@@ -51,16 +51,17 @@ export function Footer() {
     <footer className="mt-6 border-t border-line-control bg-page text-[13px] text-text-support">
       <div className="mx-auto grid max-w-320 gap-7 px-4 pt-12 pb-7 md:grid-cols-12 md:px-8">
         <div className="flex flex-col gap-3.5 md:col-span-4">
-          <Logo small />
+          <Logo small className="self-start" />
           <p className="max-w-80 leading-relaxed">{t("tagline")}</p>
           {/* Store badges are part of the design; there is no app to link to yet */}
-          <div className="flex gap-2" dir="ltr">
+          <div className="flex gap-2">
             {[
               [t("appStoreTop"), "App Store"],
               [t("playTop"), "Google Play"],
             ].map(([top, name]) => (
               <span
                 key={name}
+                dir="ltr"
                 className="flex h-10 flex-col justify-center rounded-sm border border-line-control bg-surface px-3.5 leading-tight"
               >
                 <span className="text-[10px]">{top}</span>

@@ -53,6 +53,15 @@
     "failedText": "Check your connection and try again.",
     "retry": "Try again"
   },
+  "Units": {
+    "in": "in",
+    "MP": "MP",
+    "mAh": "mAh",
+    "W": "W",
+    "g": "g",
+    "kg": "kg",
+    "hours": "hours"
+  },
   "Product": {
     "rating": "Rated {value} out of 5",
     "oldPrice": "Old price",

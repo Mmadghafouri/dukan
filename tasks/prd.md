@@ -694,7 +694,7 @@ Services are set up in the phase that first needs them, with a setup guide at th
 These are deferred on purpose and do not block the foundation phase; each is settled before the phase it names.
 
 - [ ] Translation service: DeepL Free is provisional. DeepL may not cover Sorani Kurdish, so confirm the choice, or a Kurdish fallback, before the catalog phase.
-- [ ] Map provider: Leaflet with OpenStreetMap is provisional; confirm before the addresses task.
+- [x] Map provider: Leaflet with OpenStreetMap, confirmed on 20 Dec.
 - [ ] Yekan Bakh font files: you will provide them; until then RTL screens use a free stand-in.
 - [x] English typeface: Plus Jakarta Sans, confirmed by the finished design on 16 Dec.
 - [ ] Free-tier limits for QStash and Pusher: confirm current numbers when the accounts are created.

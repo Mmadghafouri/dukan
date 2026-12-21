@@ -161,7 +161,23 @@
 }
 
 /* Reduced motion: everything becomes a short fade or an instant change (PRD, Motion in production) */
+/* A product card's picture moves to the product page; the shape is kept on the way */
+::view-transition-group(.morph) {
+  animation-duration: var(--duration-page);
+  animation-timing-function: var(--ease-out);
+}
+::view-transition-old(.morph),
+::view-transition-new(.morph) {
+  height: 100%;
+  object-fit: contain;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
   *,
   ::before,
   ::after {
