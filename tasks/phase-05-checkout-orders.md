@@ -130,10 +130,11 @@ Status: Done
 
 ### 5.15 Server · Order email
 
-Status: Todo
+Status: In progress
 
 - Output: the order confirmation email (E-Order) in the buyer's language.
 - Check: a real email for SA-10482 matches the frame.
+- Built: `modules/orders/order-email.ts`. `orderEmail()` builds E-Order in the buyer's language (en, fa, ar, ckb; right to left with native digits, Persian dates in the Solar Hijri calendar): items with store and condition, items, shipping, discount, total, wallet and card parts, the address, Track your order (`/account/orders/:number`) and Choose which emails you get (`/account/notifications`). `sendOrderEmail()` sends it after a wallet-only order (`/api/checkout/pay`) and after the Stripe webhook places a card order; it never fails the order. Changed from the frame (decided by the owner, 22 Dec 2026): no arrival date (no delivery estimate exists yet; add it with the seller's ships-within in phase 8); the card line asks Stripe for the brand and last 4 digits and says "Paid by card" if Stripe can't answer; times are in UTC, like the website. Item pictures show only for https images, since email clients block the seeded drawings (data: SVG), so those show a grey tile. Sent while the buyer waits (marked `shortcut:`). Waiting on: a real send needs `SMTP_USER` and `SMTP_APP_PASSWORD` in `apps/server/.env`; the rendered SA-10482 HTML was compared with the frame in a browser instead.
 
 ### 5.16 Server · Checkout demo seed
 
