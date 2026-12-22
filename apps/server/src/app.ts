@@ -23,6 +23,7 @@ import {
 } from "./modules/payments/stripe-webhook.routes.js";
 import { walletPaths, walletRouter } from "./modules/wallets/wallet.routes.js";
 import { checkoutPaths, checkoutRouter } from "./modules/checkout/checkout.routes.js";
+import { ordersPaths, ordersRouter } from "./modules/orders/orders.routes.js";
 import { errorHandler, notFound } from "./middleware/errors.js";
 import { readLocale } from "./middleware/i18n.js";
 
@@ -70,6 +71,7 @@ export function createApp() {
     ...walletPaths,
     ...stripeWebhookPaths,
     ...checkoutPaths,
+    ...ordersPaths,
   });
   // Before express.json(): Stripe signs the raw body.
   app.use("/api/stripe/webhook", stripeWebhookRouter);
@@ -99,6 +101,7 @@ export function createApp() {
   app.use("/api/geocode", geocodeRouter);
   app.use("/api/wallet", walletRouter);
   app.use("/api/checkout", checkoutRouter);
+  app.use("/api/orders", ordersRouter);
   app.use("/api/products", productsRouter);
   app.use("/api", catalogRouter);
   app.use("/api", notFound);

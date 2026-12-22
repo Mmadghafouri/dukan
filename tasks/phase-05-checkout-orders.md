@@ -106,10 +106,11 @@ Status: Done
 
 ### 5.12 Server · Orders API
 
-Status: Todo
+Status: Done
 
 - Output: `GET /api/orders` (status filter) and `GET /api/orders/:number` with packages, each package's history and the order status worked out from its packages (for example "Partly delivered"); invoice data.
 - Check: tests for the worked-out status.
+- Built: `modules/orders/orders.routes.ts`. `GET /api/orders` (newest first, `?status=`) and `GET /api/orders/:number` (404 if not the buyer's) answer the same `Order` shape: address copy, discount, totals, wallet and card parts, `paymentIntentId` (so the client finds the order a card placed, for 5.22), `invoiceNumber` (`INV-` + the order's digits), and each package with its id, store, status, history, items and total. Commission is not shown to the buyer. `orderStatus()`: cancelled packages are left out (all cancelled is Cancelled, all returned is Returned); any delivered or returned makes it Partly delivered, all of them Delivered; before that the slowest package's stage (confirmed by the owner, 22 Dec 2026). Changed: the status filter works on the worked-out status, so the list loads all the buyer's orders (marked `shortcut:`); Return requested joins in 5.14.
 
 ### 5.13 Server · Cancel a package
 
