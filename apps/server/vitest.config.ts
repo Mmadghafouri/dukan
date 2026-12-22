@@ -12,6 +12,8 @@ export default defineConfig({
       GOOGLE_CLIENT_SECRET: "test-secret",
       TELEGRAM_BOT_TOKEN: "123456:test-bot-token",
       BLOB_READ_WRITE_TOKEN: "vercel_blob_rw_test",
+      STRIPE_SECRET_KEY: "sk_test_unused",
+      STRIPE_WEBHOOK_SECRET: "whsec_test_secret",
     },
     coverage: {
       provider: "v8",

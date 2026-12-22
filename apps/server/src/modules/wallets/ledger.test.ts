@@ -15,9 +15,15 @@ const pkg = { kind: "package", id: "SA-10482-1" } as const;
 
 const walletOf = (key: WalletKey) =>
   Wallet.findOne({ kind: key.kind, owner: key.owner ?? null }).orFail();
+let payments = 0;
 const deposit = (cents: number) =>
   post([
-    { wallet: sara, type: "deposit", amountCents: cents, ref: { kind: "payment", id: "pi_1" } },
+    {
+      wallet: sara,
+      type: "deposit",
+      amountCents: cents,
+      ref: { kind: "payment", id: `pi_${++payments}` },
+    },
   ]);
 
 /** Every wallet's stored balances equal the ones worked out from its ledger. */

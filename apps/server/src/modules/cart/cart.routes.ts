@@ -47,22 +47,22 @@ const line = z.object({
     .meta({ description: "The price when last added or changed, if it has changed since" }),
   stockShort: z.boolean().meta({ description: "Fewer in stock now than the quantity" }),
 });
+/** One future package: a store's lines, with its shipping. The checkout quote extends it. */
+export const cartPackage = z.object({
+  store: z.object({
+    slug: z.string(),
+    name: z.string(),
+    logo: z.string().optional(),
+    rating: z.number(),
+  }),
+  items: z.array(line),
+  itemsTotalCents: z.int().meta({ description: "Available lines only" }),
+  shippingCents: z.int(),
+  totalCents: z.int(),
+});
 const cartResponse = z
   .object({
-    packages: z.array(
-      z.object({
-        store: z.object({
-          slug: z.string(),
-          name: z.string(),
-          logo: z.string().optional(),
-          rating: z.number(),
-        }),
-        items: z.array(line),
-        itemsTotalCents: z.int().meta({ description: "Available lines only" }),
-        shippingCents: z.int(),
-        totalCents: z.int(),
-      }),
-    ),
+    packages: z.array(cartPackage),
     saved: z.array(line).meta({ description: "Saved for later, outside the totals" }),
     count: z.int().meta({ description: "Items in the cart, for the badge" }),
     itemsTotalCents: z.int(),

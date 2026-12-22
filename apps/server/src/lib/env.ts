@@ -18,6 +18,9 @@ const schema = z.object({
   TELEGRAM_BOT_TOKEN: z.string().optional(),
   // Vercel Blob for images. Without it, uploads answer 503.
   BLOB_READ_WRITE_TOKEN: z.string().optional(),
+  // Stripe in test mode. Without them, deposits and card payments answer 503.
+  STRIPE_SECRET_KEY: z.string().optional(),
+  STRIPE_WEBHOOK_SECRET: z.string().optional(),
   // The Owner admin the seed script creates. Only the seed script needs them.
   OWNER_EMAIL: z.union([z.literal(""), z.email()]).optional(),
   OWNER_PASSWORD: z

@@ -3,6 +3,7 @@ import { connectDb } from "../lib/db.js";
 import { env } from "../lib/env.js";
 import { seedAccounts } from "./accounts.js";
 import { seedCatalog } from "./catalog.js";
+import { seedDiscounts } from "./discounts.js";
 import { seedHome, seedPopularSearches } from "./home.js";
 import { loadSettings } from "../modules/settings/settings.model.js";
 
@@ -23,10 +24,11 @@ try {
   await seedCatalog();
   await seedHome();
   await seedPopularSearches();
+  await seedDiscounts();
   // Created with its defaults once; an admin's changes are kept.
   await loadSettings();
   console.log(
-    "Seeded the Owner admin, 4 demo accounts, 4 stores, the demo catalog, the home page and the settings.",
+    "Seeded the Owner admin, 4 demo accounts, 4 stores, the demo catalog, the home page, the discount codes and the settings.",
   );
 } finally {
   await mongoose.disconnect();
