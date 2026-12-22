@@ -5,6 +5,7 @@ import { formatNumber } from "@/i18n/format";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { cn } from "@/lib/utils";
+import { AddOfferButton, AddToCartButton } from "@/modules/cart/add-to-cart";
 import { Chip } from "@/ui/chip";
 import { storeInitials } from "@/views/store/store-card";
 import type { Condition, Offer } from "./pick";
@@ -16,8 +17,8 @@ const box =
   "flex flex-col gap-3 md:gap-3.5 md:rounded-[16px] md:border md:border-line-card md:bg-surface md:p-5";
 
 /**
- * The chosen offer, the best one at first, and the other sellers of the same variant and condition.
- * Add to cart joins it in phase 5, Add to a list in phase 7.
+ * The chosen offer, the best one at first, and the other sellers of the same variant and condition,
+ * each with Add to cart (on mobile the main one is in the buy bar). Add to a list joins in phase 7.
  */
 export function OfferBox({
   offer,
@@ -138,6 +139,7 @@ export function OfferBox({
             {t("returns")}
           </li>
         </ul>
+        <AddToCartButton offer={offer} className="max-md:hidden" />
       </div>
       {others.length > 0 && (
         <section aria-labelledby="other-sellers" className={cn(box, "gap-1 md:gap-2")}>
@@ -174,6 +176,7 @@ export function OfferBox({
                 >
                   {t("choose")}
                 </Chip>
+                <AddOfferButton offer={other} seller={other.store.name} />
               </li>
             ))}
           </ul>

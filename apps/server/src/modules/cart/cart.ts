@@ -104,6 +104,7 @@ export async function cartView(cart: CartDoc, locale: Locale) {
         offerId: String(offer._id),
         productSlug: product.slug,
         title: inLocale(product.title, locale),
+        storeName: store.name,
         image: variant.image ?? product.images[0],
         options,
         condition: offer.condition,
