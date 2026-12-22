@@ -1,5 +1,6 @@
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
+import { AddressChip } from "./address-chip";
 import { CategoryMenu } from "./category-menu";
 
 const links = [
@@ -36,6 +37,7 @@ export function CategoryNav() {
       >
         {t("used")}
       </Link>
+      <AddressChip />
     </nav>
   );
 }

@@ -21,7 +21,7 @@ export function useCheckoutHref() {
 }
 
 /** The line's picture on the page grey. */
-export function LineImage({ line, className }: { line: CartLine; className?: string }) {
+export function LineImage({ line, className }: { line: { image?: string }; className?: string }) {
   return (
     <span
       className={cn(

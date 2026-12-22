@@ -1,19 +1,23 @@
 "use client";
 
 import { useMutation } from "@tanstack/react-query";
-import { LayoutGrid, LogOut, User } from "lucide-react";
+import { LayoutGrid, LogOut, MapPin, User, Wallet } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Avatar } from "@/components/avatar";
 import { getPathname, Link, usePathname } from "@/i18n/navigation";
 import { api } from "@/lib/api";
 import { cn } from "@/lib/utils";
 import { useMe } from "@/modules/auth/use-me";
+import { useWallet } from "@/modules/wallet/use-wallet";
+import { Price } from "@/components/price";
 import { notify } from "@/ui/toaster";
 import { LanguageSheet } from "./language-sheet";
 
 // Each account page adds its row here when it is built, in the order of A v2 · Account.
 export const links = [
   { href: "/account", key: "overview", Icon: LayoutGrid },
+  { href: "/account/wallet", key: "wallet", Icon: Wallet },
+  { href: "/account/addresses", key: "addresses", Icon: MapPin },
   { href: "/account/profile", key: "profile", Icon: User },
 ] as const;
 
@@ -33,6 +37,7 @@ export function AccountMenu() {
   const locale = useLocale();
   const pathname = usePathname();
   const { data: me } = useMe();
+  const { data: wallet } = useWallet();
 
   const signOut = useMutation({
     mutationFn: async () => {
@@ -94,7 +99,13 @@ export function AccountMenu() {
               <span className={tile}>
                 <Icon className="size-4.5" strokeWidth={1.8} aria-hidden />
               </span>
-              {t(key)}
+              <span className="flex-1">{t(key)}</span>
+              {key === "wallet" && wallet && (
+                <Price
+                  cents={wallet.availableCents}
+                  className="text-xs font-semibold text-text-label max-md:text-[13px]"
+                />
+              )}
             </Link>
           );
         })}

@@ -339,3 +339,39 @@ describe("POST /api/checkout/pay", () => {
     expect(small.body.error.code).toBe("card_minimum");
   });
 });
+
+describe("POST /api/checkout/release", () => {
+  const releaseHold = (paymentIntentId: string, as = cookie) =>
+    request(app).post("/api/checkout/release").set("Cookie", as).send({ paymentIntentId });
+
+  it("is 401 signed out, 400 for a bad id and 404 for a payment that isn't the buyer's", async () => {
+    expect((await request(app).post("/api/checkout/release").send({})).status).toBe(401);
+    expect((await releaseHold("nope")).status).toBe(400);
+    expect((await releaseHold("pi_unknown")).status).toBe(404);
+  });
+
+  it("cancels the payment and puts the stock back at once", async () => {
+    mockIntent("pi_dropped");
+    await pay({ walletCents: 25000 });
+    expect(await stockOf(nova)).toBe(stock[nova]! - 1);
+    const cancel = vi.spyOn(stripe!.paymentIntents, "cancel").mockResolvedValue({} as never);
+
+    expect((await releaseHold("pi_dropped")).status).toBe(204);
+    expect(cancel).toHaveBeenCalledWith("pi_dropped");
+    expect(await stockOf(nova)).toBe(stock[nova]);
+    expect((await Reservation.findOne({ ref: "pi_dropped" }).lean())?.status).toBe("released");
+    // Again: nothing left to release
+    expect((await releaseHold("pi_dropped")).status).toBe(204);
+    expect(await stockOf(nova)).toBe(stock[nova]);
+  });
+
+  it("keeps the hold when Stripe says the payment already went through", async () => {
+    mockIntent("pi_paid");
+    await pay({ walletCents: 25000 });
+    vi.spyOn(stripe!.paymentIntents, "cancel").mockRejectedValue(new Error("succeeded"));
+    const res = await releaseHold("pi_paid");
+    expect(res.status).toBe(409);
+    expect(res.body.error.code).toBe("payment_done");
+    expect(await stockOf(nova)).toBe(stock[nova]! - 1);
+  });
+});

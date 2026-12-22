@@ -170,32 +170,37 @@ Status: Done
 
 ### 5.20 Client · Addresses
 
-Status: Todo
+Status: Done
 
 - Output: the add-address modal with a Leaflet map picker (bottom sheet on mobile), shared by checkout and `/account/addresses`; the address chip in the header.
 - Check: matches A v2 · Addresses, M-Addresses and M-Address-New.
+- Built: `modules/addresses`: `useAddresses` and `useAddressAction` (every answer is the whole list, which replaces the cache), `MapPicker` (Leaflet with OpenStreetMap tiles, loaded in the browser only; the pin stays in the centre and the map moves under it; a search box over the map goes through `GET /api/geocode` and retries once on `busy`; Use my location) and `AddressForm` (a modal from 768 px, a bottom sheet below; Home / Work / Other, the fields, Make default; the same form edits). `/account/addresses` (`views/addresses`) with the frame's cards, Set as default, Edit and Delete; Wallet and Addresses rows in the account menu. The header's second row shows Deliver to (the default address's label), linking to the Addresses page (decided by the owner, 22 Dec 2026). Changed: moving the pin changes only the point; the fields fill in only from a search result (no reverse lookup, decided by the owner, 22 Dec 2026). The mobile sheet also has the Country field, which the server needs and M-Address-New leaves out. Fields use the house `Input` (label above) rather than the frame's label-inside boxes.
 
 ### 5.21 Client · Checkout, Address and Review
 
-Status: Todo
+Status: Done
 
 - Output: `/checkout` four-step stepper (Cart, Address, Review, Payment) with the Address and Review steps and the sticky total bar on mobile; a guest pressing Proceed to checkout goes to Sign in and comes back to Address with the merged cart; an account without a verified email (Telegram only) gets an "Add your email" box with a 6-digit code before it can continue.
 - Check: matches A v2 · Address and Review, M-Address and M-Review; a Playwright test for the guest sign-in return and one for the email box.
+- Built: `/checkout/address`, `/checkout/review` (behind sign-in; a guest goes to Sign in and comes back), `views/checkout` with shared parts (title and steps, summary, trust card, the mobile total bar above the dock) and `modules/checkout` (`useQuote`, which waits for the cart so a guest cart is merged before the first quote; the chosen address, kept for the tab). The steps widget now shows done steps as a red check that links back. Address: saved addresses as radio cards, Add a new address (Save and deliver here picks it), and the "Add your email" box (`AddEmail`: add an email, then the 6-digit code; Continue stays off until confirmed). Review: Deliver to with Change, a card per package (desktop) or one list (mobile), the summary. Playwright: `e2e/checkout.spec.ts` (guest sign-in return with the cart merged; the email box). Changed: no arrival dates, ships-within instead (no delivery estimate exists yet, as on the cart); the mobile steps keep the dock, like the cart page.
 
 ### 5.22 Client · Payment and result
 
-Status: Todo
+Status: Done
 
 - Output: Payment step (discount code, wallet, card with Stripe's inline Payment Element, or both; hint "Test card: 4242 4242 4242 4242, any future date, any CVC") and `/checkout/result` for success and failure; Pay goes straight to the result (no 3D Secure screen of our own).
 - Check: matches A v2 · Payment, both Results, M-Payment, M-Result and M-Result-Failed.
+- Built: `/checkout/payment` (`views/checkout/payment-step.tsx`): the discount code (checked with the quote route; the server's reason shows when refused), then Wallet and card, Stripe test card or Wallet only (offered only when the wallet covers the order). Wallet and card has an amount field filled with the whole balance, so Sara can take $250 (decided by the owner, 22 Dec 2026); `modules/checkout/split.ts` works out the split and refuses a card part under $0.50 (tested). `modules/payments/card-payment.tsx`: Stripe's Payment Element inside the page before the payment exists (deferred intent); Pay checks the card, calls `/api/checkout/pay`, then confirms with Stripe without leaving the page. Wallet only goes straight to `/checkout/result?order=`; a card goes to `?pi=`, where the page waits for the webhook's order (looked up by PaymentIntent id, up to 20 s); a declined card goes to `?failed=1` with Stripe's reason. Changed: both PaymentIntents (orders and deposits) now use `allowed_payment_method_types: ["card"]` instead of automatic methods, because Stripe refuses a cards-only Payment Element against an automatic intent (found on a live run). The desktop code box sits above the summary, as on A v2 · Payment.
+- Checked live on 22 Dec 2026 with `stripe listen` running: Sara paid $250 from the wallet and $846.99 by the test card, the webhook placed SA-10482 (3 packages, $1,096.99) and her wallet showed $248.50; the result page matched A v2 · Result and M-Result. A $5 card top-up was credited the same way. The test order was then deleted (its packages and ledger entries too), the touched wallets rebuilt from their ledgers, stock put back and the counter set back to 481, so SA-10482 is free for 5.27 (decided by the owner). Fixed on that run: the result page refreshes the cart and wallet once the webhook's order shows up. Added after that run: `POST /api/checkout/release` (`{ paymentIntentId }`, the buyer's own hold, else 404). It cancels the PaymentIntent with Stripe so it can never succeed later, then puts the held stock back at once; if Stripe says the payment already went through it answers 409 `payment_done` and keeps the hold. The Payment step calls it whenever a card payment fails after it was created, because Stripe sends no `payment_failed` event when a card fails before it is charged, and the stock would otherwise stay held for 15 minutes. Tested, and checked live with no webhook listener: a declined card left nothing held and all 3 items buyable.
 
 ### 5.23 Client · Wallet page
 
-Status: Todo
+Status: Done
 
 - Output: `/account/wallet` with balance, deposit (inline Payment Element with the test-card hint) and history; the wallet balance in the account pill.
 - Check: matches A v2 · Wallet and M-Wallet.
 - Waiting on: the seed gives Sara one `adjustment` entry (+$498.50), not the frame's 8-entry history (deposits, payments for SA-10088 to SA-10277, refunds). Decided by the owner, 22 Dec 2026: seed that history later, together with Sara's past orders, so its order links work.
+- Built: `/account/wallet` (`views/wallet`): the balance tile, Deposited, Spent from wallet and Refunds received, the history (table on desktop, list on mobile) with All, Deposits, Payments, Refunds, and Add money (quick amounts, an amount field that reads Persian and Arabic digits, $5 to $10,000, then the inline card form with the test-card hint; the balance updates once the webhook credits it). The wallet balance shows in the account pill and the account menu. Changed: `GET /api/wallet` now also answers each entry's `orderNumber` and `refundFor` (cancel or return) and the history `totals`, because the page needs them and the ledger keeps only ids; the totals' sub-lines say "2 deposits" and "1 refund" rather than the frame's "this year" and "1 return, 1 cancellation". The mobile top-up keeps the PRD's $10,000 limit (M-Wallet says $1,000).
 
 ### 5.24 Client · Orders and order detail
 

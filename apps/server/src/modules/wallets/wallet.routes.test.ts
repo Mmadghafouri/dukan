@@ -69,7 +69,7 @@ describe("POST /api/wallet/deposits", () => {
       expect.objectContaining({
         amount: 500,
         currency: "usd",
-        automatic_payment_methods: { enabled: true, allow_redirects: "never" },
+        allowed_payment_method_types: ["card"],
         metadata: { purpose: "deposit", userId },
       }) satisfies Stripe.PaymentIntentCreateParams,
     );
@@ -88,13 +88,14 @@ describe("the Stripe webhook", () => {
   });
 
   it("credits a succeeded deposit, which then shows in the balance and history", async () => {
-    expect((await wallet()).body).toEqual({ availableCents: 0, entries: [] });
+    expect((await wallet()).body).toMatchObject({ availableCents: 0, entries: [] });
     expect((await succeeded("pi_dep1", 49850)).status).toBe(200);
     const { body } = await wallet();
     expect(body.availableCents).toBe(49850);
     expect(body.entries).toMatchObject([
       { type: "deposit", amountCents: 49850, balanceAfterCents: 49850, ref: { id: "pi_dep1" } },
     ]);
+    expect(body.totals).toMatchObject({ depositedCents: 49850, deposits: 1, spentCents: 0 });
   });
 
   it("credits a payment once when Stripe sends it again, also at the same time", async () => {
