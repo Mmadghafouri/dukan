@@ -114,10 +114,11 @@ Status: Done
 
 ### 5.13 Server · Cancel a package
 
-Status: Todo
+Status: Done
 
 - Output: `POST /api/packages/:id/cancel` while Paid or Checking: refund what was paid for the package (items + shipping − its discount share) to the wallet at once, reverse the seller's pending earning, the commission and the platform's discount cost share, restore stock.
 - Check: tests for each allowed and refused state; ledger balances stay correct.
+- Built: `modules/orders/cancel.ts` and `packages.routes.ts`. `POST /api/packages/:id/cancel` (the buyer's own package, else 404) answers `{ refundCents }`. One transaction marks the package Cancelled with its history, writes the reverse of each package entry from 5.11 (refund to the buyer's wallet, seller pending earning out, commission out, the platform's discount cost back; for Dukan's own package the shipping comes off the platform wallet) and puts the stock back. Sending, Delivered, Returned or already Cancelled: 409 `not_cancellable`, nothing written. Two cancels at once refund once. Tested: every wallet still matches its ledger and no money appears or vanishes. Not changed by a cancel: the discount code's use stays counted, even if every package is cancelled (decided by the owner, 22 Dec 2026).
 
 ### 5.14 Server · Ask for a return
 

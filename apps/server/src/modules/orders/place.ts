@@ -34,8 +34,9 @@ export type Draft = {
 };
 
 /** A seller's pending earning: item total − commission + the full shipping fee. */
-const earningCents = (p: Draft["packages"][number]) =>
-  p.itemsTotalCents - p.commissionCents + p.shippingCents;
+export const earningCents = (
+  p: Pick<Draft["packages"][number], "itemsTotalCents" | "commissionCents" | "shippingCents">,
+) => p.itemsTotalCents - p.commissionCents + p.shippingCents;
 
 /** The ledger entries of a placed order: the wallet part, then each package's money. */
 function postings(draft: Draft, number: string, packageIds: Types.ObjectId[]): Posting[] {
