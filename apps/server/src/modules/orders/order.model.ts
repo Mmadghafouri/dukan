@@ -110,7 +110,7 @@ const packageSchema = new Schema(
 export const Order = model("Order", orderSchema);
 export const Package = model("Package", packageSchema);
 /** The next order number, SA-10001 up. Numbers skipped by a failed checkout stay unused. */
-const Counter = model("Counter", new Schema({ _id: String, seq: Number }));
+export const Counter = model("Counter", new Schema({ _id: String, seq: Number }));
 export async function nextOrderNumber() {
   const counter = await Counter.findOneAndUpdate(
     { _id: "order" },

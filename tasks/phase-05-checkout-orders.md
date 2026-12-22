@@ -138,10 +138,11 @@ Status: In progress
 
 ### 5.16 Server · Checkout demo seed
 
-Status: Todo
+Status: Done
 
 - Output: Sara's wallet $498.50 and cart of three items (Nova X12 Pro from TechHaus, used Aurel headphones from SecondLife, Lumo bulb from Mobile Hub, $1,092.00), her Erbil address, and the order counter set so her next order is SA-10482.
 - Check: seed values match the Cart and Payment frames (balance $498.50, not $250).
+- Built: `seed/checkout.ts`, run by `pnpm --filter server seed` after the discounts. The wallet is brought to $498.50 by one `adjustment` ledger entry for the difference (new ref kind `seed`), so the balance still equals its ledger. The cart is the Cart frame's: the three items at quantity 1, the bulb seen at $35 (now $39, so the cart flags the change) and Kite Buds 2 from Dukan saved for later. Two addresses from the Addresses frame: Home (60 Meter Street, Building 12, Floor 3, Erbil, the default) and Work (Empire Business Towers, Tower B, Floor 9). The counter only moves forward (`$max`), so a rerun after Sara has ordered never reuses a number; getting SA-10482 again needs her orders deleted, which is the nightly reset's job (6.16). Changed: two addresses instead of one, the saved item and the price flag, because the frames show them. Not done (owner, 22 Dec 2026): the Wallet frame's history; see 5.23. The address map points are estimates.
 
 ### 5.17 Client · Cart page
 
@@ -191,6 +192,7 @@ Status: Todo
 
 - Output: `/account/wallet` with balance, deposit (inline Payment Element with the test-card hint) and history; the wallet balance in the account pill.
 - Check: matches A v2 · Wallet and M-Wallet.
+- Waiting on: the seed gives Sara one `adjustment` entry (+$498.50), not the frame's 8-entry history (deposits, payments for SA-10088 to SA-10277, refunds). Decided by the owner, 22 Dec 2026: seed that history later, together with Sara's past orders, so its order links work.
 
 ### 5.24 Client · Orders and order detail
 
