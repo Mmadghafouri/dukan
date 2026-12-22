@@ -60,17 +60,15 @@ Status: Done
 
 ### 5.7 Server · Wallet deposits
 
-Status: In progress
+Status: Done
 
 - Owner: create a Stripe account in test mode; put `STRIPE_SECRET_KEY`, `STRIPE_PUBLISHABLE_KEY` and `STRIPE_WEBHOOK_SECRET` in `.env`; install the Stripe CLI.
 - Output: `POST /api/wallet/deposits` ($5 to $10,000) returns a PaymentIntent client secret for Stripe's inline Payment Element (no redirect); the `payment_intent.succeeded` webhook credits the wallet once.
 - Check: a test card deposit shows in the balance; a repeated webhook does not credit twice.
-- Built (waits for the Stripe keys for the live test-card check): `lib/stripe.ts` (503 `payments_off` without `STRIPE_SECRET_KEY`), `POST /api/wallet/deposits` (`amountCents` 500 to 1,000,000) creating a PaymentIntent with `automatic_payment_methods.allow_redirects: "never"` and `metadata { purpose: "deposit", userId }`, and `POST /api/stripe/webhook`, mounted before `express.json()` because the signature is over the raw body. `payment_intent.succeeded` for a deposit posts one `deposit` entry keyed on the PaymentIntent id; a unique ledger index on deposits makes a repeat (also at the same moment) change nothing. Added `GET /api/wallet` (balance and the latest 50 entries), which the check and 5.23 need and no subtask listed. Tests fake Stripe: the PaymentIntent call is mocked, webhooks are signed locally with the test secret. The publishable key goes in the client's `.env` (`NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY`).
+- Built: `lib/stripe.ts` (503 `payments_off` without `STRIPE_SECRET_KEY`), `POST /api/wallet/deposits` (`amountCents` 500 to 1,000,000) creating a PaymentIntent with `automatic_payment_methods.allow_redirects: "never"` and `metadata { purpose: "deposit", userId }`, and `POST /api/stripe/webhook`, mounted before `express.json()` because the signature is over the raw body. `payment_intent.succeeded` for a deposit posts one `deposit` entry keyed on the PaymentIntent id; a unique ledger index on deposits makes a repeat (also at the same moment) change nothing. Added `GET /api/wallet` (balance and the latest 50 entries), which the check and 5.23 need and no subtask listed. Tests fake Stripe: the PaymentIntent call is mocked, webhooks are signed locally with the test secret. The publishable key goes in the client's `.env` (`NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY`).
 
-- Left to do (owner, then the check):
-  1. Create a Stripe account in test mode; put `STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET` in `apps/server/.env`, and `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` in `apps/client/.env`.
-  2. Install the Stripe CLI and run `stripe listen --forward-to localhost:4000/api/stripe/webhook` (it prints the webhook secret).
-  3. Run the live check: a $5 test-card deposit (4242 4242 4242 4242) shows in `GET /api/wallet`; resend the event with `stripe events resend <id>` and the balance stays the same. Then set 5.7 to Done.
+- Checked live on 22 Dec 2026 (Stripe sandbox): a $5 deposit paid with the test Visa showed in `GET /api/wallet` as one $5 deposit; `stripe events resend` delivered the same event again (answered 200) and the balance stayed $5.
+- Dev setup: run `stripe listen --events payment_intent.succeeded,payment_intent.payment_failed --forward-to localhost:4000/api/stripe/webhook` beside `pnpm dev`; the webhook secret it uses is in `apps/server/.env`.
 - Open decision (owner): seed USED20 ("Used items") as on the admin frame? It needs a fifth discount scope, by condition (new or used).
 
 ### 5.8 Server · Discount codes
