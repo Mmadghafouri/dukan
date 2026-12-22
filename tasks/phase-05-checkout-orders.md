@@ -122,10 +122,11 @@ Status: Done
 
 ### 5.14 Server · Ask for a return
 
-Status: Todo
+Status: Done
 
 - Output: `POST /api/packages/:id/return` within 7 real days of delivery (also in demo mode), with a reason and optional photos; the package shows Return requested and its seller earning stays pending while the request is open (processing comes in phase 6).
 - Check: tests for the 7-day limit.
+- Built: `modules/orders/return.ts` and `packages.routes.ts`. `POST /api/packages/:id/return` (the buyer's own package, else 404) takes a reason (`changed_mind`, `damaged`, `not_as_described`, `wrong_item`, as on the order frame), optional details (up to 500 characters) and up to 3 photos, each a URL from `POST /api/uploads` in the buyer's own folder. One conditional update moves a package delivered in the last 7 days to the new `return_requested` status, with its history and the request on the package (`returnRequest`, also shown in the order view). Not delivered, already asked or past 7 days: 409 `not_returnable`, nothing written. No money moves, so the seller's earning stays pending; phase 6.7 processes the request and 6.x skips packages in `return_requested` when releasing earnings. The order's worked-out status is Return requested while any package has an open request (decided by the owner, 22 Dec 2026).
 
 ### 5.15 Server · Order email
 

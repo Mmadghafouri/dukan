@@ -21,6 +21,8 @@ describe("orderStatus", () => {
     [["delivered", "returned"], "delivered"],
     [["returned", "cancelled"], "returned"],
     [["cancelled", "cancelled"], "cancelled"],
+    [["return_requested", "delivered", "sending"], "return_requested"],
+    [["return_requested", "cancelled"], "return_requested"],
   ])("%j is %s", (statuses, expected) => {
     expect(orderStatus(statuses)).toBe(expected);
   });

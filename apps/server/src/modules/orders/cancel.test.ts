@@ -201,7 +201,7 @@ describe("POST /api/packages/:id/cancel", () => {
     await expectLedgerSound();
   });
 
-  it.each<PackageStatus>(["sending", "delivered", "returned", "cancelled"])(
+  it.each<PackageStatus>(["sending", "delivered", "return_requested", "returned", "cancelled"])(
     "is refused once %s, and changes nothing",
     async (status) => {
       const { techhaus } = await buy(["nova"]);

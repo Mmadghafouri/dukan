@@ -3,15 +3,33 @@ import { z } from "zod";
 import type { ZodOpenApiPathsObject } from "zod-openapi";
 import { errorResponse } from "../../lib/openapi.js";
 import { requireAuth } from "../../middleware/auth.js";
+import { HttpError } from "../../middleware/errors.js";
 import { validate } from "../../middleware/validate.js";
 import { json } from "../auth/auth.routes.js";
 import { cancelPackage } from "./cancel.js";
+import { RETURN_REASONS } from "./order.model.js";
+import { requestReturn } from "./return.js";
 
 const idParams = z.object({ id: z.string().regex(/^[0-9a-f]{24}$/, "Not a package id") });
 const cancelResponse = z.object({
   refundCents: z
     .int()
     .meta({ description: "Put in the buyer's wallet: items + shipping − its discount share" }),
+});
+
+const blobPhoto = z
+  .url({ protocol: /^https$/, hostname: /\.public\.blob\.vercel-storage\.com$/ })
+  .meta({ description: "A URL from POST /api/uploads" });
+const returnBody = z.object({
+  reason: z.enum(RETURN_REASONS),
+  details: z.string().trim().max(500).optional(),
+  photos: z.array(blobPhoto).max(3).default([]),
+});
+const returnResponse = z.object({
+  reason: z.enum(RETURN_REASONS),
+  details: z.string().optional(),
+  photos: z.array(z.string()),
+  at: z.iso.datetime(),
 });
 
 export const packagesRouter = Router();
@@ -24,6 +42,28 @@ packagesRouter.post("/:id/cancel", validate({ params: idParams }), async (req, r
   );
   res.json(body);
 });
+
+packagesRouter.post(
+  "/:id/return",
+  validate({ params: idParams, body: returnBody }),
+  async (req, res) => {
+    const input = req.body as z.infer<typeof returnBody>;
+    // Only the buyer's own uploads, so a request cannot point at someone else's pictures.
+    const mine = `/uploads/${req.user!.id}/`;
+    if (input.photos.some((url) => !new URL(url).pathname.startsWith(mine))) {
+      throw new HttpError(400, "invalid_input", "Some fields are not valid", {
+        photos: "Upload the photos first",
+      });
+    }
+    const { at, ...rest } = await requestReturn(
+      (req.params as z.infer<typeof idParams>).id,
+      req.user!._id,
+      input,
+    );
+    const body: z.infer<typeof returnResponse> = { ...rest, at: at.toISOString() };
+    res.json(body);
+  },
+);
 
 export const packagesPaths: ZodOpenApiPathsObject = {
   "/api/packages/{id}/cancel": {
@@ -38,6 +78,22 @@ export const packagesPaths: ZodOpenApiPathsObject = {
         "401": errorResponse("Not signed in"),
         "404": errorResponse("Not the buyer's package (not_found)"),
         "409": errorResponse("Already sending, delivered or cancelled (not_cancellable)"),
+      },
+    },
+  },
+  "/api/packages/{id}/return": {
+    post: {
+      summary: "Ask for a return within 7 days of delivery",
+      description:
+        "Opens a return request with a reason, optional details and up to 3 photos uploaded first. The package shows Return requested and its seller earning stays pending while the request is open.",
+      requestParams: { path: idParams },
+      requestBody: { content: json(returnBody) },
+      responses: {
+        "200": { description: "Return requested", content: json(returnResponse) },
+        "400": errorResponse("Invalid input"),
+        "401": errorResponse("Not signed in"),
+        "404": errorResponse("Not the buyer's package (not_found)"),
+        "409": errorResponse("Not delivered, or delivered over 7 days ago (not_returnable)"),
       },
     },
   },
