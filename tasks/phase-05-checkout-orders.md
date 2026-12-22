@@ -20,38 +20,43 @@ Status: Done
 
 ### 5.2 Server · Platform settings
 
-Status: Todo
+Status: Done
 
 - Output: `modules/settings` model seeded with commission 5%, shipping fee $4.99, free shipping from $50, auto-processing on, interval 10 s; `GET /api/settings/public`.
 - Check: test returns the seeded values.
+- Built: `modules/settings`: one settings document, created with its defaults the first time it is read (the seed reads it once) and never reset, so an admin's changes stay. The public route also gives the commission rate, for the seller pages; auto-processing stays private.
 
 ### 5.3 Server · Cart
 
-Status: Todo
+Status: Done
 
 - Output: cart model and `/api/cart` (add, change quantity capped by stock, remove, save for later), grouped by store with shipping per package (free when the package's item total before any discount is $50 or more) and flags for price or stock changes.
 - Check: tests for the stock cap, free shipping at $50 (a discount never removes it) and the change flags.
+- Built: `modules/cart`: routes `GET /api/cart`, `POST /api/cart/items`, `PATCH` and `DELETE /api/cart/items/:offerId`, all for signed-in buyers (a guest's cart stays in the browser). One line per offer, at most 50 lines. Each line keeps the price when it was last added or changed: `priceWasCents` shows while the price differs, `stockShort` while stock is below the quantity, and `available` is false when sold out, paused or hidden; changing the line accepts the new price. Lines that are not available count in the badge but not in the totals. The cart has no discount, so free shipping is judged on the item total alone; the checkout quote (5.9) must keep using the total before the discount.
 
 ### 5.4 Server · Guest cart merge
 
-Status: Todo
+Status: Done
 
 - Output: `POST /api/cart/merge` adds a guest cart's items into the account cart on sign-in.
 - Check: tests for merging duplicates and the stock cap.
+- Built: Merging adds each guest line like Add to cart does: quantities add up, capped by stock, and a saved line moves back into the cart. Offers sold out or gone since, and lines past the 50 limit, are skipped instead of failing the merge.
 
 ### 5.5 Server · Addresses
 
-Status: Todo
+Status: Done
 
 - Output: address model and `/api/addresses` (list, add, edit, delete, default); `GET /api/geocode` passes searches to Nominatim at most once a second, with a cache.
 - Check: tests for each route and the rate limit.
+- Built: `modules/addresses`, all for signed-in buyers. An address has the frame's fields: label (home, work, other), full name, phone, street, building (optional), city, country and the map pin (lat, lng); at most 20 a buyer. Every route answers the whole list, the default first. The first address becomes the default; deleting the default hands it to the newest other one. `GET /api/geocode?q=` (3 to 200 characters) answers repeats from a 30-day cache in MongoDB; a new search takes a one-second slot shared by every server instance, else answers 429 `busy` with Retry-After 1, so the client retries. Also 60 searches per IP per 15 minutes. Search only: no reverse lookup for a dragged pin (add it in 5.20 if the map picker needs it).
 
 ### 5.6 Server · Wallets and ledger
 
-Status: Todo
+Status: Done
 
 - Output: `modules/wallets` with user, seller (pending, each with its `earningAvailableAt` date, and available) and platform wallets, and an immutable ledger entry (wallet, type, amount, balance after, reference); one service posts entries and updates balances in a single MongoDB transaction.
 - Check: tests that a wallet rebuilt from its ledger equals its balance; 90% coverage.
+- Built: one `Wallet` model (kind user, seller or platform; owner is the User or the Store) with `availableCents` and `pendingCents`, and `LedgerEntry` (wallet, type, bucket available or pending, signed amount, balance after, ref to an order, package, request or Stripe payment). Entries refuse any update; deletes stay for the demo reset. `post()` in `ledger.ts` writes a batch in one transaction, or joins the caller's (5.11 creates the order in the same one); a wallet is created by its first money in; user and seller balances never go below zero (409 `insufficient_funds`, nothing written), the platform's may (discount costs). Releasing an earning is two `seller_earning` entries, pending out and available in. `rebuild()` works balances out from the ledger. Tests run on a one-node replica set (`useTestDb({ replSet: true })`). Changed: `earningAvailableAt` is not on the wallet or the ledger, since entries never change and the date is only known at delivery; it goes on the package (5.11, set at delivery in phase 6), and the seller wallet page lists pending packages with it.
 
 ### 5.7 Server · Wallet deposits
 
