@@ -124,14 +124,16 @@ Status: Done
 
 ### 7.15 Server · Price history
 
-Status: Todo
+Status: Done
 
-- Output: every change of a product's best new price is stored with its date (offer added, price changed, paused or sold out); the seed adds six months of past prices; `GET /api/products/:slug/price-history` with the lowest, highest and current price.
+- Output: every change of a product's best new or best used price is stored with its date (offer added, price changed, paused or sold out); the seed adds six months of past prices; `GET /api/products/:slug/price-history` with the lowest, highest and current price of each.
 - Check: tests that a changed offer adds a point and that an unchanged best price does not.
+- Built: one `PricePoint` per change holds the product's best new and best used price across all its variants (owner, 23 Dec: both lines as on the frames, one history per product). `recordPrices()` runs when checkout takes or releases stock, an order is cancelled and the demo reset undoes orders; the seller panel's offer routes (phase 8) must call it too. The seed and nightly reset write six monthly points falling to today's prices, in the Nova X12 Pro's shape ($999 to $899 new, $780 to $640 used).
 
 ### 7.16 Client · Price history on the product page
 
-Status: Todo
+Status: Done
 
 - Output: the price history section in its place on the product page, on desktop and mobile; a product with a single price shows no chart.
 - Check: matches A v2 · Product page and M-Product, in English and Persian (dates and digits too).
+- Built: after Specifications, with its link in the desktop section links. A product whose prices never moved shows no section and no link. The time axis runs left to right in every language; Persian months are the Solar Hijri ones.

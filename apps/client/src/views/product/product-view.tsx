@@ -28,6 +28,7 @@ import { Gallery } from "./gallery";
 import { BuyBar } from "./buy-bar";
 import { OfferBox, offerColumn, SoldOutBox } from "./offer-box";
 import { Options } from "./options";
+import { PriceHistory, usePriceChart } from "./price-history";
 import { Questions } from "./questions";
 import { Reviews } from "./reviews";
 import { cheapest, offersOf, type Condition, type Product, type Variant } from "./pick";
@@ -71,6 +72,7 @@ function Loaded({ product }: { product: Product }) {
   const locale = useLocale() as Locale;
   const { title, brand, categories, axes, variants, specs, similar } = product;
   useRecordVisit(product.slug);
+  const priceHistory = usePriceChart(product.slug);
 
   // In the URL, so a used deal opens on its used offers
   const [asked, setCondition] = useQueryState("condition", parseAsStringLiteral(CONDITIONS));
@@ -215,6 +217,7 @@ function Loaded({ product }: { product: Product }) {
         links={[
           ...(product.description ? [{ id: "description", label: t("description") }] : []),
           ...(specs.length > 0 ? [{ id: "specs", label: t("specs") }] : []),
+          ...(priceHistory ? [{ id: "price", label: t("priceHistory") }] : []),
           {
             id: "reviews",
             label: te("reviewsCount", { count: product.ratingCount, n: n(product.ratingCount) }),
@@ -224,6 +227,7 @@ function Loaded({ product }: { product: Product }) {
       />
       {product.description && <Description text={product.description} />}
       {specs.length > 0 && <SpecTable specs={specs} />}
+      {priceHistory && <PriceHistory history={priceHistory} />}
       <Reviews slug={product.slug} />
       <Questions slug={product.slug} />
 

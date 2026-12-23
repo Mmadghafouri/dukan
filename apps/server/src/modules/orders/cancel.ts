@@ -1,5 +1,6 @@
 import mongoose, { type ClientSession, type Types } from "mongoose";
 import { HttpError } from "../../middleware/errors.js";
+import { recordPrices } from "../catalog/price-history.js";
 import { Offer } from "../stores/offer.model.js";
 import { Store } from "../stores/store.model.js";
 import { post, type Posting } from "../wallets/ledger.js";
@@ -31,6 +32,10 @@ export async function cancelPackage(id: string, user: Types.ObjectId) {
     for (const { offer, quantity } of pkg.items) {
       await Offer.updateOne({ _id: offer }, { $inc: { stock: quantity } }, { session });
     }
+    await recordPrices(
+      pkg.items.map((i) => i.offer),
+      session,
+    );
     return { refundCents };
   });
 }

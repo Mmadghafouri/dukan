@@ -1,5 +1,6 @@
 import mongoose, { type Types } from "mongoose";
 import { HttpError } from "../../middleware/errors.js";
+import { recordPrices } from "../catalog/price-history.js";
 import { Offer } from "../stores/offer.model.js";
 import { Reservation } from "./reservation.model.js";
 
@@ -19,6 +20,10 @@ async function take(items: Item[], session: mongoose.ClientSession) {
       throw new HttpError(409, "out_of_stock", "An item in the cart no longer has enough stock");
     }
   }
+  await recordPrices(
+    items.map((i) => i.offer),
+    session,
+  );
 }
 
 /**
@@ -47,6 +52,10 @@ export async function release(ref: string) {
     for (const { offer, quantity } of held.items) {
       await Offer.updateOne({ _id: offer }, { $inc: { stock: quantity } }, { session });
     }
+    await recordPrices(
+      held.items.map((i) => i.offer),
+      session,
+    );
     return true;
   });
 }

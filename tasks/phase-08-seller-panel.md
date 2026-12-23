@@ -38,6 +38,7 @@ Status: Todo
 
 - Output: `/api/seller/offers`: search the catalog by name, brand or barcode; add an offer to a variant; edit price, stock, condition, handling time and warranty; pause; used offers with their own photos and note.
 - Check: tests for each, and that a seller cannot edit another store's offer.
+- Note: every add, edit, pause or delete calls `recordPrices()` (7.15) in its transaction, so the price history follows; a deleted offer is passed before it is deleted.
 
 ### 8.5 Server · Price-drop alerts
 

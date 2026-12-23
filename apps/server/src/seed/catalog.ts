@@ -2,6 +2,7 @@ import type { Types } from "mongoose";
 import { slugify } from "../lib/slug.js";
 import { Brand } from "../modules/catalog/brand.model.js";
 import { Category } from "../modules/catalog/category.model.js";
+import { seedPriceHistory } from "../modules/catalog/price-history.js";
 import { Product } from "../modules/catalog/product.model.js";
 import { ProductType } from "../modules/catalog/product-type.model.js";
 import { Variant } from "../modules/catalog/variant.model.js";
@@ -168,6 +169,7 @@ async function seedProduct(
     });
     await doc.save();
   }
+  await seedPriceHistory(product._id);
 }
 
 /**
