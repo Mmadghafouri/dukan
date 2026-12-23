@@ -1,3 +1,4 @@
+import { env } from "../lib/env.js";
 import { jobUrl, qstash } from "../lib/qstash.js";
 
 // `pnpm --filter server jobs:schedule`: creates the QStash schedules for this .env's SERVER_URL,
@@ -7,8 +8,12 @@ const SCHEDULES = [
   { scheduleId: "release-earnings", path: "/internal/jobs/release-earnings", cron: "0 * * * *" },
 ];
 
-if (!qstash) {
-  console.error("Set QSTASH_TOKEN (or QSTASH_DEV) in .env first.");
+// Schedules belong to the real QStash and a public server: the local QStash server forgets them
+// when this script ends, and QStash cannot call localhost.
+if (!qstash || env.QSTASH_DEV || /localhost|127\.0\.0\.1/.test(env.SERVER_URL)) {
+  console.error(
+    "jobs:schedule is for a deployed server: set QSTASH_TOKEN, leave QSTASH_DEV unset and set SERVER_URL to the server's public address. Nothing was scheduled.",
+  );
   process.exit(1);
 }
 for (const { scheduleId, path, cron } of SCHEDULES) {
