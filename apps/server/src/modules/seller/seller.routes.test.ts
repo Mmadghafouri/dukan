@@ -17,6 +17,7 @@ import { Variant } from "../catalog/variant.model.js";
 import { List } from "../lists/list.model.js";
 import { Notification } from "../notifications/notification.model.js";
 import { Package } from "../orders/order.model.js";
+import { Review } from "../reviews/review.model.js";
 import { CategoryRequest } from "../requests/category-request.model.js";
 import { Offer } from "../stores/offer.model.js";
 import { Store } from "../stores/store.model.js";
@@ -32,7 +33,7 @@ let omarHaddad: Types.ObjectId; // TechHaus
 let ali: Types.ObjectId;
 const as = (user: Types.ObjectId) => `${ACCESS_COOKIE}=${signAccessToken(String(user))}`;
 const get = (path: string, user = sara) => request(app).get(path).set("Cookie", as(user));
-const send = (method: "post" | "patch", path: string, body: object, user = sara) =>
+const send = (method: "post" | "patch" | "put", path: string, body: object, user = sara) =>
   request(app)[method](path).set("Cookie", as(user)).send(body);
 const idOf = async (email: string) => (await User.findOne({ email }).orFail())._id;
 
@@ -139,6 +140,12 @@ describe("/api/seller/offers (8.4, 8.5)", () => {
       (o: { product: { title: string } }) => o.product.title === "Lumo Home smart speaker",
     );
     expect(speaker).toMatchObject({ state: "out_of_stock", variant: { name: "Sage" } });
+    // Seeded a little above each product's best price: another store has the buy box.
+    const orra = res.body.offers.find(
+      (o: { variant: { name: string } }) => o.variant.name === "256 GB, Coral",
+    );
+    expect(orra.bestOther.priceCents).toBeLessThan(orra.priceCents);
+    expect(orra.bestOther.store).not.toBe("Karimi Tech");
   });
 
   it("searches the catalog by name, brand or barcode, marking what the store already sells", async () => {
@@ -146,6 +153,8 @@ describe("/api/seller/offers (8.4, 8.5)", () => {
     const orra = byName.body.products.find((p: { slug: string }) => p.slug === "orra-9");
     const coral = orra.variants.find((v: { name: string }) => v.name === "256 GB, Coral");
     expect(coral.mine).toEqual([{ condition: "new" }]);
+    expect(coral.sellers).toBeGreaterThan(1);
+    expect(coral.bestCents).toBeGreaterThan(0);
 
     const byBrand = await get("/api/seller/offers/catalog?q=halden");
     expect(byBrand.body.products.every((p: { brand: string }) => p.brand === "Halden")).toBe(true);
@@ -297,6 +306,50 @@ describe("/api/seller/products (8.6)", () => {
     expect(await Notification.exists({ user: sara, kind: "product_live" })).toBeTruthy();
     expect(await advance(job)).toBe("repeat");
   });
+
+  it("lists the seeded rejected and merged products with their reason and target", async () => {
+    const list = await get("/api/seller/products");
+    const bySlug = (slug: string) =>
+      list.body.products.find((p: { slug: string }) => p.slug === slug);
+    expect(bySlug("nova-x12-pro-clear-case")).toMatchObject({
+      status: "rejected",
+      rejectReason: expect.stringContaining("photos"),
+    });
+    expect(bySlug("orra-9-256gb-coral-color").mergedInto).toEqual({
+      slug: "orra-9",
+      title: "Orra 9",
+    });
+  });
+
+  it("serves a category's form fields (8.14)", async () => {
+    const res = await get("/api/seller/products/fields?category=smartphones");
+    expect(res.status).toBe(200);
+    const colour = res.body.fields.find((f: { axis: boolean }) => f.axis);
+    expect(colour.choices.length).toBeGreaterThan(0);
+    expect((await get("/api/seller/products/fields?category=nope")).status).toBe(404);
+  });
+
+  it("finds likely duplicates while the seller types (8.14)", async () => {
+    const res = await get("/api/seller/products/duplicates?brand=nova&title=Nova X12 Pro 256");
+    expect(res.body.products.map((p: { slug: string }) => p.slug)).toContain("nova-x12-pro");
+    const none = await get("/api/seller/products/duplicates?brand=nova&title=Garden hose");
+    expect(none.body.products).toEqual([]);
+  });
+
+  it("sends a rejected product back for review with new photos (8.14)", async () => {
+    const path = "/api/seller/products/nova-x12-pro-clear-case/resubmit";
+    const photos = [blobUrl(String(sara), "case")];
+    expect((await send("post", path, { photos: [] })).status).toBe(400);
+    const theirs = [blobUrl(String(omarHaddad), "case")];
+    expect((await send("post", path, { photos: theirs }, omarHaddad)).status).toBe(404);
+    const res = await send("post", path, { photos });
+    expect(res.body).toEqual({ slug: "nova-x12-pro-clear-case", status: "pending" });
+    const saved = await Product.findOne({ slug: "nova-x12-pro-clear-case" }).orFail();
+    expect(saved.rejectReason).toBeUndefined();
+    expect(saved.images).toEqual(photos);
+    // Only a rejected product can be resubmitted.
+    expect((await send("post", path, { photos })).status).toBe(404);
+  });
 });
 
 describe("POST /api/requests/category (8.7)", () => {
@@ -359,5 +412,118 @@ describe("/api/seller/wallet (8.9)", () => {
       status: "paid_out",
       paidOutAt: expect.any(String),
     });
+  });
+});
+
+describe("/api/seller/questions (8.10)", () => {
+  it("lists questions waiting for the store, and moves one to Answered once it answers", async () => {
+    const waiting = await get("/api/seller/questions");
+    expect(waiting.status).toBe(200);
+    expect(waiting.body.counts).toEqual({ waiting: 2, answered: 2 });
+    expect(waiting.body.questions[0]).toMatchObject({
+      text: "Does the Nova X12 come with a charger in the box?",
+      author: "Lena M.",
+      product: { slug: expect.any(String), title: expect.any(String) },
+    });
+    const answered = await get("/api/seller/questions?tab=answered");
+    expect(answered.body.questions[0].answer).toMatchObject({ likes: 9 });
+
+    const id = waiting.body.questions[0].id;
+    const res = await send("post", `/api/questions/${id}/answers`, { text: "Yes, a 25 W one." });
+    expect(res.body.answers[0].badge).toBe("seller");
+    const after = await get("/api/seller/questions");
+    expect(after.body.counts).toEqual({ waiting: 1, answered: 3 });
+    expect((await get("/api/seller/store")).body.menu.waitingQuestions).toBe(1);
+  });
+});
+
+describe("/api/seller/reviews (8.10)", () => {
+  it("lists the store's reviews with its breakdown, reply rate and filters", async () => {
+    const res = await get("/api/seller/reviews");
+    expect(res.status).toBe(200);
+    expect(res.body.total).toBe(3);
+    expect(res.body.summary).toMatchObject({ average: 4.8, count: 126, replyPercent: 67 });
+    expect((await get("/api/seller/reviews?filter=needs_reply")).body.total).toBe(1);
+    expect((await get("/api/seller/reviews?filter=low")).body.reviews[0].stars).toBe(2);
+    expect((await get("/api/seller/reviews?filter=nope")).status).toBe(400);
+  });
+
+  it("posts a public reply only to its own store's reviews", async () => {
+    const needs = await get("/api/seller/reviews?filter=needs_reply");
+    const id = needs.body.reviews[0].id;
+    const res = await send("put", `/api/seller/reviews/${id}/reply`, { text: "Thank you, Lena!" });
+    expect(res.status).toBe(200);
+    expect(res.body.reply.text).toBe("Thank you, Lena!");
+    expect((await get("/api/seller/reviews")).body.summary.replyPercent).toBe(100);
+
+    // Shown to buyers on the product page.
+    const review = await Review.findById(id).orFail();
+    const product = await Product.findById(review.product).orFail();
+    const page = await request(app).get(`/api/reviews?product=${product.slug}`);
+    const shown = page.body.reviews.find((r: { id: string }) => r.id === id);
+    expect(shown.reply.text).toBe("Thank you, Lena!");
+
+    const other = await send("put", `/api/seller/reviews/${id}/reply`, { text: "Hi" }, omarHaddad);
+    expect(other.status).toBe(404);
+    expect((await send("put", `/api/seller/reviews/${id}/reply`, { text: " " })).status).toBe(400);
+  });
+});
+
+describe("/api/seller/store (8.10)", () => {
+  it("shows the profile and the side menu's counts", async () => {
+    const res = await get("/api/seller/store");
+    expect(res.status).toBe(200);
+    expect(res.body).toMatchObject({
+      name: "Karimi Tech",
+      city: "Erbil",
+      country: "IQ",
+      shipsWithinDays: 1,
+      categories: expect.arrayContaining(["phones", "audio"]),
+      rating: 4.8,
+      ratingCount: 126,
+      menu: { offers: await Offer.countDocuments({ store: karimi }), toHandle: expect.any(Number) },
+    });
+  });
+
+  it("edits the profile and keeps the storefront address", async () => {
+    const before = await Store.findById(karimi).orFail();
+    const res = await send("patch", "/api/seller/store", {
+      name: "Karimi Tech Erbil",
+      description: "Phones and audio, new and certified used, tested before they ship.",
+      shipsWithinDays: 2,
+      categories: ["phones", "wearables"],
+      logo: blobUrl(String(sara), "logo"),
+    });
+    expect(res.status, JSON.stringify(res.body)).toBe(200);
+    expect(res.body).toMatchObject({
+      name: "Karimi Tech Erbil",
+      slug: before.slug,
+      shipsWithinDays: 2,
+      description: "Phones and audio, new and certified used, tested before they ship.",
+    });
+    expect(res.body.categories.sort()).toEqual(["phones", "wearables"]);
+    const saved = await Store.findById(karimi).orFail();
+    expect(saved.description?.source).toBe("en");
+    await send("patch", "/api/seller/store", { name: before.name });
+  });
+
+  it("refuses bad fields, unknown categories and another user's logo", async () => {
+    const bad = await send("patch", "/api/seller/store", {
+      name: "KT",
+      shipsWithinDays: 5,
+      categories: [],
+      email: "nope",
+    });
+    expect(bad.status).toBe(400);
+    expect(Object.keys(bad.body.error.fields).sort()).toEqual([
+      "categories",
+      "email",
+      "name",
+      "shipsWithinDays",
+    ]);
+    const unknown = await send("patch", "/api/seller/store", { categories: ["spaceships"] });
+    expect(unknown.body.error.fields.categories).toBe("Pick categories from the list");
+    const logo = await send("patch", "/api/seller/store", { logo: blobUrl(String(ali)) });
+    expect(logo.status).toBe(400);
   });
 });

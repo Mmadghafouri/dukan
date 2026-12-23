@@ -86,38 +86,41 @@ Status: Done
 
 ### 8.10 Server · Seller questions, reviews and store profile
 
-Status: Todo
+Status: Done
 
 - Output: questions and reviews about the store's products with answer and public reply; `/api/seller/store` to edit logo, name (3 to 40), description, contact, city, ships within and main categories (no store link field).
 - Check: tests for each.
+- Built: `GET /api/seller/questions` (Waiting: about products the store has an offer of and its owner has not answered; Answered, with the store's answer), answered through the existing `POST /api/questions/{id}/answers` (Seller badge, asker told). `GET /api/seller/reviews` (breakdown, happy buyers, reply rate, filters all, needs reply, 4 and 5 stars, 3 and below) and `PUT /api/seller/reviews/{id}/reply` (a public reply, translated on save, shown on product and store reviews). `GET`/`PATCH /api/seller/store`: logo, name, description, email, phone, country, city, ships within 1 to 3 days and 1 to 3 main categories; the GET also gives the side menu's counts. Approving a seller request now copies contact, country and categories to the store. The seed gives Karimi Tech its profile, 3 reviews (2 replied) and 4 questions (2 waiting).
 
 ### 8.11 Client · Seller panel layout
 
-Status: Todo
+Status: In progress
 
 - Output: `/seller` layout with the side menu (desktop); the mobile seller screens opened from the Account tab's Seller panel row.
 - Check: matches the seller frames' side menu and M-Account's seller row.
 
 ### 8.12 Client · Dashboard
 
-Status: Todo
+Status: In progress
 
 - Output: store card, dark sales card with the 30-day chart, four figures, To do and Manage.
 - Check: matches A v2 · Seller dashboard, desktop and mobile.
 
 ### 8.13 Client · Offers
 
-Status: Todo
+Status: In progress
 
 - Output: Add an offer with catalog search and Sell this; per offer price, buy-box state, stock stepper and visible switch.
 - Check: matches A v2 · Offers, desktop and mobile.
+- Server additions: each offer has `bestOther` (the cheapest offer on sale from another store, same version and condition) for the buy-box state; catalog search gives each version's seller count and best new price.
 
 ### 8.14 Client · My products
 
-Status: Todo
+Status: In progress
 
 - Output: submit a product, the duplicate warning box (grey, not cream), status chips and notes, Fix and resubmit, and "Can't find your category? Request a new one".
 - Check: matches A v2 · My products, desktop and mobile.
+- Server additions: `GET /api/seller/products/fields` (the category type's fields for the form), `GET /api/seller/products/duplicates` (likely duplicates while typing, closest first) and `POST /api/seller/products/{slug}/resubmit` (a rejected product back to review with new photos). `mergedInto` now carries the target's title. The seed adds Sara's submissions: Aurel Buds Pro (live), a rejected clear case and an Orra 9 copy merged into it.
 
 ### 8.15 Client · Packages
 

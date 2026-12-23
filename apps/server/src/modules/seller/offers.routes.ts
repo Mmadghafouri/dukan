@@ -14,6 +14,7 @@ import { Variant } from "../catalog/variant.model.js";
 import { List } from "../lists/list.model.js";
 import { notify } from "../notifications/notify.js";
 import { CONDITIONS, GRADES, Offer, type OfferDoc } from "../stores/offer.model.js";
+import { Store } from "../stores/store.model.js";
 import { blobPhoto, checkOwnPhotos } from "../uploads/uploads.routes.js";
 import { User, type Locale } from "../users/user.model.js";
 import { variantNamer } from "./catalog.js";
@@ -89,6 +90,10 @@ const offerView = z
     note: z.string().optional(),
     photos: z.array(z.string()),
     state: z.enum(["active", "paused", "out_of_stock"]),
+    bestOther: z.object({ priceCents: z.int(), store: z.string() }).optional().meta({
+      description:
+        "The cheapest offer on sale from another store, same version and condition; none when the store is the only seller",
+    }),
   })
   .meta({ id: "SellerOffer" });
 
@@ -104,6 +109,8 @@ const searchResponse = z.object({
           id: z.string(),
           name: z.string().meta({ description: "Empty for a product with nothing to pick" }),
           barcode: z.string().optional(),
+          sellers: z.int().meta({ description: "Stores with an offer on sale" }),
+          bestCents: z.int().optional().meta({ description: "The best new price on sale" }),
           mine: z
             .array(z.object({ condition: z.enum(CONDITIONS), grade: z.enum(GRADES).optional() }))
             .meta({ description: "The store's offers on it already" }),
@@ -113,9 +120,54 @@ const searchResponse = z.object({
   ),
 });
 
+/**
+ * The cheapest offer on sale (not paused, in stock) per version and condition, and the stores
+ * selling each version, leaving out one store when given.
+ */
+async function onSale(variants: Types.ObjectId[], except?: Types.ObjectId) {
+  const groups = await Offer.aggregate<{
+    _id: { variant: Types.ObjectId; condition: (typeof CONDITIONS)[number] };
+    priceCents: number;
+    store: Types.ObjectId;
+    stores: Types.ObjectId[];
+  }>([
+    {
+      $match: {
+        variant: { $in: variants },
+        paused: false,
+        stock: { $gt: 0 },
+        ...(except && { store: { $ne: except } }),
+      },
+    },
+    { $sort: { priceCents: 1 } },
+    {
+      $group: {
+        _id: { variant: "$variant", condition: "$condition" },
+        priceCents: { $first: "$priceCents" },
+        store: { $first: "$store" },
+        stores: { $addToSet: "$store" },
+      },
+    },
+  ]);
+  const names = await Store.find({ _id: { $in: groups.map((g) => g.store) } }, { name: 1 }).lean();
+  const best = (variant: Types.ObjectId, condition: string) => {
+    const g = groups.find((g) => g._id.variant.equals(variant) && g._id.condition === condition);
+    return g && { priceCents: g.priceCents, store: names.find((n) => n._id.equals(g.store))!.name };
+  };
+  const sellers = (variant: Types.ObjectId) =>
+    new Set(
+      groups.filter((g) => g._id.variant.equals(variant)).flatMap((g) => g.stores.map(String)),
+    ).size;
+  return { best, sellers };
+}
+
 /** The store's offers as the Offers page lists them. */
 async function offerViews(offers: OfferDoc[], locale: Locale) {
   const variants = await Variant.find({ _id: { $in: offers.map((o) => o.variant) } }).lean();
+  const sale = await onSale(
+    variants.map((v) => v._id),
+    offers[0]?.store,
+  );
   const products = await Product.find({ _id: { $in: variants.map((v) => v.product) } }).lean();
   const name = await variantNamer(products, locale);
   return offers.flatMap((o): z.infer<typeof offerView>[] => {
@@ -141,6 +193,7 @@ async function offerViews(offers: OfferDoc[], locale: Locale) {
         note: o.note ? inLocale(o.note, locale) : undefined,
         photos: o.photos,
         state: o.paused ? "paused" : o.stock > 0 ? "active" : "out_of_stock",
+        bestOther: sale.best(o.variant, o.condition),
       },
     ];
   });
@@ -244,6 +297,7 @@ sellerOffersRouter.get(
       Offer.find({ store: storeOf(res)._id }, { variant: 1, condition: 1, grade: 1 }).lean(),
     ]);
     const name = await variantNamer(products, req.locale);
+    const sale = await onSale(variants.map((v) => v._id));
     const body: z.infer<typeof searchResponse> = {
       products: products.map((p) => ({
         slug: p.slug,
@@ -256,6 +310,8 @@ sellerOffersRouter.get(
             id: String(v._id),
             name: name(p, v.axes),
             barcode: v.barcode ?? undefined,
+            sellers: sale.sellers(v._id),
+            bestCents: sale.best(v._id, "new")?.priceCents,
             mine: mine
               .filter((o) => o.variant.equals(v._id))
               .map((o) => ({ condition: o.condition, grade: o.grade ?? undefined })),

@@ -6857,6 +6857,10 @@ export interface paths {
                                     /** @description Empty for a product with nothing to pick */
                                     name: string;
                                     barcode?: string;
+                                    /** @description Stores with an offer on sale */
+                                    sellers: number;
+                                    /** @description The best new price on sale */
+                                    bestCents?: number;
                                     /** @description The store's offers on it already */
                                     mine: {
                                         /** @enum {string} */
@@ -7004,6 +7008,15 @@ export interface paths {
                         "application/json": components["schemas"]["Error"];
                     };
                 };
+                /** @description Another offer of the store has this condition (offer_exists) */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
             };
         };
         trace?: never;
@@ -7121,6 +7134,244 @@ export interface paths {
                     };
                 };
                 /** @description A field is missing or not valid for the category's type */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not signed in */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not a seller */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description The account has no store, or no such item in it */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/seller/products/fields": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The fields of a category's product type, for the Submit a product form */
+        get: {
+            parameters: {
+                query: {
+                    /** @description Category slug */
+                    category: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The fields, in the reader's language */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            fields: {
+                                key: string;
+                                label: string;
+                                /** @enum {string} */
+                                kind: "text" | "number" | "choice";
+                                unit?: string;
+                                choices?: {
+                                    key: string;
+                                    label: string;
+                                }[];
+                                required: boolean;
+                                /** @description A variant field: pick one or more values */
+                                axis: boolean;
+                            }[];
+                        };
+                    };
+                };
+                /** @description Not signed in */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not a seller */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description The account has no store, or no such item in it */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/seller/products/duplicates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Live products of the brand whose title looks the same, while the seller types */
+        get: {
+            parameters: {
+                query: {
+                    /** @description Brand slug */
+                    brand: string;
+                    title: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Up to three products */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            products: {
+                                slug: string;
+                                title: string;
+                                image?: string;
+                            }[];
+                        };
+                    };
+                };
+                /** @description Not signed in */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not a seller */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description The account has no store, or no such item in it */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/seller/products/{slug}/resubmit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Sends a rejected product back for review with new photos; auto-processing makes it live */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    slug: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        photos: string[];
+                    };
+                };
+            };
+            responses: {
+                /** @description Pending again */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            slug: string;
+                            /** @enum {string} */
+                            status: "draft" | "pending" | "live" | "rejected" | "merged";
+                        };
+                    };
+                };
+                /** @description No photos, or photos that are not the seller's uploads */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -7516,6 +7767,388 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/seller/questions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Questions about the store's products: waiting for its answer, or answered by it, with each tab's count
+         * @description The store answers with POST /api/questions/{id}/answers, which gives the answer the Seller badge and tells the asker.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    tab?: "waiting" | "answered";
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description One tab of questions */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            counts: {
+                                waiting: number;
+                                answered: number;
+                            };
+                            /** @description Newest first */
+                            questions: components["schemas"]["SellerQuestion"][];
+                        };
+                    };
+                };
+                /** @description Not signed in */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not a seller */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description The account has no store, or no such item in it */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/seller/reviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Reviews of the store's offers, with its rating breakdown, happy buyers and reply rate */
+        get: {
+            parameters: {
+                query?: {
+                    filter?: "all" | "needs_reply" | "high" | "low";
+                    page?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description One page of reviews */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            summary: {
+                                average: number;
+                                count: number;
+                                /** @description Five stars first */
+                                bars: {
+                                    stars: number;
+                                    count: number;
+                                    percent: number;
+                                }[];
+                                recommendPercent: number;
+                                happyPercent: number;
+                                /** @description Reviews with the store's reply */
+                                replyPercent: number;
+                            };
+                            /** @description Newest first */
+                            reviews: components["schemas"]["Review"][];
+                            /** @description Reviews that pass the filter */
+                            total: number;
+                            page: number;
+                            pageSize: number;
+                        };
+                    };
+                };
+                /** @description Not signed in */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not a seller */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description The account has no store, or no such item in it */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/seller/reviews/{id}/reply": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Posts or replaces the store's public reply to a review; it is translated on save */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        text: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description The review with its reply */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Review"];
+                    };
+                };
+                /** @description Invalid input */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not signed in */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not a seller */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description The account has no store, or no such item in it */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/seller/store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The seller's store profile, with the side menu's counts */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The store */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SellerStore"];
+                    };
+                };
+                /** @description Not signed in */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not a seller */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description The account has no store, or no such item in it */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Edits the store profile; the description is translated on save and the storefront address stays */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        /**
+                         * Format: uri
+                         * @description A URL from POST /api/uploads
+                         */
+                        logo?: string;
+                        name?: string;
+                        description?: string;
+                        /** Format: email */
+                        email?: string;
+                        phone?: string;
+                        /** @enum {string} */
+                        country?: "IQ" | "IR" | "TR";
+                        city?: string;
+                        shipsWithinDays?: 1 | 2 | 3;
+                        /** @description Category slugs */
+                        categories?: string[];
+                    };
+                };
+            };
+            responses: {
+                /** @description The saved store */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SellerStore"];
+                    };
+                };
+                /** @description Invalid input, unknown categories or a logo that is not an upload */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not signed in */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not a seller */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description The account has no store, or no such item in it */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -7718,6 +8351,12 @@ export interface components {
             store: {
                 name: string;
                 slug: string;
+            };
+            /** @description The store's public reply */
+            reply?: {
+                text: string;
+                /** Format: date-time */
+                createdAt: string;
             };
             likes: number;
             dislikes: number;
@@ -8226,6 +8865,11 @@ export interface components {
             photos: string[];
             /** @enum {string} */
             state: "active" | "paused" | "out_of_stock";
+            /** @description The cheapest offer on sale from another store, same version and condition; none when the store is the only seller */
+            bestOther?: {
+                priceCents: number;
+                store: string;
+            };
         };
         SellerProduct: {
             slug: string;
@@ -8236,8 +8880,11 @@ export interface components {
             /** @enum {string} */
             status: "draft" | "pending" | "live" | "rejected" | "merged";
             rejectReason?: string;
-            /** @description The slug it was merged into */
-            mergedInto?: string;
+            /** @description The product it was merged into */
+            mergedInto?: {
+                slug: string;
+                title: string;
+            };
             /** Format: date-time */
             createdAt: string;
         };
@@ -8281,6 +8928,58 @@ export interface components {
             createdAt: string;
             /** Format: date-time */
             paidOutAt?: string;
+        };
+        SellerQuestion: {
+            /** @description Answer it with POST /api/questions/{id}/answers */
+            id: string;
+            text: string;
+            /** @description First name and last initial, such as Lena M. */
+            author: string;
+            /** Format: date-time */
+            createdAt: string;
+            product: {
+                slug: string;
+                title: string;
+                image?: string;
+            };
+            /** @description The store's first answer, in the Answered tab */
+            answer?: {
+                id: string;
+                text: string;
+                likes: number;
+                /** Format: date-time */
+                createdAt: string;
+            };
+        };
+        SellerStore: {
+            /** @description The storefront's address, made from the name the store opened with */
+            slug: string;
+            name: string;
+            logo?: string;
+            /** @description In the reader's language */
+            description?: string;
+            email?: string;
+            phone?: string;
+            /** @enum {string} */
+            country?: "IQ" | "IR" | "TR";
+            city?: string;
+            shipsWithinDays: 1 | 2 | 3;
+            /** @description Category slugs */
+            categories: string[];
+            /** Format: date-time */
+            startedAt: string;
+            rating: number;
+            ratingCount: number;
+            happyPercent: number;
+            /** @description The side menu's counts */
+            menu: {
+                offers: number;
+                pendingProducts: number;
+                /** @description Paid and Checking packages */
+                toHandle: number;
+                availableCents: number;
+                waitingQuestions: number;
+            };
         };
         Error: {
             error: {
