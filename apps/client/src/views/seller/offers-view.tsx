@@ -100,7 +100,7 @@ export function OffersView() {
       <AnimatePresence initial={false}>
         {adding && (
           <Reveal key="add">
-            <AddOffer onDone={() => setAdding(false)} />
+            <AddOffer initial={params.get("q") ?? ""} onDone={() => setAdding(false)} />
           </Reveal>
         )}
         {editing && (
@@ -401,11 +401,11 @@ function OfferCard({ offer }: { offer: SellerOffer }) {
 }
 
 /** Search the catalog, pick a version, then price, stock and the rest. */
-function AddOffer({ onDone }: { onDone: () => void }) {
+function AddOffer({ initial, onDone }: { initial: string; onDone: () => void }) {
   const t = useTranslations("Seller");
   const product = useTranslations("Product");
   const locale = useLocale() as Locale;
-  const [q, setQ] = useState("");
+  const [q, setQ] = useState(initial);
   const query = useDeferredValue(q.trim());
   const { data: found, isFetching } = useCatalogSearch(query);
   const [pick, setPick] = useState<{
