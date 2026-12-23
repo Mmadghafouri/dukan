@@ -23,6 +23,9 @@ const good = new Set<Notice["kind"]>([
   "seller_approved",
   "admin_approved",
   "earning_released",
+  "withdrawal_paid",
+  "product_live",
+  "price_drop",
 ]);
 
 function refresh(queryClient: QueryClient, category: NoticeCategory) {

@@ -1,5 +1,7 @@
 import { model, Schema, type HydratedDocument, type InferSchemaType } from "mongoose";
+import { fillTranslations } from "../../lib/translate.js";
 import { translatedSchema } from "../../lib/translated.js";
+import { LOCALES } from "../users/user.model.js";
 
 export const PRODUCT_STATUSES = ["draft", "pending", "live", "rejected", "merged"] as const;
 
@@ -26,9 +28,32 @@ const productSchema = new Schema(
     // Times the product page was opened, for the "most viewed" sort.
     viewCount: { type: Number, min: 0, default: 0 },
     createdBy: { type: Schema.Types.ObjectId, ref: "User", required: true },
+    // A seller's submission: live products of the same brand with a similar title, for the review.
+    duplicates: { type: [{ type: Schema.Types.ObjectId, ref: "Product" }], default: undefined },
+    rejectReason: String,
+    // The existing product an admin merged it into.
+    mergedInto: { type: Schema.Types.ObjectId, ref: "Product" },
   },
   { timestamps: true, minimize: false },
 );
+
+type Field = Parameters<typeof fillTranslations>[0];
+
+// Translated text fields in values are plain objects, so their subdocument hook does not run:
+// their empty languages are filled here, except those fixed by hand.
+productSchema.pre("save", async function () {
+  if (!this.isModified("values")) return;
+  for (const value of Object.values((this.values ?? {}) as Record<string, unknown>)) {
+    if (!value || typeof value !== "object" || !("source" in value)) continue;
+    const field = value as Field;
+    await fillTranslations(
+      field,
+      LOCALES.filter((l) => !field[l] && !field.edited?.includes(l)),
+    );
+  }
+});
+
+productSchema.index({ createdBy: 1, createdAt: -1 });
 
 export const Product = model("Product", productSchema);
 export type ProductDoc = HydratedDocument<InferSchemaType<typeof productSchema>>;

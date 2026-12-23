@@ -96,6 +96,10 @@ export const review = z
     condition: z.enum(CONDITIONS),
     grade: z.enum(GRADES).optional(),
     store: z.object({ name: z.string(), slug: z.string() }),
+    reply: z
+      .object({ text: z.string(), createdAt: z.iso.datetime() })
+      .optional()
+      .meta({ description: "The store's public reply" }),
     likes: z.int(),
     dislikes: z.int(),
     myVote,
@@ -166,10 +170,10 @@ export async function listReviews(
   };
 }
 
-type ReviewDoc = ReviewShape & { _id: Types.ObjectId; createdAt: Date };
+export type ReviewDoc = ReviewShape & { _id: Types.ObjectId; createdAt: Date };
 
 /** Reviews as the API sends them, with each writer's short name and the reader's votes. */
-async function reviewViews(
+export async function reviewViews(
   docs: ReviewDoc[],
   locale: Locale,
   viewer?: Types.ObjectId,
@@ -208,6 +212,9 @@ async function reviewViews(
       condition: r.condition,
       grade: r.grade ?? undefined,
       store: { name: r.storeSnapshot?.name ?? "", slug: r.storeSnapshot?.slug ?? "" },
+      reply: r.reply
+        ? { text: inLocale(r.reply.text, locale), createdAt: r.reply.at.toISOString() }
+        : undefined,
       likes: r.likes,
       dislikes: r.dislikes,
       myVote: mine.get(String(r._id)),

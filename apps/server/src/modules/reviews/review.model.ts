@@ -1,4 +1,5 @@
 import { model, Schema, type InferSchemaType } from "mongoose";
+import { translatedSchema } from "../../lib/translated.js";
 import { CONDITIONS, GRADES } from "../stores/offer.model.js";
 
 export const MAX_REVIEW_PHOTOS = 5;
@@ -35,6 +36,11 @@ const reviewSchema = new Schema(
     },
     // Unset when the buyer skipped "Would you recommend it?".
     recommend: Boolean,
+    // The store's public reply, translated like everything a seller writes.
+    reply: new Schema(
+      { text: { type: translatedSchema, required: true }, at: { type: Date, required: true } },
+      { _id: false },
+    ),
     likes: { type: Number, min: 0, default: 0 },
     dislikes: { type: Number, min: 0, default: 0 },
     // Set by a Super-admin (moderation); hidden reviews leave lists and totals.

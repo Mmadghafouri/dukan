@@ -2,6 +2,10 @@ import { model, Schema, type HydratedDocument, type InferSchemaType } from "mong
 import { slugify } from "../../lib/slug.js";
 import { translatedSchema } from "../../lib/translated.js";
 
+export const COUNTRIES = ["IQ", "IR", "TR"] as const;
+export const SHIPS_WITHIN_DAYS = [1, 2, 3] as const;
+export const MAX_STORE_CATEGORIES = 3;
+
 const storeSchema = new Schema(
   {
     name: { type: String, required: true, trim: true, minlength: 3, maxlength: 40 },
@@ -9,6 +13,20 @@ const storeSchema = new Schema(
     slug: { type: String, unique: true, immutable: true },
     logo: String,
     city: String,
+    country: { type: String, enum: COUNTRIES },
+    // Contact details buyers and Dukan reach the seller at.
+    email: String,
+    phone: String,
+    // The store's usual handling time, set on the store profile.
+    shipsWithinDays: { type: Number, enum: SHIPS_WITHIN_DAYS, default: 1 },
+    // Its main categories (top-level departments such as Phones), up to three.
+    categories: {
+      type: [{ type: Schema.Types.ObjectId, ref: "Category" }],
+      validate: {
+        validator: (v: unknown[]) => v.length <= MAX_STORE_CATEGORIES,
+        message: `Up to ${MAX_STORE_CATEGORIES} categories`,
+      },
+    },
     // The About text of the store page.
     description: translatedSchema,
     startedAt: { type: Date, default: Date.now },

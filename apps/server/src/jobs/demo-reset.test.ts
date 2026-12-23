@@ -190,8 +190,9 @@ describe("6.16 nightly demo reset", () => {
 
     // Twice gives the same result.
     const first = await snapshot();
-    // Only the seed's two past orders, which it builds again (seed/engagement.ts)
-    expect(await demoReset()).toEqual({ deletedOrders: 2, deletedVisitors: 0 });
+    // Only the seed's past orders, which it builds again: 2 for reviews (seed/engagement.ts) and
+    // Karimi Tech's 13 sales (seed/karimi.ts)
+    expect(await demoReset()).toEqual({ deletedOrders: 15, deletedVisitors: 0 });
     expect(await snapshot()).toEqual(first);
   }, 180_000);
 

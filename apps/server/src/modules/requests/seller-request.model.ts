@@ -1,11 +1,11 @@
 import mongoose, { model, Schema, type HydratedDocument, type InferSchemaType } from "mongoose";
-import { Store } from "../stores/store.model.js";
+import { COUNTRIES, Store } from "../stores/store.model.js";
 import { LOCALES, User } from "../users/user.model.js";
 
 export const SELLER_REQUEST_STATUSES = ["pending", "approved", "rejected"] as const;
 export const SELL_CONDITIONS = ["new", "used", "both"] as const;
 export const STARTING_SIZES = ["1-20", "21-100", "100+"] as const;
-export const COUNTRIES = ["IQ", "IR", "TR"] as const;
+export { COUNTRIES };
 export const ID_TYPES = ["national_id", "passport"] as const;
 export const BANKS = ["rafidain", "rasheed", "tbi", "kib"] as const;
 
@@ -80,6 +80,10 @@ export function approveSellerRequest(id: string) {
           name: request.name,
           logo: request.logo,
           city: request.city,
+          country: request.country,
+          email: request.email,
+          phone: request.phone,
+          categories: request.categories,
           description: { [request.locale]: request.description, source: request.locale },
           owner: request.user,
         },

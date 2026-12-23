@@ -36,6 +36,9 @@ const schema = z.object({
     .enum(["true", "1", "false", "0", ""])
     .optional()
     .transform((v) => v === "true" || v === "1"),
+  // DeepL translates what sellers and admins write. Without it, text stays in the language it
+  // was written in (pages fall back to English, else that language).
+  DEEPL_API_KEY: z.string().optional(),
   // The server's own public address, which QStash calls back (not the client's).
   SERVER_URL: z.url().default("http://localhost:4000"),
   // The Owner admin the seed script creates. Only the seed script needs them.

@@ -7,6 +7,7 @@ import { seedCheckout } from "./checkout.js";
 import { seedDiscounts } from "./discounts.js";
 import { seedEngagement } from "./engagement.js";
 import { seedHome, seedPopularSearches } from "./home.js";
+import { seedKarimiSales } from "./karimi.js";
 import { loadSettings } from "../modules/settings/settings.model.js";
 
 const { OWNER_EMAIL, OWNER_PASSWORD, OWNER_NAME } = env;
@@ -29,10 +30,11 @@ try {
   await seedDiscounts();
   await seedCheckout();
   await seedEngagement();
+  await seedKarimiSales();
   // Created with its defaults once; an admin's changes are kept.
   await loadSettings();
   console.log(
-    "Seeded the Owner admin, 8 demo accounts, 4 stores, the demo catalog, the home page, the discount codes, Sara's wallet, cart and addresses, the Nova X12 Pro's reviews and questions, and the settings.",
+    "Seeded the Owner admin, 8 demo accounts, 5 stores, the demo catalog, the home page, the discount codes, Sara's wallet, cart and addresses, the Nova X12 Pro's reviews and questions, Karimi Tech's sales, and the settings.",
   );
 } finally {
   await mongoose.disconnect();

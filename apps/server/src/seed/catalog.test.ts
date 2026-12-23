@@ -87,10 +87,11 @@ describe("seedCatalog", () => {
     expect(cheapest?.priceCents).toBe(89900);
   });
 
-  it("has the four stores, with Dukan as the one without an owner", async () => {
+  it("has the five stores, with Dukan as the one without an owner", async () => {
     const stores = await Store.find().sort({ name: 1 });
     expect(stores.map((s) => [s.slug, s.rating, s.happyPercent, !!s.owner])).toEqual([
       ["dukan", 4.9, 98, false],
+      ["karimi-tech", 4.8, 96, true],
       ["mobile-hub", 4.6, 94, true],
       ["secondlife", 4.4, 91, true],
       ["techhaus", 4.8, 96, true],

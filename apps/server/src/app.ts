@@ -36,6 +36,14 @@ import { questionsPaths, questionsRouter } from "./modules/questions/questions.r
 import { listsPaths, listsRouter } from "./modules/lists/lists.routes.js";
 import { visitsPaths, visitsRouter } from "./modules/visits/visits.routes.js";
 import { jobsPaths, jobsRouter } from "./jobs/jobs.routes.js";
+import { sellerDashboardPaths, sellerDashboardRouter } from "./modules/seller/dashboard.routes.js";
+import { sellerOffersPaths, sellerOffersRouter } from "./modules/seller/offers.routes.js";
+import { sellerPackagesPaths, sellerPackagesRouter } from "./modules/seller/packages.routes.js";
+import { sellerProductsPaths, sellerProductsRouter } from "./modules/seller/products.routes.js";
+import { sellerQuestionsPaths, sellerQuestionsRouter } from "./modules/seller/questions.routes.js";
+import { sellerReviewsPaths, sellerReviewsRouter } from "./modules/seller/reviews.routes.js";
+import { sellerStorePaths, sellerStoreRouter } from "./modules/seller/store.routes.js";
+import { sellerWalletPaths, sellerWalletRouter } from "./modules/seller/wallet.routes.js";
 import { errorHandler, notFound } from "./middleware/errors.js";
 import { readLocale } from "./middleware/i18n.js";
 
@@ -93,6 +101,14 @@ export function createApp() {
     ...listsPaths,
     ...visitsPaths,
     ...jobsPaths,
+    ...sellerDashboardPaths,
+    ...sellerOffersPaths,
+    ...sellerProductsPaths,
+    ...sellerPackagesPaths,
+    ...sellerWalletPaths,
+    ...sellerQuestionsPaths,
+    ...sellerReviewsPaths,
+    ...sellerStorePaths,
   });
   // Before express.json(): Stripe and QStash sign the raw body.
   app.use("/api/stripe/webhook", stripeWebhookRouter);
@@ -133,6 +149,14 @@ export function createApp() {
   app.use("/api/lists", listsRouter);
   app.use("/api/visits", visitsRouter);
   app.use("/api/products", productsRouter);
+  app.use("/api/seller/dashboard", sellerDashboardRouter);
+  app.use("/api/seller/offers", sellerOffersRouter);
+  app.use("/api/seller/products", sellerProductsRouter);
+  app.use("/api/seller/packages", sellerPackagesRouter);
+  app.use("/api/seller/wallet", sellerWalletRouter);
+  app.use("/api/seller/questions", sellerQuestionsRouter);
+  app.use("/api/seller/reviews", sellerReviewsRouter);
+  app.use("/api/seller/store", sellerStoreRouter);
   app.use("/api", catalogRouter);
   app.use("/api", notFound);
   app.use(errorHandler);
