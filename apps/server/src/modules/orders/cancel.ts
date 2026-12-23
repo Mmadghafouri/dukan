@@ -5,7 +5,7 @@ import { Offer } from "../stores/offer.model.js";
 import { Store } from "../stores/store.model.js";
 import { post, type Posting } from "../wallets/ledger.js";
 import { Package, type PackageDoc, type PackageStatus } from "./order.model.js";
-import { earningCents } from "./place.js";
+import { earningCents, refundedCents } from "./place.js";
 
 const CANCELLABLE: PackageStatus[] = ["paid", "checking"];
 
@@ -45,11 +45,15 @@ export async function cancelPackage(id: string, user: Types.ObjectId, by = user)
  * Pays back a package that will not be kept (cancelled or returned), inside the caller's
  * transaction: what the buyer paid for it (items + shipping − its discount share) to their wallet,
  * and the reverse of each package entry placeOrder() wrote: the seller's pending earning (or the
- * platform's, for Dukan's own packages), the commission and the platform's discount cost.
+ * platform's, for Dukan's own packages), the commission and the platform's discount cost. Both
+ * leave out what an admin already refunded from the earning.
  * Returns the refund in cents.
  */
 export async function reverseMoney(pkg: PackageDoc, session: ClientSession) {
-  const refundCents = pkg.itemsTotalCents + pkg.shippingCents - pkg.discountShareCents;
+  // An admin's earlier refunds were paid by the seller's earning (or the platform): both sides
+  // move only what is left.
+  const done = refundedCents(pkg);
+  const refundCents = pkg.itemsTotalCents + pkg.shippingCents - pkg.discountShareCents - done;
   const ref = { kind: "package" as const, id: String(pkg._id) };
   const platform = { kind: "platform" as const };
   // The demo reset deletes an inactive visitor's store with its wallet; the platform then pays
@@ -59,14 +63,14 @@ export async function reverseMoney(pkg: PackageDoc, session: ClientSession) {
   const postings: Posting[] = [
     { wallet: { kind: "user", owner: pkg.user }, type: "refund", amountCents: refundCents, ref },
     pkg.storeSnapshot?.isPlatform
-      ? { wallet: platform, type: "seller_earning", amountCents: -pkg.shippingCents, ref }
+      ? { wallet: platform, type: "seller_earning", amountCents: done - pkg.shippingCents, ref }
       : storeGone
-        ? { wallet: platform, type: "seller_earning", amountCents: -earningCents(pkg), ref }
+        ? { wallet: platform, type: "seller_earning", amountCents: done - earningCents(pkg), ref }
         : {
             wallet: { kind: "seller", owner: pkg.store },
             type: "seller_earning",
             bucket: "pending",
-            amountCents: -earningCents(pkg),
+            amountCents: done - earningCents(pkg),
             ref,
           },
     { wallet: platform, type: "commission", amountCents: -pkg.commissionCents, ref },

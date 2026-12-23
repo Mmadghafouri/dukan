@@ -16,6 +16,7 @@ import {
   REFUND_REASONS,
   type PackageStatus,
 } from "../orders/order.model.js";
+import { earningCents, refundedCents } from "../orders/place.js";
 import { packageLabels } from "../seller/seller.js";
 import { Store } from "../stores/store.model.js";
 import { User } from "../users/user.model.js";
@@ -83,7 +84,10 @@ const adminPackage = z.object({
     .meta({ description: "The step an admin can move it to" }),
   cancellable: z.boolean().meta({ description: "Paid or Checking" }),
   refundedCents: z.int(),
-  refundableCents: z.int().meta({ description: "What the buyer paid for it, less refunds" }),
+  refundableCents: z.int().meta({
+    description:
+      "What the buyer paid for it, less refunds; for a seller's package, at most its earning",
+  }),
 });
 const orderResponse = z.object({
   number: z.string(),
@@ -142,11 +146,26 @@ const paidFor = (p: {
   shippingCents: number;
   discountShareCents: number;
 }) => p.itemsTotalCents + p.shippingCents - p.discountShareCents;
-const refunded = (p: { refunds: { amountCents: number }[] }) =>
-  p.refunds.reduce((sum, r) => sum + r.amountCents, 0);
 // The steps auto-processing walks, as ITEMS.package has them.
 const STEPS = ["paid", "checking", "sending", "delivered"] as const;
 const ENDED: PackageStatus[] = ["cancelled", "returned"];
+
+/**
+ * What is left to refund: what the buyer paid, less earlier refunds; a seller's package no more
+ * than its earning, which pays the refund (the commission stays the platform's to give back).
+ */
+const refundable = (
+  p: Parameters<typeof paidFor>[0] &
+    Parameters<typeof earningCents>[0] & {
+      status: PackageStatus;
+      storeSnapshot?: { isPlatform?: boolean | null } | null;
+      refunds: { amountCents: number }[];
+    },
+) =>
+  ENDED.includes(p.status)
+    ? 0
+    : (p.storeSnapshot?.isPlatform ? paidFor(p) : Math.min(paidFor(p), earningCents(p))) -
+      refundedCents(p);
 
 const noPackage = () => new HttpError(404, "not_found", "No such package");
 
@@ -266,7 +285,7 @@ adminOrdersRouter.get("/orders/:number", validate({ params: numberParams }), asy
       totalCents: order.totalCents,
       walletCents: order.walletCents,
       cardCents: order.cardCents,
-      refundedCents: pkgs.reduce((sum, p) => sum + refunded(p), 0),
+      refundedCents: pkgs.reduce((sum, p) => sum + refundedCents(p), 0),
     },
     packages: pkgs.map((p) => {
       const next = STEPS[STEPS.indexOf(p.status as (typeof STEPS)[number]) + 1];
@@ -293,8 +312,8 @@ adminOrdersRouter.get("/orders/:number", validate({ params: numberParams }), asy
         })),
         next: next === "paid" ? undefined : next,
         cancellable: p.status === "paid" || p.status === "checking",
-        refundedCents: refunded(p),
-        refundableCents: ENDED.includes(p.status) ? 0 : paidFor(p) - refunded(p),
+        refundedCents: refundedCents(p),
+        refundableCents: refundable(p),
       };
     }),
     activity,
@@ -345,9 +364,9 @@ adminOrdersRouter.post(
           "A cancelled or returned package was paid back already",
         );
       }
-      if (amountCents > paidFor(pkg) - refunded(pkg)) {
+      if (amountCents > refundable(pkg)) {
         throw new HttpError(400, "invalid_input", "Some fields are not valid", {
-          amountCents: "More than the buyer paid for this package, less earlier refunds",
+          amountCents: "More than is left to refund on this package",
         });
       }
       const ref = { kind: "package" as const, id };

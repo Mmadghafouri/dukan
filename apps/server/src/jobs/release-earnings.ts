@@ -1,7 +1,7 @@
 import mongoose from "mongoose";
 import { notify, packageData } from "../modules/notifications/notify.js";
 import { Package } from "../modules/orders/order.model.js";
-import { earningCents } from "../modules/orders/place.js";
+import { earningCents, refundedCents } from "../modules/orders/place.js";
 import { Store } from "../modules/stores/store.model.js";
 import { post } from "../modules/wallets/ledger.js";
 
@@ -30,7 +30,8 @@ export async function releaseEarnings(now = new Date()) {
       );
       if (!pkg) return null;
       const store = await Store.findById(pkg.store, { owner: 1 }).session(session).lean();
-      const cents = earningCents(pkg);
+      // A refund already took its part out of the pending earning.
+      const cents = earningCents(pkg) - refundedCents(pkg);
       if (!store || cents === 0) return null;
       const wallet = { kind: "seller" as const, owner: pkg.store };
       const ref = { kind: "package" as const, id: String(pkg._id) };

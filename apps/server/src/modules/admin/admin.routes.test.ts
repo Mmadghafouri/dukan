@@ -3,6 +3,7 @@ import { Types } from "mongoose";
 import request from "supertest";
 import { beforeAll, describe, expect, it } from "vitest";
 import { createApp } from "../../app.js";
+import { releaseEarnings } from "../../jobs/release-earnings.js";
 import { qstash } from "../../lib/qstash.js";
 import { countUsage } from "../../lib/usage.js";
 import { seedAccounts } from "../../seed/accounts.js";
@@ -18,11 +19,13 @@ import { Product } from "../catalog/product.model.js";
 import { Variant } from "../catalog/variant.model.js";
 import { Notification } from "../notifications/notification.model.js";
 import { Order, Package } from "../orders/order.model.js";
+import { earningCents } from "../orders/place.js";
 import { loadSettings } from "../settings/settings.model.js";
 import { Offer } from "../stores/offer.model.js";
 import { Store } from "../stores/store.model.js";
 import { User } from "../users/user.model.js";
 import { post, rebuild } from "../wallets/ledger.js";
+import { LedgerEntry } from "../wallets/ledger.model.js";
 import { Wallet } from "../wallets/wallet.model.js";
 import { assertNotProtected } from "./admin.js";
 import { orderState } from "./orders.routes.js";
@@ -95,7 +98,7 @@ beforeAll(async () => {
     {
       wallet: { kind: "user", owner: buyer },
       type: "deposit",
-      amountCents: 500_000,
+      amountCents: 5_000_000, // every buyThree() is about $1,100
       ref: { kind: "payment", id: "pi_admin_test" },
     },
   ]);
@@ -727,7 +730,11 @@ describe("/api/admin/orders (9.7)", () => {
     expect(page.body.payment.refundedCents).toBe(5000);
     expect(page.body.packages[0]).toMatchObject({
       refundedCents: 5000,
-      refundableCents: pkg.itemsTotalCents + pkg.shippingCents - pkg.discountShareCents - 5000,
+      refundableCents:
+        Math.min(
+          pkg.itemsTotalCents + pkg.shippingCents - pkg.discountShareCents,
+          earningCents(pkg),
+        ) - 5000,
     });
     expect(page.body.activity[0]).toMatchObject({
       kind: "refund",
@@ -735,6 +742,47 @@ describe("/api/admin/orders (9.7)", () => {
       reason: "damaged",
       by: "Owner",
     });
+    await send("patch", "/api/admin/settings", { autoProcessing: true });
+  });
+
+  it("never moves a refunded part twice: a later cancel and the earnings release leave it out", async () => {
+    await send("patch", "/api/admin/settings", { autoProcessing: false });
+    const { packages } = await buyThree();
+    const [a, b] = packages.map((p) => String(p._id)) as [string, string];
+    const refund = (id: string, amountCents: number) =>
+      send("post", `/api/admin/packages/${id}/refund`, { amountCents, reason: "goodwill" });
+    // Refunded while Paid, then cancelled: the buyer gets back exactly what they paid.
+    const pkgA = await Package.findById(a).orFail();
+    const paidA = pkgA.itemsTotalCents + pkgA.shippingCents - pkgA.discountShareCents;
+    const before = await userWallet(buyer);
+    expect((await refund(a, 1000)).status).toBe(200);
+    const cancelled = await send("post", `/api/admin/packages/${a}/cancel`);
+    expect(cancelled.body.refundCents).toBe(paidA - 1000);
+    expect(await userWallet(buyer)).toBe(before + paidA);
+
+    // Refunded from the pending earning, then released: only the rest moves to available.
+    for (const to of ["checking", "sending", "delivered"]) {
+      await send("post", `/api/admin/packages/${b}/step`, { to });
+    }
+    const pkgB = await Package.findById(b).orFail();
+    const paidB = pkgB.itemsTotalCents + pkgB.shippingCents - pkgB.discountShareCents;
+    const over = Math.min(paidB, earningCents(pkgB)) + 1;
+    expect((await refund(b, over)).status).toBe(400);
+    expect((await refund(b, 2000)).status).toBe(200);
+    expect(await releaseEarnings(new Date(Date.now() + 8 * 86_400_000))).toBeGreaterThanOrEqual(1);
+    const available = await LedgerEntry.findOne({
+      "ref.id": b,
+      type: "seller_earning",
+      bucket: "available",
+    }).lean();
+    expect(available?.amountCents).toBe(earningCents(pkgB) - 2000);
+
+    for (const w of await Wallet.find({ kind: "seller" }).lean()) {
+      expect(await rebuild(w._id)).toEqual({
+        availableCents: w.availableCents,
+        pendingCents: w.pendingCents,
+      });
+    }
     await send("patch", "/api/admin/settings", { autoProcessing: true });
   });
 });
