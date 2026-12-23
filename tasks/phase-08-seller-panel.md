@@ -12,18 +12,20 @@ PRD: Catalog model (Avoiding duplicates, Content language), Marketplace money (W
 
 ### 8.1 Owner · Translation service
 
-Status: Todo
+Status: Done
 
 - Owner: confirm DeepL Free (and a fallback for Sorani Kurdish), create the account and put `DEEPL_API_KEY` in `.env`.
 - Output: the PRD open question is ticked.
 - Check: the decision is written in the PRD.
+- Done 23 Dec: DeepL API Free (1,000,000 characters a month). A live test translated English, Persian, Arabic and Sorani Kurdish both ways, so no Kurdish fallback; PRD rev 182.
 
 ### 8.2 Server · Translation on save
 
-Status: Todo
+Status: Done
 
 - Output: `lib/translate.ts` translates titles, descriptions and Translated text fields from the writer's panel language (stored as `source`) into the other three when saved; numbers and units are never translated; an edited translation is marked `edited` and kept until the editor chooses Re-translate.
 - Check: tests with a mocked client; one real call works.
+- Built: a save hook on every translated text field translates it when its source language is saved new or changed, skipping languages fixed by hand (`edited`) and those given in the same save (the seed's). A product's translated details (`values`) get their empty languages filled on save. `retranslate()` is the editor's Re-translate. Without `DEEPL_API_KEY`, or when DeepL fails, the text stays as written and pages fall back to English. Routes must save documents (not `updateOne`) for the hook to run, and add a language to `edited` when an editor fixes it.
 
 ### 8.3 Server · Seller dashboard
 
