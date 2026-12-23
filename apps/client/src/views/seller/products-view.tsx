@@ -674,7 +674,7 @@ function SubmitForm({ onDone }: { onDone: () => void }) {
               <LineImage line={d} className="size-9 rounded-sm" />
               <span className="min-w-0 flex-1 text-[13.5px] font-semibold">{d.title}</span>
               <Link
-                href="/seller/offers?add=1"
+                href={`/seller/offers?add=1&q=${encodeURIComponent(d.title)}`}
                 className={buttonVariants({
                   variant: "white",
                   size: "44",

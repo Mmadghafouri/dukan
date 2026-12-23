@@ -111,7 +111,12 @@ const REVIEWS = [
     title: "Good sound, case feels cheap",
     text: "The sound and noise cancelling are great for the price. The carry case is thin plastic though.",
     likes: 7,
-    reply: "Thanks Omar! We passed your note on the case to the brand.",
+    reply: {
+      en: "Thanks Omar! We passed your note on the case to the brand.",
+      fa: "ممنون عمر! نظرتان درباره کیف را به برند رساندیم.",
+      ar: "شكرًا يا عمر! نقلنا ملاحظتك عن العلبة إلى العلامة التجارية.",
+      ckb: "سوپاس عومەر! تێبینییەکەت دەربارەی کیسەکە گەیاندە براندەکە.",
+    },
   },
   {
     sale: 6,
@@ -119,7 +124,12 @@ const REVIEWS = [
     title: "Strap arrived scratched",
     text: "The watch works fine but the strap had a deep scratch out of the box.",
     likes: 2,
-    reply: "Sorry about that. We sent you a new strap the same day, free of charge.",
+    reply: {
+      en: "Sorry about that. We sent you a new strap the same day, free of charge.",
+      fa: "بابت این موضوع متأسفیم. همان روز یک بند تازه رایگان برایتان فرستادیم.",
+      ar: "نعتذر عن ذلك. أرسلنا لك سوارًا جديدًا في اليوم نفسه مجانًا.",
+      ckb: "ببورە بۆ ئەوە. هەمان ڕۆژ بەندێکی نوێمان بێ بەرامبەر بۆ ناردیت.",
+    },
   },
 ];
 
@@ -315,7 +325,7 @@ export async function seedKarimiSales() {
       recommend: fields.stars >= 4,
       reply: reply
         ? {
-            text: { en: reply, source: "en" },
+            text: { ...reply, source: "en" },
             at: new Date(pkg.deliveredAt!.getTime() + 3_600_000),
           }
         : undefined,
@@ -354,7 +364,13 @@ export async function seedKarimiSales() {
   await Product.create([
     {
       slug: SUBMITTED[0],
-      title: { en: "Nova X12 Pro clear case", source: "en" },
+      title: {
+        en: "Nova X12 Pro clear case",
+        fa: "قاب شفاف نوا X12 پرو",
+        ar: "غطاء شفاف لنوفا X12 برو",
+        ckb: "کەیسی ڕوونی نۆڤا X12 پرۆ",
+        source: "en",
+      },
       images: nova.images.slice(0, 1),
       brand: nova.brand,
       category: accessories._id,
@@ -365,7 +381,13 @@ export async function seedKarimiSales() {
     },
     {
       slug: SUBMITTED[1],
-      title: { en: "Orra 9 256GB coral color", source: "en" },
+      title: {
+        en: "Orra 9 256GB coral color",
+        fa: "اورا ۹ ۲۵۶ گیگ رنگ مرجانی",
+        ar: "أورا 9 سعة 256 غيغابايت لون مرجاني",
+        ckb: "ئۆرا ٩ ٢٥٦ گیگ ڕەنگی مەرجانی",
+        source: "en",
+      },
       images: orra.images.slice(0, 1),
       brand: orra.brand,
       category: orra.category,
