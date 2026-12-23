@@ -3,6 +3,13 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { createApp } from "../app.js";
 import { Address } from "../modules/addresses/address.model.js";
 import { Cart } from "../modules/cart/cart.model.js";
+import { Variant } from "../modules/catalog/variant.model.js";
+import { List } from "../modules/lists/list.model.js";
+import { Answer, Question } from "../modules/questions/question.model.js";
+import { tally } from "../modules/reviews/ratings.js";
+import { Review } from "../modules/reviews/review.model.js";
+import { Visit } from "../modules/visits/visits.js";
+import { Vote } from "../modules/votes/vote.model.js";
 import { Reservation } from "../modules/checkout/reservation.model.js";
 import { Notification } from "../modules/notifications/notification.model.js";
 import { Order, Package } from "../modules/orders/order.model.js";
@@ -185,6 +192,61 @@ describe("6.16 nightly demo reset", () => {
     const first = await snapshot();
     expect(await demoReset()).toEqual({ deletedOrders: 0, deletedVisitors: 0 });
     expect(await snapshot()).toEqual(first);
+  }, 180_000);
+
+  it("removes what inactive visitors and seeded accounts wrote, and their votes and ratings", async () => {
+    const nova = await Offer.findOne({ priceCents: 89900 }).orFail();
+    const product = (await Variant.findById(nova.variant).orFail()).product;
+    const gone = await visitor("writer", 8);
+    const active = await visitor("reader", 1);
+    // A store of the active visitor, so its totals are not put back by the seed.
+    const shop = await Store.create({ name: "Reader Shop", owner: active });
+    const line = {
+      product,
+      package: new Types.ObjectId(),
+      offer: nova._id,
+      store: shop._id,
+      condition: "new" as const,
+      title: "Fine",
+      text: "Works well.",
+    };
+    const goneReview = await Review.create({ ...line, user: gone, stars: 1, recommend: false });
+    await tally(goneReview, 1);
+    const kept = await Review.create({
+      ...line,
+      package: new Types.ObjectId(),
+      user: active,
+      stars: 5,
+      likes: 1,
+    });
+    await tally(kept, 1);
+    await Vote.create({ user: gone, kind: "review", target: kept._id, value: 1 });
+    const question = await Question.create({ user: gone, product, text: "Is it loud?" });
+    const reply = await Answer.create({ question: question._id, user: active, text: "No." });
+    await Vote.create({ user: active, kind: "answer", target: reply._id, value: 1 });
+    const keptQuestion = await Question.create({ user: active, product, text: "Is it quiet?" });
+    await Answer.create({ question: keptQuestion._id, user: gone, text: "Yes." });
+    await List.create({ user: gone, name: "Favorites", isDefault: true });
+    await Visit.create({ user: gone, product, viewedAt: new Date() });
+    // Sara's own list and visit go back to the seed (none).
+    await List.create({ user: sara, name: "Gift ideas" });
+    await Visit.create({ user: sara, product, viewedAt: new Date() });
+
+    await demoReset();
+
+    expect(await Review.find().distinct("_id")).toEqual([kept._id]);
+    expect(await Review.findById(kept._id)).toMatchObject({ likes: 0 });
+    expect(await Store.findById(shop._id)).toMatchObject({
+      stars: [0, 0, 0, 0, 1],
+      recommendCount: 0,
+      rating: 5,
+      ratingCount: 1,
+    });
+    expect(await Question.find().distinct("_id")).toEqual([keptQuestion._id]);
+    expect(await Answer.countDocuments()).toBe(0);
+    expect(await Vote.countDocuments()).toBe(0);
+    expect(await List.countDocuments()).toBe(0);
+    expect(await Visit.countDocuments()).toBe(0);
   }, 180_000);
 
   it("refuses a call not signed by QStash", async () => {

@@ -433,6 +433,23 @@ export const CATEGORIES: CategorySeed[] = [
   },
 ];
 
+export type StoreSeed = {
+  name: string;
+  owner?: string;
+  city: string;
+  description: ReturnType<typeof t>;
+  startedAt: Date;
+  rating: number;
+  ratingCount: number;
+  happyPercent: number;
+  /** Percent of ratings with one to five stars; made from the rating when left out. */
+  starShares?: number[];
+  cancelPercent: number;
+  soldCount: number;
+  replyHours: number;
+  handlingDays: number;
+};
+
 export const STORES = {
   techhaus: {
     name: "TechHaus",
@@ -448,6 +465,9 @@ export const STORES = {
     rating: 4.8,
     ratingCount: 2316,
     happyPercent: 96,
+    // The storefront Reviews tab: 84% five stars down to 1% one star (A v2 · Seller storefront).
+    starShares: [1, 1, 3, 11, 84],
+    cancelPercent: 0.4,
     soldCount: 1940,
     replyHours: 2,
     handlingDays: 1,
@@ -466,6 +486,7 @@ export const STORES = {
     rating: 4.4,
     ratingCount: 842,
     happyPercent: 91,
+    cancelPercent: 1.2,
     soldCount: 690,
     replyHours: 5,
     handlingDays: 2,
@@ -484,6 +505,7 @@ export const STORES = {
     rating: 4.6,
     ratingCount: 1127,
     happyPercent: 94,
+    cancelPercent: 0.7,
     soldCount: 905,
     replyHours: 3,
     handlingDays: 1,
@@ -502,11 +524,12 @@ export const STORES = {
     rating: 4.9,
     ratingCount: 5204,
     happyPercent: 98,
+    cancelPercent: 0.2,
     soldCount: 4120,
     replyHours: 1,
     handlingDays: 1,
   },
-};
+} satisfies Record<string, StoreSeed>;
 export type StoreKey = keyof typeof STORES;
 
 export const GRADE_NOTES = {

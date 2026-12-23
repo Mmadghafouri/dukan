@@ -3,7 +3,6 @@ import { z } from "zod";
 import type { ZodOpenApiPathsObject } from "zod-openapi";
 import { errorResponse } from "../../lib/openapi.js";
 import { requireAuth } from "../../middleware/auth.js";
-import { HttpError } from "../../middleware/errors.js";
 import { validate } from "../../middleware/validate.js";
 import { json } from "../auth/auth.routes.js";
 import { cancelPackage } from "./cancel.js";
@@ -11,6 +10,7 @@ import { RETURN_REASONS } from "./order.model.js";
 import { requestReturn } from "./return.js";
 import { notify, packageData } from "../notifications/notify.js";
 import { startProcessing } from "../../jobs/advance.js";
+import { blobPhoto, checkOwnPhotos } from "../uploads/uploads.routes.js";
 
 const idParams = z.object({ id: z.string().regex(/^[0-9a-f]{24}$/, "Not a package id") });
 const cancelResponse = z.object({
@@ -19,9 +19,6 @@ const cancelResponse = z.object({
     .meta({ description: "Put in the buyer's wallet: items + shipping − its discount share" }),
 });
 
-const blobPhoto = z
-  .url({ protocol: /^https$/, hostname: /\.public\.blob\.vercel-storage\.com$/ })
-  .meta({ description: "A URL from POST /api/uploads" });
 const returnBody = z.object({
   reason: z.enum(RETURN_REASONS),
   details: z.string().trim().max(500).optional(),
@@ -52,13 +49,7 @@ packagesRouter.post(
   validate({ params: idParams, body: returnBody }),
   async (req, res) => {
     const input = req.body as z.infer<typeof returnBody>;
-    // Only the buyer's own uploads, so a request cannot point at someone else's pictures.
-    const mine = `/uploads/${req.user!.id}/`;
-    if (input.photos.some((url) => !new URL(url).pathname.startsWith(mine))) {
-      throw new HttpError(400, "invalid_input", "Some fields are not valid", {
-        photos: "Upload the photos first",
-      });
-    }
+    checkOwnPhotos(req.user!.id, input.photos);
     const { id } = req.params as z.infer<typeof idParams>;
     const { at, ...rest } = await requestReturn(id, req.user!._id, input);
     await startProcessing("return", id, "pending");

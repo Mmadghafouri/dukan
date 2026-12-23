@@ -1217,6 +1217,14 @@
       "earning_released": {
         "title": "{amount} is now available in your seller wallet",
         "text": "From package {n} of {order}: the 7-day return window closed."
+      },
+      "question_asked": {
+        "title": "New question about {item}",
+        "text": "A buyer asked about a product you sell. Answer it on the product page."
+      },
+      "question_answered": {
+        "title": "Your question about {item} has a new answer",
+        "text": "Open the product page to read it."
       }
     },
     "categories": {

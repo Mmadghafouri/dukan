@@ -1,6 +1,6 @@
 # Phase 7: Reviews, questions, lists and recent visits
 
-Status: Todo
+Status: In progress
 
 **Main task:** buyers can review what they received, ask and answer questions, save products to lists and see what they viewed recently.
 
@@ -12,45 +12,51 @@ PRD: Engagement features (Reviews, Questions and answers, Favorite lists, Latest
 
 ### 7.1 Server · Reviews
 
-Status: Todo
+Status: Done
 
 - Output: review model and `/api/reviews`: only verified buyers, once per delivered order line; 1 to 5 stars, title, text, pros, cons, up to 5 photos, recommend; the variant, store and condition stored; summary (average, count, star bars, recommend share); sort and filter.
 - Check: tests for the buyer rule, the one-per-line rule and the summary.
+- Built: a review belongs to one order line, a package and the offer in it. The product and the store keep running star counts and "would recommend" counts, which the seed sets to match the frames (Nova 4.7 from 2,148 with 89% recommending; TechHaus 84/11/3/1/1%). Each review updates them (owner, 23 Dec 2026). Writing, editing and deleting your own review, and the "to review" list, come with 7.13.
 
 ### 7.2 Server · Votes and reports
 
-Status: Todo
+Status: Done
 
 - Output: like and dislike on reviews, questions and answers (one vote per user, changeable); reports on reviews and questions; a hidden flag.
 - Check: tests for changing a vote and for hidden items leaving lists.
+- Built: `PUT /api/{reviews|questions|questions/answers}/:id/vote` with like, dislike or none, and `POST /api/{reviews|questions}/:id/report`. Hiding is a `hidden` field that Super-admins set in phase 9; hiding there must also take the review out of the totals (`tally(review, -1)`).
 
 ### 7.3 Server · Questions and answers
 
-Status: Todo
+Status: Done
 
 - Output: `/api/questions`: ask, answer (with a Seller or Store badge), reply one level deep, sort answers by most helpful; the asker is told of new answers and the product's sellers of new questions.
 - Check: tests for the one-level rule and the notifications.
+- Built: Seller badge for an owner of a store that sells the product, Store badge for a Super-admin, Verified buyer badge for someone who received it. New notification kinds `question_asked` and `question_answered` (category Reviews and questions), worded in all four languages on the client.
 
 ### 7.4 Server · Favorite lists
 
-Status: Todo
+Status: Done
 
 - Output: `/api/lists`: a default Favorites list and named lists; add and remove; price and stock change since an item was added; rename, delete and a private share link.
 - Check: tests for the change since added and the share link.
+- Built: lists hold products; the change is against the best offer when added (`priceChangeCents`, `backInStock`). The share link is `GET /api/lists/shared/:token`, without sign-in.
 
 ### 7.5 Server · Recent visits
 
-Status: Todo
+Status: Done
 
 - Output: product views by signed-in users stored with a 30-day TTL index, at most 50 per user, one per product; `/api/visits` to list, clear one or clear all.
 - Check: tests for the cap and the de-duplication.
+- Built: `GET /api/products/:slug` records the view when signed in.
 
 ### 7.6 Server · Store reviews
 
-Status: Todo
+Status: Done
 
 - Output: `GET /api/stores/:slug/reviews` with the store's rating breakdown, happy-buyer share and cancel rate.
 - Check: tests with TechHaus.
+- Built: happy buyers is the share who would recommend the store. The cancel rate is a seeded figure for now (TechHaus 0.4%), like `soldCount`, until stores keep order totals.
 
 ### 7.7 Client · Reviews on the product page
 

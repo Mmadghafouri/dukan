@@ -23,7 +23,15 @@ const storeSchema = new Schema(
     isPlatform: { type: Boolean, default: false },
     rating: { type: Number, min: 0, max: 5, default: 0 },
     ratingCount: { type: Number, min: 0, default: 0 },
+    // The share of reviewers who would recommend it.
     happyPercent: { type: Number, min: 0, max: 100, default: 0 },
+    // As on products: ratings by star and "would recommend" answers, kept by reviews.
+    stars: { type: [Number], default: () => [0, 0, 0, 0, 0] },
+    recommendYes: { type: Number, min: 0, default: 0 },
+    recommendCount: { type: Number, min: 0, default: 0 },
+    // shortcut: a seeded figure, like soldCount; count cancelled packages when orders keep store
+    // totals (seller panel, phase 8).
+    cancelPercent: { type: Number, min: 0, max: 100, default: 0 },
     soldCount: { type: Number, min: 0, default: 0 },
     // How fast the seller usually answers; not known for a new store.
     replyHours: { type: Number, min: 0 },

@@ -8,15 +8,40 @@ import { Variant } from "../modules/catalog/variant.model.js";
 import { Offer } from "../modules/stores/offer.model.js";
 import { Store } from "../modules/stores/store.model.js";
 import { User } from "../modules/users/user.model.js";
-import { CATEGORIES, COLOURS, GRADE_NOTES, STORES, TYPES, type StoreKey } from "./catalog-data.js";
+import {
+  CATEGORIES,
+  COLOURS,
+  GRADE_NOTES,
+  STORES,
+  TYPES,
+  type StoreKey,
+  type StoreSeed,
+} from "./catalog-data.js";
 import { drawing } from "./drawing.js";
 import { PRODUCTS, type ProductSeed } from "./products-data.js";
+
+/**
+ * `count` ratings spread over one to five stars so they average `rating` (4.1 to 4.9 in the seed):
+ * 1%, 1% and 3% for one to three stars when there is room, the rest on four and five stars.
+ * `shares` (percents, one star first) is used instead when given.
+ */
+export function starCounts(rating: number, count: number, shares?: number[]) {
+  const tail = rating <= 4.87 ? [0.01, 0.01, 0.03] : [0, 0, 0];
+  const tailShare = tail[0]! + tail[1]! + tail[2]!;
+  const five = rating - 4 * (1 - tailShare) - (tail[0]! + 2 * tail[1]! + 3 * tail[2]!);
+  const split = shares?.map((p) => p / 100) ?? [...tail, 1 - tailShare - five, five];
+  const counts = split.slice(0, 4).map((share) => Math.round(share * count));
+  return [...counts, count - counts.reduce((a, n) => a + n, 0)];
+}
 
 // Documents are saved one by one, not with updateOne, so the models' own checks run on the seed.
 
 async function seedStores() {
   const ids = {} as Record<StoreKey, Types.ObjectId>;
-  for (const [key, { owner: email, ...seed }] of Object.entries(STORES)) {
+  for (const [key, { owner: email, ...seed }] of Object.entries(STORES) as [
+    StoreKey,
+    StoreSeed,
+  ][]) {
     const owner = email && (await User.findOne({ email }).orFail())._id;
     const {
       name,
@@ -28,6 +53,8 @@ async function seedStores() {
       happyPercent,
       soldCount,
       replyHours,
+      starShares,
+      cancelPercent,
     } = seed;
     const fields = {
       name,
@@ -37,6 +64,10 @@ async function seedStores() {
       rating,
       ratingCount,
       happyPercent,
+      stars: starCounts(rating, ratingCount, starShares),
+      recommendYes: Math.round((ratingCount * happyPercent) / 100),
+      recommendCount: ratingCount,
+      cancelPercent,
       soldCount,
       replyHours,
     };
@@ -89,6 +120,7 @@ async function seedProduct(
   const picture = (colour = seed.offers[0]!.axes.colour) =>
     drawing(seed.shape, COLOURS[colour ?? seed.colour ?? "graphite"].hex);
   const [rating, ratingCount, soldCount = ratingCount * 5] = seed.rating;
+  const stars = starCounts(rating, ratingCount);
 
   const product = (await Product.findOne({ slug })) ?? new Product({ slug, createdAt });
   product.set({
@@ -100,6 +132,10 @@ async function seedProduct(
     status: "live",
     rating,
     ratingCount,
+    stars,
+    // Five-star raters recommend it, and about two in three four-star raters (89% for the Nova).
+    recommendYes: Math.round(stars[4]! + 0.65 * stars[3]!),
+    recommendCount: ratingCount,
     soldCount,
     // Views per sale differ, so "most viewed" is not the same list as "best selling".
     viewCount: soldCount * (10 + (slug.length % 7)),

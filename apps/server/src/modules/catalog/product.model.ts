@@ -18,6 +18,10 @@ const productSchema = new Schema(
     // Shown on cards and used to sort; reviews and orders keep them up to date.
     rating: { type: Number, min: 0, max: 5, default: 0 },
     ratingCount: { type: Number, min: 0, default: 0 },
+    // Ratings by star (index 0 is one star) and the "would recommend" answers, kept by reviews.
+    stars: { type: [Number], default: () => [0, 0, 0, 0, 0] },
+    recommendYes: { type: Number, min: 0, default: 0 },
+    recommendCount: { type: Number, min: 0, default: 0 },
     soldCount: { type: Number, min: 0, default: 0 },
     // Times the product page was opened, for the "most viewed" sort.
     viewCount: { type: Number, min: 0, default: 0 },
