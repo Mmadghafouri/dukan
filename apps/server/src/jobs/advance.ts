@@ -4,6 +4,7 @@ import { notify, packageData } from "../modules/notifications/notify.js";
 import type { Kind } from "../modules/notifications/notification.model.js";
 import { Package, type PackageStatus } from "../modules/orders/order.model.js";
 import { approveReturn, refundReturn, RETURN_DAYS } from "../modules/orders/return.js";
+import { AdminRequest, approveAdminRequest } from "../modules/requests/admin-request.model.js";
 import { approveSellerRequest, SellerRequest } from "../modules/requests/seller-request.model.js";
 import { loadSettings } from "../modules/settings/settings.model.js";
 
@@ -96,6 +97,21 @@ export const ITEMS = {
     },
     async waiting() {
       const requests = await SellerRequest.find({ status: "pending" }, { status: 1 }).lean();
+      return requests.map((r) => ({ id: String(r._id), state: r.status }));
+    },
+  },
+  admin_request: {
+    steps: ["pending", "approved"],
+    async move(id) {
+      const request = await approveAdminRequest(id);
+      if (request) await notify(request.user, "admin_approved", {});
+      return !!request;
+    },
+    async state(id) {
+      return (await AdminRequest.findById(id, { status: 1 }).lean())?.status;
+    },
+    async waiting() {
+      const requests = await AdminRequest.find({ status: "pending" }, { status: 1 }).lean();
       return requests.map((r) => ({ id: String(r._id), state: r.status }));
     },
   },

@@ -3,7 +3,7 @@ import { Types } from "mongoose";
 import request from "supertest";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createApp } from "../../app.js";
-import { advance } from "../../jobs/advance.js";
+import { advance, restartWaiting } from "../../jobs/advance.js";
 import { qstash } from "../../lib/qstash.js";
 import { useTestDb } from "../../test/db.js";
 import { Category } from "../catalog/category.model.js";
@@ -11,6 +11,7 @@ import { Notification } from "../notifications/notification.model.js";
 import { Settings } from "../settings/settings.model.js";
 import { Store } from "../stores/store.model.js";
 import { User } from "../users/user.model.js";
+import { AdminRequest } from "./admin-request.model.js";
 import { SellerRequest } from "./seller-request.model.js";
 
 vi.mock("@vercel/blob", () => ({
@@ -83,7 +84,7 @@ beforeEach(async () => {
   stored.mockClear();
   published.mockClear();
   await Promise.all(
-    [SellerRequest, Store, Category, User, Notification].map((m) =>
+    [SellerRequest, AdminRequest, Store, Category, User, Notification].map((m) =>
       (m as typeof Store).deleteMany({}),
     ),
   );
@@ -258,5 +259,81 @@ describe("GET /api/requests/seller", () => {
   it("is null before any request", async () => {
     const res = await request(app).get(PATH).set("Cookie", cookie);
     expect(res.body).toEqual({ request: null });
+  });
+});
+
+describe("/api/requests/admin", () => {
+  const ADMIN = "/api/requests/admin";
+  const REASON = "I help run the store's catalog and want to review new products.";
+  const ask = (reason = REASON, as = cookie) =>
+    request(app).post(ADMIN).set("Cookie", as).send({ reason });
+  const step = (id: string) =>
+    advance({ kind: "admin_request", id, from: "pending", to: "approved" });
+
+  it("is approved after one step: the Super-admin role and a notice", async () => {
+    expect((await request(app).get(ADMIN).set("Cookie", cookie)).body).toEqual({ request: null });
+    const res = await ask();
+    expect(res.status).toBe(201);
+    expect(res.body).toMatchObject({ status: "pending", reason: REASON });
+    expect(published).toHaveBeenCalledWith(
+      expect.objectContaining({
+        body: { kind: "admin_request", id: res.body.id, from: "pending", to: "approved" },
+        delay: 10,
+        deduplicationId: `admin_request-${res.body.id}-approved`,
+      }),
+    );
+    expect(await step(res.body.id)).toBe("moved");
+    expect((await User.findById(userId))!.roles).toEqual(["user", "superadmin"]);
+    const notice = (await Notification.findOne({ kind: "admin_approved" }))!;
+    expect(notice).toMatchObject({ category: "requests", link: "/admin" });
+    const latest = await request(app).get(ADMIN).set("Cookie", cookie);
+    expect(latest.body.request.history.map((h: { status: string }) => h.status)).toEqual([
+      "pending",
+      "approved",
+    ]);
+    // A repeated message changes nothing; now a Super-admin, another request is refused.
+    expect(await step(res.body.id)).toBe("repeat");
+    const again = await ask();
+    expect(again.status).toBe(409);
+    expect(again.body.error.code).toBe("already_admin");
+  });
+
+  it("waits while auto-processing is off, and is picked up when it is back on", async () => {
+    await Settings.updateOne({ _id: "settings" }, { autoProcessing: false });
+    const { body } = await ask();
+    expect(published).not.toHaveBeenCalled();
+    expect(await step(body.id)).toBe("off");
+    expect((await AdminRequest.findById(body.id))!.status).toBe("pending");
+    expect((await User.findById(userId))!.roles).toEqual(["user"]);
+    await Settings.updateOne({ _id: "settings" }, { autoProcessing: true });
+    expect(await restartWaiting()).toBe(1);
+    expect(published.mock.lastCall![0].body).toMatchObject({ kind: "admin_request", id: body.id });
+  });
+
+  it("refuses a second open request, a Super-admin, a bad reason and a visitor", async () => {
+    expect((await ask()).status).toBe(201);
+    const open = await ask();
+    expect(open.status).toBe(409);
+    expect(open.body.error.code).toBe("request_open");
+
+    const other = await signUp();
+    await User.updateOne({ _id: userId }, { roles: ["user", "superadmin"] });
+    expect((await ask(REASON, other)).body.error.code).toBe("already_admin");
+
+    const third = await signUp();
+    const short = await ask("Too short", third);
+    expect(short.status).toBe(400);
+    expect(short.body.error.fields.reason).toBe("20 to 300 characters");
+    expect((await ask("x".repeat(301), third)).status).toBe(400);
+    expect((await ask(REASON, "")).status).toBe(401);
+    expect(await AdminRequest.countDocuments()).toBe(1);
+  });
+
+  it("after a rejection keeps the reason and accepts a new request", async () => {
+    const { body } = await ask();
+    await AdminRequest.updateOne({ _id: body.id }, { status: "rejected", rejectReason: "Not now" });
+    const latest = await request(app).get(ADMIN).set("Cookie", cookie);
+    expect(latest.body.request).toMatchObject({ status: "rejected", rejectReason: "Not now" });
+    expect((await ask()).status).toBe(201);
   });
 });

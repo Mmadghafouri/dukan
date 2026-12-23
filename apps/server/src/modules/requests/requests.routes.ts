@@ -11,6 +11,7 @@ import { json } from "../auth/auth.routes.js";
 import { Category } from "../catalog/category.model.js";
 import { Store } from "../stores/store.model.js";
 import { MAX_IMAGE_BYTES } from "../uploads/uploads.routes.js";
+import { AdminRequest, type AdminRequestDoc } from "./admin-request.model.js";
 import {
   BANKS,
   COUNTRIES,
@@ -183,6 +184,63 @@ requestsRouter.post(
   },
 );
 
+const adminForm = z
+  .object({
+    reason: z.string().trim().min(20, "20 to 300 characters").max(300, "20 to 300 characters"),
+  })
+  .meta({ id: "AdminRequestInput" });
+
+const adminRequestView = z
+  .object({
+    id: z.string(),
+    status: z.enum(SELLER_REQUEST_STATUSES),
+    rejectReason: z.string().optional(),
+    reason: z.string(),
+    history: z.array(z.object({ status: z.enum(SELLER_REQUEST_STATUSES), at: z.iso.datetime() })),
+    createdAt: z.iso.datetime(),
+  })
+  .meta({ id: "AdminRequest" });
+const latestAdminResponse = z.object({ request: adminRequestView.nullable() });
+
+const adminView = (r: AdminRequestDoc): z.infer<typeof adminRequestView> => ({
+  id: String(r._id),
+  status: r.status,
+  rejectReason: r.rejectReason ?? undefined,
+  reason: r.reason,
+  history: r.history.map((h) => ({ status: h.status!, at: h.at!.toISOString() })),
+  createdAt: r.createdAt.toISOString(),
+});
+
+requestsRouter.get("/admin", async (req, res) => {
+  const latest = await AdminRequest.findOne({ user: req.user!._id }).sort({ createdAt: -1 });
+  const body: z.infer<typeof latestAdminResponse> = { request: latest ? adminView(latest) : null };
+  res.json(body);
+});
+
+requestsRouter.post("/admin", validate({ body: adminForm }), async (req, res) => {
+  const { reason } = req.body as z.infer<typeof adminForm>;
+  const user = req.user!;
+  if (user.roles.includes("superadmin")) {
+    throw new HttpError(409, "already_admin", "You are already a Super-admin");
+  }
+  let created: AdminRequestDoc;
+  try {
+    created = await AdminRequest.create({
+      user: user._id,
+      history: [{ status: "pending", at: new Date() }],
+      reason,
+    });
+  } catch (err) {
+    // The one-open-request index.
+    if ((err as { code?: number }).code === 11000) {
+      throw new HttpError(409, "request_open", "You already have a request in review");
+    }
+    throw err;
+  }
+  await startProcessing("admin_request", String(created._id), "pending");
+  res.status(201).json(adminView(created));
+});
+
 export const requestsPaths: ZodOpenApiPathsObject = {
   "/api/requests/seller": {
     get: {
@@ -205,6 +263,29 @@ export const requestsPaths: ZodOpenApiPathsObject = {
         "413": errorResponse("The form is over 15 MB"),
         "415": errorResponse("Not multipart/form-data (not_a_form)"),
         "503": errorResponse("Image uploads are not set up"),
+      },
+    },
+  },
+  "/api/requests/admin": {
+    get: {
+      summary: "The signed-in user's latest Become an admin request, or null",
+      responses: {
+        "200": { description: "The latest request", content: json(latestAdminResponse) },
+        "401": errorResponse("Not signed in"),
+      },
+    },
+    post: {
+      summary: "Send a Become an admin request",
+      description:
+        "Open to any account that is not a Super-admin; one open request at a time. Follows auto-processing (approved after one step, or by a Super-admin while it is off): approval adds the Super-admin role.",
+      requestBody: { content: json(adminForm) },
+      responses: {
+        "201": { description: "Sent, waiting for review", content: json(adminRequestView) },
+        "400": errorResponse("Invalid input"),
+        "401": errorResponse("Not signed in"),
+        "409": errorResponse(
+          "Already a Super-admin (already_admin) or an open request (request_open)",
+        ),
       },
     },
   },
