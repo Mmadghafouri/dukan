@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { Types } from "mongoose";
 import { z } from "zod";
 import type { ZodOpenApiPathsObject } from "zod-openapi";
 import { errorResponse } from "../../lib/openapi.js";
@@ -8,6 +9,7 @@ import { validate } from "../../middleware/validate.js";
 import { json } from "../auth/auth.routes.js";
 import { CONDITIONS, GRADES } from "../stores/offer.model.js";
 import { addItem, cartView, findCart, MAX_LINES, setQuantity } from "./cart.js";
+import { Cart } from "./cart.model.js";
 
 const offerId = z.string().regex(/^[0-9a-f]{24}$/, "Not an offer id");
 const quantity = z.int().min(1).max(999);
@@ -22,11 +24,24 @@ const patchBody = z
 const mergeBody = z.object({
   items: z.array(z.object({ offerId, quantity })).max(MAX_LINES),
 });
+const previewBody = z.object({
+  items: z
+    .array(
+      z.object({
+        offerId,
+        quantity,
+        seenPriceCents: z.int().min(0).meta({ description: "The price when it was added" }),
+        savedForLater: z.boolean().default(false),
+      }),
+    )
+    .max(MAX_LINES),
+});
 
 const line = z.object({
   offerId: z.string(),
   productSlug: z.string(),
   title: z.string(),
+  storeName: z.string().meta({ description: "For Saved for later lines, which have no package" }),
   image: z.string().optional(),
   options: z
     .array(z.object({ label: z.string(), value: z.string() }))
@@ -73,6 +88,18 @@ const cartResponse = z
   .meta({ id: "Cart" });
 
 export const cartRouter = Router();
+
+// A guest's cart lives in their browser; this only shapes it like a saved one, and keeps nothing.
+cartRouter.post("/preview", validate({ body: previewBody }), async (req, res) => {
+  const { items } = req.body as z.infer<typeof previewBody>;
+  const cart = new Cart({
+    user: new Types.ObjectId(),
+    items: items.map(({ offerId, ...item }) => ({ offer: offerId, ...item })),
+  });
+  const body: z.infer<typeof cartResponse> = await cartView(cart, req.locale);
+  res.json(body);
+});
+
 cartRouter.use(requireAuth);
 
 cartRouter.get("/", async (req, res) => {
@@ -173,6 +200,13 @@ export const cartPaths: ZodOpenApiPathsObject = {
       summary: "Remove a line",
       requestParams: { path: itemParams },
       responses: { "200": cartOk, "400": errorResponse("Invalid input"), "401": signIn },
+    },
+  },
+  "/api/cart/preview": {
+    post: {
+      summary: "A guest's cart from the browser, shaped like the account cart; nothing is saved",
+      requestBody: { content: json(previewBody) },
+      responses: { "200": cartOk, "400": errorResponse("Invalid input") },
     },
   },
   "/api/cart/merge": {

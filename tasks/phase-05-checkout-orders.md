@@ -146,24 +146,27 @@ Status: Done
 
 ### 5.17 Client · Cart page
 
-Status: Todo
+Status: Done
 
 - Output: `/cart` grouped by seller with quantity, remove, save for later and change flags; guest cart in local storage merged on sign-in; cart count on the header and dock.
 - Check: matches A v2 · Cart and M-Cart; the badge says 3.
+- Built: `/cart` (`views/cart/cart-view.tsx`) with the checkout stepper (`widgets/checkout-steps`, current step only; done steps come with 5.21): a card per seller with package number and ships-within, the free-shipping pill (desktop) or progress bar (mobile), quantity capped by stock (mobile minus turns into remove at one), Save for later, Remove, the price-changed, low-stock and no-longer-available flags, the package figures, Saved for later with Move to cart, the order summary, and on mobile a total-and-Checkout bar above the dock. `modules/cart`: `useCart` and `useCartAction` (TanStack Query) serve both guests and accounts; a guest cart lives in local storage (`guest-cart.ts`, tested) and is merged once on the first account load after sign-in, then cleared. The header and dock show the count, which pops when it changes. Changed: a new public route `POST /api/cart/preview` shapes the guest's lines like the account cart without saving anything (the cart routes need sign-in, so a guest cart had no way to get names, prices or shipping); cart lines gain `storeName` (Saved for later shows the seller); the client API types are regenerated. A guest's Saved for later lines are not merged on sign-in (marked `shortcut:`). Cart changes run one at a time in order and show at once (`applyAction`, tested), so quick presses are never lost; Add to cart ignores a second press while the first is on its way. A failed load shows Your cart could not be loaded with Try again (cart page and mini-cart); browser-cart lines the server would refuse are skipped, so one bad line can't break a guest's cart. Checkout links go to `/checkout/address`, which 5.21 builds; guests go to Sign in first.
 
 ### 5.18 Client · Add to cart
 
-Status: Todo
+Status: Done
 
 - Output: Add to cart on the buy box and other sellers; on mobile it flies to the dock's Cart, pops the badge and opens the Added sheet; the buy bar then shows the stepper.
 - Check: matches the product page frames and the mobile Added popup.
+- Built: Add to cart in the desktop buy box (turns into a check for a second while the badge pops) and a small add button on each other seller's offer. On mobile a buy bar above the dock (`views/product/buy-bar.tsx`) shows the price, seller and ships-within with Add to cart; adding flies a copy of the product picture into the dock's Cart (skipped under reduced motion), the badge pops and the Added sheet opens (count, the line, cart total, Go to cart, Continue shopping); the bar then shows In your cart with the stepper. The bottom sheet gained optional `icon` and `description`. Changed: the bar shows ships-within instead of an arrival date, since no delivery estimate exists yet (same as the order email).
 
 ### 5.19 Client · Mini-cart
 
-Status: Todo
+Status: Done
 
 - Output: the header cart icon opens the mini-cart (items with remove, subtotal, Edit cart, Proceed to checkout, empty state).
 - Check: matches the Product page mini-cart state.
+- Built: `widgets/header/mini-cart.tsx`: the header's cart icon with its count opens a popover with each line (picture, title, condition, seller, quantity, price, remove), the subtotal, the at-checkout note, Edit cart and Proceed to checkout, or the empty state with Continue shopping.
 
 ### 5.20 Client · Addresses
 

@@ -10,6 +10,9 @@ vi.mock("@/i18n/navigation", () => ({
   Link: ({ href, ...props }: React.ComponentProps<"a">) => <a href={href} {...props} />,
 }));
 
+const cart = vi.hoisted(() => ({ count: 0 }));
+vi.mock("@/modules/cart/use-cart", () => ({ useCart: () => ({ data: { count: cart.count } }) }));
+
 afterEach(cleanup);
 
 function activeTabs(pathname: string) {
@@ -35,4 +38,15 @@ test("marks no tab on a page that is not a tab", () => {
   expect(activeTabs("/about")).toEqual([]);
   cleanup();
   expect(activeTabs("/cartoons")).toEqual([]);
+});
+
+test("shows the cart count on the Cart tab, and none for an empty cart", () => {
+  cart.count = 3;
+  activeTabs("/cart");
+  expect(screen.getByRole("link", { name: "Cart, 3 items" }).textContent).toBe("Cart3");
+  cleanup();
+  cart.count = 0;
+  activeTabs("/cart");
+  expect(screen.getByRole("link", { name: "Cart, 0 items" }).textContent).toBe("Cart");
+  cart.count = 0;
 });
