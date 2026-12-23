@@ -26,13 +26,15 @@ import { Gallery } from "./gallery";
 import { BuyBar } from "./buy-bar";
 import { OfferBox, offerColumn, SoldOutBox } from "./offer-box";
 import { Options } from "./options";
+import { Questions } from "./questions";
+import { Reviews } from "./reviews";
 import { cheapest, offersOf, type Condition, type Product, type Variant } from "./pick";
 
 const CONDITIONS = ["new", "used"] as const;
 const top =
   "grid items-start gap-3 md:grid-cols-2 md:gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_20rem] xl:grid-rows-[auto_1fr]";
 
-/** A product's page (A v2 · Product page, M-Product). Reviews and questions join in phase 7. */
+/** A product's page (A v2 · Product page, M-Product), with its reviews and questions. */
 export function ProductView({ slug }: { slug: string }) {
   const t = useTranslations("ProductPage");
   const tc = useTranslations("Categories");
@@ -63,6 +65,7 @@ function Loaded({ product }: { product: Product }) {
   const tl = useTranslations("ProductList");
   const ts = useTranslations("Store");
   const th = useTranslations("Home");
+  const te = useTranslations("Engage");
   const locale = useLocale() as Locale;
   const { title, brand, categories, axes, variants, specs, similar } = product;
 
@@ -117,6 +120,7 @@ function Loaded({ product }: { product: Product }) {
       />
       <div className={top}>
         <Gallery
+          slug={product.slug}
           title={name}
           photos={photos}
           shown={shown}
@@ -174,6 +178,7 @@ function Loaded({ product }: { product: Product }) {
         <div className={cn(offerColumn, "xl:col-start-3 xl:row-span-2 xl:row-start-1")}>
           {offer ? (
             <OfferBox
+              slug={product.slug}
               offer={offer}
               others={offers.filter(({ id }) => id !== offer.id)}
               condition={condition}
@@ -203,9 +208,21 @@ function Loaded({ product }: { product: Product }) {
         )}
       </div>
 
-      {product.description && specs.length > 0 && <SectionLinks />}
+      <SectionLinks
+        links={[
+          ...(product.description ? [{ id: "description", label: t("description") }] : []),
+          ...(specs.length > 0 ? [{ id: "specs", label: t("specs") }] : []),
+          {
+            id: "reviews",
+            label: te("reviewsCount", { count: product.ratingCount, n: n(product.ratingCount) }),
+          },
+          { id: "questions", label: te("questions") },
+        ]}
+      />
       {product.description && <Description text={product.description} />}
       {specs.length > 0 && <SpecTable specs={specs} />}
+      <Reviews slug={product.slug} />
+      <Questions slug={product.slug} />
 
       {similar.length > 0 && (
         <section className="mt-2 flex flex-col gap-3.5">

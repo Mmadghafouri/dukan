@@ -1,4 +1,3 @@
-import { Heart } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useId, ViewTransition } from "react";
 import { formatNumber } from "@/i18n/format";
@@ -7,6 +6,7 @@ import type { Locale } from "@/i18n/routing";
 import type { components } from "@/lib/api-types";
 import { cn } from "@/lib/utils";
 import { setOpenedCard } from "@/modules/catalog/opened-card";
+import { FavoriteHeart } from "@/modules/lists/save-to-list";
 import { Skeleton } from "@/ui/skeleton";
 import { Price } from "./price";
 import { Rating } from "./rating";
@@ -57,9 +57,10 @@ export function ProductCard({
         className,
       )}
     >
+      {/* Above the link's click area so the heart can be pressed; clicks on the picture pass through */}
       <div
         className={cn(
-          "relative aspect-4/5 overflow-hidden rounded-xl bg-page transition-transform duration-200 ease-out group-hover:-translate-y-1 max-md:rounded-lg",
+          "pointer-events-none relative z-2 aspect-4/5 overflow-hidden rounded-xl bg-page transition-transform duration-200 ease-out group-hover:-translate-y-1 max-md:rounded-lg",
           kind === "deal" && "max-md:aspect-square",
         )}
       >
@@ -90,16 +91,7 @@ export function ProductCard({
             <bdi dir="ltr">{formatNumber(off, locale, { style: "percent" })}</bdi>
           </span>
         )}
-        {/* shortcut: a drawing until favorite lists exist; make it a toggle button in phase 7 */}
-        <span
-          aria-hidden
-          className={cn(
-            "absolute end-2.5 top-2.5 flex size-8 items-center justify-center rounded-full bg-surface text-text-body max-md:end-2 max-md:top-2",
-            kind === "deal" && "max-md:hidden",
-          )}
-        >
-          <Heart className="size-4" strokeWidth={1.8} />
-        </span>
+        <FavoriteHeart slug={product.slug} className={cn(kind === "deal" && "max-md:hidden")} />
         {usedFromCents !== undefined && kind !== "used" && (
           <span className="absolute start-2.5 bottom-2.5 rounded-full bg-amber-tint px-2.25 py-1 text-[11.5px] font-bold text-amber-text max-md:start-2 max-md:bottom-2">
             {t.rich("usedFrom", { price: () => <Price cents={usedFromCents} /> })}

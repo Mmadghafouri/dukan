@@ -83,6 +83,9 @@ const orderView = z
         history: z.array(z.object({ status: z.enum(PACKAGE_STATUSES), at: z.iso.datetime() })),
         items: z.array(
           z.object({
+            offer: z
+              .string()
+              .meta({ description: "The offer bought: with the package, the order line" }),
             productSlug: z.string().optional(),
             title: z.string().optional(),
             image: z.string().optional(),
@@ -153,6 +156,7 @@ function view(order: OrderDoc, packages: PackageDoc[]): OrderView {
       status: p.status,
       history: p.history.map((h) => ({ status: h.status!, at: h.at!.toISOString() })),
       items: p.items.map((i) => ({
+        offer: String(i.offer),
         productSlug: i.productSlug ?? undefined,
         title: i.title ?? undefined,
         image: i.image ?? undefined,

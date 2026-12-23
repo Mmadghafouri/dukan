@@ -8,7 +8,7 @@ import { blobUrl, makePackage, objectId, offersOf, signUp } from "../../test/eng
 import { Product } from "../catalog/product.model.js";
 import { Store } from "../stores/store.model.js";
 import { Report } from "../votes/vote.model.js";
-import { summarize } from "./ratings.js";
+import { summarize, tally } from "./ratings.js";
 import { Review } from "./review.model.js";
 
 useTestDb();
@@ -106,6 +106,44 @@ describe("POST /api/reviews", () => {
   });
 });
 
+describe("GET /api/reviews/to-review", () => {
+  it("is 401 without sign-in", async () => {
+    expect((await request(app).get("/api/reviews/to-review")).status).toBe(401);
+  });
+
+  it("lists delivered lines that have no review yet", async () => {
+    const offers = await offersOf(NOVA, "techhaus");
+    const pkg = await makePackage(ali.id, NOVA, offers.slice(0, 2));
+    await makePackage(ali.id, NOVA, offers.slice(0, 1), false);
+    const list = () =>
+      request(app).get(`/api/reviews/to-review?product=${NOVA}`).set("Cookie", ali.cookie);
+
+    const before = await list();
+    expect(before.status).toBe(200);
+    expect(before.body.lines).toHaveLength(2);
+    expect(before.body.lines[0]).toMatchObject({
+      package: String(pkg._id),
+      productSlug: NOVA,
+      store: { name: "TechHaus" },
+    });
+    expect(before.body.lines[0].orderNumber).toMatch(/^SA-/);
+
+    const line = { package: String(pkg._id), offer: String(offers[0]!._id) };
+    expect((await write({ ...line, ...content }, ali.cookie)).status).toBe(201);
+    const after = await list();
+    expect(after.body.lines.map((l: { offer: string }) => l.offer)).toEqual([
+      String(offers[1]!._id),
+    ]);
+    const other = await request(app)
+      .get("/api/reviews/to-review?product=nope")
+      .set("Cookie", ali.cookie);
+    expect(other.body.lines).toEqual([]);
+    // Leaves the other tests' totals as they expect them.
+    const added = await Review.findOneAndDelete({ package: pkg._id }).orFail();
+    await tally(added, -1);
+  });
+});
+
 describe("summarize", () => {
   it("gives the average, the bars five stars first and the recommend share", () => {
     expect(summarize({ stars: [1, 0, 1, 0, 2], recommendYes: 3, recommendCount: 4 })).toEqual({
@@ -143,6 +181,10 @@ describe("GET /api/reviews", () => {
     const photos = await request(app).get(`/api/reviews?product=${NOVA}&photos=true`);
     expect(photos.body.reviews).toHaveLength(1);
     expect(photos.body.reviews[0].photos).toHaveLength(1);
+    const used = await request(app).get(`/api/reviews?product=${NOVA}&condition=used`);
+    expect(used.body.total).toBe(0);
+    const fresh = await request(app).get(`/api/reviews?product=${NOVA}&condition=new`);
+    expect(fresh.body.total).toBe(2);
   });
 
   it("is 404 for a product that is not live", async () => {

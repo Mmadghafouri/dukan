@@ -1,3 +1,4 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import { afterEach, expect, test, vi } from "vitest";
@@ -7,13 +8,21 @@ import { ProductCard } from "./product-card";
 
 vi.mock("@/i18n/navigation", () => ({
   Link: (props: React.ComponentProps<"a">) => <a {...props} />,
+  usePathname: () => "/",
+  useRouter: () => ({ push: vi.fn() }),
+}));
+// A visitor: no account, so no lists
+vi.mock("@/lib/api", () => ({
+  api: { GET: async () => ({ data: undefined, response: { status: 401 } }) },
 }));
 afterEach(cleanup);
 
 const intl = (children: React.ReactNode) => (
-  <NextIntlClientProvider locale="en" messages={messages}>
-    {children}
-  </NextIntlClientProvider>
+  <QueryClientProvider client={new QueryClient()}>
+    <NextIntlClientProvider locale="en" messages={messages}>
+      {children}
+    </NextIntlClientProvider>
+  </QueryClientProvider>
 );
 const offer = {
   priceCents: 89900,

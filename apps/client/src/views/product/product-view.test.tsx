@@ -17,6 +17,8 @@ vi.mock("next/navigation", () => ({
 }));
 vi.mock("@/i18n/navigation", () => ({
   Link: (props: React.ComponentProps<"a">) => <a {...props} />,
+  usePathname: () => "/p/x",
+  useRouter: () => ({ push: vi.fn() }),
 }));
 
 const offer = (id: string, store: string, priceCents: number, extra: Partial<Offer> = {}) => ({
@@ -95,7 +97,12 @@ afterEach(() => {
 });
 
 async function open(search = "", data: Product | undefined = product) {
-  api.GET.mockResolvedValue({ data, response: { status: data ? 200 : 404 } });
+  // Only the product answers; the visitor is signed out and the reviews and questions fail quietly
+  api.GET.mockImplementation(async (path: string) =>
+    path === "/api/products/{slug}"
+      ? { data, response: { status: data ? 200 : 404 } }
+      : { data: undefined, error: {}, response: { status: 401 } },
+  );
   render(
     <QueryClientProvider client={new QueryClient()}>
       <NextIntlClientProvider locale="en" messages={messages}>

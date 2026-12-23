@@ -9,7 +9,7 @@ import { HttpError } from "../../middleware/errors.js";
 import { validate } from "../../middleware/validate.js";
 import { json } from "../auth/auth.routes.js";
 import { Product } from "../catalog/product.model.js";
-import { Package } from "../orders/order.model.js";
+import { Order, Package } from "../orders/order.model.js";
 import { CONDITIONS, GRADES, Offer } from "../stores/offer.model.js";
 import { blobPhoto, checkOwnPhotos } from "../uploads/uploads.routes.js";
 import type { Locale } from "../users/user.model.js";
@@ -41,6 +41,10 @@ export const reviewQuery = z.object({
   sort: z.enum(REVIEW_SORTS).default("newest"),
   stars: z.coerce.number().int().min(1).max(5).optional().meta({ description: "Only this rating" }),
   photos: z.literal("true").optional().meta({ description: "Only reviews with photos" }),
+  condition: z
+    .enum(CONDITIONS)
+    .optional()
+    .meta({ description: "Only reviews of new or used items" }),
   page: z.coerce.number().int().min(1).default(1),
 });
 const listQuery = reviewQuery.extend({ product: z.string().meta({ description: "Its slug" }) });
@@ -97,6 +101,29 @@ export const review = z
   })
   .meta({ id: "Review" });
 
+const toReviewQuery = z.object({
+  product: z.string().optional().meta({ description: "Only lines of this product (its slug)" }),
+});
+const toReview = z.object({
+  lines: z
+    .array(
+      z.object({
+        package: z.string(),
+        offer: z.string(),
+        orderNumber: z.string(),
+        productSlug: z.string(),
+        title: z.string(),
+        image: z.string().optional(),
+        options: z.array(z.object({ label: z.string(), value: z.string() })),
+        condition: z.enum(CONDITIONS).optional(),
+        grade: z.enum(GRADES).optional(),
+        store: z.object({ name: z.string(), slug: z.string() }),
+        deliveredAt: z.iso.datetime(),
+      }),
+    )
+    .meta({ description: "Delivered order lines without a review, latest delivery first" }),
+});
+
 export const reviewPage = z.object({
   reviews: z.array(review),
   total: z.int().meta({ description: "Reviews that pass the filters" }),
@@ -117,6 +144,7 @@ export async function listReviews(
     hidden: false,
     ...(query.stars && { stars: query.stars }),
     ...(query.photos && { "photos.0": { $exists: true } }),
+    ...(query.condition && { condition: query.condition }),
   };
   const [docs, total] = await Promise.all([
     Review.find(filter)
@@ -193,6 +221,57 @@ reviewsRouter.get("/", validate({ query: listQuery }), async (req, res) => {
   };
   res.json(body);
 });
+
+reviewsRouter.get(
+  "/to-review",
+  requireAuth,
+  validate({ query: toReviewQuery }),
+  async (req, res) => {
+    const { product } = req.query as z.infer<typeof toReviewQuery>;
+    const user = req.user!._id;
+    const packages = await Package.find({
+      user,
+      deliveredAt: { $exists: true },
+      ...(product && { "items.productSlug": product }),
+    })
+      .sort({ deliveredAt: -1 })
+      .lean();
+    const [reviewed, orders] = await Promise.all([
+      Review.find(
+        { package: { $in: packages.map((p) => p._id) } },
+        { package: 1, offer: 1 },
+      ).lean(),
+      Order.find({ _id: { $in: packages.map((p) => p.order) } }, { number: 1 }).lean(),
+    ]);
+    const done = new Set(reviewed.map((r) => `${String(r.package)}:${String(r.offer)}`));
+    const numberOf = new Map(orders.map((o) => [String(o._id), o.number]));
+    const body: z.infer<typeof toReview> = {
+      lines: packages.flatMap((p) =>
+        p.items
+          .filter(
+            (i) =>
+              i.productSlug &&
+              (!product || i.productSlug === product) &&
+              !done.has(`${String(p._id)}:${String(i.offer)}`),
+          )
+          .map((i) => ({
+            package: String(p._id),
+            offer: String(i.offer),
+            orderNumber: numberOf.get(String(p.order)) ?? "",
+            productSlug: i.productSlug!,
+            title: i.title ?? "",
+            image: i.image ?? undefined,
+            options: i.options.map((o) => ({ label: o.label ?? "", value: o.value ?? "" })),
+            condition: i.condition ?? undefined,
+            grade: i.grade ?? undefined,
+            store: { name: p.storeSnapshot?.name ?? "", slug: p.storeSnapshot?.slug ?? "" },
+            deliveredAt: p.deliveredAt!.toISOString(),
+          })),
+      ),
+    };
+    res.json(body);
+  },
+);
 
 reviewsRouter.post("/", requireAuth, validate({ body: createBody }), async (req, res) => {
   const user = req.user!._id;
@@ -282,6 +361,17 @@ export const reviewsPaths: ZodOpenApiPathsObject = {
         "401": errorResponse("Not signed in"),
         "404": errorResponse("Not an item in the user's orders"),
         "409": errorResponse("Not delivered yet, or already reviewed"),
+      },
+    },
+  },
+  "/api/reviews/to-review": {
+    get: {
+      summary: "The signed-in buyer's delivered order lines that have no review yet",
+      requestParams: { query: toReviewQuery },
+      responses: {
+        "200": { description: "The lines", content: json(toReview) },
+        "400": errorResponse("Invalid input"),
+        "401": errorResponse("Not signed in"),
       },
     },
   },

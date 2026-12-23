@@ -2100,6 +2100,8 @@ export interface paths {
                     stars?: number;
                     /** @description Only reviews with photos */
                     photos?: "true";
+                    /** @description Only reviews of new or used items */
+                    condition?: "new" | "used";
                     page?: number;
                 };
                 header?: never;
@@ -4466,6 +4468,8 @@ export interface paths {
                     stars?: number;
                     /** @description Only reviews with photos */
                     photos?: "true";
+                    /** @description Only reviews of new or used items */
+                    condition?: "new" | "used";
                     page?: number;
                     /** @description Its slug */
                     product: string;
@@ -4591,6 +4595,87 @@ export interface paths {
                 };
             };
         };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/reviews/to-review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The signed-in buyer's delivered order lines that have no review yet */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description Only lines of this product (its slug) */
+                    product?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The lines */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @description Delivered order lines without a review, latest delivery first */
+                            lines: {
+                                package: string;
+                                offer: string;
+                                orderNumber: string;
+                                productSlug: string;
+                                title: string;
+                                image?: string;
+                                options: {
+                                    label: string;
+                                    value: string;
+                                }[];
+                                /** @enum {string} */
+                                condition?: "new" | "used";
+                                /** @enum {string} */
+                                grade?: "like_new" | "good" | "fair";
+                                store: {
+                                    name: string;
+                                    slug: string;
+                                };
+                                /** Format: date-time */
+                                deliveredAt: string;
+                            }[];
+                        };
+                    };
+                };
+                /** @description Invalid input */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not signed in */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -6519,6 +6604,8 @@ export interface components {
                     at: string;
                 }[];
                 items: {
+                    /** @description The offer bought: with the package, the order line */
+                    offer: string;
                     productSlug?: string;
                     title?: string;
                     image?: string;
