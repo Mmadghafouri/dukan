@@ -1743,7 +1743,7 @@
       "actions": "کارها"
     },
     "addOffer": "افزودن پیشنهاد",
-    "salesIn": "فروش {month}",
+    "salesIn": "فروش این ماه",
     "monthSoFar": "{from} تا {to}، پیش از کمیسیون",
     "toHandle": "برای رسیدگی",
     "packagesCount": "{count, plural, other {{n} مرسوله}}",
@@ -1752,7 +1752,7 @@
     "availableToWithdraw": "قابل برداشت",
     "pendingAmount": "{amount} در انتظار",
     "withdraw": "برداشت",
-    "commissionIn": "کمیسیون {month}",
+    "commissionIn": "کمیسیون این ماه",
     "ofEachSale": "{n}٪ از هر فروش",
     "last30": "فروش ۳۰ روز گذشته",
     "last30Line": "{total} از {from} تا {to}",
@@ -1782,7 +1782,7 @@
     "pending": "در انتظار",
     "pendingSub": "تا پایان مهلت مرجوعی هر سفارش",
     "commission": "کمیسیون",
-    "ofMonthSales": "{n}٪ از فروش {month}",
+    "ofMonthSales": "{n}٪ از فروش این ماه",
     "todoTitle": "کارهای پیش رو",
     "nothingToDo": "فعلاً کاری منتظر شما نیست.",
     "todo": {

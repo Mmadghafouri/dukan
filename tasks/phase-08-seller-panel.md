@@ -94,21 +94,22 @@ Status: Done
 
 ### 8.11 Client · Seller panel layout
 
-Status: In progress
+Status: Done
 
 - Output: `/seller` layout with the side menu (desktop); the mobile seller screens opened from the Account tab's Seller panel row.
 - Check: matches the seller frames' side menu and M-Account's seller row.
 
 ### 8.12 Client · Dashboard
 
-Status: In progress
+Status: Done
 
 - Output: store card, dark sales card with the 30-day chart, four figures, To do and Manage.
 - Check: matches A v2 · Seller dashboard, desktop and mobile.
+- Changed: the figures say "Sales this month" and "Commission this month" rather than naming the month, because the server counts the Gregorian month and Persian dates use the Solar Hijri calendar (and Kurdish dates are all numbers).
 
 ### 8.13 Client · Offers
 
-Status: In progress
+Status: Done
 
 - Output: Add an offer with catalog search and Sell this; per offer price, buy-box state, stock stepper and visible switch.
 - Check: matches A v2 · Offers, desktop and mobile.
@@ -116,7 +117,7 @@ Status: In progress
 
 ### 8.14 Client · My products
 
-Status: In progress
+Status: Done
 
 - Output: submit a product, the duplicate warning box (grey, not cream), status chips and notes, Fix and resubmit, and "Can't find your category? Request a new one".
 - Check: matches A v2 · My products, desktop and mobile.

@@ -1743,7 +1743,7 @@
       "actions": "کردارەکان"
     },
     "addOffer": "زیادکردنی پێشنیار",
-    "salesIn": "فرۆشتنی {month}",
+    "salesIn": "فرۆشتنی ئەم مانگە",
     "monthSoFar": "{from} بۆ {to}، پێش کۆمیسیۆن",
     "toHandle": "بۆ چارەسەرکردن",
     "packagesCount": "{count, plural, other {{n} پاکێت}}",
@@ -1752,7 +1752,7 @@
     "availableToWithdraw": "ئامادە بۆ ڕاکێشان",
     "pendingAmount": "{amount} چاوەڕوان",
     "withdraw": "ڕاکێشان",
-    "commissionIn": "کۆمیسیۆنی {month}",
+    "commissionIn": "کۆمیسیۆنی ئەم مانگە",
     "ofEachSale": "{n}٪ی هەر فرۆشتنێک",
     "last30": "فرۆشتن، ٣٠ ڕۆژی ڕابردوو",
     "last30Line": "{total} لە {from} بۆ {to}",
@@ -1782,7 +1782,7 @@
     "pending": "چاوەڕوان",
     "pendingSub": "تا ماوەی گەڕاندنەوەی هەر داواکارییەک تەواو دەبێت",
     "commission": "کۆمیسیۆن",
-    "ofMonthSales": "{n}٪ی فرۆشتنی {month}",
+    "ofMonthSales": "{n}٪ی فرۆشتنی ئەم مانگە",
     "todoTitle": "کارەکان",
     "nothingToDo": "ئێستا هیچ شتێک چاوەڕێت ناکات.",
     "todo": {

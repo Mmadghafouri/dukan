@@ -234,7 +234,7 @@ function OffersTable({ rows, onEdit }: { rows: SellerOffer[]; onEdit: (o: Seller
   const locale = useLocale() as Locale;
   const edit = useEditOffer();
   return (
-    <div className={cn(card, "overflow-x-auto max-md:hidden")}>
+    <div className={cn(card, "relative overflow-x-auto max-md:hidden")}>
       <table className="w-full min-w-215 text-[13.5px]">
         <thead>
           <tr className="bg-page text-xs text-text-label">

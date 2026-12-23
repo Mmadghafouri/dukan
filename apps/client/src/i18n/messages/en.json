@@ -1743,7 +1743,7 @@
       "actions": "Actions"
     },
     "addOffer": "Add an offer",
-    "salesIn": "Sales in {month}",
+    "salesIn": "Sales this month",
     "monthSoFar": "{from} to {to}, before commission",
     "toHandle": "To handle",
     "packagesCount": "{count, plural, one {{n} package} other {{n} packages}}",
@@ -1752,7 +1752,7 @@
     "availableToWithdraw": "Available to withdraw",
     "pendingAmount": "{amount} pending",
     "withdraw": "Withdraw",
-    "commissionIn": "Commission in {month}",
+    "commissionIn": "Commission this month",
     "ofEachSale": "{n}% of each sale",
     "last30": "Sales, last 30 days",
     "last30Line": "{total} from {from} to {to}",
@@ -1782,7 +1782,7 @@
     "pending": "Pending",
     "pendingSub": "Until each return window ends",
     "commission": "Commission",
-    "ofMonthSales": "{n}% of {month} sales",
+    "ofMonthSales": "{n}% of this month’s sales",
     "todoTitle": "To do",
     "nothingToDo": "Nothing needs you right now.",
     "todo": {

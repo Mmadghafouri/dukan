@@ -1743,7 +1743,7 @@
       "actions": "الإجراءات"
     },
     "addOffer": "إضافة عرض",
-    "salesIn": "مبيعات {month}",
+    "salesIn": "مبيعات هذا الشهر",
     "monthSoFar": "من {from} إلى {to}، قبل العمولة",
     "toHandle": "بانتظار المعالجة",
     "packagesCount": "{count, plural, one {طرد واحد} two {طردان} few {{n} طرود} many {{n} طردًا} other {{n} طرد}}",
@@ -1752,7 +1752,7 @@
     "availableToWithdraw": "متاح للسحب",
     "pendingAmount": "{amount} قيد الانتظار",
     "withdraw": "سحب",
-    "commissionIn": "عمولة {month}",
+    "commissionIn": "عمولة هذا الشهر",
     "ofEachSale": "{n}٪ من كل عملية بيع",
     "last30": "المبيعات، آخر 30 يومًا",
     "last30Line": "{total} من {from} إلى {to}",
@@ -1782,7 +1782,7 @@
     "pending": "قيد الانتظار",
     "pendingSub": "حتى تنتهي مهلة الإرجاع لكل طلب",
     "commission": "العمولة",
-    "ofMonthSales": "{n}٪ من مبيعات {month}",
+    "ofMonthSales": "{n}٪ من مبيعات هذا الشهر",
     "todoTitle": "المهام",
     "nothingToDo": "لا شيء بانتظارك الآن.",
     "todo": {

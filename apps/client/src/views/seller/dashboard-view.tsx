@@ -89,14 +89,13 @@ function DashboardSkeleton() {
   );
 }
 
-/** "December" and "1 to 14 Dec" for this month, in the page's language. */
+/** "1 to 14 Dec" for this month (UTC, as the server counts it), in the page's language. */
 function useMonth() {
   const locale = useLocale() as Locale;
   const now = new Date();
   const first = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
   const short = (d: Date) => formatDate(d, locale, { day: "numeric", month: "short" });
   return {
-    name: formatDate(now, locale, { month: "long" }),
     from: short(first),
     to: short(now),
   };
@@ -136,7 +135,7 @@ function Desktop({ store, dash }: { store: SellerStore; dash: Dashboard }) {
       <div className="grid grid-cols-4 gap-3.5 max-lg:grid-cols-2">
         <Figure
           Icon={TrendingUp}
-          label={t("salesIn", { month: month.name })}
+          label={t("salesIn")}
           value={<Price cents={dash.month.salesCents} />}
           sub={t("monthSoFar", { from: month.from, to: month.to })}
         />
@@ -173,7 +172,7 @@ function Desktop({ store, dash }: { store: SellerStore; dash: Dashboard }) {
         />
         <Figure
           Icon={Percent}
-          label={t("commissionIn", { month: month.name })}
+          label={t("commissionIn")}
           value={<Price cents={dash.month.commissionCents} />}
           sub={percent === undefined ? "" : t("ofEachSale", { n: n(percent) })}
         />
@@ -642,9 +641,7 @@ function Mobile({ store, dash }: { store: SellerStore; dash: Dashboard }) {
       <section className="flex flex-col gap-3 rounded-3xl bg-ink p-4.5 text-surface">
         <div className="flex items-start justify-between gap-3">
           <span className="min-w-0">
-            <span className="block text-[12.5px] text-surface/75">
-              {t("salesIn", { month: month.name })}
-            </span>
+            <span className="block text-[12.5px] text-surface/75">{t("salesIn")}</span>
             <Price
               cents={dash.month.salesCents}
               className="text-[28px] font-extrabold tracking-[-0.02em]"
@@ -722,8 +719,7 @@ function Mobile({ store, dash }: { store: SellerStore; dash: Dashboard }) {
             href: "/seller/wallet",
             label: t("commission"),
             value: <Price cents={dash.month.commissionCents} />,
-            sub:
-              percent === undefined ? "" : t("ofMonthSales", { n: n(percent), month: month.name }),
+            sub: percent === undefined ? "" : t("ofMonthSales", { n: n(percent) }),
           },
         ].map((f) => (
           <Link key={f.label} href={f.href} className={cn(mcard, "flex flex-col gap-0.5 p-3.5")}>
