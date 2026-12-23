@@ -9,6 +9,7 @@ const params: Record<string, string> = {
   slug: "nova-x12-pro",
   missing: "no-such-page",
   number: "SA-10482", // an order; the invoice page reads it too
+  token: "no-such-list", // no seeded list is shared, so the shared list page shows its not-found state
 };
 
 // Every page under app/[locale]
