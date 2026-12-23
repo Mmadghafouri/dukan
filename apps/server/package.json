@@ -15,6 +15,7 @@
     "test": "vitest run --coverage"
   },
   "dependencies": {
+    "@upstash/qstash": "^2.13.0",
     "@vercel/blob": "^2.9.0",
     "express": "^5",
     "mongoose": "^9.13.6",

@@ -30,6 +30,7 @@ import {
   notificationsRouter,
 } from "./modules/notifications/notifications.routes.js";
 import { realtimePaths, realtimeRouter } from "./modules/realtime/realtime.routes.js";
+import { jobsPaths, jobsRouter } from "./jobs/jobs.routes.js";
 import { errorHandler, notFound } from "./middleware/errors.js";
 import { readLocale } from "./middleware/i18n.js";
 
@@ -81,9 +82,11 @@ export function createApp() {
     ...packagesPaths,
     ...notificationsPaths,
     ...realtimePaths,
+    ...jobsPaths,
   });
-  // Before express.json(): Stripe signs the raw body.
+  // Before express.json(): Stripe and QStash sign the raw body.
   app.use("/api/stripe/webhook", stripeWebhookRouter);
+  app.use("/internal/jobs", jobsRouter);
   app.use(express.json());
   app.use(readLocale);
 

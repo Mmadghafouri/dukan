@@ -20,6 +20,10 @@ export default defineConfig({
       PUSHER_KEY: "test-key",
       PUSHER_SECRET: "test-secret",
       PUSHER_CLUSTER: "eu",
+      // Fake QStash keys: src/test/setup.ts stubs publishJSON; src/test/qstash.ts signs with these.
+      QSTASH_TOKEN: "qstash-test-token",
+      QSTASH_CURRENT_SIGNING_KEY: "sig_test_current",
+      QSTASH_NEXT_SIGNING_KEY: "sig_test_next",
     },
     coverage: {
       provider: "v8",

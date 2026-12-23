@@ -26,6 +26,18 @@ const schema = z.object({
   PUSHER_KEY: z.string().optional(),
   PUSHER_SECRET: z.string().optional(),
   PUSHER_CLUSTER: z.string().optional(),
+  // Upstash QStash runs the auto-processing jobs. Without a token (or QSTASH_DEV), nothing advances
+  // on its own. QSTASH_DEV=true uses the local QStash server instead (development only).
+  QSTASH_URL: z.url().optional(),
+  QSTASH_TOKEN: z.string().optional(),
+  QSTASH_CURRENT_SIGNING_KEY: z.string().optional(),
+  QSTASH_NEXT_SIGNING_KEY: z.string().optional(),
+  QSTASH_DEV: z
+    .enum(["true", "1", "false", "0", ""])
+    .optional()
+    .transform((v) => v === "true" || v === "1"),
+  // The server's own public address, which QStash calls back (not the client's).
+  SERVER_URL: z.url().default("http://localhost:4000"),
   // The Owner admin the seed script creates. Only the seed script needs them.
   OWNER_EMAIL: z.union([z.literal(""), z.email()]).optional(),
   OWNER_PASSWORD: z

@@ -45,10 +45,11 @@ Status: In progress
 
 ### 6.5 Server · Job engine
 
-Status: Todo
+Status: Done
 
 - Output: `lib/qstash.ts` and `jobs/advance.ts`: schedule a step X seconds ahead with a key of item id plus target state; `POST /internal/jobs/advance` checks the QStash signature, re-reads the setting and the item, moves it one step only if auto is on and the state still matches, writes a history entry and schedules the next step; the local QStash server for dev.
 - Check: tests for the signature check, the off setting, a changed state and a repeated message; 90% coverage.
+- Built: `lib/qstash.ts` (the client, `receiver` for signatures, `jobUrl`) and `jobs/`: `scheduleNext(kind, id, from)` publishes the next step `autoProcessingSeconds` ahead while auto is on, keyed `<kind>-<id>-<target state>` so QStash drops repeats; `POST /internal/jobs/advance` checks the Upstash-Signature against the raw body and its own URL, then `advance` re-reads the setting and the item and moves it only if auto is on and it is still in `from` (`moved`, `off`, `stale`). A repeated message (the item already moved) changes nothing and only re-schedules the next step under the same key, so a step whose scheduling failed is picked up by QStash's retry (`repeat`). Packages are the first item (Paid, Checking, Sending, Delivered, a history entry per step); 6.6 starts them at payment and adds what Delivered does. New env: `QSTASH_DEV` (the local QStash server in development, which the SDK downloads and starts on port 8080) and `SERVER_URL` (the server's public address QStash calls; defaults to http://localhost:4000). Checked end to end on Windows with the local server: a delayed message came back signed and was verified. On Windows the SDK unpacks the server with `tar`, which fails under Git Bash (its tar reads `C:` as a host); under PowerShell, or with the server already cached, it works. Tested: 12 tests (signature missing, wrong key, other URL, changed body, next key accepted; the off setting; a changed state; a repeated message; the last step; a failed schedule retried; bad input); 95% line coverage of `jobs/`.
 
 ### 6.6 Server · Packages move on their own
 
