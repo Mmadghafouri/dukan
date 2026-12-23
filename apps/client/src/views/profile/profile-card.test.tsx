@@ -25,6 +25,7 @@ const user: Profile["user"] = {
   roles: ["user"],
   locale: "en",
   avatarUrl: null,
+  createdAt: "2026-03-01T00:00:00.000Z",
 };
 const profile: Profile = { user, hasPassword: true, google: false, telegram: false };
 

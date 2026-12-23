@@ -204,28 +204,32 @@ Status: Done
 
 ### 5.24 Client · Orders and order detail
 
-Status: Todo
+Status: Done
 
 - Output: `/account/orders` with a status filter; order detail with each package's timeline, inline cancel confirmation and the return form.
 - Check: matches A v2 · Orders, Order detail, M-Orders and M-Order.
+- Built: `/account/orders` (`views/orders/orders-view.tsx`): the count, a search by order number or product (desktop), the chips All, On the way, Delivered, Returned, Cancelled with counts (an open return request counts as Returned, decided by the owner, 23 Dec 2026), a table on desktop and cards on mobile, and the empty and no-match states. `/account/orders/[number]` (`order-view.tsx`): a card per package with the seller, its items, the Paid, Checking, Sending, Delivered steps with their times, a red note once cancelled and a grey one while a return is open or done, Cancel package with the inline confirmation (Paid or Checking), and Return item with the return form (`return-form.tsx`: reason, details, and up to 3 photos uploaded through `POST /api/uploads`, decided by the owner, 23 Dec 2026); then Payment (items, shipping, discount, total, wallet, card, refunded to wallet) and Delivery address, and Invoice and Get help (to `/help`). `modules/orders/use-orders.ts` holds the queries, the cancel and return calls (which refresh the orders and the wallet) and the rules (tested). The account menu has an Orders row with "N on the way", and the crumbs show the order. Changed: the card shows as "Card", not "Visa •• 4242", since orders don't keep the card brand (decided by the owner, 23 Dec 2026). No Demo mode box (auto-processing is phase 6), no Write a review (phase 7), and no arrival dates (none exist yet): the footer of each package says what is happening instead. The account layout is wrapped in Suspense, because an order's page has a URL parameter. Checked live: cancelling a package put $154 back in Sara's wallet at once, and a return with a photo was saved.
 
 ### 5.25 Client · Invoice
 
-Status: Todo
+Status: Done
 
 - Output: the invoice page for an order with Print, Download PDF (the browser's print to PDF) and Share.
 - Check: matches A v2 · Invoice and M-Invoice for INV-10482.
+- Built: `/invoice/INV-…` (`views/invoice/invoice-view.tsx`), a page of its own outside the store's header, footer and dock, so printing shows only the invoice: the number, order, issue date and Paid; billed and shipped to (with the account's email); sold through Dukan with the sellers; the items with seller, condition, quantity and price; items, shipping, total, paid from wallet, paid by card and balance due. Print and Download PDF both open the browser's print dialog; on mobile, Share (the share sheet, or copies the link) and Download PDF sit in a bar at the bottom. Changed: amounts follow the site's format, so whole dollars show no cents ($899, not $899.00), and the card part reads "Paid by card".
 
 ### 5.26 Client · Account overview
 
-Status: Todo
+Status: Done
 
 - Output: `/account` overview with recent orders and wallet balance.
 - Check: matches A v2 · Account overview for the parts built so far.
+- Built: `/account` (`views/account/overview-view.tsx`) on desktop: Hi, the member-since month, Continue shopping, the Wallet balance and On the way tiles, and Recent orders (the last 3). On mobile the Account tab gained the black wallet card with Top up, the On the way tile, and the member-since line. `GET /api/me` now also returns `createdAt` ("Member since"). Not built yet: the Admin access tile and the requests card (phase 6 requests), notifications (phase 6), and the To review and Lists tiles (phase 7).
 
 ### 5.27 Client · Checkout end-to-end test
 
-Status: Todo
+Status: Done
 
 - Output: a Playwright test: a guest adds three items, signs in as Sara, pays $250 from the wallet and the rest by test card, and sees SA-10482.
 - Check: the test passes and the wallet shows $248.50.
+- Built: `e2e/sara-checkout.spec.ts`: a guest adds the Nova X12 Pro, the used Aurel headphones and the Lumo bulb from their pages, goes to checkout, signs in as Sara, keeps her Home address, takes $250 from the wallet and pays $846.99 with the test card in Stripe's form, sees SA-10482 on the result page and $248.50 on the Wallet page. Before it starts it runs `pnpm --filter server e2e:reset` (`seed/e2e-reset.ts`, tested): Sara's orders are undone (stock, every ledger entry they wrote in any wallet, code uses, open holds), the counter goes back so her next order is SA-10482, her cart is emptied (the guest's cart fills it) and she gets a password from `E2E_SARA_PASSWORD` (new, in `.env.example`), which the test makes up each run; the script refuses to run in production (decided by the owner, 23 Dec 2026). To run it: the API with its Stripe keys, `stripe listen --events payment_intent.succeeded,payment_intent.payment_failed --forward-to localhost:4000/api/stripe/webhook`, then `pnpm --filter client test:e2e`. `E2E_BASE_URL` points Playwright at another port. Checked on 23 Dec 2026: passed four runs in a row; afterwards Sara was reset and seeded again, so SA-10482 is free.

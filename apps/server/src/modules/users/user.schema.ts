@@ -11,6 +11,7 @@ export const publicUser = z
     roles: z.array(z.enum(ROLES)),
     locale: z.enum(LOCALES),
     avatarUrl: z.string().nullable(),
+    createdAt: z.iso.datetime().meta({ description: "Member since" }),
   })
   .meta({ id: "User" });
 
@@ -23,5 +24,6 @@ export function toPublicUser(user: UserDoc): z.infer<typeof publicUser> {
     roles: user.roles as z.infer<typeof publicUser>["roles"],
     locale: user.locale,
     avatarUrl: user.avatarUrl ?? null,
+    createdAt: user.createdAt.toISOString(),
   };
 }

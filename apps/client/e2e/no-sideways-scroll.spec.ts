@@ -8,6 +8,7 @@ const params: Record<string, string> = {
   seller: "techhaus",
   slug: "nova-x12-pro",
   missing: "no-such-page",
+  number: "SA-10482", // an order; the invoice page reads it too
 };
 
 // Every page under app/[locale]

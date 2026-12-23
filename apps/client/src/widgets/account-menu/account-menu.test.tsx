@@ -19,7 +19,13 @@ afterEach(cleanup);
 
 function renderMenu(roles: string[]) {
   const client = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity } } });
-  client.setQueryData(["me"], { name: "Sara Karimi", email: null, avatarUrl: null, roles });
+  client.setQueryData(["me"], {
+    name: "Sara Karimi",
+    email: null,
+    avatarUrl: null,
+    roles,
+    createdAt: "2026-03-01T00:00:00.000Z",
+  });
   render(
     <QueryClientProvider client={client}>
       <NextIntlClientProvider locale="en" messages={messages}>
