@@ -1,6 +1,6 @@
 # Phase 8: Seller panel
 
-Status: In progress
+Status: Done
 
 **Main task:** a seller runs their store: adds offers to catalog products, submits new products, handles packages, withdraws earnings and answers buyers.
 
