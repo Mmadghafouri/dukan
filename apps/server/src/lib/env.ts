@@ -21,6 +21,11 @@ const schema = z.object({
   // Stripe in test mode. Without them, deposits and card payments answer 503.
   STRIPE_SECRET_KEY: z.string().optional(),
   STRIPE_WEBHOOK_SECRET: z.string().optional(),
+  // Pusher Channels. Without them, nothing is pushed live and /api/realtime/auth answers 503.
+  PUSHER_APP_ID: z.string().optional(),
+  PUSHER_KEY: z.string().optional(),
+  PUSHER_SECRET: z.string().optional(),
+  PUSHER_CLUSTER: z.string().optional(),
   // The Owner admin the seed script creates. Only the seed script needs them.
   OWNER_EMAIL: z.union([z.literal(""), z.email()]).optional(),
   OWNER_PASSWORD: z

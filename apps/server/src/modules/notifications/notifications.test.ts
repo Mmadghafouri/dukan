@@ -3,6 +3,7 @@ import request from "supertest";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { createApp } from "../../app.js";
 import { sendMail, type Mail } from "../../lib/mailer.js";
+import { pusher } from "../../lib/pusher.js";
 import { useTestDb } from "../../test/db.js";
 import { LOCALES, User } from "../users/user.model.js";
 import { Order, Package, type PackageStatus } from "../orders/order.model.js";
@@ -14,6 +15,7 @@ import { notify, packageData } from "./notify.js";
 
 vi.mock("../../lib/mailer.js", () => ({ sendMail: vi.fn() }));
 const mailed = vi.mocked(sendMail);
+const pushed = vi.mocked(pusher!.trigger);
 
 useTestDb({ replSet: true });
 const app = createApp();
@@ -109,6 +111,20 @@ describe("notify", () => {
     await notify(me, "package_cancelled", data);
     expect(mailed).toHaveBeenCalledOnce();
     expect(await Notification.countDocuments()).toBe(2); // the app notices still come
+  });
+
+  it("pushes each new app notice to the user's own channel, and nothing for a switched-off one", async () => {
+    pushed.mockClear();
+    await notify(me, "password_changed", {});
+    const notice = await Notification.findOne().orFail();
+    expect(pushed).toHaveBeenCalledExactlyOnceWith(
+      `private-user-${String(me)}`,
+      "notification",
+      expect.objectContaining({ id: String(notice._id), kind: "password_changed", read: false }),
+    );
+    await User.updateOne({ _id: me }, { "notificationPrefs.inApp.payments": false });
+    await notify(me, "deposit_added", { amountCents: 500 });
+    expect(pushed).toHaveBeenCalledOnce();
   });
 
   it("never throws", async () => {

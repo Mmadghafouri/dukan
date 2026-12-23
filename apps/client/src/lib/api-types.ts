@@ -4036,6 +4036,96 @@ export interface paths {
     };
     trace?: never;
   };
+  "/api/realtime/auth": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Let the signed-in user join their own private Pusher channel
+     * @description Called by pusher-js. The only channel allowed is `private-user-<the user's id>`; each new notification arrives on it as a `notification` event.
+     */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: {
+        content: {
+          "application/x-www-form-urlencoded": {
+            socket_id: string;
+            /** @example private-user-665f1c2e8b3a4d0012345678 */
+            channel_name: string;
+          };
+          "application/json": {
+            socket_id: string;
+            /** @example private-user-665f1c2e8b3a4d0012345678 */
+            channel_name: string;
+          };
+        };
+      };
+      responses: {
+        /** @description The signature pusher-js joins with */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              auth: string;
+            };
+          };
+        };
+        /** @description Invalid input */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Another user's channel, or a blocked account (forbidden, blocked) */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Pusher is not set up (realtime_off) */
+        503: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
 }
 export type webhooks = Record<string, never>;
 export interface components {

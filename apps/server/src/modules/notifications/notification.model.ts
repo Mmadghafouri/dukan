@@ -60,3 +60,14 @@ notificationSchema.index({ user: 1, createdAt: -1 });
 notificationSchema.index({ user: 1, readAt: 1 });
 
 export const Notification = model("Notification", notificationSchema);
+
+/** A notification as the API sends it, in the list and live over Pusher. */
+export const notificationView = (n: InstanceType<typeof Notification>) => ({
+  id: String(n._id),
+  category: n.category,
+  kind: n.kind as Kind,
+  data: n.data as NotificationData,
+  link: n.link,
+  read: !!n.readAt,
+  createdAt: n.createdAt.toISOString(),
+});

@@ -29,6 +29,7 @@ import {
   notificationsPaths,
   notificationsRouter,
 } from "./modules/notifications/notifications.routes.js";
+import { realtimePaths, realtimeRouter } from "./modules/realtime/realtime.routes.js";
 import { errorHandler, notFound } from "./middleware/errors.js";
 import { readLocale } from "./middleware/i18n.js";
 
@@ -79,6 +80,7 @@ export function createApp() {
     ...ordersPaths,
     ...packagesPaths,
     ...notificationsPaths,
+    ...realtimePaths,
   });
   // Before express.json(): Stripe signs the raw body.
   app.use("/api/stripe/webhook", stripeWebhookRouter);
@@ -111,6 +113,7 @@ export function createApp() {
   app.use("/api/orders", ordersRouter);
   app.use("/api/packages", packagesRouter);
   app.use("/api/notifications", notificationsRouter);
+  app.use("/api/realtime", realtimeRouter);
   app.use("/api/products", productsRouter);
   app.use("/api", catalogRouter);
   app.use("/api", notFound);

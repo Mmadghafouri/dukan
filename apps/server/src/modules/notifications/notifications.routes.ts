@@ -13,9 +13,10 @@ import {
   IN_APP_CATEGORIES,
   KINDS,
   Notification,
+  notificationView,
 } from "./notification.model.js";
 
-const notificationView = z
+const notificationSchema = z
   .object({
     id: z.string(),
     category: z.enum(CATEGORIES),
@@ -40,7 +41,7 @@ const listQuery = z.object({
   limit: z.coerce.number().int().min(1).max(50).default(20),
 });
 const listResponse = z.object({
-  notifications: z.array(notificationView),
+  notifications: z.array(notificationSchema),
   unreadCount: z.int().meta({ description: "All unread, whatever the filter" }),
   hasMore: z.boolean(),
 });
@@ -94,15 +95,7 @@ notificationsRouter.get("/", validate({ query: listQuery }), async (req, res) =>
     .limit(limit + 1);
   const unreadCount = await Notification.countDocuments({ user, readAt: { $exists: false } });
   const body: z.infer<typeof listResponse> = {
-    notifications: found.slice(0, limit).map((n) => ({
-      id: String(n._id),
-      category: n.category,
-      kind: n.kind as keyof typeof KINDS,
-      data: n.data as Record<string, string | number>,
-      link: n.link,
-      read: !!n.readAt,
-      createdAt: n.createdAt.toISOString(),
-    })),
+    notifications: found.slice(0, limit).map(notificationView),
     unreadCount,
     hasMore: found.length > limit,
   };

@@ -1,5 +1,6 @@
 import type { Types } from "mongoose";
 import { sendMail } from "../../lib/mailer.js";
+import { pushTo } from "../../lib/pusher.js";
 import { orderPlacedMail } from "../orders/order-email.js";
 import { Order, Package } from "../orders/order.model.js";
 import { User, type UserDoc } from "../users/user.model.js";
@@ -9,6 +10,7 @@ import {
   KINDS,
   linkFor,
   Notification,
+  notificationView,
   type Category,
   type Kind,
   type NotificationData,
@@ -44,8 +46,14 @@ export async function notify(
     const category = KINDS[kind];
     const prefs = user.notificationPrefs ?? undefined;
     if (wantsInApp(prefs, category)) {
-      // shortcut: not pushed live yet; 6.2 adds Pusher and sends each new one to the user's channel.
-      await Notification.create({ user: userId, category, kind, data, link: linkFor(kind, data) });
+      const notice = await Notification.create({
+        user: userId,
+        category,
+        kind,
+        data,
+        link: linkFor(kind, data),
+      });
+      await pushTo(userId, "notification", notificationView(notice));
     }
     if (!user.email || !wantsEmail(prefs, category)) return;
     const order =

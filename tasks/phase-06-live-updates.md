@@ -21,10 +21,11 @@ Status: Done
 
 ### 6.2 Server · Pusher
 
-Status: Todo
+Status: Done
 
 - Output: `lib/pusher.ts` and `POST /api/realtime/auth` that lets each user join only their own private channel.
 - Check: a test refuses another user's channel.
+- Built: `lib/pusher.ts` (the client, or none without the `PUSHER_*` keys; `userChannel(id)` is `private-user-<id>`; `pushTo(user, event, data)` never throws) and `modules/realtime`: `POST /api/realtime/auth` takes what pusher-js sends (form-encoded `socket_id` and `channel_name`), needs a signed-in, unblocked user, and signs only `private-user-<their id>`; anything else is 403, and 503 without the keys. Each new notice from 6.3 is now pushed to its owner's channel as a `notification` event, in the same shape the list returns. Tests use fake keys and a stubbed `trigger` (`src/test/setup.ts`), so nothing is sent. Tested: 6 tests (own channel signed with the right signature, another user's channel and other names refused, sign-in and blocked, bad socket id, a new notice pushed and a switched-off one not). The real keys were checked with one event to Pusher (200).
 
 ### 6.3 Server · Notifications
 
