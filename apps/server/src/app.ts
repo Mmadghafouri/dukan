@@ -50,6 +50,12 @@ import { adminOrdersPaths, adminOrdersRouter } from "./modules/admin/orders.rout
 import { adminProductsPaths, adminProductsRouter } from "./modules/admin/products.routes.js";
 import { adminSettingsPaths, adminSettingsRouter } from "./modules/admin/settings.routes.js";
 import { adminTypesPaths, adminTypesRouter } from "./modules/admin/types.routes.js";
+import { adminUsersPaths, adminUsersRouter } from "./modules/admin/users.routes.js";
+import { adminRequestsPaths, adminRequestsRouter } from "./modules/admin/requests.routes.js";
+import { adminFinancePaths, adminFinanceRouter } from "./modules/admin/finance.routes.js";
+import { adminDiscountsPaths, adminDiscountsRouter } from "./modules/admin/discounts.routes.js";
+import { adminModerationPaths, adminModerationRouter } from "./modules/admin/moderation.routes.js";
+import { adminHomePaths, adminHomeRouter } from "./modules/admin/home.routes.js";
 import { errorHandler, notFound } from "./middleware/errors.js";
 import { readLocale } from "./middleware/i18n.js";
 
@@ -121,6 +127,12 @@ export function createApp() {
     ...adminCategoriesPaths,
     ...adminTypesPaths,
     ...adminOrdersPaths,
+    ...adminUsersPaths,
+    ...adminRequestsPaths,
+    ...adminFinancePaths,
+    ...adminDiscountsPaths,
+    ...adminModerationPaths,
+    ...adminHomePaths,
   });
   // Before express.json(): Stripe and QStash sign the raw body.
   app.use("/api/stripe/webhook", stripeWebhookRouter);
@@ -173,6 +185,12 @@ export function createApp() {
   app.use("/api/admin/settings", adminSettingsRouter);
   app.use("/api/admin/products", adminProductsRouter);
   app.use("/api/admin/types", adminTypesRouter);
+  app.use("/api/admin/users", adminUsersRouter);
+  app.use("/api/admin/requests", adminRequestsRouter);
+  app.use("/api/admin/finance", adminFinanceRouter);
+  app.use("/api/admin/discounts", adminDiscountsRouter);
+  app.use("/api/admin/moderation", adminModerationRouter);
+  app.use("/api/admin/home", adminHomeRouter);
   app.use("/api/admin", adminCategoriesRouter, adminOrdersRouter);
   app.use("/api", catalogRouter);
   app.use("/api", notFound);

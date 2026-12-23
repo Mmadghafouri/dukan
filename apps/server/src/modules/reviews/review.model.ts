@@ -45,6 +45,9 @@ const reviewSchema = new Schema(
     dislikes: { type: Number, min: 0, default: 0 },
     // Set by a Super-admin (moderation); hidden reviews leave lists and totals.
     hidden: { type: Boolean, default: false },
+    // When and why a moderator hid it, for the Recently hidden list.
+    hiddenAt: Date,
+    hiddenReason: String,
   },
   { timestamps: true },
 );

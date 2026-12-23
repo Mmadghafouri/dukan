@@ -16,11 +16,17 @@ export const SECTIONS = [
 
 const product = { type: Schema.Types.ObjectId, ref: "Product", required: true };
 
-/** What the home page shows, in order. There is one document. */
+// Off: kept in the list for the admin, left out of the page.
+const on = { type: Boolean, default: true };
+
+/**
+ * What the home page shows, in order. "home" is the published page; "draft" holds an admin's
+ * unpublished changes until Publish copies it over.
+ */
 const homeContentSchema = new Schema({
-  _id: { type: String, default: "home", enum: ["home"] },
+  _id: { type: String, default: "home", enum: ["home", "draft"] },
   slides: [
-    new Schema({ title: { type: translatedSchema, required: true }, product }, { _id: false }),
+    new Schema({ title: { type: translatedSchema, required: true }, product, on }, { _id: false }),
   ],
   sections: [
     new Schema(
@@ -33,6 +39,7 @@ const homeContentSchema = new Schema({
             return this.type === "category_rail";
           },
         },
+        on,
       },
       { _id: false },
     ),

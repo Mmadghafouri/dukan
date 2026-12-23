@@ -22,6 +22,7 @@ const good = new Set<Notice["kind"]>([
   "deposit_added",
   "seller_approved",
   "admin_approved",
+  "category_added",
   "earning_released",
   "withdrawal_paid",
   "product_live",

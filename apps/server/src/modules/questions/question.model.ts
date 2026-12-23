@@ -17,6 +17,9 @@ const questionSchema = new Schema(
     product: { type: Schema.Types.ObjectId, ref: "Product", required: true },
     text: { type: String, required: true, trim: true, maxlength: 500 },
     ...votable,
+    // When and why a moderator hid it, for the Recently hidden list.
+    hiddenAt: Date,
+    hiddenReason: String,
   },
   { timestamps: true },
 );

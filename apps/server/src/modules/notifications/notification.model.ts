@@ -35,6 +35,14 @@ export const KINDS = {
   return_refunded: "orders",
   seller_approved: "requests",
   admin_approved: "requests",
+  seller_rejected: "requests",
+  admin_rejected: "requests",
+  category_added: "requests",
+  category_rejected: "requests",
+  return_rejected: "orders",
+  withdrawal_rejected: "payments",
+  // A moderator hid the user's review or question and warned them; always sent, like Security.
+  post_warned: "security",
   deposit_added: "payments",
   earning_released: "payments",
   withdrawal_paid: "payments",
@@ -53,7 +61,14 @@ export type NotificationData = Record<string, string | number>;
 export function linkFor(kind: Kind, data: NotificationData) {
   if (kind === "deposit_added" || kind === "return_refunded") return "/account/wallet";
   if (kind === "seller_approved") return "/seller/dashboard";
-  if (kind === "earning_released" || kind === "withdrawal_paid") return "/seller/wallet";
+  if (kind === "seller_rejected" || kind === "admin_rejected") return "/account/requests";
+  if (kind === "category_added" || kind === "category_rejected") return "/seller/products";
+  if (kind === "earning_released" || kind === "withdrawal_paid" || kind === "withdrawal_rejected") {
+    return "/seller/wallet";
+  }
+  if (kind === "post_warned") {
+    return data.post === "question" ? "/account/questions" : "/account/reviews";
+  }
   if (kind === "product_live" || kind === "price_drop") return `/p/${data.product}`;
   if (kind === "admin_approved") return "/admin";
   if (KINDS[kind] === "reviews") return `/p/${data.product}#questions`;
