@@ -26,6 +26,9 @@ const listQuery = z.object({
   category: z.string().optional().meta({ description: "Slug; includes the categories below it" }),
   brand: many(z.string()).meta({ description: "Brand slugs, any of them" }),
   store: many(z.string()).meta({ description: "Store slugs, any of them" }),
+  slug: many(z.string())
+    .refine((slugs) => slugs.length <= 50, "Up to 50 slugs")
+    .meta({ description: "Only these products, in this order (a guest's recent visits)" }),
   condition: many(z.enum(CONDITION_FILTERS)).meta({
     description: "Any of them; used covers every grade",
   }),
@@ -59,6 +62,7 @@ export const productCard = z
     ratingCount: z.int(),
     offer: z
       .object({
+        id: z.string(),
         priceCents: z.int(),
         compareAtCents: z.int().optional(),
         condition: z.enum(CONDITIONS),
@@ -177,15 +181,24 @@ const detailResponse = z
   .meta({ id: "Product" });
 const slugParams = z.object({ slug: z.string() });
 
+/** Product ids in the order of their slugs; unknown slugs are left out. */
+async function idsOf(slugs: string[]) {
+  const found = await Product.find({ slug: { $in: slugs } }, { slug: 1 }).lean();
+  const idOf = new Map(found.map((p) => [p.slug, p._id]));
+  return slugs.flatMap((slug) => idOf.get(slug) ?? []);
+}
+
 export const productsRouter = Router();
 
 productsRouter.get("/", validate({ query: listQuery }), async (req, res) => {
   const query = req.query as unknown as z.infer<typeof listQuery>;
-  const body: z.infer<typeof listResponse> = await listProducts(
-    query,
-    req.locale,
-    query.q ? (await searchProducts(query.q)).ids : undefined,
-  );
+  const body: z.infer<typeof listResponse> = query.slug.length
+    ? await listProducts(query, req.locale, await idsOf(query.slug), query.slug.length)
+    : await listProducts(
+        query,
+        req.locale,
+        query.q ? (await searchProducts(query.q)).ids : undefined,
+      );
   res.json(body);
 });
 

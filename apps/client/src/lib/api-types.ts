@@ -1628,6 +1628,8 @@ export interface paths {
                     brand?: string[];
                     /** @description Store slugs, any of them */
                     store?: string[];
+                    /** @description Only these products, in this order (a guest's recent visits) */
+                    slug?: string[];
                     /** @description Any of them; used covers every grade */
                     condition?: ("new" | "used" | "like_new" | "good" | "fair")[];
                     /** @description A filter field of the category's type as key:value, or key:min-max for a number field (either end may be left out). Without a category only colour works; other keys are ignored */
@@ -4531,9 +4533,6 @@ export interface paths {
             requestBody?: {
                 content: {
                     "application/json": {
-                        package: string;
-                        /** @description The order line: the offer bought in that package */
-                        offer: string;
                         stars: number;
                         title: string;
                         text: string;
@@ -4544,6 +4543,9 @@ export interface paths {
                         /** @default [] */
                         photos?: string[];
                         recommend?: boolean;
+                        package: string;
+                        /** @description The order line: the offer bought in that package */
+                        offer: string;
                     };
                 };
             };
@@ -4677,6 +4679,172 @@ export interface paths {
         put?: never;
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/reviews/mine": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The signed-in user's reviews, hidden ones too */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The reviews */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @description Newest first */
+                            reviews: components["schemas"]["Review"][];
+                        };
+                    };
+                };
+                /** @description Not signed in */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/reviews/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Change your review; the product's and store's totals follow */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        stars: number;
+                        title: string;
+                        text: string;
+                        /** @default [] */
+                        pros?: string[];
+                        /** @default [] */
+                        cons?: string[];
+                        /** @default [] */
+                        photos?: string[];
+                        recommend?: boolean;
+                    };
+                };
+            };
+            responses: {
+                /** @description The review */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Review"];
+                    };
+                };
+                /** @description Invalid input, or photos that are not the user's uploads */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not signed in */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not a review of yours */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        /** Delete your review and take it out of the totals */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Deleted */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not signed in */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not a review of yours */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
         options?: never;
         head?: never;
         patch?: never;
@@ -4947,6 +5115,67 @@ export interface paths {
                 };
             };
         };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/questions/mine": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Questions the signed-in user asked, or answered, with one answer to show */
+        get: {
+            parameters: {
+                query?: {
+                    tab?: "asked" | "answered";
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The questions */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @description Newest first */
+                            questions: components["schemas"]["MyQuestion"][];
+                            askedCount: number;
+                            answeredCount: number;
+                        };
+                    };
+                };
+                /** @description Invalid input */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not signed in */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -5903,7 +6132,54 @@ export interface paths {
             };
         };
         put?: never;
-        post?: never;
+        /** Add the visits a guest made before signing in; unknown products are skipped */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        visits: {
+                            /** @description Its slug */
+                            product: string;
+                            /** Format: date-time */
+                            viewedAt: string;
+                        }[];
+                    };
+                };
+            };
+            responses: {
+                /** @description Added */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Invalid input */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not signed in */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
         /** Clear all visits */
         delete: {
             parameters: {
@@ -6202,6 +6478,7 @@ export interface components {
             ratingCount: number;
             /** @description The best offer that passes the filters, a new one if there is */
             offer?: {
+                id: string;
                 priceCents: number;
                 compareAtCents?: number;
                 /** @enum {string} */
@@ -6341,6 +6618,7 @@ export interface components {
             product: {
                 slug: string;
                 title: string;
+                image?: string;
             };
             /** @description The variant bought, such as Colour: Graphite */
             options: {
@@ -6773,6 +7051,32 @@ export interface components {
             createdAt: string;
             /** @enum {string} */
             badge?: "seller" | "store" | "verified_buyer";
+        };
+        MyQuestion: {
+            id: string;
+            /** @description First name and last initial, such as Sara K. */
+            author: string;
+            text: string;
+            likes: number;
+            dislikes: number;
+            /**
+             * @description The signed-in reader's vote; left out when none or signed out
+             * @enum {string}
+             */
+            myVote?: "like" | "dislike";
+            /** Format: date-time */
+            createdAt: string;
+            /** @description Answers and replies */
+            answerCount: number;
+            /** @description Most helpful first */
+            answers: components["schemas"]["Answer"][];
+            product: {
+                slug: string;
+                title: string;
+                image?: string;
+            };
+            /** @description Asked: the most helpful answer. Answered: the user's own answer */
+            featured?: components["schemas"]["Answer"];
         };
         ListSummary: {
             id: string;

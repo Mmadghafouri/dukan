@@ -50,12 +50,7 @@ export const reviewQuery = z.object({
 const listQuery = reviewQuery.extend({ product: z.string().meta({ description: "Its slug" }) });
 
 const line = z.string().trim().min(1).max(200);
-const createBody = z.object({
-  package: z.string().regex(/^[0-9a-f]{24}$/, "Not a package id"),
-  offer: z
-    .string()
-    .regex(/^[0-9a-f]{24}$/, "Not an offer id")
-    .meta({ description: "The order line: the offer bought in that package" }),
+const contentBody = z.object({
   stars: z.int().min(1).max(5),
   title: z.string().trim().min(1).max(120),
   text: z.string().trim().min(1).max(3000),
@@ -63,6 +58,13 @@ const createBody = z.object({
   cons: z.array(line).max(10).default([]),
   photos: z.array(blobPhoto).max(MAX_REVIEW_PHOTOS).default([]),
   recommend: z.boolean().optional(),
+});
+const createBody = contentBody.extend({
+  package: z.string().regex(/^[0-9a-f]{24}$/, "Not a package id"),
+  offer: z
+    .string()
+    .regex(/^[0-9a-f]{24}$/, "Not an offer id")
+    .meta({ description: "The order line: the offer bought in that package" }),
 });
 
 export const summary = z
@@ -87,7 +89,7 @@ export const review = z
     cons: z.array(z.string()),
     photos: z.array(z.string()),
     recommend: z.boolean().optional(),
-    product: z.object({ slug: z.string(), title: z.string() }),
+    product: z.object({ slug: z.string(), title: z.string(), image: z.string().optional() }),
     options: z
       .array(z.object({ label: z.string(), value: z.string() }))
       .meta({ description: "The variant bought, such as Colour: Graphite" }),
@@ -100,6 +102,8 @@ export const review = z
     createdAt: z.iso.datetime(),
   })
   .meta({ id: "Review" });
+
+const mine = z.object({ reviews: z.array(review).meta({ description: "Newest first" }) });
 
 const toReviewQuery = z.object({
   product: z.string().optional().meta({ description: "Only lines of this product (its slug)" }),
@@ -172,7 +176,10 @@ async function reviewViews(
 ): Promise<z.infer<typeof review>[]> {
   const [users, products, mine] = await Promise.all([
     User.find({ _id: { $in: docs.map((r) => r.user) } }, { name: 1 }).lean(),
-    Product.find({ _id: { $in: docs.map((r) => r.product) } }, { slug: 1, title: 1 }).lean(),
+    Product.find(
+      { _id: { $in: docs.map((r) => r.product) } },
+      { slug: 1, title: 1, images: { $slice: 1 } },
+    ).lean(),
     votesOf(
       viewer,
       docs.map((r) => r._id),
@@ -195,6 +202,7 @@ async function reviewViews(
       product: {
         slug: product?.slug ?? "",
         title: product ? inLocale(product.title, locale) : "",
+        image: product?.images[0],
       },
       options: r.options.map((o) => ({ label: o.label ?? "", value: o.value ?? "" })),
       condition: r.condition,
@@ -218,6 +226,14 @@ reviewsRouter.get("/", validate({ query: listQuery }), async (req, res) => {
   const body: z.infer<typeof productReviews> = {
     summary: summarize(product),
     ...(await listReviews({ product: product._id }, query, req.locale, viewer)),
+  };
+  res.json(body);
+});
+
+reviewsRouter.get("/mine", requireAuth, async (req, res) => {
+  const docs = await Review.find({ user: req.user!._id }).sort({ createdAt: -1 }).lean();
+  const body: z.infer<typeof mine> = {
+    reviews: await reviewViews(docs, req.locale, req.user!._id),
   };
   res.json(body);
 });
@@ -318,6 +334,38 @@ reviewsRouter.post("/", requireAuth, validate({ body: createBody }), async (req,
   res.status(201).json(body);
 });
 
+/** The signed-in user's own review, or 404. */
+async function ownReview(req: { params: { id?: unknown }; user?: { _id: Types.ObjectId } }) {
+  const found = await Review.findOne({ _id: req.params.id as string, user: req.user!._id });
+  if (!found) throw new HttpError(404, "not_found", "No such review of yours");
+  return found;
+}
+
+reviewsRouter.put(
+  "/:id",
+  requireAuth,
+  validate({ params: idParams, body: contentBody }),
+  async (req, res) => {
+    const input = req.body as z.infer<typeof contentBody>;
+    checkOwnPhotos(req.user!.id, input.photos);
+    const found = await ownReview(req);
+    // A hidden review is already out of the totals.
+    if (!found.hidden) await tally(found, -1);
+    found.set({ ...input, recommend: input.recommend ?? null });
+    await found.save();
+    if (!found.hidden) await tally(found, 1);
+    const [body] = await reviewViews([found.toObject()], req.locale, req.user!._id);
+    res.json(body);
+  },
+);
+
+reviewsRouter.delete("/:id", requireAuth, validate({ params: idParams }), async (req, res) => {
+  const found = await ownReview(req);
+  await found.deleteOne();
+  if (!found.hidden) await tally(found, -1);
+  res.status(204).end();
+});
+
 reviewsRouter.put(
   "/:id/vote",
   requireAuth,
@@ -372,6 +420,37 @@ export const reviewsPaths: ZodOpenApiPathsObject = {
         "200": { description: "The lines", content: json(toReview) },
         "400": errorResponse("Invalid input"),
         "401": errorResponse("Not signed in"),
+      },
+    },
+  },
+  "/api/reviews/mine": {
+    get: {
+      summary: "The signed-in user's reviews, hidden ones too",
+      responses: {
+        "200": { description: "The reviews", content: json(mine) },
+        "401": errorResponse("Not signed in"),
+      },
+    },
+  },
+  "/api/reviews/{id}": {
+    put: {
+      summary: "Change your review; the product's and store's totals follow",
+      requestParams: { path: idParams },
+      requestBody: { content: json(contentBody) },
+      responses: {
+        "200": { description: "The review", content: json(review) },
+        "400": errorResponse("Invalid input, or photos that are not the user's uploads"),
+        "401": errorResponse("Not signed in"),
+        "404": errorResponse("Not a review of yours"),
+      },
+    },
+    delete: {
+      summary: "Delete your review and take it out of the totals",
+      requestParams: { path: idParams },
+      responses: {
+        "204": { description: "Deleted" },
+        "401": errorResponse("Not signed in"),
+        "404": errorResponse("Not a review of yours"),
       },
     },
   },

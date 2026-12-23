@@ -16,11 +16,13 @@ import type { Locale } from "@/i18n/routing";
 import { cn } from "@/lib/utils";
 import { openedCard, setOpenedCard } from "@/modules/catalog/opened-card";
 import { useProduct } from "@/modules/catalog/use-catalog";
+import { useRecordVisit } from "@/modules/visits/use-visits";
 import { Button } from "@/ui/button";
 import { EmptyState } from "@/ui/empty-state";
 import { Segmented } from "@/ui/segmented";
 import { Skeleton } from "@/ui/skeleton";
 import { listPage } from "@/views/product-list/product-list-view";
+import { RecentStrip } from "@/widgets/recent-strip/recent-strip";
 import { Description, Highlights, SectionLinks, SpecTable } from "./details";
 import { Gallery } from "./gallery";
 import { BuyBar } from "./buy-bar";
@@ -68,6 +70,7 @@ function Loaded({ product }: { product: Product }) {
   const te = useTranslations("Engage");
   const locale = useLocale() as Locale;
   const { title, brand, categories, axes, variants, specs, similar } = product;
+  useRecordVisit(product.slug);
 
   // In the URL, so a used deal opens on its used offers
   const [asked, setCondition] = useQueryState("condition", parseAsStringLiteral(CONDITIONS));
@@ -236,6 +239,7 @@ function Loaded({ product }: { product: Product }) {
           </ul>
         </section>
       )}
+      <RecentStrip except={product.slug} />
 
       {offer && <BuyBar offer={offer} title={name} image={shown} />}
     </main>

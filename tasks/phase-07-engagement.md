@@ -92,31 +92,35 @@ Status: Done
 
 ### 7.11 Client · Favorite lists pages
 
-Status: Todo
+Status: Done
 
 - Output: `/account/lists` with list chips over a four-column grid; the page a shared link opens, built from the Favorite lists pattern.
 - Check: matches A v2 · Favorite lists and M-Lists.
+- Built: list chips (with New list), the open list with Share (private link and Copy), Rename and Delete (not Favorites), and cards with price-down, price-up, back-in-stock and few-left pills; the shared page is `/l/[token]`, read-only, no sign-in. Add to cart on a card needed the offer id, so product cards now carry `offer.id` (server).
 
 ### 7.12 Client · Recently viewed
 
-Status: Todo
+Status: Done
 
 - Output: guest visits in local storage; Recently viewed strips on Home and the product page; `/account/recent` with clear one and clear all.
 - Check: matches A v2 · Recently viewed and M-Recent.
+- Built: a guest's views stay in local storage and go to `POST /api/visits` on the first load after sign-in; `GET /api/products?slug=` gives a guest's cards. Home shows the strip on desktop only (M-Home has none); the product page shows it on both, without the open product.
 
 ### 7.13 Client · My reviews and My questions
 
-Status: Todo
+Status: Done
 
 - Output: `/account/reviews` and `/account/questions`.
 - Check: matches their desktop and mobile frames.
+- Built: To review opens the review form as a modal on desktop and a sheet on mobile (owner, 23 Dec), not inline as in the frames; Published adds Edit (same form) and Delete with a confirm (server `GET /api/reviews/mine`, `PUT` and `DELETE /api/reviews/:id`). My questions uses `GET /api/questions/mine?tab=asked|answered`.
 
 ### 7.14 Client · Storefront reviews
 
-Status: Todo
+Status: Done
 
 - Output: the Reviews tab on `/s/[seller]`.
 - Check: matches the Seller storefront Reviews tab on desktop and mobile.
+- Built: the rating breakdown with happy buyers and cancelled orders beside the reviews of what the store sold; desktop puts it between Products and About with a Reviews link in the store card, mobile is the Reviews tab. More reviews loads the next page in place of the frame's See all link.
 
 ### 7.15 Server · Price history
 

@@ -14,7 +14,7 @@ import { Input } from "@/ui/input";
 import { Sheet, SheetContent } from "@/ui/sheet";
 import { Textarea } from "@/ui/textarea";
 import { notify } from "@/ui/toaster";
-import { type ToReviewLine, useWriteReview } from "./use-reviews";
+import { type Review, type ToReviewLine, useChangeReview, useWriteReview } from "./use-reviews";
 
 const MAX_PHOTOS = 5;
 const MIN_TEXT = 20;
@@ -32,44 +32,68 @@ const listOf = (text: string) =>
 
 /**
  * Write a review of one delivered order line (A v2 · My reviews, M-Reviews): a modal on desktop
- * and a bottom sheet on mobile (owner, 23 Dec 2026). Opened from the product page and an order.
+ * and a bottom sheet on mobile (owner, 23 Dec 2026). Opened from the product page and an order;
+ * My reviews also opens it with `review` to change a published one.
  */
-export function ReviewForm({ line, onClose }: { line: ToReviewLine | null; onClose: () => void }) {
+export function ReviewForm({
+  line,
+  review,
+  onClose,
+}: {
+  line: ToReviewLine | null;
+  review?: Review | null;
+  onClose: () => void;
+}) {
   const t = useTranslations("Engage");
   const mobile = useMediaQuery("(max-width: 47.99rem)");
-  const open = line !== null;
+  const open = line !== null || !!review;
   const onOpenChange = (next: boolean) => next || onClose();
+  const title = t(review ? "editReview" : "writeReview");
   // A new form each time it opens
-  const form = line && <Form key={`${line.package}-${line.offer}`} line={line} onDone={onClose} />;
+  const form = review ? (
+    <Form key={review.id} review={review} onDone={onClose} />
+  ) : (
+    line && <Form key={`${line.package}-${line.offer}`} line={line} onDone={onClose} />
+  );
 
   if (mobile) {
     return (
       <Sheet open={open} onOpenChange={onOpenChange}>
-        <SheetContent title={t("writeReview")}>{form}</SheetContent>
+        <SheetContent title={title}>{form}</SheetContent>
       </Sheet>
     );
   }
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-160">
-        <DialogHeader title={t("writeReview")} />
+        <DialogHeader title={title} />
         {form}
       </DialogContent>
     </Dialog>
   );
 }
 
-function Form({ line, onDone }: { line: ToReviewLine; onDone: () => void }) {
+function Form({
+  line,
+  review,
+  onDone,
+}: { onDone: () => void } & (
+  { line: ToReviewLine; review?: never } | { review: Review; line?: never }
+)) {
   const t = useTranslations("Engage");
   const condition = useConditionLabel();
   const write = useWriteReview();
-  const [stars, setStars] = useState(0);
-  const [title, setTitle] = useState("");
-  const [text, setText] = useState("");
-  const [pros, setPros] = useState("");
-  const [cons, setCons] = useState("");
-  const [recommend, setRecommend] = useState<boolean>();
-  const [photos, setPhotos] = useState<{ url: string; preview: string }[]>([]);
+  const change = useChangeReview();
+  const saving = write.isPending || change.isPending;
+  const [stars, setStars] = useState(review?.stars ?? 0);
+  const [title, setTitle] = useState(review?.title ?? "");
+  const [text, setText] = useState(review?.text ?? "");
+  const [pros, setPros] = useState(review?.pros.join(", ") ?? "");
+  const [cons, setCons] = useState(review?.cons.join(", ") ?? "");
+  const [recommend, setRecommend] = useState<boolean | undefined>(review?.recommend);
+  const [photos, setPhotos] = useState<{ url: string; preview: string }[]>(
+    review?.photos.map((url) => ({ url, preview: url })) ?? [],
+  );
   const [uploading, setUploading] = useState(false);
   const [problems, setProblems] = useState<string[]>([]);
   const input = useRef<HTMLInputElement>(null);
@@ -97,28 +121,43 @@ function Form({ line, onDone }: { line: ToReviewLine; onDone: () => void }) {
       text.trim().length < MIN_TEXT && t("needText", { n: MIN_TEXT }),
     ].filter((p): p is string => !!p);
     setProblems(missing);
-    if (missing.length || write.isPending) return;
-    write.mutate(
-      {
-        package: line.package,
-        offer: line.offer,
-        stars,
-        title: title.trim() || t(`words.${WORDS[stars]}`),
-        text: text.trim(),
-        pros: listOf(pros),
-        cons: listOf(cons),
-        photos: photos.map((p) => p.url),
-        recommend,
+    if (missing.length || saving) return;
+    const body = {
+      stars,
+      title: title.trim() || t(`words.${WORDS[stars]}`),
+      text: text.trim(),
+      pros: listOf(pros),
+      cons: listOf(cons),
+      photos: photos.map((p) => p.url),
+      recommend,
+    };
+    const done = {
+      onSuccess: () => {
+        notify.success(t(review ? "reviewSaved" : "reviewPosted"));
+        onDone();
       },
-      {
-        onSuccess: () => {
-          notify.success(t("reviewPosted"));
-          onDone();
-        },
-        onError: (err) => setProblems([message(err) ?? t("failed")]),
-      },
-    );
+      onError: (err: unknown) => setProblems([message(err) ?? t("failed")]),
+    };
+    if (review) change.mutate({ id: review.id, body }, done);
+    else write.mutate({ ...body, package: line.package, offer: line.offer }, done);
   }
+
+  const head = review
+    ? {
+        image: review.product.image,
+        title: review.product.title,
+        meta: [review.store.name, condition(review), ...review.options.map((o) => o.value)],
+      }
+    : {
+        image: line.image,
+        title: line.title,
+        meta: [
+          t("orderNo", { number: line.orderNumber }),
+          line.store.name,
+          condition(line),
+          ...line.options.map((o) => o.value),
+        ],
+      };
 
   const label = "flex flex-col gap-1.5 text-[12.5px] font-semibold text-text-body";
   const toggle =
@@ -127,15 +166,10 @@ function Form({ line, onDone }: { line: ToReviewLine; onDone: () => void }) {
   return (
     <div className="flex flex-col gap-3.5 pb-1">
       <div className="flex items-center gap-3 max-md:rounded-[18px] max-md:bg-page max-md:p-2">
-        <LineImage line={line} className="size-14 rounded-[12px] max-md:bg-surface" />
+        <LineImage line={head} className="size-14 rounded-[12px] max-md:bg-surface" />
         <span className="min-w-0 flex-1 text-[12.5px] text-text-label">
-          <b className="block text-sm text-ink">{line.title}</b>
-          {[
-            t("orderNo", { number: line.orderNumber }),
-            line.store.name,
-            condition(line),
-            ...line.options.map((o) => o.value),
-          ].join(" · ")}
+          <b className="block text-sm text-ink">{head.title}</b>
+          {head.meta.join(" · ")}
         </span>
       </div>
 
@@ -280,8 +314,8 @@ function Form({ line, onDone }: { line: ToReviewLine; onDone: () => void }) {
 
       <ProblemsBox problems={problems} />
       <div className="grid grid-cols-2 gap-2 md:flex">
-        <Button onClick={submit} aria-busy={write.isPending} className="max-md:h-12">
-          {t("publish")}
+        <Button onClick={submit} aria-busy={saving} className="max-md:h-12">
+          {t(review ? "saveChanges" : "publish")}
         </Button>
         <Button variant="white" onClick={onDone} className="max-md:h-12 max-md:bg-soft">
           {t("cancel")}

@@ -4,9 +4,13 @@ import { useMutation } from "@tanstack/react-query";
 import {
   Bell,
   ChevronRight,
+  Heart,
+  History,
   LayoutGrid,
   LogOut,
   MapPin,
+  MessageCircleQuestion,
+  MessageSquareText,
   Package,
   Shield,
   ShieldCheck,
@@ -20,8 +24,10 @@ import { getPathname, Link, usePathname } from "@/i18n/navigation";
 import { api } from "@/lib/api";
 import { cn } from "@/lib/utils";
 import { useMe } from "@/modules/auth/use-me";
+import { useLists } from "@/modules/lists/use-lists";
 import { useNotifications } from "@/modules/notifications/use-notifications";
 import { orderGroup, useOrders } from "@/modules/orders/use-orders";
+import { useToReview } from "@/modules/reviews/use-reviews";
 import { useWallet } from "@/modules/wallet/use-wallet";
 import { Price } from "@/components/price";
 import { formatMonth, formatNumber } from "@/i18n/format";
@@ -36,6 +42,10 @@ export const links = [
   { href: "/account", key: "overview", Icon: LayoutGrid },
   { href: "/account/orders", key: "orders", Icon: Package },
   { href: "/account/wallet", key: "wallet", Icon: Wallet },
+  { href: "/account/lists", key: "lists", Icon: Heart },
+  { href: "/account/recent", key: "recent", Icon: History },
+  { href: "/account/reviews", key: "reviews", Icon: MessageSquareText },
+  { href: "/account/questions", key: "questions", Icon: MessageCircleQuestion },
   { href: "/account/addresses", key: "addresses", Icon: MapPin },
   { href: "/account/notifications", key: "notifications", Icon: Bell },
   { href: "/account/requests", key: "requests", Icon: Shield },
@@ -47,6 +57,7 @@ const list = "flex flex-col gap-0.5 p-2 max-md:gap-0 max-md:px-4 max-md:py-1";
 // 40 px rows in the side menu, 52 px rows with an icon tile on the Account tab
 const row =
   "relative flex min-h-10 w-full cursor-pointer items-center gap-3 rounded-sm px-3 text-start text-sm text-text-body transition-colors duration-(--duration-fast) hover:bg-page max-md:min-h-13 max-md:px-0 max-md:text-[14.5px] max-md:font-semibold max-md:text-ink";
+const count = "text-xs font-semibold text-text-label max-md:text-[13px]";
 const tile =
   "flex flex-none items-center justify-center max-md:size-9 max-md:rounded-md max-md:bg-page";
 
@@ -61,6 +72,8 @@ export function AccountMenu() {
   const { data: wallet } = useWallet();
   const { data: orders } = useOrders();
   const unread = useNotifications("all", 5).data?.pages[0]?.unreadCount ?? 0;
+  const lists = useLists().data?.length ?? 0;
+  const toWrite = useToReview().data?.length ?? 0;
   const onTheWay = orders?.filter((o) => orderGroup(o.status) === "way") ?? [];
 
   const signOut = useMutation({
@@ -173,6 +186,14 @@ export function AccountMenu() {
                 <span className="text-xs font-semibold text-text-label max-md:text-[13px]">
                   {t("onTheWay", { n: formatNumber(onTheWay.length, locale) })}
                 </span>
+              )}
+              {key === "lists" && lists > 0 && (
+                <span className={count}>
+                  {t("listsCount", { count: lists, n: formatNumber(lists, locale) })}
+                </span>
+              )}
+              {key === "reviews" && toWrite > 0 && (
+                <span className={count}>{t("toWrite", { n: formatNumber(toWrite, locale) })}</span>
               )}
               {key === "notifications" && unread > 0 && (
                 <Badge>{formatNumber(unread, locale)}</Badge>

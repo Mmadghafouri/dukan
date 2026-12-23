@@ -25,6 +25,7 @@ const intl = (children: React.ReactNode) => (
   </QueryClientProvider>
 );
 const offer = {
+  id: "64a000000000000000000001",
   priceCents: 89900,
   compareAtCents: 99900,
   condition: "new" as const,

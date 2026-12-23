@@ -79,7 +79,7 @@ export function useWriteReview() {
     },
     onSettled: () =>
       Promise.all(
-        ["reviews", "to-review", "product"].map((key) =>
+        ["reviews", "to-review", "product", "store-reviews"].map((key) =>
           queryClient.invalidateQueries({ queryKey: [key] }),
         ),
       ),
@@ -95,5 +95,63 @@ export function useReportReview() {
       });
       if (error) throw error;
     },
+  });
+}
+
+/** The signed-in buyer's own reviews, newest first. */
+export function useMyReviews() {
+  const { data: me } = useMe();
+  return useQuery({
+    queryKey: ["reviews", "mine", me?.id, useLocale()],
+    queryFn: async () => {
+      const { data, error } = await api.GET("/api/reviews/mine");
+      if (!data) throw new Error(JSON.stringify(error));
+      return data.reviews;
+    },
+    enabled: !!me,
+  });
+}
+
+export type ReviewEdit = NonNullable<
+  paths["/api/reviews/{id}"]["put"]["requestBody"]
+>["content"]["application/json"];
+
+const refreshReviews = (queryClient: ReturnType<typeof useQueryClient>) =>
+  Promise.all(
+    ["reviews", "to-review", "product", "store-reviews"].map((key) =>
+      queryClient.invalidateQueries({ queryKey: [key] }),
+    ),
+  );
+
+/** Changes one of the buyer's reviews, or deletes it when no body is given. */
+export function useChangeReview() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, body }: { id: string; body?: ReviewEdit }) => {
+      const params = { path: { id } };
+      const { error } = body
+        ? await api.PUT("/api/reviews/{id}", { params, body })
+        : await api.DELETE("/api/reviews/{id}", { params });
+      if (error) throw error;
+    },
+    onSettled: () => refreshReviews(queryClient),
+  });
+}
+
+/** A store's rating summary and the reviews of what it sold, a page at a time. */
+export function useStoreReviews(slug: string) {
+  const { data: me } = useMe();
+  return useInfiniteQuery({
+    queryKey: ["store-reviews", useLocale(), slug, me?.id],
+    queryFn: async ({ pageParam }) => {
+      const { data, error } = await api.GET("/api/stores/{slug}/reviews", {
+        params: { path: { slug }, query: { page: pageParam } },
+      });
+      if (!data) throw new Error(JSON.stringify(error));
+      return data;
+    },
+    initialPageParam: 1,
+    getNextPageParam: (last) =>
+      last.page * last.pageSize < last.total ? last.page + 1 : undefined,
   });
 }

@@ -131,6 +131,13 @@ export function StoreCard({ store }: { store: Store }) {
           <span className="text-xs font-semibold text-text-label">{n(productCount)}</span>
         </a>
         <a
+          href="#store-reviews"
+          className="flex h-12 items-center gap-1.5 font-semibold text-text-support hover:text-ink"
+        >
+          {t("reviews")}
+          <span className="text-xs font-semibold text-text-label">{n(trust.ratingCount)}</span>
+        </a>
+        <a
           href="#store-about"
           className="flex h-12 items-center font-semibold text-text-support hover:text-ink"
         >

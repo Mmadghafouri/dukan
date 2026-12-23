@@ -1,6 +1,6 @@
 "use client";
 
-import { useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api";
 import type { components } from "@/lib/api-types";
 import { useMe } from "@/modules/auth/use-me";
@@ -52,5 +52,21 @@ export function useAnswer(product: string) {
       return data;
     },
     onSettled: () => queryClient.invalidateQueries({ queryKey: ["questions", product] }),
+  });
+}
+
+export type MyQuestion = components["schemas"]["MyQuestion"];
+
+/** Questions the buyer asked, or answered, with the one answer to show for each. */
+export function useMyQuestions(tab: "asked" | "answered") {
+  const { data: me } = useMe();
+  return useQuery({
+    queryKey: ["questions", "mine", tab, me?.id],
+    queryFn: async () => {
+      const { data, error } = await api.GET("/api/questions/mine", { params: { query: { tab } } });
+      if (!data) throw new Error(JSON.stringify(error));
+      return data;
+    },
+    enabled: !!me,
   });
 }

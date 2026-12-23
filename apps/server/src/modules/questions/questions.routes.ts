@@ -73,6 +73,23 @@ const questionPage = z.object({
   pageSize: z.int(),
 });
 
+const mineQuery = z.object({
+  tab: z.enum(["asked", "answered"]).default("asked"),
+});
+const myQuestion = question
+  .extend({
+    product: z.object({ slug: z.string(), title: z.string(), image: z.string().optional() }),
+    featured: answer.optional().meta({
+      description: "Asked: the most helpful answer. Answered: the user's own answer",
+    }),
+  })
+  .meta({ id: "MyQuestion" });
+const mineResponse = z.object({
+  questions: z.array(myQuestion).meta({ description: "Newest first" }),
+  askedCount: z.int(),
+  answeredCount: z.int(),
+});
+
 type QuestionDoc = InstanceType<typeof Question>;
 
 /** Questions with their answers and replies that are not hidden, as the API sends them. */
@@ -167,6 +184,54 @@ questionsRouter.get("/", validate({ query: listQuery }), async (req, res) => {
     total,
     page: query.page,
     pageSize: PAGE_SIZE,
+  };
+  res.json(body);
+});
+
+questionsRouter.get("/mine", requireAuth, validate({ query: mineQuery }), async (req, res) => {
+  const { tab } = req.query as z.infer<typeof mineQuery>;
+  const user = req.user!._id;
+  // Answers and replies the user wrote; a question counts once
+  const mineAnswers = await Answer.find({ user, hidden: false }, { question: 1 }).lean();
+  const answeredIds = [...new Set(mineAnswers.map((a) => String(a.question)))];
+  const answeredFilter = { _id: { $in: answeredIds }, user: { $ne: user }, hidden: false };
+  const askedFilter = { user, hidden: false };
+  const [docs, askedCount, answeredCount] = await Promise.all([
+    Question.find(tab === "asked" ? askedFilter : answeredFilter).sort({ createdAt: -1 }),
+    Question.countDocuments(askedFilter),
+    Question.countDocuments(answeredFilter),
+  ]);
+  const [views, products, own] = await Promise.all([
+    questionViews(docs, user),
+    Product.find(
+      { _id: { $in: docs.map((q) => q.product) } },
+      { slug: 1, title: 1, images: { $slice: 1 } },
+    ).lean(),
+    Answer.find({ user, question: { $in: docs.map((q) => q._id) }, hidden: false }, { _id: 1 })
+      .sort({ createdAt: 1 })
+      .lean(),
+  ]);
+  const productOf = new Map(products.map((p) => [String(p._id), p]));
+  const ownIds = new Set(own.map((a) => String(a._id)));
+  const body: z.infer<typeof mineResponse> = {
+    askedCount,
+    answeredCount,
+    questions: views.map((view, i) => {
+      const product = productOf.get(String(docs[i]!.product));
+      const all = view.answers.flatMap((a) => [
+        a,
+        ...a.replies.map((r) => ({ ...r, replies: [] })),
+      ]);
+      return {
+        ...view,
+        product: {
+          slug: product?.slug ?? "",
+          title: product ? inLocale(product.title, req.locale) : "",
+          image: product?.images[0],
+        },
+        featured: tab === "asked" ? view.answers[0] : all.find((a) => ownIds.has(a.id)),
+      };
+    }),
   };
   res.json(body);
 });
@@ -271,6 +336,17 @@ export const questionsPaths: ZodOpenApiPathsObject = {
         "400": errorResponse("Invalid input"),
         "401": errorResponse("Not signed in"),
         "404": errorResponse("No live product has this slug"),
+      },
+    },
+  },
+  "/api/questions/mine": {
+    get: {
+      summary: "Questions the signed-in user asked, or answered, with one answer to show",
+      requestParams: { query: mineQuery },
+      responses: {
+        "200": { description: "The questions", content: json(mineResponse) },
+        "400": errorResponse("Invalid input"),
+        "401": errorResponse("Not signed in"),
       },
     },
   },
