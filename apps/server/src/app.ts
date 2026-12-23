@@ -30,6 +30,7 @@ import {
   notificationsRouter,
 } from "./modules/notifications/notifications.routes.js";
 import { realtimePaths, realtimeRouter } from "./modules/realtime/realtime.routes.js";
+import { requestsPaths, requestsRouter } from "./modules/requests/requests.routes.js";
 import { jobsPaths, jobsRouter } from "./jobs/jobs.routes.js";
 import { errorHandler, notFound } from "./middleware/errors.js";
 import { readLocale } from "./middleware/i18n.js";
@@ -82,6 +83,7 @@ export function createApp() {
     ...packagesPaths,
     ...notificationsPaths,
     ...realtimePaths,
+    ...requestsPaths,
     ...jobsPaths,
   });
   // Before express.json(): Stripe and QStash sign the raw body.
@@ -117,6 +119,7 @@ export function createApp() {
   app.use("/api/packages", packagesRouter);
   app.use("/api/notifications", notificationsRouter);
   app.use("/api/realtime", realtimeRouter);
+  app.use("/api/requests", requestsRouter);
   app.use("/api/products", productsRouter);
   app.use("/api", catalogRouter);
   app.use("/api", notFound);

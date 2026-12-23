@@ -26,10 +26,14 @@ export const EMAIL_CATEGORIES = ["orders", "requests"] as const;
  */
 export const KINDS = {
   order_placed: "orders",
+  package_checking: "orders",
   package_sent: "orders",
+  package_delivered: "orders",
   package_cancelled: "orders",
   return_requested: "orders",
   return_approved: "orders",
+  return_refunded: "orders",
+  seller_approved: "requests",
   deposit_added: "payments",
   new_sign_in: "security",
   password_changed: "security",
@@ -40,7 +44,8 @@ export type NotificationData = Record<string, string | number>;
 
 /** Where a notification opens. */
 export function linkFor(kind: Kind, data: NotificationData) {
-  if (kind === "deposit_added") return "/account/wallet";
+  if (kind === "deposit_added" || kind === "return_refunded") return "/account/wallet";
+  if (kind === "seller_approved") return "/seller/dashboard";
   if (KINDS[kind] === "security") return "/account/profile";
   return `/account/orders/${data.order}`;
 }

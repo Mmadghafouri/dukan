@@ -3713,7 +3713,7 @@ export interface paths {
                         "application/json": components["schemas"]["Error"];
                     };
                 };
-                /** @description Not delivered, or delivered over 7 days ago (not_returnable) */
+                /** @description Not delivered, delivered over 7 days ago, or already returned once (not_returnable) */
                 409: {
                     headers: {
                         [name: string]: unknown;
@@ -4094,6 +4094,173 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/requests/seller": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The signed-in user's latest Become a seller request, or null */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The latest request */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            request: components["schemas"]["SellerRequest"] | null;
+                        };
+                    };
+                };
+                /** @description Not signed in */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /**
+         * Send a Become a seller request
+         * @description Multipart form data. Open to any account without a store, Super-admins included; one open request at a time. The identity photos are checked (JPEG or PNG under 5 MB) and thrown away: only that they were given and the number's last 4 characters are kept. Follows auto-processing: approval opens the store (its link made from the name) and adds the Seller role.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "multipart/form-data": {
+                        name: string;
+                        /**
+                         * Format: binary
+                         * @description JPEG, PNG or WebP, up to 5 MB; kept as the store's logo
+                         */
+                        logo: string;
+                        description: string;
+                        /** @description Category ids; send the field once per category */
+                        categories: string[];
+                        /** @enum {string} */
+                        condition: "new" | "used" | "both";
+                        /** @enum {string} */
+                        startingSize: "1-20" | "21-100" | "100+";
+                        /** Format: email */
+                        email: string;
+                        phone: string;
+                        /** @enum {string} */
+                        country: "IQ" | "IR" | "TR";
+                        city: string;
+                        /** @enum {string} */
+                        idType: "national_id" | "passport";
+                        idNumber: string;
+                        /**
+                         * Format: binary
+                         * @description JPEG or PNG, up to 5 MB; checked and not kept
+                         */
+                        idFront: string;
+                        /**
+                         * Format: binary
+                         * @description JPEG or PNG, up to 5 MB; checked and not kept
+                         */
+                        idBack: string;
+                        holder: string;
+                        /** @enum {string} */
+                        bank: "rafidain" | "rasheed" | "tbi" | "kib";
+                        iban: string;
+                        /** @constant */
+                        agree: "true";
+                    };
+                };
+            };
+            responses: {
+                /** @description Sent, waiting for review */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SellerRequest"];
+                    };
+                };
+                /** @description Invalid input, a wrong file type or an unknown category */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not signed in */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Already has a store (has_store) or an open request (request_open) */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description The form is over 15 MB */
+                413: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not multipart/form-data (not_a_form) */
+                415: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Image uploads are not set up */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/internal/jobs/advance": {
         parameters: {
             query?: never;
@@ -4166,7 +4333,7 @@ export interface components {
     schemas: {
         AdvanceJob: {
             /** @enum {string} */
-            kind: "package";
+            kind: "package" | "return" | "seller_request";
             id: string;
             from: string;
             to: string;
@@ -4597,6 +4764,9 @@ export interface components {
                     photos: string[];
                     /** Format: date-time */
                     at: string;
+                    /** @enum {string} */
+                    status: "pending" | "approved" | "refunded" | "rejected";
+                    rejectReason?: string;
                 };
             }[];
         };
@@ -4605,7 +4775,7 @@ export interface components {
             /** @enum {string} */
             category: "orders" | "payments" | "requests" | "reviews" | "price_drops" | "promotions" | "security";
             /** @enum {string} */
-            kind: "order_placed" | "package_sent" | "package_cancelled" | "return_requested" | "return_approved" | "deposit_added" | "new_sign_in" | "password_changed";
+            kind: "order_placed" | "package_checking" | "package_sent" | "package_delivered" | "package_cancelled" | "return_requested" | "return_approved" | "return_refunded" | "seller_approved" | "deposit_added" | "new_sign_in" | "password_changed";
             /** @description The details the website words the kind with, e.g. order, store */
             data: {
                 [key: string]: string | number;
@@ -4630,6 +4800,21 @@ export interface components {
                 orders: boolean;
                 requests: boolean;
             };
+        };
+        SellerRequest: {
+            id: string;
+            /** @enum {string} */
+            status: "pending" | "approved" | "rejected";
+            rejectReason?: string;
+            name: string;
+            history: {
+                /** @enum {string} */
+                status: "pending" | "approved" | "rejected";
+                /** Format: date-time */
+                at: string;
+            }[];
+            /** Format: date-time */
+            createdAt: string;
         };
         Error: {
             error: {

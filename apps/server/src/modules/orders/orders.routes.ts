@@ -13,6 +13,7 @@ import {
   Package,
   PACKAGE_STATUSES,
   RETURN_REASONS,
+  RETURN_STATUSES,
   type PackageStatus,
 } from "./order.model.js";
 
@@ -103,6 +104,8 @@ const orderView = z
             details: z.string().optional(),
             photos: z.array(z.string()),
             at: z.iso.datetime(),
+            status: z.enum(RETURN_STATUSES),
+            rejectReason: z.string().optional(),
           })
           .optional(),
       }),
@@ -170,6 +173,8 @@ function view(order: OrderDoc, packages: PackageDoc[]): OrderView {
             details: p.returnRequest.details ?? undefined,
             photos: p.returnRequest.photos,
             at: p.returnRequest.at.toISOString(),
+            status: p.returnRequest.status ?? "pending",
+            rejectReason: p.returnRequest.rejectReason ?? undefined,
           }
         : undefined,
     })),

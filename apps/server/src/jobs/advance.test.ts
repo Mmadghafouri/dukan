@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createApp } from "../app.js";
 import { env } from "../lib/env.js";
 import { jobUrl, qstash } from "../lib/qstash.js";
-import { Package, type PackageStatus } from "../modules/orders/order.model.js";
+import { Order, Package, type PackageStatus } from "../modules/orders/order.model.js";
 import { Settings } from "../modules/settings/settings.model.js";
 import { useTestDb } from "../test/db.js";
 import { qstashSignature, sendJob } from "../test/qstash.js";
@@ -15,10 +15,21 @@ const app = createApp();
 const published = vi.mocked(qstash!.publishJSON);
 const PATH = "/internal/jobs/advance";
 
+let n = 0;
 async function aPackage(status: PackageStatus = "paid") {
+  const user = new Types.ObjectId();
+  const order = await Order.create({
+    number: `SA-${20000 + ++n}`,
+    user,
+    itemsTotalCents: 89900,
+    shippingCents: 0,
+    totalCents: 89900,
+    walletCents: 89900,
+    cardCents: 0,
+  });
   const pkg = await Package.create({
-    order: new Types.ObjectId(),
-    user: new Types.ObjectId(),
+    order: order._id,
+    user,
     store: new Types.ObjectId(),
     items: [{ offer: new Types.ObjectId(), title: "Nova X12 Pro", priceCents: 89900, quantity: 1 }],
     itemsTotalCents: 89900,

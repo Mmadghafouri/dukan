@@ -306,11 +306,33 @@ describe("emails (6.4)", () => {
     );
     await Wallet.create({ kind: "user", owner: me, availableCents: 37750 });
     const data = { ...(await packageData(sent._id)), refundCents: 12900 };
-    const mail = (await noticeMail("return_approved", { ...sara, _id: me, locale: "en" }, data))!;
+    const mail = (await noticeMail("return_refunded", { ...sara, _id: me, locale: "en" }, data))!;
     expect(mail.subject).toBe("Your return is approved: $129.00 is in your wallet");
     expect(mail.html).toContain("reason: not as described");
     expect(mail.html).toContain("$377.50");
     expect(mail.html).toContain("/account/wallet");
+  });
+
+  it("seller approved: in every language with the store's name; Checking and Delivered send none", async () => {
+    for (const locale of LOCALES) {
+      const mail = (await noticeMail(
+        "seller_approved",
+        { ...sara, locale },
+        { store: "<i>K</i>" },
+      ))!;
+      expect(mail.subject).not.toMatch(/\{\w+\}/);
+      expect(mail.html).not.toContain("<i>K</i>");
+      expect(mail.html).toContain("/seller/dashboard");
+    }
+    const en = (await noticeMail(
+      "seller_approved",
+      { ...sara, locale: "en" },
+      { store: "Hassan Mobile" },
+    ))!;
+    expect(en.subject).toBe("Your store Hassan Mobile is open on Dukan");
+    for (const kind of ["package_checking", "package_delivered", "return_approved"] as const) {
+      expect(await noticeMail(kind, { ...sara, locale: "en" }, {})).toBeUndefined();
+    }
   });
 
   it("is in every language, right to left with native digits, and escapes what users type", async () => {

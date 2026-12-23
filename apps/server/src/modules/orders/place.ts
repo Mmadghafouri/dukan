@@ -10,6 +10,7 @@ import { creditDeposit } from "../wallets/deposits.js";
 import { post, type Posting } from "../wallets/ledger.js";
 import { nextOrderNumber, Order, Package } from "./order.model.js";
 import { notify } from "../notifications/notify.js";
+import { startProcessing } from "../../jobs/advance.js";
 
 /** Everything needed to place an order, worked out when payment starts. Ids are strings. */
 export type Draft = {
@@ -134,6 +135,9 @@ export async function placeOrder(draft: Draft, holdRef: string, paymentIntentId?
       { user },
       { $pull: { items: { offer: { $in: offers }, savedForLater: false } } },
     );
+    for (const id of await Package.find({ order: order._id }).distinct("_id")) {
+      await startProcessing("package", String(id), "paid");
+    }
   }
   return order;
 }

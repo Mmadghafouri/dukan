@@ -1,8 +1,8 @@
-import mongoose, { Types } from "mongoose";
+import mongoose, { type ClientSession, type Types } from "mongoose";
 import { HttpError } from "../../middleware/errors.js";
 import { Offer } from "../stores/offer.model.js";
 import { post, type Posting } from "../wallets/ledger.js";
-import { Package, type PackageStatus } from "./order.model.js";
+import { Package, type PackageDoc, type PackageStatus } from "./order.model.js";
 import { earningCents } from "./place.js";
 
 const CANCELLABLE: PackageStatus[] = ["paid", "checking"];
@@ -26,31 +26,42 @@ export async function cancelPackage(id: string, user: Types.ObjectId) {
       throw new HttpError(409, "not_cancellable", "This package can no longer be cancelled");
     }
 
-    const refundCents = pkg.itemsTotalCents + pkg.shippingCents - pkg.discountShareCents;
-    const ref = { kind: "package" as const, id: String(pkg._id) };
-    const platform = { kind: "platform" as const };
-    const postings: Posting[] = [
-      { wallet: { kind: "user", owner: user }, type: "refund", amountCents: refundCents, ref },
-      // The reverse of each package entry placeOrder() wrote.
-      pkg.storeSnapshot?.isPlatform
-        ? { wallet: platform, type: "seller_earning", amountCents: -pkg.shippingCents, ref }
-        : {
-            wallet: { kind: "seller", owner: pkg.store },
-            type: "seller_earning",
-            bucket: "pending",
-            amountCents: -earningCents(pkg),
-            ref,
-          },
-      { wallet: platform, type: "commission", amountCents: -pkg.commissionCents, ref },
-      { wallet: platform, type: "discount_cost", amountCents: pkg.discountShareCents, ref },
-    ];
-    await post(
-      postings.filter((p) => p.amountCents !== 0),
-      session,
-    );
+    const refundCents = await reverseMoney(pkg, session);
     for (const { offer, quantity } of pkg.items) {
       await Offer.updateOne({ _id: offer }, { $inc: { stock: quantity } }, { session });
     }
     return { refundCents };
   });
+}
+
+/**
+ * Pays back a package that will not be kept (cancelled or returned), inside the caller's
+ * transaction: what the buyer paid for it (items + shipping − its discount share) to their wallet,
+ * and the reverse of each package entry placeOrder() wrote: the seller's pending earning (or the
+ * platform's, for Dukan's own packages), the commission and the platform's discount cost.
+ * Returns the refund in cents.
+ */
+export async function reverseMoney(pkg: PackageDoc, session: ClientSession) {
+  const refundCents = pkg.itemsTotalCents + pkg.shippingCents - pkg.discountShareCents;
+  const ref = { kind: "package" as const, id: String(pkg._id) };
+  const platform = { kind: "platform" as const };
+  const postings: Posting[] = [
+    { wallet: { kind: "user", owner: pkg.user }, type: "refund", amountCents: refundCents, ref },
+    pkg.storeSnapshot?.isPlatform
+      ? { wallet: platform, type: "seller_earning", amountCents: -pkg.shippingCents, ref }
+      : {
+          wallet: { kind: "seller", owner: pkg.store },
+          type: "seller_earning",
+          bucket: "pending",
+          amountCents: -earningCents(pkg),
+          ref,
+        },
+    { wallet: platform, type: "commission", amountCents: -pkg.commissionCents, ref },
+    { wallet: platform, type: "discount_cost", amountCents: pkg.discountShareCents, ref },
+  ];
+  await post(
+    postings.filter((p) => p.amountCents !== 0),
+    session,
+  );
+  return refundCents;
 }

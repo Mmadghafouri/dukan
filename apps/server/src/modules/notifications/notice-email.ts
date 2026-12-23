@@ -22,6 +22,7 @@ type Strings = {
   return_requested: Notice;
   new_sign_in: Notice;
   password_changed: Notice;
+  seller_approved: Notice;
   shipped: Notice & { others: string; item: string };
   returned: Notice & {
     item: string;
@@ -71,6 +72,13 @@ const copy: Record<Locale, Strings> = {
       body: "The password for {email} was just changed, and your other devices were signed out.",
       after: "If you did not do this, reset your password now from the sign-in page.",
       button: "Open profile and security",
+    },
+    seller_approved: {
+      subject: "Your store {store} is open on Dukan",
+      preview: "Add your first offer from the seller panel.",
+      title: "You are a seller now",
+      body: "We approved your request: <b>{store}</b> is open on Dukan. Add your first offer from the seller panel; buyers see it at once.",
+      button: "Open the seller panel",
     },
     shipped: {
       subject: "{store} sent package {n} of {order}",
@@ -142,6 +150,13 @@ const copy: Record<Locale, Strings> = {
       body: "رمز عبور {email} همین الان تغییر کرد و دستگاه‌های دیگر شما از حساب خارج شدند.",
       after: "اگر این کار را شما نکرده‌اید، همین حالا از صفحه ورود رمز عبورتان را بازنشانی کنید.",
       button: "باز کردن نمایه و امنیت",
+    },
+    seller_approved: {
+      subject: "فروشگاه {store} شما در Dukan باز شد",
+      preview: "اولین پیشنهاد خود را از پنل فروشنده اضافه کنید.",
+      title: "حالا فروشنده هستید",
+      body: "درخواست شما تأیید شد: <b>{store}</b> در Dukan باز است. اولین پیشنهاد خود را از پنل فروشنده اضافه کنید؛ خریداران همان لحظه آن را می‌بینند.",
+      button: "باز کردن پنل فروشنده",
     },
     shipped: {
       subject: "{store} مرسوله {n} سفارش {order} را فرستاد",
@@ -219,6 +234,13 @@ const copy: Record<Locale, Strings> = {
       after: "إن لم تفعل ذلك، أعد تعيين كلمة المرور الآن من صفحة تسجيل الدخول.",
       button: "افتح الملف الشخصي والأمان",
     },
+    seller_approved: {
+      subject: "متجرك {store} مفتوح الآن على Dukan",
+      preview: "أضف عرضك الأول من لوحة البائع.",
+      title: "أصبحت بائعًا الآن",
+      body: "وافقنا على طلبك: <b>{store}</b> مفتوح الآن على Dukan. أضف عرضك الأول من لوحة البائع، وسيراه المشترون فورًا.",
+      button: "افتح لوحة البائع",
+    },
     shipped: {
       subject: "أرسل {store} الطرد {n} من الطلب {order}",
       preview: "{item} في الطريق إليك.",
@@ -288,6 +310,13 @@ const copy: Record<Locale, Strings> = {
       body: "وشەی نهێنیی {email} ئێستا گۆڕدرا و ئامێرەکانی ترت دەرکران.",
       after: "ئەگەر تۆ ئەمەت نەکردووە، ئێستا لە پەڕەی چوونەژوورەوە وشەی نهێنییەکەت ڕێکبخەرەوە.",
       button: "کردنەوەی پرۆفایل و ئاسایش",
+    },
+    seller_approved: {
+      subject: "فرۆشگاکەت {store} لە Dukan کرایەوە",
+      preview: "یەکەم پێشکەشکراوت لە پانێڵی فرۆشیار زیاد بکە.",
+      title: "ئێستا فرۆشیاریت",
+      body: "داواکارییەکەت پەسەند کرا: <b>{store}</b> لە Dukan کراوەیە. یەکەم پێشکەشکراوت لە پانێڵی فرۆشیار زیاد بکە؛ کڕیاران دەستبەجێ دەیبینن.",
+      button: "پانێڵی فرۆشیار بکەرەوە",
     },
     shipped: {
       subject: "{store} پاکێتی {n}ی داواکاری {order}ی نارد",
@@ -603,8 +632,10 @@ export async function noticeMail(kind: Kind, to: Recipient, data: NotificationDa
       });
     case "package_sent":
       return shippedMail(to, data);
-    case "return_approved":
+    case "return_refunded":
       return returnedMail(to, data);
+    case "seller_approved":
+      return layout(to, t.seller_approved, { store: String(data.store) }, "/seller/dashboard");
     default:
       return undefined;
   }

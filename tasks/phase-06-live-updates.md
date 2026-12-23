@@ -41,7 +41,7 @@ Status: In progress
 
 - Output: email copies for Security, Orders and Requests when switched on; package shipped (E-Shipped) and return approved (E-Return) emails in the user's language.
 - Check: real emails match the frames.
-- Built: `modules/notifications/notice-email.ts`, in the user's language (en, fa, ar, ckb; right to left with native digits): E-Shipped (the package's Paid, Checking, Sending, Delivered steps with dates, its items, and the other packages still on their way), E-Return (the item with the return reason, the refund, refunded to the Dukan wallet, and the wallet balance after it), and email copies for a cancelled package, a return request, a new sign-in ("Safari on iPhone", from the browser's user agent) and a changed password. Security emails say they cannot be turned off; the others link to Choose which emails you get. Shipped and return approved are sent once 6.6 and 6.7 raise `package_sent` and `return_approved`. Changed from the frames: no arrival date (no delivery estimate exists yet, as in 5.15), and no "free return label" line on E-Return (there is no label flow). The order email's wordmark said "storeapp"; it now says Dukan like the rest. Found while testing and fixed: a store name with HTML in it was shown as HTML in the email body; values are now escaped on their own. Waiting on: a real send needs `SMTP_USER` and `SMTP_APP_PASSWORD` in `apps/server/.env` (as for 5.15); the rendered E-Shipped, E-Return and sign-in emails were compared with the frames in a browser instead, in English and Persian.
+- Built: `modules/notifications/notice-email.ts`, in the user's language (en, fa, ar, ckb; right to left with native digits): E-Shipped (the package's Paid, Checking, Sending, Delivered steps with dates, its items, and the other packages still on their way), E-Return (the item with the return reason, the refund, refunded to the Dukan wallet, and the wallet balance after it), and email copies for a cancelled package, a return request, a new sign-in ("Safari on iPhone", from the browser's user agent) and a changed password. Security emails say they cannot be turned off; the others link to Choose which emails you get. E-Shipped is sent at the Sending step (6.6, `package_sent`) and E-Return at the return's Refunded step (6.7, `return_refunded`). Changed from the frames: no arrival date (no delivery estimate exists yet, as in 5.15), and no "free return label" line on E-Return (there is no label flow). The order email's wordmark said "storeapp"; it now says Dukan like the rest. Found while testing and fixed: a store name with HTML in it was shown as HTML in the email body; values are now escaped on their own. Waiting on: a real send needs `SMTP_USER` and `SMTP_APP_PASSWORD` in `apps/server/.env` (as for 5.15); the rendered E-Shipped, E-Return and sign-in emails were compared with the frames in a browser instead, in English and Persian.
 
 ### 6.5 Server · Job engine
 
@@ -53,31 +53,39 @@ Status: Done
 
 ### 6.6 Server · Packages move on their own
 
-Status: Todo
+Status: Done
 
 - Output: packages advance Paid, Checking, Sending, Delivered; on Delivered the package gets `deliveredAt` and `earningAvailableAt` (7 real days later), and the earning stays pending; each step notifies the buyer.
 - Check: a test runs one package to Delivered and checks the earning is still pending with the right date.
 
+- Built: `jobs/advance.ts` moves packages Paid, Checking, Sending, Delivered; the first step is scheduled when the order is placed (wallet or card), and a scheduling failure never fails the checkout (`startProcessing`; the package waits for a restart or an admin). Delivered sets `deliveredAt` and `earningAvailableAt` (7 days later); the earning stays pending for 6.17. Each step notifies the buyer: `package_checking`, `package_sent` and `package_delivered`; only Sending sends an email, E-Shipped (decided by the owner, 23 Dec 2026). Tested: a placed package scheduled at payment, and one run to Delivered with its dates, its pending earning ($122.55) and the three notices.
+
 ### 6.7 Server · Returns are processed
 
-Status: Todo
+Status: Done
 
 - Output: return requests advance Pending, Approved, Refunded; the refund (what was paid: items + shipping − discount share) goes to the wallet, and the seller's pending earning, the commission and the platform's discount cost share are reversed. A rejected request lets the earning move on.
 - Check: ledger tests for the reversal and the rejected case.
 
+- Built: return requests move Pending → Approved → Refunded (job kind `return`, keyed by the package id), started when the buyer asks. Approved notifies in-app only (`return_approved`); Refunded moves the money in one transaction and sends the E-Return email (`return_refunded`), so the email's wallet balance is the one after the refund (decided by the owner, 23 Dec 2026). The refund and reversals are the same as a cancel's (`reverseMoney`, now shared by both); the items are not restocked (decided by the owner, 23 Dec 2026). The package becomes Returned. `rejectReturn(id, reason)` (for the admin, phase 9) puts the package back to Delivered with the reason and moves no money, so 6.17 releases the earning. The order detail now shows the request's `status` and `rejectReason`. Changed from the plan: a package can have one return request; after a rejection another is refused (409 `not_returnable`). Tested: the full run with every wallet and the ledger rebuilt, a repeated Refunded message refunds once, and the rejected case.
+
 ### 6.8 Server · Restart waiting items
 
-Status: Todo
+Status: Done
 
 - Output: a service that schedules every waiting item once when auto-processing is turned back on (the switch itself comes in phase 9).
 - Check: a test with items left waiting while auto was off.
 
+- Built: `restartWaiting()` in `jobs/advance.ts` schedules the next step of every waiting package, return and seller request once, for phase 9's switch to call. A restart uses its own key (`…-r<time>`): QStash drops a key it saw in the last 10 minutes, and the step's last message may have fired, and done nothing, while auto was off. A message still on its way is harmless: the second finds the step done. Tested: a paid package, a delivered one (skipped), an approved return and a pending seller request left waiting while off; three scheduled, each under a restart key.
+
 ### 6.9 Server · Become a seller
 
-Status: Todo
+Status: Done
 
 - Output: seller request model and `/api/requests/seller` as multipart form data (store name 3 to 40, logo, description 20 to 160, up to 3 categories, contact and city, identity type and number, front and back photos checked as JPEG or PNG under 5 MB and then discarded, storing only `identityProvided` and the number's last 4 characters, payout IBAN); open to any account without a store, Super-admins included; one open request at a time; auto-approval creates the store and adds the Seller role; a rejection keeps its reason and allows a new request.
 - Check: tests for every rule, including no store link field and that no identity file is stored.
+
+- Built: `modules/requests`: `SellerRequest` and `POST /api/requests/seller` (multipart, read with the platform's FormData, no new dependency) with every field of the five parts (decided by the owner, 23 Dec 2026): name, logo (JPEG, PNG or WebP, kept in Blob), description, 1 to 3 known categories, condition (new, used, both), starting size (1-20, 21-100, 100+), contact email and phone (10+ digits), country (IQ, IR, TR) and city, ID type (national ID or passport), number, front and back (JPEG or PNG under 5 MB, checked and never stored: only `identity.provided` and the number's last 4 are kept), account holder, bank (Rafidain, Rasheed, Trade Bank of Iraq, Kurdistan International), IBAN (IQ, 23 characters) and the terms box. 409 `has_store` for an account with a store, 409 `request_open` while one is pending (also a unique index); Super-admins may send one. Auto-approval (job kind `seller_request`) opens the store in one transaction, its link made from the name, its description in the sender's language, and adds the Seller role, then notifies `seller_approved` with an email in the four languages. `GET /api/requests/seller` returns the latest request (status, reject reason, history) for 6.15. Tested: 10 tests (a full request with no identity file and no link field, approval, one open request, Super-admin and store owner, a rejection's reason and a new request, every field's error, categories, the files, a non-form body and a visitor).
 
 ### 6.10 Server · Become an admin
 

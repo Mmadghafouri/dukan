@@ -1,14 +1,30 @@
 import { z } from "zod";
 import { jobUrl, qstash } from "../lib/qstash.js";
+import { notify, packageData } from "../modules/notifications/notify.js";
+import type { Kind } from "../modules/notifications/notification.model.js";
 import { Package, type PackageStatus } from "../modules/orders/order.model.js";
+import { approveReturn, refundReturn, RETURN_DAYS } from "../modules/orders/return.js";
+import { approveSellerRequest, SellerRequest } from "../modules/requests/seller-request.model.js";
 import { loadSettings } from "../modules/settings/settings.model.js";
 
 type Item = {
   /** The states auto-processing walks through, in order. */
   steps: readonly string[];
-  /** Moves the item from one state to the next and writes a history entry, only if it is still in `from`. */
+  /**
+   * Moves the item from one state to the next, writes a history entry and tells its owner, only
+   * if it is still in `from`.
+   */
   move(id: string, from: string, to: string): Promise<boolean>;
   state(id: string): Promise<string | undefined>;
+  /** Every item waiting in a step that is not the last, for a restart. */
+  waiting(): Promise<{ id: string; state: string }[]>;
+};
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+const PACKAGE_NOTICES: Record<string, Kind> = {
+  checking: "package_checking",
+  sending: "package_sent",
+  delivered: "package_delivered",
 };
 
 /** Every auto-processable item (PRD, Requests and auto-processing). Later subtasks add the rest. */
@@ -17,14 +33,70 @@ export const ITEMS = {
     steps: ["paid", "checking", "sending", "delivered"],
     // `from` and `to` are steps: advanceBody only lets the next step through
     async move(id, from, to) {
-      const { modifiedCount } = await Package.updateOne(
+      const at = new Date();
+      // Delivered starts the 7-day return window; the earning stays pending until it closes.
+      const delivered =
+        to === "delivered"
+          ? { deliveredAt: at, earningAvailableAt: new Date(at.getTime() + RETURN_DAYS * DAY_MS) }
+          : {};
+      const pkg = await Package.findOneAndUpdate(
         { _id: id, status: from as PackageStatus },
-        { status: to, $push: { history: { status: to, at: new Date() } } },
+        { status: to, ...delivered, $push: { history: { status: to, at } } },
       );
-      return modifiedCount === 1;
+      if (pkg) await notify(pkg.user, PACKAGE_NOTICES[to]!, await packageData(id));
+      return !!pkg;
     },
     async state(id) {
       return (await Package.findById(id, { status: 1 }).lean())?.status;
+    },
+    async waiting() {
+      const pkgs = await Package.find(
+        { status: { $in: ["paid", "checking", "sending"] } },
+        { status: 1 },
+      ).lean();
+      return pkgs.map((p) => ({ id: String(p._id), state: p.status }));
+    },
+  },
+  return: {
+    // The id is the package's.
+    steps: ["pending", "approved", "refunded"],
+    async move(id, _from, to) {
+      if (to === "approved") {
+        if (!(await approveReturn(id))) return false;
+        const pkg = await Package.findById(id, { user: 1 }).orFail();
+        await notify(pkg.user, "return_approved", await packageData(id));
+        return true;
+      }
+      const refundCents = await refundReturn(id);
+      if (refundCents === null) return false;
+      const pkg = await Package.findById(id, { user: 1 }).orFail();
+      await notify(pkg.user, "return_refunded", { ...(await packageData(id)), refundCents });
+      return true;
+    },
+    async state(id) {
+      return (await Package.findById(id, { returnRequest: 1 }).lean())?.returnRequest?.status;
+    },
+    async waiting() {
+      const pkgs = await Package.find(
+        { "returnRequest.status": { $in: ["pending", "approved"] } },
+        { returnRequest: 1 },
+      ).lean();
+      return pkgs.map((p) => ({ id: String(p._id), state: p.returnRequest!.status }));
+    },
+  },
+  seller_request: {
+    steps: ["pending", "approved"],
+    async move(id) {
+      const request = await approveSellerRequest(id);
+      if (request) await notify(request.user, "seller_approved", { store: request.name });
+      return !!request;
+    },
+    async state(id) {
+      return (await SellerRequest.findById(id, { status: 1 }).lean())?.status;
+    },
+    async waiting() {
+      const requests = await SellerRequest.find({ status: "pending" }, { status: 1 }).lean();
+      return requests.map((r) => ({ id: String(r._id), state: r.status }));
     },
   },
 } satisfies Record<string, Item>;
@@ -53,7 +125,7 @@ export type AdvanceJob = z.infer<typeof advanceBody>;
  * is on. The key (item id + target state) makes QStash drop a repeat of the same step. Throws if
  * QStash refuses, so a job handler fails and QStash retries it.
  */
-export async function scheduleNext(kind: ItemKind, id: string, from: string) {
+export async function scheduleNext(kind: ItemKind, id: string, from: string, restart?: number) {
   const to = nextStep(kind, from);
   const settings = await loadSettings();
   if (!to || !settings.autoProcessing) return;
@@ -66,7 +138,9 @@ export async function scheduleNext(kind: ItemKind, id: string, from: string) {
     url: jobUrl("/internal/jobs/advance"),
     body,
     delay: settings.autoProcessingSeconds,
-    deduplicationId: `${kind}-${id}-${to}`,
+    // A restart needs its own key: QStash drops a key seen in the last 10 minutes, and the step's
+    // last message may have fired (and done nothing) while auto was off.
+    deduplicationId: `${kind}-${id}-${to}${restart ? `-r${restart}` : ""}`,
   });
 }
 
@@ -84,4 +158,36 @@ export async function advance({ kind, id, from, to }: AdvanceJob): Promise<Advan
   if (!moved && (await item.state(id)) !== to) return "stale";
   await scheduleNext(kind, id, to);
   return moved ? "moved" : "repeat";
+}
+
+/**
+ * For an item that just entered its first step (a package paid, a request sent): schedules its
+ * next step. Never throws, so the action that created it still succeeds; an item left waiting is
+ * picked up by a restart or moved by an admin.
+ */
+export async function startProcessing(kind: ItemKind, id: string, from: string) {
+  try {
+    await scheduleNext(kind, id, from);
+  } catch (err) {
+    console.error(`[jobs] could not schedule ${kind} ${id}`, err);
+  }
+}
+
+/**
+ * When auto-processing is turned back on: schedules every waiting item's next step once. A
+ * message still on its way meanwhile is harmless: the second one finds the step done.
+ * Returns how many were scheduled.
+ */
+export async function restartWaiting() {
+  const restart = Date.now();
+  let scheduled = 0;
+  for (const kind of Object.keys(ITEMS) as ItemKind[]) {
+    // shortcut: one publish per item, one after another; use QStash's batch call if a restart
+    // ever has hundreds of items waiting.
+    for (const { id, state } of await ITEMS[kind].waiting()) {
+      await scheduleNext(kind, id, state, restart);
+      scheduled++;
+    }
+  }
+  return scheduled;
 }
