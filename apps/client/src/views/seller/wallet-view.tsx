@@ -57,8 +57,14 @@ export function WalletView() {
             <Sales sales={wallet.sales} />
             <div className="flex min-w-0 flex-[1_1_300px] flex-col gap-5 max-md:order-first max-md:gap-3">
               <Withdraw availableCents={wallet.availableCents} />
-              <Payouts withdrawals={wallet.withdrawals} />
+              <div className="max-md:hidden">
+                <Payouts withdrawals={wallet.withdrawals} />
+              </div>
             </div>
+          </div>
+          {/* Last on mobile, as in M-Sell-Wallet */}
+          <div className="md:hidden">
+            <Payouts withdrawals={wallet.withdrawals} />
           </div>
         </>
       )}
