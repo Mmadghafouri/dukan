@@ -13,7 +13,8 @@ export function useSignInFirst() {
   const router = useRouter();
   return () => {
     if (me) return true;
-    router.push(`/signin?next=${encodeURIComponent(pathname)}`);
+    // With the query, so a page opened on used offers comes back on them
+    router.push(`/signin?next=${encodeURIComponent(pathname + window.location.search)}`);
     return false;
   };
 }

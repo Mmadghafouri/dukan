@@ -5,6 +5,7 @@ import { seedAccounts } from "./accounts.js";
 import { seedCatalog } from "./catalog.js";
 import { seedCheckout } from "./checkout.js";
 import { seedDiscounts } from "./discounts.js";
+import { seedEngagement } from "./engagement.js";
 import { seedHome, seedPopularSearches } from "./home.js";
 import { loadSettings } from "../modules/settings/settings.model.js";
 
@@ -27,10 +28,11 @@ try {
   await seedPopularSearches();
   await seedDiscounts();
   await seedCheckout();
+  await seedEngagement();
   // Created with its defaults once; an admin's changes are kept.
   await loadSettings();
   console.log(
-    "Seeded the Owner admin, 4 demo accounts, 4 stores, the demo catalog, the home page, the discount codes, Sara's wallet, cart and addresses, and the settings.",
+    "Seeded the Owner admin, 8 demo accounts, 4 stores, the demo catalog, the home page, the discount codes, Sara's wallet, cart and addresses, the Nova X12 Pro's reviews and questions, and the settings.",
   );
 } finally {
   await mongoose.disconnect();

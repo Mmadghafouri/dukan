@@ -64,7 +64,7 @@ Status: Done
 
 - Output: summary, list with sort and filters, helpful votes with rolling counts, report; desktop and mobile.
 - Check: matches the reviews sections of the product page frames.
-- Built: summary card with rolling bars, chips All / 5 stars / Used / With photos (the server gained a `condition` filter for Used), a sort menu, Show more, votes that change at once and roll, Report. Section links show the review count.
+- Built: summary card with rolling bars, chips All / 5 stars / Used / With photos (the server gained a `condition` filter for Used), a sort menu, Show more, votes that change at once and roll, Report. Section links show the review count. The seed adds the frames' two Nova X12 Pro reviews and two questions, by four new demo buyers (Omar Rahimi, Lena Mansour, Ali Hassan, Daniel Petros) with delivered past orders SA-10301 and SA-10302; the seeded totals already count them, and the nightly reset rebuilds them (owner, 23 Dec 2026).
 
 ### 7.8 Client · Write a review
 

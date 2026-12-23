@@ -15,7 +15,17 @@ describe("seedAccounts", () => {
 
     const users = await User.find().select("+passwordHash");
     expect(users.map((u) => u.name).sort()).toEqual(
-      ["Karwan Ali", "Lana Aziz", "Omar Haddad", "Owner", "Sara Karimi"].sort(),
+      [
+        "Ali Hassan",
+        "Daniel Petros",
+        "Karwan Ali",
+        "Lana Aziz",
+        "Lena Mansour",
+        "Omar Haddad",
+        "Omar Rahimi",
+        "Owner",
+        "Sara Karimi",
+      ].sort(),
     );
     expect(users.every((u) => u.isSeed && u.emailVerified)).toBe(true);
 
@@ -37,6 +47,6 @@ describe("seedAccounts", () => {
     expect(sara?.blockReason).toBeUndefined();
     expect(await User.countDocuments({ isOwner: true })).toBe(1);
     expect(await User.exists({ email: "new-owner@example.com", isOwner: true })).toBeTruthy();
-    expect(await User.countDocuments()).toBe(5);
+    expect(await User.countDocuments()).toBe(9);
   });
 });

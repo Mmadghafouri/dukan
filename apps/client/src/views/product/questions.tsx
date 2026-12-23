@@ -295,8 +295,8 @@ function QuestionItem({ slug, question }: { slug: string; question: Question }) 
               {all
                 ? t("fewerAnswers")
                 : t("allAnswers", {
-                    count: question.answers.length,
-                    n: formatNumber(question.answers.length, locale),
+                    count: question.answerCount,
+                    n: formatNumber(question.answerCount, locale),
                   })}
             </button>
           )}
