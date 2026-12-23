@@ -23,7 +23,6 @@ import {
   type SellerRequestDoc,
 } from "./seller-request.model.js";
 
-const objectId = z.string().regex(/^[0-9a-f]{24}$/, "Not an id");
 const image = (description: string) =>
   z.file().max(MAX_IMAGE_BYTES, "Use a file under 5 MB").meta({ description });
 
@@ -33,10 +32,10 @@ const sellerForm = z.object({
   logo: image("JPEG, PNG or WebP, up to 5 MB; kept as the store's logo"),
   description: z.string().trim().min(20, "20 to 160 characters").max(160, "20 to 160 characters"),
   categories: z
-    .array(objectId)
+    .array(z.string().trim().min(1).max(60))
     .min(1, "Pick at least one category")
     .max(3, "Pick up to 3 categories")
-    .meta({ description: "Category ids; send the field once per category" }),
+    .meta({ description: "Category slugs; send the field once per category" }),
   condition: z.enum(SELL_CONDITIONS),
   startingSize: z.enum(STARTING_SIZES),
   email: z.email("Enter a contact email"),
@@ -66,17 +65,28 @@ const sellerRequestView = z
     status: z.enum(SELLER_REQUEST_STATUSES),
     rejectReason: z.string().optional(),
     name: z.string(),
+    categories: z.array(z.string()).meta({ description: "Category slugs" }),
+    email: z.string(),
+    phone: z.string(),
+    country: z.enum(COUNTRIES),
+    city: z.string(),
     history: z.array(z.object({ status: z.enum(SELLER_REQUEST_STATUSES), at: z.iso.datetime() })),
     createdAt: z.iso.datetime(),
   })
   .meta({ id: "SellerRequest" });
 const latestResponse = z.object({ request: sellerRequestView.nullable() });
 
-const view = (r: SellerRequestDoc): z.infer<typeof sellerRequestView> => ({
+// `categories` holds the request's category slugs (the model keeps ids).
+const view = (r: SellerRequestDoc, categories: string[]): z.infer<typeof sellerRequestView> => ({
   id: String(r._id),
   status: r.status,
   rejectReason: r.rejectReason ?? undefined,
   name: r.name,
+  categories,
+  email: r.email,
+  phone: r.phone,
+  country: r.country,
+  city: r.city,
   history: r.history.map((h) => ({ status: h.status!, at: h.at!.toISOString() })),
   createdAt: r.createdAt.toISOString(),
 });
@@ -123,7 +133,12 @@ requestsRouter.use(requireAuth);
 
 requestsRouter.get("/seller", async (req, res) => {
   const latest = await SellerRequest.findOne({ user: req.user!._id }).sort({ createdAt: -1 });
-  const body: z.infer<typeof latestResponse> = { request: latest ? view(latest) : null };
+  const slugs = latest
+    ? (await Category.find({ _id: { $in: latest.categories } }, { slug: 1 }).lean()).map(
+        (c) => c.slug,
+      )
+    : [];
+  const body: z.infer<typeof latestResponse> = { request: latest ? view(latest, slugs) : null };
   res.json(body);
 });
 
@@ -141,8 +156,9 @@ requestsRouter.post(
     if (await SellerRequest.exists({ user: user._id, status: "pending" })) {
       throw new HttpError(409, "request_open", "You already have a request in review");
     }
-    const categories = [...new Set(form.categories)];
-    if ((await Category.countDocuments({ _id: { $in: categories } })) !== categories.length) {
+    const slugs = [...new Set(form.categories)];
+    const categories = await Category.find({ slug: { $in: slugs } }).distinct("_id");
+    if (categories.length !== slugs.length) {
       throw new HttpError(400, "invalid_input", "Some fields are not valid", {
         categories: "Pick categories from the list",
       });
@@ -180,7 +196,7 @@ requestsRouter.post(
       throw err;
     }
     await startProcessing("seller_request", String(created._id), "pending");
-    res.status(201).json(view(created));
+    res.status(201).json(view(created, slugs));
   },
 );
 

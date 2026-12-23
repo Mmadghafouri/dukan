@@ -23,8 +23,8 @@ Status: Todo
 Status: Todo
 
 - Owner: point the Stripe webhook and QStash callbacks at the production server URL.
-- Output: production signing secrets in the env values.
-- Check: a test deposit and one auto-processing step work in production.
+- Output: production signing secrets in the env values; the nightly demo reset (03:00 UTC) and the hourly earnings release scheduled with `pnpm --filter server jobs:schedule`, run with the production `QSTASH_TOKEN`, no `QSTASH_DEV`, and `SERVER_URL` set to the public server address (it refuses otherwise).
+- Check: a test deposit and one auto-processing step work in production; both schedules show in the Upstash console.
 
 ### 10.3 Client · Vercel project
 

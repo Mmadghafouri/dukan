@@ -28,7 +28,8 @@ export default defineConfig({
     coverage: {
       provider: "v8",
       include: ["src/**/*.ts"],
-      exclude: ["src/**/*.test.ts", "src/index.ts"],
+      // schedule.ts is a one-off command, like index.ts.
+      exclude: ["src/**/*.test.ts", "src/index.ts", "src/jobs/schedule.ts"],
       thresholds: {
         lines: 60,
         // Money, ledger, orders and jobs code must stay at 90% (PRD, CI and quality).

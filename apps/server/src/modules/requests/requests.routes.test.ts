@@ -100,7 +100,7 @@ beforeEach(async () => {
       productType: new Types.ObjectId(),
     })),
   );
-  categories = made.slice(0, 2).map((c) => String(c._id));
+  categories = made.slice(0, 2).map((c) => c.slug);
   cookie = await signUp();
 });
 
@@ -108,7 +108,12 @@ describe("POST /api/requests/seller", () => {
   it("takes the request, keeps the logo, keeps no identity file and schedules the approval", async () => {
     const res = await send({ slug: "my-own-link" });
     expect(res.status).toBe(201);
-    expect(res.body).toMatchObject({ status: "pending", name: "Hassan Mobile" });
+    expect(res.body).toMatchObject({
+      status: "pending",
+      name: "Hassan Mobile",
+      categories,
+      city: "Baghdad",
+    });
     // Only the logo is stored; the ID photos never reach storage.
     expect(stored).toHaveBeenCalledOnce();
     expect(stored.mock.lastCall![0]).toBe(`stores/${userId}/image.png`);
@@ -230,7 +235,7 @@ describe("POST /api/requests/seller", () => {
     const all = await Category.find().distinct("_id");
     const four = await send({ categories: all.map(String) });
     expect(four.body.error.fields.categories).toBe("Pick up to 3 categories");
-    const unknown = await send({ categories: [String(new Types.ObjectId())] });
+    const unknown = await send({ categories: ["not-a-category"] });
     expect(unknown.body.error.fields.categories).toBe("Pick categories from the list");
   });
 

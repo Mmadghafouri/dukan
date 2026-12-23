@@ -9,11 +9,16 @@ export function AccountCrumbs() {
   const t = useTranslations("Account");
   const mobile = useTranslations("Mobile");
   const pathname = usePathname();
+  // Become a seller sits under Requests
+  const sell = pathname === "/account/sell";
   const page = links.find(
-    ({ href }) => href !== "/account" && (pathname === href || pathname.startsWith(`${href}/`)),
+    ({ href, key }) =>
+      (sell && key === "requests") ||
+      (href !== "/account" && (pathname === href || pathname.startsWith(`${href}/`))),
   );
-  const inner =
-    page && pathname !== page.href
+  const inner = sell
+    ? t("becomeSeller")
+    : page && pathname !== page.href
       ? decodeURIComponent(pathname.slice(page.href.length + 1))
       : null;
   return (
@@ -25,7 +30,7 @@ export function AccountCrumbs() {
           {inner ? (
             <>
               <Link href={page.href}>{t(page.key)}</Link> /{" "}
-              <b dir="ltr" className="text-ink">
+              <b dir={sell ? undefined : "ltr"} className="text-ink">
                 {inner}
               </b>
             </>

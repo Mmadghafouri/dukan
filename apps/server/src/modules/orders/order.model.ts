@@ -111,6 +111,8 @@ const packageSchema = new Schema(
     },
     // Delivery + 7 days: when the seller's pending earning becomes available (phase 6).
     earningAvailableAt: Date,
+    // When the pending earning moved to available (6.17); unset while it waits.
+    earningReleasedAt: Date,
   },
   { timestamps: true },
 );

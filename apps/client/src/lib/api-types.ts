@@ -4159,7 +4159,7 @@ export interface paths {
                          */
                         logo: string;
                         description: string;
-                        /** @description Category ids; send the field once per category */
+                        /** @description Category slugs; send the field once per category */
                         categories: string[];
                         /** @enum {string} */
                         condition: "new" | "used" | "both";
@@ -4413,6 +4413,111 @@ export interface paths {
                     };
                     content: {
                         "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not signed by QStash (bad_signature) */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/internal/jobs/release-earnings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Release seller earnings whose return window closed (hourly QStash schedule)
+         * @description Needs QStash's Upstash-Signature. Moves each Delivered package's pending earning, 7 days after delivery and with no open return, to available, and tells the seller.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header: {
+                    "upstash-signature": string;
+                };
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description How many earnings were released */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            released: number;
+                        };
+                    };
+                };
+                /** @description Not signed by QStash (bad_signature) */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/internal/jobs/demo-reset": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Reset the demo (QStash schedule, 03:00 UTC)
+         * @description Needs QStash's Upstash-Signature. Puts the seeded catalog and demo accounts back to their seed state, deletes their orders and the visitors inactive for 7 days, and rebuilds platform revenue. Safe to run again.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header: {
+                    "upstash-signature": string;
+                };
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description What was deleted */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            deletedOrders: number;
+                            deletedVisitors: number;
+                        };
                     };
                 };
                 /** @description Not signed by QStash (bad_signature) */
@@ -4883,7 +4988,7 @@ export interface components {
             /** @enum {string} */
             category: "orders" | "payments" | "requests" | "reviews" | "price_drops" | "promotions" | "security";
             /** @enum {string} */
-            kind: "order_placed" | "package_checking" | "package_sent" | "package_delivered" | "package_cancelled" | "return_requested" | "return_approved" | "return_refunded" | "seller_approved" | "admin_approved" | "deposit_added" | "new_sign_in" | "password_changed";
+            kind: "order_placed" | "package_checking" | "package_sent" | "package_delivered" | "package_cancelled" | "return_requested" | "return_approved" | "return_refunded" | "seller_approved" | "admin_approved" | "deposit_added" | "earning_released" | "new_sign_in" | "password_changed";
             /** @description The details the website words the kind with, e.g. order, store */
             data: {
                 [key: string]: string | number;
@@ -4915,6 +5020,13 @@ export interface components {
             status: "pending" | "approved" | "rejected";
             rejectReason?: string;
             name: string;
+            /** @description Category slugs */
+            categories: string[];
+            email: string;
+            phone: string;
+            /** @enum {string} */
+            country: "IQ" | "IR" | "TR";
+            city: string;
             history: {
                 /** @enum {string} */
                 status: "pending" | "approved" | "rejected";

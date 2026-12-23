@@ -36,6 +36,7 @@ export const KINDS = {
   seller_approved: "requests",
   admin_approved: "requests",
   deposit_added: "payments",
+  earning_released: "payments",
   new_sign_in: "security",
   password_changed: "security",
 } as const satisfies Record<string, Category>;
@@ -47,6 +48,7 @@ export type NotificationData = Record<string, string | number>;
 export function linkFor(kind: Kind, data: NotificationData) {
   if (kind === "deposit_added" || kind === "return_refunded") return "/account/wallet";
   if (kind === "seller_approved") return "/seller/dashboard";
+  if (kind === "earning_released") return "/seller/wallet";
   if (kind === "admin_approved") return "/admin";
   if (KINDS[kind] === "security") return "/account/profile";
   return `/account/orders/${data.order}`;

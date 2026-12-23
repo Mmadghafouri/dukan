@@ -7,6 +7,7 @@ import { placeOrder, type Draft } from "../modules/orders/place.js";
 import { rejectReturn, requestReturn } from "../modules/orders/return.js";
 import { Reservation } from "../modules/checkout/reservation.model.js";
 import { SellerRequest } from "../modules/requests/seller-request.model.js";
+import { Store } from "../modules/stores/store.model.js";
 import { Settings } from "../modules/settings/settings.model.js";
 import { User } from "../modules/users/user.model.js";
 import { post, rebuild } from "../modules/wallets/ledger.js";
@@ -14,6 +15,7 @@ import { LedgerEntry } from "../modules/wallets/ledger.model.js";
 import { Wallet } from "../modules/wallets/wallet.model.js";
 import { useTestDb } from "../test/db.js";
 import { advance, restartWaiting, type ItemKind } from "./advance.js";
+import { releaseEarnings } from "./release-earnings.js";
 
 useTestDb({ replSet: true });
 const published = vi.mocked(qstash!.publishJSON);
@@ -21,6 +23,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 
 const store = new Types.ObjectId();
 let sara: Types.ObjectId;
+let omar: Types.ObjectId; // TechHaus's owner
 
 const autoProcessing = (on: boolean) =>
   Settings.updateOne(
@@ -91,12 +94,22 @@ const kinds = async () =>
 beforeEach(async () => {
   published.mockClear();
   await Promise.all(
-    [Order, Package, Reservation, Wallet, LedgerEntry, Notification, SellerRequest, User].map((m) =>
-      (m as typeof Order).deleteMany({}),
-    ),
+    [
+      Order,
+      Package,
+      Reservation,
+      Wallet,
+      LedgerEntry,
+      Notification,
+      SellerRequest,
+      User,
+      Store,
+    ].map((m) => (m as typeof Order).deleteMany({})),
   );
   await autoProcessing(true);
   sara = (await User.create({ name: "Sara Karimi", email: "sara@example.com" }))._id;
+  omar = (await User.create({ name: "Omar Haddad", email: "omar@example.com" }))._id;
+  await Store.create({ _id: store, name: "TechHaus", owner: omar });
 });
 
 describe("6.6 packages move on their own", () => {
@@ -238,5 +251,70 @@ describe("6.8 restart waiting items", () => {
     expect(sent).toHaveLength(3);
     expect(sent.some((b) => (b as { id: string }).id === done)).toBe(false);
     for (const [m] of published.mock.calls) expect(m.deduplicationId).toMatch(/-r\d+$/);
+  });
+});
+
+describe("6.17 release seller earnings", () => {
+  const DAY = 24 * 60 * 60 * 1000;
+  async function deliveredOne() {
+    const id = await placeOne();
+    await runAll("package", id, ["paid", "checking", "sending", "delivered"]);
+    return id;
+  }
+  const inDays = (days: number) => new Date(Date.now() + days * DAY);
+
+  it("releases a due earning once: pending to available, with entries and a notice to the seller", async () => {
+    const id = await deliveredOne();
+    expect(await releaseEarnings(inDays(8))).toBe(1);
+    expect(await wallet("seller", store)).toMatchObject({ pendingCents: 0, availableCents: 12255 });
+    const entries = await LedgerEntry.find({ "ref.id": id, type: "seller_earning" }).sort({
+      _id: 1,
+    });
+    expect(entries.map((e) => [e.bucket, e.amountCents])).toEqual([
+      ["pending", 12255],
+      ["pending", -12255],
+      ["available", 12255],
+    ]);
+    expect((await Package.findById(id))!.earningReleasedAt).toBeInstanceOf(Date);
+    const notice = await Notification.findOne({ user: omar }).orFail();
+    expect(notice).toMatchObject({ kind: "earning_released", link: "/seller/wallet" });
+    expect(notice.data).toMatchObject({ amountCents: 12255, store: "TechHaus", packageId: id });
+    // A second run finds nothing to do.
+    expect(await releaseEarnings(inDays(9))).toBe(0);
+    for (const w of await Wallet.find()) expect(w.toObject()).toMatchObject(await rebuild(w._id));
+  });
+
+  it("leaves an earning not yet due", async () => {
+    await deliveredOne();
+    expect(await releaseEarnings(inDays(6))).toBe(0);
+    expect(await wallet("seller", store)).toMatchObject({ pendingCents: 12255, availableCents: 0 });
+  });
+
+  it("leaves an earning with an open return, and releases it once the return is rejected", async () => {
+    const id = await deliveredOne();
+    await requestReturn(id, sara, { reason: "damaged", photos: [] });
+    expect(await releaseEarnings(inDays(8))).toBe(0);
+    expect(await wallet("seller", store)).toMatchObject({ pendingCents: 12255 });
+    await rejectReturn(id, "The photos show no damage");
+    expect(await releaseEarnings(inDays(8))).toBe(1);
+    expect(await wallet("seller", store)).toMatchObject({ availableCents: 12255 });
+  });
+
+  it("skips a store the demo reset deleted, and the platform pays back its earning on a return", async () => {
+    const id = await deliveredOne();
+    await Store.deleteOne({ _id: store });
+    await LedgerEntry.deleteMany({ wallet: (await wallet("seller", store))!._id });
+    await Wallet.deleteOne({ kind: "seller", owner: store });
+    expect(await releaseEarnings(inDays(8))).toBe(0);
+    expect((await Package.findById(id))!.earningReleasedAt).toBeInstanceOf(Date);
+
+    const other = await deliveredOne();
+    await Store.deleteOne({ _id: store });
+    await requestReturn(other, sara, { reason: "damaged", photos: [] });
+    const platformBefore = (await wallet("platform"))!.availableCents;
+    await runAll("return", other, ["pending", "approved", "refunded"]);
+    expect((await Package.findById(other))!.status).toBe("returned");
+    // The earning (12255) and commission (645) back, the discount share (1000) no longer paid.
+    expect((await wallet("platform"))!.availableCents).toBe(platformBefore - 12255 - 645 + 1000);
   });
 });
