@@ -13,6 +13,7 @@ import { cartPackage } from "../cart/cart.routes.js";
 import { checkDiscount } from "../discounts/discount.js";
 import { Address } from "../addresses/address.model.js";
 import { Order } from "../orders/order.model.js";
+import { sendOrderEmail } from "../orders/order-email.js";
 import { placeOrder, type Draft } from "../orders/place.js";
 import { loadSettings } from "../settings/settings.model.js";
 import { Store } from "../stores/store.model.js";
@@ -190,12 +191,15 @@ checkoutRouter.post("/pay", validate({ body: payBody }), async (req, res) => {
   if (draft.cardCents === 0) {
     const ref = `wallet_${new Types.ObjectId()}`;
     await reserve(user, ref, items);
+    let order: NonNullable<Awaited<ReturnType<typeof placeOrder>>>;
     try {
-      body = { orderNumber: (await placeOrder(draft, ref))!.number };
+      order = (await placeOrder(draft, ref))!;
     } catch (err) {
       await release(ref);
       throw err;
     }
+    body = { orderNumber: order.number };
+    await sendOrderEmail(order);
   } else {
     const intent = await requireStripe().paymentIntents.create({
       amount: draft.cardCents,

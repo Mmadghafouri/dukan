@@ -114,31 +114,35 @@ Status: Done
 
 ### 5.13 Server · Cancel a package
 
-Status: Todo
+Status: Done
 
 - Output: `POST /api/packages/:id/cancel` while Paid or Checking: refund what was paid for the package (items + shipping − its discount share) to the wallet at once, reverse the seller's pending earning, the commission and the platform's discount cost share, restore stock.
 - Check: tests for each allowed and refused state; ledger balances stay correct.
+- Built: `modules/orders/cancel.ts` and `packages.routes.ts`. `POST /api/packages/:id/cancel` (the buyer's own package, else 404) answers `{ refundCents }`. One transaction marks the package Cancelled with its history, writes the reverse of each package entry from 5.11 (refund to the buyer's wallet, seller pending earning out, commission out, the platform's discount cost back; for Dukan's own package the shipping comes off the platform wallet) and puts the stock back. Sending, Delivered, Returned or already Cancelled: 409 `not_cancellable`, nothing written. Two cancels at once refund once. Tested: every wallet still matches its ledger and no money appears or vanishes. Not changed by a cancel: the discount code's use stays counted, even if every package is cancelled (decided by the owner, 22 Dec 2026).
 
 ### 5.14 Server · Ask for a return
 
-Status: Todo
+Status: Done
 
 - Output: `POST /api/packages/:id/return` within 7 real days of delivery (also in demo mode), with a reason and optional photos; the package shows Return requested and its seller earning stays pending while the request is open (processing comes in phase 6).
 - Check: tests for the 7-day limit.
+- Built: `modules/orders/return.ts` and `packages.routes.ts`. `POST /api/packages/:id/return` (the buyer's own package, else 404) takes a reason (`changed_mind`, `damaged`, `not_as_described`, `wrong_item`, as on the order frame), optional details (up to 500 characters) and up to 3 photos, each a URL from `POST /api/uploads` in the buyer's own folder. One conditional update moves a package delivered in the last 7 days to the new `return_requested` status, with its history and the request on the package (`returnRequest`, also shown in the order view). Not delivered, already asked or past 7 days: 409 `not_returnable`, nothing written. No money moves, so the seller's earning stays pending; phase 6.7 processes the request and 6.x skips packages in `return_requested` when releasing earnings. The order's worked-out status is Return requested while any package has an open request (decided by the owner, 22 Dec 2026).
 
 ### 5.15 Server · Order email
 
-Status: Todo
+Status: In progress
 
 - Output: the order confirmation email (E-Order) in the buyer's language.
 - Check: a real email for SA-10482 matches the frame.
+- Built: `modules/orders/order-email.ts`. `orderEmail()` builds E-Order in the buyer's language (en, fa, ar, ckb; right to left with native digits, Persian dates in the Solar Hijri calendar): items with store and condition, items, shipping, discount, total, wallet and card parts, the address, Track your order (`/account/orders/:number`) and Choose which emails you get (`/account/notifications`). `sendOrderEmail()` sends it after a wallet-only order (`/api/checkout/pay`) and after the Stripe webhook places a card order; it never fails the order. Changed from the frame (decided by the owner, 22 Dec 2026): no arrival date (no delivery estimate exists yet; add it with the seller's ships-within in phase 8); the card line asks Stripe for the brand and last 4 digits and says "Paid by card" if Stripe can't answer; times are in UTC, like the website. Item pictures show only for https images, since email clients block the seeded drawings (data: SVG), so those show a grey tile. Sent while the buyer waits (marked `shortcut:`). Waiting on: a real send needs `SMTP_USER` and `SMTP_APP_PASSWORD` in `apps/server/.env`; the rendered SA-10482 HTML was compared with the frame in a browser instead.
 
 ### 5.16 Server · Checkout demo seed
 
-Status: Todo
+Status: Done
 
 - Output: Sara's wallet $498.50 and cart of three items (Nova X12 Pro from TechHaus, used Aurel headphones from SecondLife, Lumo bulb from Mobile Hub, $1,092.00), her Erbil address, and the order counter set so her next order is SA-10482.
 - Check: seed values match the Cart and Payment frames (balance $498.50, not $250).
+- Built: `seed/checkout.ts`, run by `pnpm --filter server seed` after the discounts. The wallet is brought to $498.50 by one `adjustment` ledger entry for the difference (new ref kind `seed`), so the balance still equals its ledger. The cart is the Cart frame's: the three items at quantity 1, the bulb seen at $35 (now $39, so the cart flags the change) and Kite Buds 2 from Dukan saved for later. Two addresses from the Addresses frame: Home (60 Meter Street, Building 12, Floor 3, Erbil, the default) and Work (Empire Business Towers, Tower B, Floor 9). The counter only moves forward (`$max`), so a rerun after Sara has ordered never reuses a number; getting SA-10482 again needs her orders deleted, which is the nightly reset's job (6.16). Changed: two addresses instead of one, the saved item and the price flag, because the frames show them. Not done (owner, 22 Dec 2026): the Wallet frame's history; see 5.23. The address map points are estimates.
 
 ### 5.17 Client · Cart page
 
@@ -188,6 +192,7 @@ Status: Todo
 
 - Output: `/account/wallet` with balance, deposit (inline Payment Element with the test-card hint) and history; the wallet balance in the account pill.
 - Check: matches A v2 · Wallet and M-Wallet.
+- Waiting on: the seed gives Sara one `adjustment` entry (+$498.50), not the frame's 8-entry history (deposits, payments for SA-10088 to SA-10277, refunds). Decided by the owner, 22 Dec 2026: seed that history later, together with Sara's past orders, so its order links work.
 
 ### 5.24 Client · Orders and order detail
 

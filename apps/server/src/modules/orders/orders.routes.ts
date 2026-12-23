@@ -8,7 +8,13 @@ import { validate } from "../../middleware/validate.js";
 import { ADDRESS_LABELS } from "../addresses/address.model.js";
 import { json } from "../auth/auth.routes.js";
 import { CONDITIONS, GRADES } from "../stores/offer.model.js";
-import { Order, Package, PACKAGE_STATUSES, type PackageStatus } from "./order.model.js";
+import {
+  Order,
+  Package,
+  PACKAGE_STATUSES,
+  RETURN_REASONS,
+  type PackageStatus,
+} from "./order.model.js";
 
 export const ORDER_STATUSES = [
   "paid",
@@ -17,17 +23,20 @@ export const ORDER_STATUSES = [
   "partly_delivered",
   "delivered",
   "cancelled",
+  "return_requested",
   "returned",
 ] as const;
 export type OrderStatus = (typeof ORDER_STATUSES)[number];
 
 /**
- * The order's status, from its packages: cancelled ones are left out; once any is delivered it is
- * partly or fully delivered; before that, it is at the stage of its slowest package.
+ * The order's status, from its packages: cancelled ones are left out; an open return request
+ * shows first; once any is delivered it is partly or fully delivered; before that, it is at the
+ * stage of its slowest package.
  */
 export function orderStatus(statuses: PackageStatus[]): OrderStatus {
   const live = statuses.filter((s) => s !== "cancelled");
   if (live.length === 0) return "cancelled";
+  if (live.includes("return_requested")) return "return_requested";
   if (live.every((s) => s === "returned")) return "returned";
   const done = live.filter((s) => s === "delivered" || s === "returned").length;
   if (done === live.length) return "delivered";
@@ -88,6 +97,14 @@ const orderView = z
         discountShareCents: z.int(),
         totalCents: z.int().meta({ description: "Items + shipping − the discount share" }),
         deliveredAt: z.iso.datetime().optional(),
+        returnRequest: z
+          .object({
+            reason: z.enum(RETURN_REASONS),
+            details: z.string().optional(),
+            photos: z.array(z.string()),
+            at: z.iso.datetime(),
+          })
+          .optional(),
       }),
     ),
   })
@@ -147,6 +164,14 @@ function view(order: OrderDoc, packages: PackageDoc[]): OrderView {
       discountShareCents: p.discountShareCents,
       totalCents: p.itemsTotalCents + p.shippingCents - p.discountShareCents,
       deliveredAt: p.deliveredAt?.toISOString(),
+      returnRequest: p.returnRequest
+        ? {
+            reason: p.returnRequest.reason,
+            details: p.returnRequest.details ?? undefined,
+            photos: p.returnRequest.photos,
+            at: p.returnRequest.at.toISOString(),
+          }
+        : undefined,
     })),
   };
 }

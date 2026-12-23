@@ -9,6 +9,7 @@ import { redeem } from "../discounts/discount.js";
 import { creditDeposit } from "../wallets/deposits.js";
 import { post, type Posting } from "../wallets/ledger.js";
 import { nextOrderNumber, Order, Package } from "./order.model.js";
+import { sendOrderEmail } from "./order-email.js";
 
 /** Everything needed to place an order, worked out when payment starts. Ids are strings. */
 export type Draft = {
@@ -34,8 +35,9 @@ export type Draft = {
 };
 
 /** A seller's pending earning: item total − commission + the full shipping fee. */
-const earningCents = (p: Draft["packages"][number]) =>
-  p.itemsTotalCents - p.commissionCents + p.shippingCents;
+export const earningCents = (
+  p: Pick<Draft["packages"][number], "itemsTotalCents" | "commissionCents" | "shippingCents">,
+) => p.itemsTotalCents - p.commissionCents + p.shippingCents;
 
 /** The ledger entries of a placed order: the wallet part, then each package's money. */
 function postings(draft: Draft, number: string, packageIds: Types.ObjectId[]): Posting[] {
@@ -146,7 +148,9 @@ export async function placeCardOrder(intent: Stripe.PaymentIntent) {
   const hold = await Reservation.findOne({ ref: intent.id }).lean();
   if (!hold?.draft) return;
   try {
-    await placeOrder(hold.draft as Draft, intent.id, intent.id);
+    const order = await placeOrder(hold.draft as Draft, intent.id, intent.id);
+    const method = intent.payment_method;
+    if (order) await sendOrderEmail(order, typeof method === "string" ? method : method?.id);
   } catch (err) {
     if (!(err instanceof HttpError)) throw err;
     await release(intent.id);
