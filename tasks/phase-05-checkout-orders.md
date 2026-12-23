@@ -60,46 +60,57 @@ Status: Done
 
 ### 5.7 Server · Wallet deposits
 
-Status: Todo
+Status: Done
 
 - Owner: create a Stripe account in test mode; put `STRIPE_SECRET_KEY`, `STRIPE_PUBLISHABLE_KEY` and `STRIPE_WEBHOOK_SECRET` in `.env`; install the Stripe CLI.
 - Output: `POST /api/wallet/deposits` ($5 to $10,000) returns a PaymentIntent client secret for Stripe's inline Payment Element (no redirect); the `payment_intent.succeeded` webhook credits the wallet once.
 - Check: a test card deposit shows in the balance; a repeated webhook does not credit twice.
+- Built: `lib/stripe.ts` (503 `payments_off` without `STRIPE_SECRET_KEY`), `POST /api/wallet/deposits` (`amountCents` 500 to 1,000,000) creating a PaymentIntent with `automatic_payment_methods.allow_redirects: "never"` and `metadata { purpose: "deposit", userId }`, and `POST /api/stripe/webhook`, mounted before `express.json()` because the signature is over the raw body. `payment_intent.succeeded` for a deposit posts one `deposit` entry keyed on the PaymentIntent id; a unique ledger index on deposits makes a repeat (also at the same moment) change nothing. Added `GET /api/wallet` (balance and the latest 50 entries), which the check and 5.23 need and no subtask listed. Tests fake Stripe: the PaymentIntent call is mocked, webhooks are signed locally with the test secret. The publishable key goes in the client's `.env` (`NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY`).
+
+- Checked live on 22 Dec 2026 (Stripe sandbox): a $5 deposit paid with the test Visa showed in `GET /api/wallet` as one $5 deposit; `stripe events resend` delivered the same event again (answered 200) and the balance stayed $5.
+- Dev setup: run `stripe listen --events payment_intent.succeeded,payment_intent.payment_failed --forward-to localhost:4000/api/stripe/webhook` beside `pnpm dev`; the webhook secret it uses is in `apps/server/.env`.
+- Open decision (owner): seed USED20 ("Used items") as on the admin frame? It needs a fifth discount scope, by condition (new or used).
 
 ### 5.8 Server · Discount codes
 
-Status: Todo
+Status: Done
 
 - Output: discount code model (percent with optional cap, or fixed; scope cart, category, product or store; minimum total, dates, total uses, uses per user, first order only); a check-and-apply service that splits the discount across packages by their totals; seeded demo codes.
 - Check: tests for every limit and the split.
+- Built: `modules/discounts`. `Discount` (code of 4 to 16 letters or digits, kept upper case; percent with optional `maxCents`, or fixed `amountCents`; scope cart, category (with its subcategories), product or store; `minTotalCents` on the order's item total before the discount; `startsAt`, `endsAt` as the first moment it stops; `maxUses`, `maxUsesPerUser`, `firstOrderOnly`; `active` is the admin's Paused switch; `usedCount`) and `Redemption` (code, user, order). `checkDiscount()` refuses with 422 `invalid_code` and a message for the buyer, works the discount out on the eligible lines only (never more than them) and splits it with `splitDiscount()`: rounded shares, the last eligible package takes the remainder. `redeem()` counts a use inside the order's transaction (5.11) and refuses if the code was used up meanwhile. Seed: SAVE10, WELCOME5, AUDIO15, TECHHAUS10 (paused) and AUTUMN25 (used up) as on the admin frame, put back to that state on every seed. Changed: USED20 ("Used items") is not seeded, since its scope is a condition, not one of the four in the PRD.
 
 ### 5.9 Server · Checkout quote
 
-Status: Todo
+Status: Done
 
 - Output: `POST /api/checkout/quote` returns packages, shipping per package, discount, wallet use and the card amount.
 - Check: Sara's cart quotes $1,096.99.
+- Built: `POST /api/checkout/quote` with `{ code?, walletCents? }`. It takes the cart's available lines by package (409 `cart_empty` if none), the code's discount and each package's `discountShareCents` (free shipping still judged before the discount), the total, the wallet use (`walletCents`, by default the whole balance, never more than the balance or the total) and `cardCents`. Tested: Sara's cart is $1,096.99, $250 from the wallet and $846.99 by card; with SAVE10 it is $1,046.99. Until 5.11 adds orders, every buyer counts as on a first order (marked `shortcut:` in the code).
 
 ### 5.10 Server · Stock reservation
 
-Status: Todo
+Status: Done
 
 - Output: stock is held for 15 minutes when payment starts and released when payment fails or the time runs out.
 - Check: tests for release on failure and on expiry.
+- Built: `modules/checkout/reservation.ts`. `reserve(user, ref, items)` takes the stock off the offers for 15 minutes, all or none (409 `out_of_stock`); `ref` is the PaymentIntent id. `release(ref)` puts it back once; Stripe's `payment_intent.payment_failed` webhook calls it. `claimHold(ref)` (renamed in 5.11, was `confirmHold`) marks the hold used by its order; a hold that ran out or was released takes its stock again, or refuses with 409 `out_of_stock` if it is gone. `releaseExpired()` runs before every new hold and every minute from `index.ts` (marked `shortcut:`, moves to a QStash schedule in phase 6).
 
 ### 5.11 Server · Place an order
 
-Status: Todo
+Status: Done
 
 - Output: `POST /api/checkout/pay` by wallet, card or wallet plus card. Card parts return a PaymentIntent client secret; 3D Secure, if a card asks, is Stripe's own pop-up. The order is created once (keyed on the PaymentIntent id) by the webhook, or at once for wallet-only; the wallet part is debited in the same transaction. Creates the order (number `SA-…`) and one package per store with the commission rate snapshot, `itemsTotalCents`, `shippingCents`, `discountShareCents`, `commissionCents` (rate × item total only), a store snapshot and line snapshots (title, variant, condition, price); writes the ledger entries (payment, seller pending earning = items − commission + full shipping, commission, discount cost).
 - Check: tests for all three payment ways, a repeated webhook, a failed card leaving the wallet unchanged, and the discount shares adding up to the discount.
+- Built: `modules/orders` with `Order` (number `SA-10001` up from a counter, buyer, an address copy, discount, totals, wallet and card parts, `paymentIntentId` unique) and `Package` (store and its snapshot, line copies, totals, `discountShareCents`, `commissionPercent` and `commissionCents`, status Paid with its history, `deliveredAt` and `earningAvailableAt` for phase 6). `POST /api/checkout/pay` takes the quote's `{ code?, walletCents? }` plus `addressId`. Wallet alone: holds the stock and places the order at once (201 `orderNumber`); anything failing puts the stock back and writes nothing. With a card part: a PaymentIntent for the card amount, the stock held with the order draft, and the `payment_intent.succeeded` webhook places it once. One transaction writes the order, packages, the code's use and the ledger: the wallet debit, each seller's pending earning, the commission and the platform's discount cost. Dukan's own packages take 100% commission and their shipping goes to the platform at once. The quote now checks real orders for first-order codes. Changed: the body needs `addressId` (the order keeps a copy of the address, for the invoice); a card part under $0.50 is refused (422 `card_minimum`, Stripe's minimum); a card that succeeds after its 15-minute hold still places the order if the stock is still there; if the order can't be placed (stock gone, wallet or code used meanwhile), the stock goes back and the card's money is credited to the wallet as a deposit. Line titles are copied in the buyer's language only (marked `shortcut:`).
+- Left for 5.22: the client learns the card order's number after the webhook; 5.12's orders list (or a lookup by PaymentIntent id) gives it.
 
 ### 5.12 Server · Orders API
 
-Status: Todo
+Status: Done
 
 - Output: `GET /api/orders` (status filter) and `GET /api/orders/:number` with packages, each package's history and the order status worked out from its packages (for example "Partly delivered"); invoice data.
 - Check: tests for the worked-out status.
+- Built: `modules/orders/orders.routes.ts`. `GET /api/orders` (newest first, `?status=`) and `GET /api/orders/:number` (404 if not the buyer's) answer the same `Order` shape: address copy, discount, totals, wallet and card parts, `paymentIntentId` (so the client finds the order a card placed, for 5.22), `invoiceNumber` (`INV-` + the order's digits), and each package with its id, store, status, history, items and total. Commission is not shown to the buyer. `orderStatus()`: cancelled packages are left out (all cancelled is Cancelled, all returned is Returned); any delivered or returned makes it Partly delivered, all of them Delivered; before that the slowest package's stage (confirmed by the owner, 22 Dec 2026). Changed: the status filter works on the worked-out status, so the list loads all the buyer's orders (marked `shortcut:`); Return requested joins in 5.14.
 
 ### 5.13 Server · Cancel a package
 

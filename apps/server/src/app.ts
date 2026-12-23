@@ -17,6 +17,13 @@ import { settingsPaths, settingsRouter } from "./modules/settings/settings.route
 import { storesPaths, storesRouter } from "./modules/stores/stores.routes.js";
 import { uploadsPaths, uploadsRouter } from "./modules/uploads/uploads.routes.js";
 import { mePaths, meRouter } from "./modules/users/me.routes.js";
+import {
+  stripeWebhookPaths,
+  stripeWebhookRouter,
+} from "./modules/payments/stripe-webhook.routes.js";
+import { walletPaths, walletRouter } from "./modules/wallets/wallet.routes.js";
+import { checkoutPaths, checkoutRouter } from "./modules/checkout/checkout.routes.js";
+import { ordersPaths, ordersRouter } from "./modules/orders/orders.routes.js";
 import { errorHandler, notFound } from "./middleware/errors.js";
 import { readLocale } from "./middleware/i18n.js";
 
@@ -61,7 +68,13 @@ export function createApp() {
     ...cartPaths,
     ...addressesPaths,
     ...geocodePaths,
+    ...walletPaths,
+    ...stripeWebhookPaths,
+    ...checkoutPaths,
+    ...ordersPaths,
   });
+  // Before express.json(): Stripe signs the raw body.
+  app.use("/api/stripe/webhook", stripeWebhookRouter);
   app.use(express.json());
   app.use(readLocale);
 
@@ -86,6 +99,9 @@ export function createApp() {
   app.use("/api/cart", cartRouter);
   app.use("/api/addresses", addressesRouter);
   app.use("/api/geocode", geocodeRouter);
+  app.use("/api/wallet", walletRouter);
+  app.use("/api/checkout", checkoutRouter);
+  app.use("/api/orders", ordersRouter);
   app.use("/api/products", productsRouter);
   app.use("/api", catalogRouter);
   app.use("/api", notFound);

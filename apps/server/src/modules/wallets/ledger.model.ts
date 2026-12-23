@@ -40,6 +40,11 @@ const ledgerEntrySchema = new Schema(
 );
 ledgerEntrySchema.index({ wallet: 1, createdAt: 1 });
 ledgerEntrySchema.index({ "ref.kind": 1, "ref.id": 1 });
+// A Stripe webhook can arrive twice: a payment credits a wallet at most once.
+ledgerEntrySchema.index(
+  { "ref.id": 1 },
+  { unique: true, partialFilterExpression: { type: "deposit" }, name: "one_deposit_per_payment" },
+);
 
 // Deletes stay possible: the demo reset removes seeded accounts' orders with their entries.
 for (const op of ["updateOne", "updateMany", "findOneAndUpdate", "replaceOne"] as const) {
