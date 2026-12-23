@@ -9,6 +9,7 @@ import { json } from "../auth/auth.routes.js";
 import { CONDITIONS, GRADES } from "../stores/offer.model.js";
 import { searchProducts } from "../search/search.js";
 import { recordVisit } from "../visits/visits.js";
+import { HISTORY_MONTHS, priceHistory } from "./price-history.js";
 import { openProduct } from "./product-detail.js";
 import { Product } from "./product.model.js";
 import { CONDITION_FILTERS, listProducts, SORTS } from "./product-list.js";
@@ -181,6 +182,32 @@ const detailResponse = z
   .meta({ id: "Product" });
 const slugParams = z.object({ slug: z.string() });
 
+const priceSummary = z
+  .object({
+    lowestCents: z.int(),
+    highestCents: z.int(),
+    currentCents: z.int().nullable().meta({ description: "Null while none is in stock" }),
+  })
+  .nullable()
+  .meta({ description: "Null when it had no such offer in the window" });
+const historyResponse = z.object({
+  points: z
+    .array(
+      z.object({
+        at: z.iso.datetime(),
+        newCents: z.int().nullable(),
+        usedCents: z.int().nullable(),
+      }),
+    )
+    .meta({
+      description:
+        "Oldest first; each holds from its date until the next. The best new and used price " +
+        "in stock across all variants, null while there is none",
+    }),
+  new: priceSummary,
+  used: priceSummary,
+});
+
 /** Product ids in the order of their slugs; unknown slugs are left out. */
 async function idsOf(slugs: string[]) {
   const found = await Product.find({ slug: { $in: slugs } }, { slug: 1 }).lean();
@@ -216,6 +243,16 @@ productsRouter.get("/:slug", validate({ params: slugParams }), async (req, res) 
   res.json(body);
 });
 
+productsRouter.get("/:slug/price-history", validate({ params: slugParams }), async (req, res) => {
+  const product = await Product.findOne(
+    { slug: req.params.slug as string, status: "live" },
+    { _id: 1 },
+  ).lean();
+  if (!product) throw new HttpError(404, "not_found", "No such product");
+  const body: z.infer<typeof historyResponse> = await priceHistory(product._id);
+  res.json(body);
+});
+
 export const productsPaths: ZodOpenApiPathsObject = {
   "/api/products": {
     get: {
@@ -234,6 +271,16 @@ export const productsPaths: ZodOpenApiPathsObject = {
       requestParams: { path: slugParams },
       responses: {
         "200": { description: "The product", content: json(detailResponse) },
+        "404": errorResponse("No live product has this slug"),
+      },
+    },
+  },
+  "/api/products/{slug}/price-history": {
+    get: {
+      summary: `The product's best new and used prices over the last ${HISTORY_MONTHS} months`,
+      requestParams: { path: slugParams },
+      responses: {
+        "200": { description: "Its price points", content: json(historyResponse) },
         "404": errorResponse("No live product has this slug"),
       },
     },

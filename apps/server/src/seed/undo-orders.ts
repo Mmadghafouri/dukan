@@ -1,5 +1,6 @@
 import type { Types } from "mongoose";
 import { release } from "../modules/checkout/reservation.js";
+import { recordPrices } from "../modules/catalog/price-history.js";
 import { Reservation } from "../modules/checkout/reservation.model.js";
 import { Discount, Redemption } from "../modules/discounts/discount.model.js";
 import { Order, Package } from "../modules/orders/order.model.js";
@@ -22,11 +23,11 @@ export async function undoOrders(users: Types.ObjectId[]) {
   const orders = await Order.find({ user: { $in: users } });
   const packages = await Package.find({ order: { $in: orders.map((o) => o._id) } });
   // A cancelled package's stock went back when it was cancelled.
-  for (const p of packages.filter((p) => p.status !== "cancelled")) {
-    for (const { offer, quantity } of p.items) {
-      await Offer.updateOne({ _id: offer }, { $inc: { stock: quantity } });
-    }
+  const restocked = packages.filter((p) => p.status !== "cancelled").flatMap((p) => p.items);
+  for (const { offer, quantity } of restocked) {
+    await Offer.updateOne({ _id: offer }, { $inc: { stock: quantity } });
   }
+  await recordPrices(restocked.map((i) => i.offer));
 
   const refs = [...orders.map((o) => o.number), ...packages.map((p) => String(p._id))];
   const entries = {

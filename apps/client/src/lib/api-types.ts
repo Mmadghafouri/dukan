@@ -1788,6 +1788,75 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/products/{slug}/price-history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The product's best new and used prices over the last 6 months */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    slug: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Its price points */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @description Oldest first; each holds from its date until the next. The best new and used price in stock across all variants, null while there is none */
+                            points: {
+                                /** Format: date-time */
+                                at: string;
+                                newCents: number | null;
+                                usedCents: number | null;
+                            }[];
+                            /** @description Null when it had no such offer in the window */
+                            new: {
+                                lowestCents: number;
+                                highestCents: number;
+                                /** @description Null while none is in stock */
+                                currentCents: number | null;
+                            } | null;
+                            /** @description Null when it had no such offer in the window */
+                            used: {
+                                lowestCents: number;
+                                highestCents: number;
+                                /** @description Null while none is in stock */
+                                currentCents: number | null;
+                            } | null;
+                        };
+                    };
+                };
+                /** @description No live product has this slug */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/search/suggest": {
         parameters: {
             query?: never;

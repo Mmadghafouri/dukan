@@ -61,6 +61,20 @@ export function useProduct(slug: string) {
   });
 }
 
+/** The product's best new and used prices over the last six months. */
+export function usePriceHistory(slug: string) {
+  return useQuery({
+    queryKey: ["price-history", slug],
+    queryFn: async () => {
+      const { data, response } = await api.GET("/api/products/{slug}/price-history", {
+        params: { path: { slug } },
+      });
+      if (!data) throw new Error(`GET /api/products/price-history answered ${response.status}`);
+      return data;
+    },
+  });
+}
+
 export type ProductsQuery = NonNullable<paths["/api/products"]["get"]["parameters"]["query"]>;
 export type ProductsPage =
   paths["/api/products"]["get"]["responses"]["200"]["content"]["application/json"];
