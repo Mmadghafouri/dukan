@@ -3260,6 +3260,94 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/checkout/release": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Give back the stock held for a card payment that failed in the browser
+     * @description Cancels the PaymentIntent so it can never succeed later, then releases its hold at once instead of after 15 minutes. Nothing to do if the hold was already released.
+     */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: {
+        content: {
+          "application/json": {
+            paymentIntentId: string;
+          };
+        };
+      };
+      responses: {
+        /** @description Released, or nothing was held */
+        204: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+        /** @description Invalid input */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not the buyer's payment (not_found) */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description The payment already went through (payment_done) */
+        409: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Stripe is not set up (payments_off) */
+        503: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/checkout/pay": {
     parameters: {
       query?: never;
@@ -3939,9 +4027,26 @@ export interface components {
           kind: "order" | "package" | "request" | "payment" | "seed";
           id: string;
         };
+        /** @description The order paid or refunded, for order and package refs */
+        orderNumber?: string;
+        /**
+         * @description Why a package was refunded
+         * @enum {string}
+         */
+        refundFor?: "cancel" | "return";
         /** Format: date-time */
         createdAt: string;
       }[];
+      /** @description Over the whole history */
+      totals: {
+        depositedCents: number;
+        deposits: number;
+        /** @description Paid for orders from the wallet, positive */
+        spentCents: number;
+        payments: number;
+        refundedCents: number;
+        refunds: number;
+      };
     };
     CheckoutQuote: {
       packages: {

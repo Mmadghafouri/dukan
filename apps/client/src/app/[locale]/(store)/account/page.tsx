@@ -8,9 +8,10 @@ import { useMe } from "@/modules/auth/use-me";
 export default function AccountPage() {
   const t = useTranslations("Account");
   const { data: me } = useMe();
+  if (!me) return null;
   return (
     <h1 className="text-3xl font-extrabold tracking-tight max-md:sr-only">
-      {t("hi", { name: me?.name.split(" ")[0] ?? "" })}
+      {t("hi", { name: me.name.split(" ")[0] })}
     </h1>
   );
 }

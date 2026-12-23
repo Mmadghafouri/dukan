@@ -47,4 +47,6 @@ jobs:
           node-version: 24
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter client exec playwright install --with-deps chromium
-      - run: pnpm --filter client test:e2e
+      # Only the scroll check: the checkout tests need the API, a database and Stripe's
+      # webhook, so they run locally with `pnpm --filter client test:e2e`
+      - run: pnpm --filter client test:e2e no-sideways-scroll

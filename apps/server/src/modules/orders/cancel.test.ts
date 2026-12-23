@@ -191,6 +191,22 @@ describe("POST /api/packages/:id/cancel", () => {
       .get(`/api/orders/${(await Order.findOne().orFail()).number}`)
       .set("Cookie", cookie);
     expect(order.body.status).toBe("paid");
+
+    // The wallet history names the order for the payment and the refund.
+    const wallet = await request(app).get("/api/wallet").set("Cookie", cookie);
+    const number = (await Order.findOne().orFail()).number;
+    expect(wallet.body.entries.slice(0, 2)).toMatchObject([
+      { type: "refund", amountCents: 4220, orderNumber: number, refundFor: "cancel" },
+      { type: "order_payment", orderNumber: number },
+    ]);
+    expect(wallet.body.totals).toEqual({
+      depositedCents: DEPOSIT,
+      deposits: 1,
+      spentCents: -wallet.body.entries[1].amountCents,
+      payments: 1,
+      refundedCents: 4220,
+      refunds: 1,
+    });
   });
 
   it("is allowed while Checking", async () => {

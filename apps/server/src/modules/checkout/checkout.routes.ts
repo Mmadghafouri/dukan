@@ -19,6 +19,7 @@ import { loadSettings } from "../settings/settings.model.js";
 import { Store } from "../stores/store.model.js";
 import { requireStripe } from "../../lib/stripe.js";
 import { release, reserve } from "./reservation.js";
+import { Reservation } from "./reservation.model.js";
 import { Wallet } from "../wallets/wallet.model.js";
 
 const quoteBody = z.object({
@@ -204,8 +205,8 @@ checkoutRouter.post("/pay", validate({ body: payBody }), async (req, res) => {
     const intent = await requireStripe().paymentIntents.create({
       amount: draft.cardCents,
       currency: "usd",
-      // Cards in the inline Payment Element only; 3D Secure is Stripe's own pop-up.
-      automatic_payment_methods: { enabled: true, allow_redirects: "never" },
+      // Cards only, like the inline Payment Element; 3D Secure is Stripe's own pop-up.
+      allowed_payment_method_types: ["card"],
       metadata: { purpose: "order", userId: String(user) },
     });
     // The webhook places the order from this draft once the card succeeds.
@@ -213,6 +214,30 @@ checkoutRouter.post("/pay", validate({ body: payBody }), async (req, res) => {
     body = { clientSecret: intent.client_secret!, paymentIntentId: intent.id };
   }
   res.status(201).json(body);
+});
+
+const releaseBody = z.object({
+  paymentIntentId: z.string().regex(/^pi_\w+$/, "Not a PaymentIntent id"),
+});
+
+/**
+ * The card failed in the browser before Stripe charged it (so no payment_failed event comes):
+ * cancel the payment so it can never succeed later, then put the held stock back at once.
+ */
+checkoutRouter.post("/release", validate({ body: releaseBody }), async (req, res) => {
+  const { paymentIntentId } = req.body as z.infer<typeof releaseBody>;
+  const hold = await Reservation.findOne({ ref: paymentIntentId, user: req.user!._id }).lean();
+  if (!hold) throw new HttpError(404, "not_found", "No such payment");
+  if (hold.status === "held") {
+    try {
+      await requireStripe().paymentIntents.cancel(paymentIntentId);
+    } catch {
+      // Stripe refuses to cancel a payment that succeeded or is going through: keep the hold
+      throw new HttpError(409, "payment_done", "This payment went through; the order is coming");
+    }
+    await release(paymentIntentId);
+  }
+  res.status(204).end();
 });
 
 export const checkoutPaths: ZodOpenApiPathsObject = {
@@ -228,6 +253,22 @@ export const checkoutPaths: ZodOpenApiPathsObject = {
         "401": errorResponse("Not signed in"),
         "409": errorResponse("Nothing in the cart can be bought (cart_empty)"),
         "422": errorResponse("The code can't be used here (invalid_code), with the reason"),
+      },
+    },
+  },
+  "/api/checkout/release": {
+    post: {
+      summary: "Give back the stock held for a card payment that failed in the browser",
+      description:
+        "Cancels the PaymentIntent so it can never succeed later, then releases its hold at once instead of after 15 minutes. Nothing to do if the hold was already released.",
+      requestBody: { content: json(releaseBody) },
+      responses: {
+        "204": { description: "Released, or nothing was held" },
+        "400": errorResponse("Invalid input"),
+        "401": errorResponse("Not signed in"),
+        "404": errorResponse("Not the buyer's payment (not_found)"),
+        "409": errorResponse("The payment already went through (payment_done)"),
+        "503": errorResponse("Stripe is not set up (payments_off)"),
       },
     },
   },

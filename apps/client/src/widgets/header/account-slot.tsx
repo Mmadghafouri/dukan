@@ -4,14 +4,16 @@ import { User } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Avatar } from "@/components/avatar";
 import { Link } from "@/i18n/navigation";
+import { Price } from "@/components/price";
 import { useMe } from "@/modules/auth/use-me";
+import { useWallet } from "@/modules/wallet/use-wallet";
 import { Skeleton } from "@/ui/skeleton";
 
-// Sign in for visitors; the account pill (avatar, first name) once signed in.
-// shortcut: the pill shows no wallet balance until wallets exist (phase 5).
+// Sign in for visitors; the account pill (avatar, first name, wallet balance) once signed in.
 export function AccountSlot() {
   const t = useTranslations("Header");
   const { data: me, isPending } = useMe();
+  const { data: wallet } = useWallet();
 
   if (isPending) return <Skeleton className="mx-1 h-10 w-28 rounded-full" />;
 
@@ -37,6 +39,9 @@ export function AccountSlot() {
     >
       <Avatar name={me.name} url={me.avatarUrl} className="size-8 text-xs" />
       <span className="max-w-24 truncate">{firstName}</span>
+      {wallet && (
+        <Price cents={wallet.availableCents} className="text-xs font-bold text-text-label" />
+      )}
     </Link>
   );
 }
