@@ -144,7 +144,12 @@ type Range = { min?: number; max?: number; valueOf: (row: Row) => number | undef
  * another of its choices would give. With `ids`, only those products are listed, and the best match
  * follows their order.
  */
-export async function listProducts(query: ProductFilters, locale: Locale, ids?: Types.ObjectId[]) {
+export async function listProducts(
+  query: ProductFilters,
+  locale: Locale,
+  ids?: Types.ObjectId[],
+  pageSize = PAGE_SIZE,
+) {
   const [allRows, categories, brands, types] = await Promise.all([
     loadRows(),
     Category.find().sort({ _id: 1 }).lean(),
@@ -328,7 +333,7 @@ export async function listProducts(query: ProductFilters, locale: Locale, ids?: 
 
   return {
     products: cards
-      .slice((query.page - 1) * PAGE_SIZE, query.page * PAGE_SIZE)
+      .slice((query.page - 1) * pageSize, query.page * pageSize)
       .map(({ product, best, usedFromCents, sellerCount }) => ({
         slug: product.slug,
         title: inLocale(product.title, locale),
@@ -351,7 +356,7 @@ export async function listProducts(query: ProductFilters, locale: Locale, ids?: 
       })),
     total: cards.length,
     page: query.page,
-    pageSize: PAGE_SIZE,
+    pageSize,
     filters: {
       category: options(
         "category",

@@ -31,6 +31,10 @@ import {
 } from "./modules/notifications/notifications.routes.js";
 import { realtimePaths, realtimeRouter } from "./modules/realtime/realtime.routes.js";
 import { requestsPaths, requestsRouter } from "./modules/requests/requests.routes.js";
+import { reviewsPaths, reviewsRouter } from "./modules/reviews/reviews.routes.js";
+import { questionsPaths, questionsRouter } from "./modules/questions/questions.routes.js";
+import { listsPaths, listsRouter } from "./modules/lists/lists.routes.js";
+import { visitsPaths, visitsRouter } from "./modules/visits/visits.routes.js";
 import { jobsPaths, jobsRouter } from "./jobs/jobs.routes.js";
 import { errorHandler, notFound } from "./middleware/errors.js";
 import { readLocale } from "./middleware/i18n.js";
@@ -84,6 +88,10 @@ export function createApp() {
     ...notificationsPaths,
     ...realtimePaths,
     ...requestsPaths,
+    ...reviewsPaths,
+    ...questionsPaths,
+    ...listsPaths,
+    ...visitsPaths,
     ...jobsPaths,
   });
   // Before express.json(): Stripe and QStash sign the raw body.
@@ -120,6 +128,10 @@ export function createApp() {
   app.use("/api/notifications", notificationsRouter);
   app.use("/api/realtime", realtimeRouter);
   app.use("/api/requests", requestsRouter);
+  app.use("/api/reviews", reviewsRouter);
+  app.use("/api/questions", questionsRouter);
+  app.use("/api/lists", listsRouter);
+  app.use("/api/visits", visitsRouter);
   app.use("/api/products", productsRouter);
   app.use("/api", catalogRouter);
   app.use("/api", notFound);

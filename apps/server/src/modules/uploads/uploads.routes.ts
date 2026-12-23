@@ -23,6 +23,21 @@ export async function storeImage(req: Request, folder: string) {
   return putImage(folder, data, image);
 }
 
+/** A picture the user uploaded first with POST /api/uploads. */
+export const blobPhoto = z
+  .url({ protocol: /^https$/, hostname: /\.public\.blob\.vercel-storage\.com$/ })
+  .meta({ description: "A URL from POST /api/uploads" });
+
+/** Refuses photos that are not the user's own uploads, so no one can point at another's pictures. */
+export function checkOwnPhotos(userId: string, photos: string[]) {
+  const mine = `/uploads/${userId}/`;
+  if (photos.some((url) => !new URL(url).pathname.startsWith(mine))) {
+    throw new HttpError(400, "invalid_input", "Some fields are not valid", {
+      photos: "Upload the photos first",
+    });
+  }
+}
+
 export const uploadsRouter = Router();
 
 uploadsRouter.post("/", requireAuth, imageBody, async (req, res) => {

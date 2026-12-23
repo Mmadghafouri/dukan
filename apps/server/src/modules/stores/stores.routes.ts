@@ -3,12 +3,15 @@ import { z } from "zod";
 import type { ZodOpenApiPathsObject } from "zod-openapi";
 import { errorResponse } from "../../lib/openapi.js";
 import { inLocale } from "../../lib/translated.js";
+import { currentUser } from "../../middleware/auth.js";
 import { HttpError } from "../../middleware/errors.js";
 import { validate } from "../../middleware/validate.js";
 import { json } from "../auth/auth.routes.js";
 import { Category } from "../catalog/category.model.js";
 import { listProducts, NO_FILTERS } from "../catalog/product-list.js";
 import { named, option } from "../catalog/products.routes.js";
+import { summarize } from "../reviews/ratings.js";
+import { listReviews, reviewPage, reviewQuery, summary } from "../reviews/reviews.routes.js";
 import { Offer } from "./offer.model.js";
 import { Store } from "./store.model.js";
 
@@ -96,6 +99,35 @@ storesRouter.get("/:slug", validate({ params: slugParams }), async (req, res) =>
   res.json(body);
 });
 
+const storeReviews = reviewPage.extend({
+  summary: summary.extend({
+    happyPercent: z.int().meta({ description: "Reviewers who would recommend the store" }),
+    cancelPercent: z.number().meta({ description: "Orders cancelled, such as 0.4" }),
+  }),
+});
+
+storesRouter.get(
+  "/:slug/reviews",
+  validate({ params: slugParams, query: reviewQuery }),
+  async (req, res) => {
+    const store = await Store.findOne({ slug: req.params.slug as string }).lean();
+    if (!store) throw new HttpError(404, "not_found", "No such store");
+    const query = req.query as unknown as z.infer<typeof reviewQuery>;
+    const viewer = (await currentUser(req))?.user._id;
+    const totals = summarize(store);
+    const body: z.infer<typeof storeReviews> = {
+      summary: {
+        ...totals,
+        happyPercent: totals.recommendPercent,
+        // Stores saved before this field existed do not have it, and lean() adds no defaults.
+        cancelPercent: store.cancelPercent ?? 0,
+      },
+      ...(await listReviews({ store: store._id }, query, req.locale, viewer)),
+    };
+    res.json(body);
+  },
+);
+
 export const storesPaths: ZodOpenApiPathsObject = {
   "/api/stores/{slug}": {
     get: {
@@ -104,6 +136,18 @@ export const storesPaths: ZodOpenApiPathsObject = {
       requestParams: { path: slugParams },
       responses: {
         "200": { description: "The store", content: json(storeResponse) },
+        "404": errorResponse("No store has this slug"),
+      },
+    },
+  },
+  "/api/stores/{slug}/reviews": {
+    get: {
+      summary:
+        "A store's rating breakdown, happy-buyer share and cancel rate, with one page of the reviews of what it sold",
+      requestParams: { path: slugParams, query: reviewQuery },
+      responses: {
+        "200": { description: "The summary and the reviews", content: json(storeReviews) },
+        "400": errorResponse("Invalid input"),
         "404": errorResponse("No store has this slug"),
       },
     },

@@ -2,12 +2,15 @@ import { Router } from "express";
 import { z } from "zod";
 import type { ZodOpenApiPathsObject } from "zod-openapi";
 import { errorResponse } from "../../lib/openapi.js";
+import { currentUser } from "../../middleware/auth.js";
 import { HttpError } from "../../middleware/errors.js";
 import { validate } from "../../middleware/validate.js";
 import { json } from "../auth/auth.routes.js";
 import { CONDITIONS, GRADES } from "../stores/offer.model.js";
 import { searchProducts } from "../search/search.js";
+import { recordVisit } from "../visits/visits.js";
 import { openProduct } from "./product-detail.js";
+import { Product } from "./product.model.js";
 import { CONDITION_FILTERS, listProducts, SORTS } from "./product-list.js";
 import { FIELD_KINDS } from "./product-type.model.js";
 
@@ -192,6 +195,11 @@ productsRouter.get("/:slug", validate({ params: slugParams }), async (req, res) 
     req.locale,
   );
   if (!body) throw new HttpError(404, "not_found", "No such product");
+  const viewer = await currentUser(req);
+  if (viewer) {
+    const product = await Product.findOne({ slug: body.slug }, { _id: 1 }).orFail().lean();
+    await recordVisit(viewer.user._id, product._id);
+  }
   res.json(body);
 });
 
@@ -208,7 +216,8 @@ export const productsPaths: ZodOpenApiPathsObject = {
   },
   "/api/products/{slug}": {
     get: {
-      summary: "Everything on a product's page; each call counts one view",
+      summary:
+        "Everything on a product's page; each call counts one view, and a signed-in one is kept in /api/visits",
       requestParams: { path: slugParams },
       responses: {
         "200": { description: "The product", content: json(detailResponse) },
