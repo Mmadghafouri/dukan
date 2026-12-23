@@ -7,6 +7,7 @@ import { formatNumber } from "@/i18n/format";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { useShare } from "@/lib/use-share";
+import { SaveToList } from "@/modules/lists/save-to-list";
 import { useNotifications } from "@/modules/notifications/use-notifications";
 import { MobileSearch } from "@/widgets/search/mobile-search";
 
@@ -71,9 +72,13 @@ export function MobileHeader() {
       ) : (
         <BellLink />
       )}
-      <Link href="/lists" aria-label={t("lists")} className={iconButton}>
-        <Heart className="size-5" strokeWidth={1.8} aria-hidden />
-      </Link>
+      {pathname.startsWith("/p/") ? (
+        <SaveToList slug={pathname.slice(3)} look="header" />
+      ) : (
+        <Link href="/lists" aria-label={t("lists")} className={iconButton}>
+          <Heart className="size-5" strokeWidth={1.8} aria-hidden />
+        </Link>
+      )}
     </header>
   );
 }

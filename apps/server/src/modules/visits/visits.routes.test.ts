@@ -89,3 +89,48 @@ describe("/api/visits", () => {
     expect(slugs(await list())).toEqual([]);
   });
 });
+
+describe("POST /api/visits", () => {
+  const merge = (visits: object[], cookie?: string) => {
+    const req = request(app).post("/api/visits");
+    return (cookie ? req.set("Cookie", cookie) : req).send({ visits });
+  };
+
+  it("adds a guest's visits at sign-in, keeping each product's latest view", async () => {
+    expect((await merge([])).status).toBe(401);
+    const now = Date.now();
+    const iso = (minutesAgo: number) => new Date(now - minutesAgo * 60_000).toISOString();
+    await request(app).get(`/api/products/${NOVA}`).set("Cookie", sara.cookie);
+
+    const res = await merge(
+      [
+        { product: BULB, viewedAt: iso(5) },
+        { product: NOVA, viewedAt: iso(60 * 24) },
+        { product: "no-such-product", viewedAt: iso(1) },
+        { product: "nova-x12-pro", viewedAt: iso(60 * 24 * 40) },
+      ],
+      sara.cookie,
+    );
+    expect(res.status).toBe(204);
+    const visits = (await request(app).get("/api/visits").set("Cookie", sara.cookie)).body.visits;
+    // The Nova's newer signed-in view stays on top
+    expect(visits.map((v: { product: { slug: string } }) => v.product.slug)).toEqual([NOVA, BULB]);
+    expect(Date.parse(visits[0].viewedAt)).toBeGreaterThan(now - 60_000);
+  });
+
+  it("refuses more than 50", async () => {
+    const many = Array.from({ length: MAX_VISITS + 1 }, () => ({
+      product: NOVA,
+      viewedAt: new Date().toISOString(),
+    }));
+    expect((await merge(many, sara.cookie)).status).toBe(400);
+  });
+});
+
+describe("GET /api/products?slug=", () => {
+  it("lists those products in the order given", async () => {
+    const res = await request(app).get(`/api/products?slug=${BULB}&slug=nope&slug=${NOVA}`);
+    expect(res.status).toBe(200);
+    expect(res.body.products.map((p: { slug: string }) => p.slug)).toEqual([BULB, NOVA]);
+  });
+});

@@ -5,6 +5,7 @@ export default defineConfig({
     // The first run downloads the MongoDB binary for mongodb-memory-server.
     hookTimeout: 120_000,
     setupFiles: ["src/test/setup.ts"],
+    globalSetup: ["src/test/global-setup.ts"],
     // Tests connect to mongodb-memory-server themselves; these only satisfy lib/env.ts.
     env: {
       MONGODB_URI: "mongodb://unused",

@@ -2,6 +2,7 @@
 
 import { User } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { useSyncExternalStore } from "react";
 import { Avatar } from "@/components/avatar";
 import { Link } from "@/i18n/navigation";
 import { Price } from "@/components/price";
@@ -10,12 +11,22 @@ import { useWallet } from "@/modules/wallet/use-wallet";
 import { Skeleton } from "@/ui/skeleton";
 
 // Sign in for visitors; the account pill (avatar, first name, wallet balance) once signed in.
+const noChange = () => () => {};
+
 export function AccountSlot() {
   const t = useTranslations("Header");
   const { data: me, isPending } = useMe();
   const { data: wallet } = useWallet();
 
-  if (isPending) return <Skeleton className="mx-1 h-10 w-28 rounded-full" />;
+  // The header can hydrate after another part of the page has loaded the account; it must still
+  // start from the server's skeleton
+  const hydrated = useSyncExternalStore(
+    noChange,
+    () => true,
+    () => false,
+  );
+
+  if (isPending || !hydrated) return <Skeleton className="mx-1 h-10 w-28 rounded-full" />;
 
   if (!me) {
     return (

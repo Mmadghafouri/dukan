@@ -143,3 +143,29 @@ describe("questions and answers", () => {
     expect((await ask("Anyone know?", sara.cookie).send({ product: "nope" })).status).toBe(404);
   });
 });
+
+describe("GET /api/questions/mine", () => {
+  it("lists asked questions with their top answer, and answered ones with your answer", async () => {
+    expect((await request(app).get("/api/questions/mine")).status).toBe(401);
+    const asked = (await ask("Is there a charger in the box?")).body.id as string;
+    await answer(asked, { text: "No, only a USB-C cable." }, seller.cookie);
+
+    const mine = await request(app).get("/api/questions/mine").set("Cookie", sara.cookie);
+    expect(mine.status).toBe(200);
+    expect(mine.body.questions[0]).toMatchObject({
+      id: asked,
+      product: { slug: NOVA, title: "Nova X12 Pro" },
+      featured: { text: "No, only a USB-C cable.", badge: "seller" },
+    });
+    expect(mine.body.askedCount).toBe(mine.body.questions.length);
+
+    const theirs = await request(app)
+      .get("/api/questions/mine?tab=answered")
+      .set("Cookie", seller.cookie);
+    expect(theirs.body.questions.map((q: { id: string }) => q.id)).toContain(asked);
+    const row = theirs.body.questions.find((q: { id: string }) => q.id === asked);
+    expect(row.featured).toMatchObject({ author: "Tara H.", text: "No, only a USB-C cable." });
+    expect(theirs.body.answeredCount).toBe(theirs.body.questions.length);
+    expect(theirs.body.askedCount).toBe(0);
+  });
+});

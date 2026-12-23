@@ -58,16 +58,16 @@ export function Highlights({ specs, className }: { specs: Specs; className?: str
   );
 }
 
-/** Desktop links to the two sections below; the red underline slides to the one picked. */
-export function SectionLinks() {
+/** Desktop links to the sections below; the red underline slides to the one picked. */
+export function SectionLinks({ links }: { links: { id: string; label: React.ReactNode }[] }) {
   const t = useTranslations("ProductPage");
-  const [active, setActive] = useState("description");
+  const [active, setActive] = useState(links[0]?.id);
   return (
     <nav
       aria-label={t("sections")}
       className="flex gap-7 border-b border-line-control text-[14.5px] font-semibold text-text-label max-md:hidden"
     >
-      {(["description", "specs"] as const).map((id) => (
+      {links.map(({ id, label }) => (
         <a
           key={id}
           href={`#${id}`}
@@ -75,7 +75,7 @@ export function SectionLinks() {
           onClick={() => setActive(id)}
           className="relative py-3 transition-colors duration-(--duration-fast) hover:text-ink aria-[current]:font-bold aria-[current]:text-ink"
         >
-          {t(id)}
+          {label}
           {active === id && (
             <motion.span
               layoutId="product-section"

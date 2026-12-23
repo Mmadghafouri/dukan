@@ -20,13 +20,14 @@ import { listPage, ProductResults } from "@/views/product-list/product-list-view
 import { CategoryLink } from "@/widgets/filters/category-links";
 import { filterBox } from "@/widgets/filters/filter-box";
 import { StoreAbout } from "./store-about";
+import { StoreReviews } from "./store-reviews";
 import { StoreCard, type Store } from "./store-card";
 
-const TABS = ["products", "about"] as const;
+const TABS = ["products", "reviews", "about"] as const;
 
 /**
- * A seller's storefront (A v2 · Seller storefront, M-Store): the store card, its products and its
- * About. Mobile shows one of the two at a time. Reviews join them in phase 7.
+ * A seller's storefront (A v2 · Seller storefront, M-Store): the store card, its products, its
+ * reviews and its About. Mobile shows one of the three at a time.
  */
 export function StoreView({ slug }: { slug: string }) {
   const t = useTranslations("Store");
@@ -67,7 +68,7 @@ export function StoreView({ slug }: { slug: string }) {
       <div
         role="group"
         aria-label={t("sections")}
-        className="grid grid-cols-2 gap-1 rounded-xl bg-surface p-1 md:hidden"
+        className="grid grid-cols-3 gap-1 rounded-xl bg-surface p-1 md:hidden"
       >
         {TABS.map((key) => (
           <button
@@ -122,6 +123,11 @@ export function StoreView({ slug }: { slug: string }) {
         />
       </section>
 
+      <StoreReviews
+        slug={slug}
+        name={name}
+        className={cn("md:mt-3", tab !== "reviews" && "max-md:hidden")}
+      />
       <StoreAbout store={store} className={cn(tab !== "about" && "max-md:hidden")} />
     </main>
   );

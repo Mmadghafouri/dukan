@@ -6,6 +6,7 @@ import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { cn } from "@/lib/utils";
 import { AddOfferButton, AddToCartButton } from "@/modules/cart/add-to-cart";
+import { SaveToList } from "@/modules/lists/save-to-list";
 import { Chip } from "@/ui/chip";
 import { storeInitials } from "@/views/store/store-card";
 import type { Condition, Offer } from "./pick";
@@ -18,14 +19,17 @@ const box =
 
 /**
  * The chosen offer, the best one at first, and the other sellers of the same variant and condition,
- * each with Add to cart (on mobile the main one is in the buy bar). Add to a list joins in phase 7.
+ * each with Add to cart (on mobile the main one is in the buy bar) and, on desktop, Add to a list.
  */
 export function OfferBox({
+  slug,
   offer,
   others,
   condition,
   onChoose,
 }: {
+  /** The product's, for Add to a list. */
+  slug: string;
   offer: Offer;
   others: Offer[];
   condition: Condition;
@@ -140,6 +144,7 @@ export function OfferBox({
           </li>
         </ul>
         <AddToCartButton offer={offer} className="max-md:hidden" />
+        <SaveToList slug={slug} look="button" className="max-md:hidden" />
       </div>
       {others.length > 0 && (
         <section aria-labelledby="other-sellers" className={cn(box, "gap-1 md:gap-2")}>

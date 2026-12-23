@@ -86,3 +86,21 @@ export function AddOfferButton({ offer, seller }: { offer: Offer; seller: string
     </motion.button>
   );
 }
+
+/** The small white Add to cart on a favorite list's card (A v2 · Favorite lists). */
+export function AddCardButton({ offer, className }: { offer: Offer; className?: string }) {
+  const t = useTranslations("Cart");
+  const act = useCartAction();
+  const [added, markAdded] = useAdded();
+  return (
+    <Button
+      variant="white"
+      aria-live="polite"
+      onClick={() => !act.isPending && act.mutate({ kind: "add", offer }, { onSuccess: markAdded })}
+      className={cn("h-9 px-3 text-[13px]", className)}
+    >
+      {added ? <Check className="size-4" strokeWidth={2.4} aria-hidden /> : null}
+      {added ? t("added") : t("addToCart")}
+    </Button>
+  );
+}

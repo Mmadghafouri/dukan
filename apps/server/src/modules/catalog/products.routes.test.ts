@@ -146,6 +146,7 @@ describe("GET /api/products", () => {
       rating: 4.7,
       ratingCount: 100,
       offer: {
+        id: expect.stringMatching(/^[0-9a-f]{24}$/),
         priceCents: 50000,
         compareAtCents: 60000,
         condition: "new",

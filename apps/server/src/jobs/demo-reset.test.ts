@@ -190,7 +190,8 @@ describe("6.16 nightly demo reset", () => {
 
     // Twice gives the same result.
     const first = await snapshot();
-    expect(await demoReset()).toEqual({ deletedOrders: 0, deletedVisitors: 0 });
+    // Only the seed's two past orders, which it builds again (seed/engagement.ts)
+    expect(await demoReset()).toEqual({ deletedOrders: 2, deletedVisitors: 0 });
     expect(await snapshot()).toEqual(first);
   }, 180_000);
 
@@ -234,7 +235,9 @@ describe("6.16 nightly demo reset", () => {
 
     await demoReset();
 
-    expect(await Review.find().distinct("_id")).toEqual([kept._id]);
+    // The seed's own reviews and questions come back; of these two visitors', only the kept ones stay
+    const theirs = { user: { $in: [gone, active] } };
+    expect(await Review.find(theirs).distinct("_id")).toEqual([kept._id]);
     expect(await Review.findById(kept._id)).toMatchObject({ likes: 0 });
     expect(await Store.findById(shop._id)).toMatchObject({
       stars: [0, 0, 0, 0, 1],
@@ -242,8 +245,8 @@ describe("6.16 nightly demo reset", () => {
       rating: 5,
       ratingCount: 1,
     });
-    expect(await Question.find().distinct("_id")).toEqual([keptQuestion._id]);
-    expect(await Answer.countDocuments()).toBe(0);
+    expect(await Question.find(theirs).distinct("_id")).toEqual([keptQuestion._id]);
+    expect(await Answer.countDocuments(theirs)).toBe(0);
     expect(await Vote.countDocuments()).toBe(0);
     expect(await List.countDocuments()).toBe(0);
     expect(await Visit.countDocuments()).toBe(0);

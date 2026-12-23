@@ -184,3 +184,11 @@ Status: Todo
 
 - Output: slides and sections with move up, move down and on/off, flash deals, and a Publish bar.
 - Check: matches the admin Home page content frames, desktop and mobile.
+
+### 9.26 Owner + Server · Real photos
+
+Status: Todo
+
+- Owner: choose where the photos come from (AI-generated shots, free-licence stock with logos removed, or your own); the brands are made up (Nova, Aurel, Lumo), so photos must not show real brands.
+- Output: every picture the site shows from the seed, product and variant photos, category pictures and store logos, replaced by real, good-quality photos with a transparent background, uploaded to Vercel Blob; the seed points at them instead of the drawings.
+- Check: no seeded product, variant, category or store shows a drawing; each photo has a transparent background; the pages still match their frames, in English and Persian.

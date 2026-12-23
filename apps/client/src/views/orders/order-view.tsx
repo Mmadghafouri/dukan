@@ -10,6 +10,7 @@ import {
   PackageX,
   RefreshCw,
   RotateCcw,
+  Star,
   Truck,
   Wallet,
 } from "lucide-react";
@@ -22,6 +23,8 @@ import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { cn } from "@/lib/utils";
 import { LineImage, useConditionLabel } from "@/modules/cart/line-parts";
+import { ReviewForm } from "@/modules/reviews/review-form";
+import { type ToReviewLine, useToReview } from "@/modules/reviews/use-reviews";
 import {
   canCancel,
   canReturn,
@@ -149,6 +152,8 @@ function PackageCard({ pkg, n }: { pkg: OrderPackage; n: number }) {
   const condition = useConditionLabel();
   const cancel = useCancelPackage();
   const [open, setOpen] = useState<"cancel" | "return" | null>(null);
+  const { data: toReview } = useToReview();
+  const [reviewing, setReviewing] = useState<ToReviewLine | null>(null);
   const price = formatPrice(pkg.totalCents, locale);
   const day = (at: string) => formatDate(at, locale, { day: "numeric", month: "short" });
   const cancelled = pkg.status === "cancelled";
@@ -215,35 +220,49 @@ function PackageCard({ pkg, n }: { pkg: OrderPackage; n: number }) {
         <OrderPill status={pkg.status} />
       </div>
 
-      {pkg.items.map((item, i) => (
-        <div
-          key={i}
-          className="flex items-center gap-3.5 border-t border-line-divider pt-4 max-md:border-0 max-md:pt-0"
-        >
-          <LineImage line={item} className="size-14 rounded-[12px]" />
-          <span className="min-w-0 flex-1">
-            <span className="block text-sm font-semibold">
-              {item.productSlug ? (
-                <Link href={`/p/${item.productSlug}`} className="hover:text-brand">
-                  {item.title}
-                </Link>
-              ) : (
-                item.title
-              )}
+      {pkg.items.map((item, i) => {
+        const line = toReview?.find((l) => l.package === pkg.id && l.offer === item.offer);
+        return (
+          <div
+            key={i}
+            className="flex flex-wrap items-center gap-3.5 border-t border-line-divider pt-4 max-md:border-0 max-md:pt-0"
+          >
+            <LineImage line={item} className="size-14 rounded-[12px]" />
+            <span className="min-w-0 flex-1">
+              <span className="block text-sm font-semibold">
+                {item.productSlug ? (
+                  <Link href={`/p/${item.productSlug}`} className="hover:text-brand">
+                    {item.title}
+                  </Link>
+                ) : (
+                  item.title
+                )}
+              </span>
+              <span className="block text-[12.5px] text-text-label">
+                {[
+                  condition(item),
+                  ...item.options.map((o) => o.value),
+                  item.quantity > 1 && t("qty", { n: formatNumber(item.quantity, locale) }),
+                ]
+                  .filter(Boolean)
+                  .join(" · ")}
+              </span>
             </span>
-            <span className="block text-[12.5px] text-text-label">
-              {[
-                condition(item),
-                ...item.options.map((o) => o.value),
-                item.quantity > 1 && t("qty", { n: formatNumber(item.quantity, locale) }),
-              ]
-                .filter(Boolean)
-                .join(" · ")}
-            </span>
-          </span>
-          <Price cents={item.priceCents * item.quantity} className="text-[15px] font-bold" />
-        </div>
-      ))}
+            <Price cents={item.priceCents * item.quantity} className="text-[15px] font-bold" />
+            {line && (
+              <button
+                type="button"
+                className={cn(secondary, "h-10 max-md:w-full max-md:bg-soft md:ms-auto")}
+                onClick={() => setReviewing(line)}
+              >
+                <Star className="size-4" strokeWidth={1.8} aria-hidden />
+                {t("writeReview")}
+              </button>
+            )}
+          </div>
+        );
+      })}
+      <ReviewForm line={reviewing} onClose={() => setReviewing(null)} />
 
       {!cancelled && <Steps pkg={pkg} />}
       {moving && <LiveNote />}

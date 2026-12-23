@@ -8,6 +8,11 @@ const DEMO = [
   { name: "Omar Haddad", email: "techhaus@example.com", roles: ["user", "seller"] },
   { name: "Lana Aziz", email: "secondlife@example.com", roles: ["user", "seller"] },
   { name: "Karwan Ali", email: "mobilehub@example.com", roles: ["user", "seller"] },
+  // Buyers behind the product page's reviews and questions (seed/engagement.ts)
+  { name: "Omar Rahimi", email: "omar.rahimi@example.com", roles: ["user"] },
+  { name: "Lena Mansour", email: "lena.mansour@example.com", roles: ["user"] },
+  { name: "Ali Hassan", email: "ali.hassan@example.com", roles: ["user"] },
+  { name: "Daniel Petros", email: "daniel.petros@example.com", roles: ["user"] },
 ];
 
 export type OwnerSeed = { name: string; email: string; password: string };

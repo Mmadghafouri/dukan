@@ -49,6 +49,7 @@ export const NO_FILTERS: ProductFilters = {
 };
 
 type OfferRow = {
+  _id: Types.ObjectId;
   condition: (typeof CONDITIONS)[number];
   grade?: (typeof GRADES)[number] | null;
   priceCents: number;
@@ -342,6 +343,7 @@ export async function listProducts(
         rating: product.rating,
         ratingCount: product.ratingCount,
         offer: best && {
+          id: String(best._id),
           priceCents: best.priceCents,
           compareAtCents: best.compareAtCents ?? undefined,
           condition: best.condition,

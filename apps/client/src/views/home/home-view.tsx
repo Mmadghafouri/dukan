@@ -13,6 +13,7 @@ import { BestSellers, CategoryRail, Fashion, NewArrivals, UsedDeals } from "./pr
 import { TopBrands } from "./top-brands";
 import { TrustStrip } from "./trust-strip";
 import { UsedBox } from "./used-box";
+import { RecentStrip } from "@/widgets/recent-strip/recent-strip";
 
 // Home (A v2 · Home, M-Home). The API decides the sections and their order.
 export function HomeView() {
@@ -79,9 +80,8 @@ function Section({
       return category ? <CategoryRail slug={category} /> : null;
     case "top_brands":
       return <TopBrands />;
-    // Visits are recorded from phase 7 on
     case "recently_viewed":
-      return null;
+      return <RecentStrip desktopOnly />;
   }
 }
 

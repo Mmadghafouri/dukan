@@ -60,59 +60,67 @@ Status: Done
 
 ### 7.7 Client · Reviews on the product page
 
-Status: Todo
+Status: Done
 
 - Output: summary, list with sort and filters, helpful votes with rolling counts, report; desktop and mobile.
 - Check: matches the reviews sections of the product page frames.
+- Built: summary card with rolling bars, chips All / 5 stars / Used / With photos (the server gained a `condition` filter for Used), a sort menu, Show more, votes that change at once and roll, Report. Section links show the review count. The seed adds the frames' two Nova X12 Pro reviews and two questions, by four new demo buyers (Omar Rahimi, Lena Mansour, Ali Hassan, Daniel Petros) with delivered past orders SA-10301 and SA-10302; the seeded totals already count them, and the nightly reset rebuilds them (owner, 23 Dec 2026).
 
 ### 7.8 Client · Write a review
 
-Status: Todo
+Status: Done
 
 - Output: the review form, opened from the product page and from a delivered order, with photo upload.
 - Check: matches A v2 · My reviews (rate and post) and M-Reviews.
+- Built: a modal on desktop and a bottom sheet on mobile (owner, 23 Dec 2026), with the My reviews fields; an empty title takes the star word ("Very good"). The server gained `GET /api/reviews/to-review` (delivered lines without a review, also for 7.13) and order items now carry their offer id, so a delivered order line shows Write a review.
 
 ### 7.9 Client · Questions on the product page
 
-Status: Todo
+Status: Done
 
 - Output: questions list, Ask, answer, reply and votes; desktop and mobile.
 - Check: matches the questions sections of the product page frames.
+- Built: the top answer shows, All N answers opens the rest; Answer and Reply open an inline box; replies sit one level under their answer.
 
 ### 7.10 Client · Save to a list
 
-Status: Todo
+Status: Done
 
 - Output: the heart saves to Favorites with a pop; Add to list opens a picker with checkboxes and New list (popover on desktop, sheet on mobile).
 - Check: matches the UI kit heart states and the mobile Save-to-a-list sheet.
+- Built: card hearts toggle Favorites with a pop and a toast; on the product page the gallery heart, Add to a list and the mobile header heart open the picker, as in the frames (owner, 23 Dec 2026). Visitors go to Sign in and come back.
 
 ### 7.11 Client · Favorite lists pages
 
-Status: Todo
+Status: Done
 
 - Output: `/account/lists` with list chips over a four-column grid; the page a shared link opens, built from the Favorite lists pattern.
 - Check: matches A v2 · Favorite lists and M-Lists.
+- Built: list chips (with New list), the open list with Share (private link and Copy), Rename and Delete (not Favorites), and cards with price-down, price-up, back-in-stock and few-left pills; the shared page is `/l/[token]`, read-only, no sign-in. Add to cart on a card needed the offer id, so product cards now carry `offer.id` (server).
 
 ### 7.12 Client · Recently viewed
 
-Status: Todo
+Status: Done
 
 - Output: guest visits in local storage; Recently viewed strips on Home and the product page; `/account/recent` with clear one and clear all.
 - Check: matches A v2 · Recently viewed and M-Recent.
+- Built: a guest's views stay in local storage and go to `POST /api/visits` on the first load after sign-in; `GET /api/products?slug=` gives a guest's cards. Home shows the strip on desktop only (M-Home has none); the product page shows it on both, without the open product.
 
 ### 7.13 Client · My reviews and My questions
 
-Status: Todo
+Status: Done
 
 - Output: `/account/reviews` and `/account/questions`.
 - Check: matches their desktop and mobile frames.
+- Built: To review opens the review form as a modal on desktop and a sheet on mobile (owner, 23 Dec), not inline as in the frames; Published adds Edit (same form) and Delete with a confirm (server `GET /api/reviews/mine`, `PUT` and `DELETE /api/reviews/:id`). My questions uses `GET /api/questions/mine?tab=asked|answered`.
 
 ### 7.14 Client · Storefront reviews
 
-Status: Todo
+Status: Done
 
 - Output: the Reviews tab on `/s/[seller]`.
 - Check: matches the Seller storefront Reviews tab on desktop and mobile.
+- Built: the rating breakdown with happy buyers and cancelled orders beside the reviews of what the store sold; desktop puts it between Products and About with a Reviews link in the store card, mobile is the Reviews tab. More reviews loads the next page in place of the frame's See all link.
 
 ### 7.15 Server · Price history
 

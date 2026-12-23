@@ -7,10 +7,12 @@ import { useState, ViewTransition, type MouseEvent } from "react";
 import { formatNumber } from "@/i18n/format";
 import type { Locale } from "@/i18n/routing";
 import { useShare } from "@/lib/use-share";
+import { SaveToList } from "@/modules/lists/save-to-list";
 import { cn } from "@/lib/utils";
 
 /** The large picture, which zooms where it is pressed, and the row of small ones. */
 export function Gallery({
+  slug,
   title,
   photos,
   shown,
@@ -20,6 +22,8 @@ export function Gallery({
   transitionName,
   className,
 }: {
+  /** The product's, for its heart. */
+  slug: string;
   title: string;
   photos: string[];
   shown?: string;
@@ -94,14 +98,17 @@ export function Gallery({
               </span>
             )
           )}
-          <button
-            type="button"
-            aria-label={tm("share")}
-            onClick={() => share(title)}
-            className="absolute end-3 top-3 flex size-10 cursor-pointer items-center justify-center rounded-full bg-surface max-md:hidden"
-          >
-            <Share2 className="size-4.5" strokeWidth={2} aria-hidden />
-          </button>
+          <div className="absolute end-3 top-3 flex gap-2 max-md:hidden">
+            <SaveToList slug={slug} look="gallery" />
+            <button
+              type="button"
+              aria-label={tm("share")}
+              onClick={() => share(title)}
+              className="flex size-10 cursor-pointer items-center justify-center rounded-full bg-surface"
+            >
+              <Share2 className="size-4.5" strokeWidth={2} aria-hidden />
+            </button>
+          </div>
           {shown && (
             <span
               aria-hidden
