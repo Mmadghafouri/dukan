@@ -51,7 +51,7 @@ export function OrderView({ number }: { number: string }) {
   if (isPending) {
     return (
       <>
-        <Skeleton className="h-16 w-80" />
+        <Skeleton className="h-16 w-80 max-w-full" />
         <div className="flex flex-wrap items-start gap-5">
           <Skeleton className="h-96 flex-[999_1_520px] rounded-2xl max-md:rounded-3xl" />
           <Skeleton className="h-72 flex-[1_1_300px] rounded-2xl max-md:rounded-3xl" />
