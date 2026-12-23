@@ -44,6 +44,12 @@ import { sellerQuestionsPaths, sellerQuestionsRouter } from "./modules/seller/qu
 import { sellerReviewsPaths, sellerReviewsRouter } from "./modules/seller/reviews.routes.js";
 import { sellerStorePaths, sellerStoreRouter } from "./modules/seller/store.routes.js";
 import { sellerWalletPaths, sellerWalletRouter } from "./modules/seller/wallet.routes.js";
+import { adminCategoriesPaths, adminCategoriesRouter } from "./modules/admin/categories.routes.js";
+import { adminDashboardPaths, adminDashboardRouter } from "./modules/admin/dashboard.routes.js";
+import { adminOrdersPaths, adminOrdersRouter } from "./modules/admin/orders.routes.js";
+import { adminProductsPaths, adminProductsRouter } from "./modules/admin/products.routes.js";
+import { adminSettingsPaths, adminSettingsRouter } from "./modules/admin/settings.routes.js";
+import { adminTypesPaths, adminTypesRouter } from "./modules/admin/types.routes.js";
 import { errorHandler, notFound } from "./middleware/errors.js";
 import { readLocale } from "./middleware/i18n.js";
 
@@ -109,6 +115,12 @@ export function createApp() {
     ...sellerQuestionsPaths,
     ...sellerReviewsPaths,
     ...sellerStorePaths,
+    ...adminDashboardPaths,
+    ...adminSettingsPaths,
+    ...adminProductsPaths,
+    ...adminCategoriesPaths,
+    ...adminTypesPaths,
+    ...adminOrdersPaths,
   });
   // Before express.json(): Stripe and QStash sign the raw body.
   app.use("/api/stripe/webhook", stripeWebhookRouter);
@@ -157,6 +169,11 @@ export function createApp() {
   app.use("/api/seller/questions", sellerQuestionsRouter);
   app.use("/api/seller/reviews", sellerReviewsRouter);
   app.use("/api/seller/store", sellerStoreRouter);
+  app.use("/api/admin/dashboard", adminDashboardRouter);
+  app.use("/api/admin/settings", adminSettingsRouter);
+  app.use("/api/admin/products", adminProductsRouter);
+  app.use("/api/admin/types", adminTypesRouter);
+  app.use("/api/admin", adminCategoriesRouter, adminOrdersRouter);
   app.use("/api", catalogRouter);
   app.use("/api", notFound);
   app.use(errorHandler);

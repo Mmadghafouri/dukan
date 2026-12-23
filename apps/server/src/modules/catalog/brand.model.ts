@@ -7,6 +7,8 @@ const brandSchema = new Schema(
     slug: { type: String, required: true, unique: true },
     logo: String,
     categories: [{ type: Schema.Types.ObjectId, ref: "Category" }],
+    // Switched off by an admin: left out of the brand lists; its products stay.
+    hidden: { type: Boolean, default: false },
   },
   { timestamps: true },
 );

@@ -28,3 +28,25 @@ export const loadSettings = () =>
   )
     .orFail()
     .lean();
+
+export const SETTING_FIELDS = [
+  "autoProcessing",
+  "autoProcessingSeconds",
+  "commissionPercent",
+  "shippingFeeCents",
+  "freeShippingFromCents",
+] as const;
+
+/** One saved change to one setting, for the Settings page's history. */
+export const SettingsChange = model(
+  "SettingsChange",
+  new Schema(
+    {
+      field: { type: String, enum: SETTING_FIELDS, required: true },
+      from: { type: Schema.Types.Mixed, required: true },
+      to: { type: Schema.Types.Mixed, required: true },
+      by: { type: Schema.Types.ObjectId, ref: "User", required: true },
+    },
+    { timestamps: { createdAt: true, updatedAt: false } },
+  ).index({ createdAt: -1 }),
+);

@@ -143,7 +143,7 @@ sellerPackagesRouter.post(
       throw new HttpError(409, "not_allowed", `A ${pkg.status} package cannot be marked ${status}`);
     }
     // Tells the buyer, like auto-processing does; it may have moved the package a moment ago.
-    if (!(await ITEMS.package.move(id, pkg.status, status))) {
+    if (!(await ITEMS.package.move(id, pkg.status, status, req.user!._id))) {
       throw new HttpError(409, "not_allowed", "The package has just moved on");
     }
     await startProcessing("package", id, status);

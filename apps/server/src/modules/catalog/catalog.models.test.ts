@@ -79,10 +79,10 @@ describe("products and variants", () => {
       ...(status && { status }),
     });
 
-  it("starts as a draft and accepts only the five statuses", async () => {
+  it("starts as a draft and accepts only the six statuses", async () => {
     expect(product("a").status).toBe("draft");
     for (const status of PRODUCT_STATUSES) await product(status, status).validate();
-    await expect(product("b", "hidden").validate()).rejects.toThrow("status");
+    await expect(product("b", "deleted").validate()).rejects.toThrow("status");
   });
 
   it("refuses the same axis values twice on one product, in any order", async () => {

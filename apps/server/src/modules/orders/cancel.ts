@@ -13,13 +13,14 @@ const CANCELLABLE: PackageStatus[] = ["paid", "checking"];
  * Cancels the buyer's package while it is Paid or Checking, in one transaction: refunds what was
  * paid for it (items + shipping − its discount share) to the buyer's wallet, takes back the
  * seller's pending earning, the commission and the platform's discount cost, and restores the
- * stock. 404 if it is not the buyer's, 409 `not_cancellable` once it is on its way.
+ * stock. 404 if it is not the buyer's, 409 `not_cancellable` once it is on its way. `by` is who
+ * cancelled it: the buyer, or an admin.
  */
-export async function cancelPackage(id: string, user: Types.ObjectId) {
+export async function cancelPackage(id: string, user: Types.ObjectId, by = user) {
   return mongoose.connection.transaction(async (session) => {
     const pkg = await Package.findOneAndUpdate(
       { _id: id, user, status: { $in: CANCELLABLE } },
-      { status: "cancelled", $push: { history: { status: "cancelled", at: new Date() } } },
+      { status: "cancelled", $push: { history: { status: "cancelled", at: new Date(), by } } },
       { session, returnDocument: "after" },
     );
     if (!pkg) {

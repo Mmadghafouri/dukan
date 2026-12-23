@@ -1,5 +1,6 @@
 import { put } from "@vercel/blob";
 import { env } from "./env.js";
+import { countUsage } from "./usage.js";
 
 const SIGNATURES = [
   {
@@ -33,5 +34,6 @@ export async function putImage(folder: string, data: Buffer, image: { type: stri
     contentType: image.type,
     token: env.BLOB_READ_WRITE_TOKEN,
   });
+  countUsage("blob", data.length);
   return blob.url;
 }

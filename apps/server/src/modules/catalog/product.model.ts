@@ -3,7 +3,15 @@ import { fillTranslations } from "../../lib/translate.js";
 import { translatedSchema } from "../../lib/translated.js";
 import { LOCALES } from "../users/user.model.js";
 
-export const PRODUCT_STATUSES = ["draft", "pending", "live", "rejected", "merged"] as const;
+// Hidden: a live product an admin took out of the store; it shows again as it was.
+export const PRODUCT_STATUSES = [
+  "draft",
+  "pending",
+  "live",
+  "rejected",
+  "merged",
+  "hidden",
+] as const;
 
 const productSchema = new Schema(
   {

@@ -1,5 +1,6 @@
 import { LOCALES, type Locale } from "../modules/users/user.model.js";
 import { env } from "./env.js";
+import { countUsage } from "./usage.js";
 
 // DeepL's language codes; English as a target must name a variant.
 const SOURCE: Record<Locale, string> = { en: "EN", fa: "FA", ar: "AR", ckb: "CKB" };
@@ -17,6 +18,7 @@ export async function translateTexts(texts: string[], from: Locale, to: Locale) 
     signal: AbortSignal.timeout(10_000),
   });
   if (!res.ok) throw new Error(`DeepL answered ${res.status}`);
+  countUsage("deepl", texts.join("").length);
   const body = (await res.json()) as { translations: { text: string }[] };
   return body.translations.map((t) => t.text);
 }
