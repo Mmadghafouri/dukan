@@ -3768,6 +3768,11 @@ export interface components {
       /** @enum {string} */
       locale: "en" | "fa" | "ar" | "ckb";
       avatarUrl: string | null;
+      /**
+       * Format: date-time
+       * @description Member since
+       */
+      createdAt: string;
     };
     Category: {
       slug: string;

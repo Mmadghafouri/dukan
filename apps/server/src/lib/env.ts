@@ -27,6 +27,10 @@ const schema = z.object({
     .union([z.literal(""), z.string().min(8, "must be at least 8 characters")])
     .optional(),
   OWNER_NAME: z.string().optional(),
+  // Only for `pnpm e2e:reset`, which gives Sara this password; the client's checkout test sets it.
+  E2E_SARA_PASSWORD: z
+    .union([z.literal(""), z.string().min(8, "must be at least 8 characters")])
+    .optional(),
 });
 
 const result = schema
