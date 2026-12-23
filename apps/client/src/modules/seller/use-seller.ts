@@ -45,11 +45,19 @@ export function useSellerOffers() {
   });
 }
 
-export function useSellerPackages(tab: PackageTab) {
+export type { PackageTab };
+
+export function useSellerPackages(tab: PackageTab, page = 1) {
   return useQuery({
-    queryKey: ["seller", "packages", tab],
+    queryKey: ["seller", "packages", tab, page],
     queryFn: () =>
-      get(api.GET("/api/seller/packages", { params: { query: { tab } } }), "/api/seller/packages"),
+      get(
+        api.GET("/api/seller/packages", { params: { query: { tab, page } } }),
+        "/api/seller/packages",
+      ),
+    placeholderData: (last) => last,
+    // Auto-processing moves packages on every few seconds
+    refetchInterval: 10_000,
   });
 }
 
@@ -140,3 +148,24 @@ export function useSellerMutation<V>(
 export const fieldsOf = (error: unknown) =>
   ((error as { error?: { fields?: Record<string, string> } } | null)?.error?.fields ??
     {}) as Record<string, string>;
+
+export function useSellerWallet() {
+  return useQuery({
+    queryKey: ["seller", "wallet"],
+    queryFn: () => get(api.GET("/api/seller/wallet"), "/api/seller/wallet"),
+  });
+}
+
+export type ReviewFilter = "all" | "needs_reply" | "high" | "low";
+
+export function useSellerReviews(filter: ReviewFilter, page: number) {
+  return useQuery({
+    queryKey: ["seller", "reviews", useLocale(), filter, page],
+    queryFn: () =>
+      get(
+        api.GET("/api/seller/reviews", { params: { query: { filter, page } } }),
+        "/api/seller/reviews",
+      ),
+    placeholderData: (last) => last,
+  });
+}

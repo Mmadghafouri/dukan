@@ -1,6 +1,6 @@
 # Phase 8: Seller panel
 
-Status: Todo
+Status: In progress
 
 **Main task:** a seller runs their store: adds offers to catalog products, submits new products, handles packages, withdraws earnings and answers buyers.
 
@@ -125,28 +125,32 @@ Status: Done
 
 ### 8.15 Client · Packages
 
-Status: Todo
+Status: Done
 
 - Output: tabs with Start checking and Mark as sent.
 - Check: matches A v2 · Packages, desktop and mobile.
+- Built: To handle, On the way and Done (the server's tabs, as on mobile) rather than the desktop frame's To handle, Sending, Delivered and Returned chips; the list refreshes every 10 s while auto-processing moves packages, with 20 per page.
 
 ### 8.16 Client · Wallet
 
-Status: Todo
+Status: Done
 
 - Output: balances, withdraw form (minimum $20, All), per-sale earnings with chips, payouts.
 - Check: matches A v2 · Seller wallet, desktop and mobile.
+- Built: Pending shows each earning's release date once delivered. The payout box says "Your bank account on file" without the last digits, since the wallet API does not give them.
 
 ### 8.17 Client · Questions and reviews
 
-Status: Todo
+Status: Done
 
 - Output: Waiting and Answered questions with an answer box; reviews with breakdown, reply rate, chips and a public reply.
 - Check: matches their desktop and mobile frames.
+- Built: answers go through the public answer route (Seller badge); replies are public and translated. Report review is left out (an admin tool in phase 9). Text buyers write keeps its own direction, so English questions read right on Persian pages.
 
 ### 8.18 Client · Store profile
 
-Status: Todo
+Status: Done
 
 - Output: the store profile form with a live preview and Save.
 - Check: matches A v2 · Store profile, desktop and mobile.
+- Built: main categories are the level below the departments, up to 3.

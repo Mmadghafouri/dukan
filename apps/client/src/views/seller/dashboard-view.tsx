@@ -526,7 +526,7 @@ function NewQuestions() {
               key={q.id}
               className="border-t border-line-divider pt-3 text-[13.5px] leading-[1.45]"
             >
-              {t("quoted", { text: q.text })}
+              <bdi dir="auto">{t("quoted", { text: q.text })}</bdi>
               <span className="mt-0.5 block text-xs text-text-label">
                 {q.author} · {formatDate(q.createdAt, locale, { day: "numeric", month: "short" })}
               </span>
