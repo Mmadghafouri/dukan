@@ -125,28 +125,36 @@ Status: Done
 
 ### 6.14 Client · Requests page
 
-Status: Todo
+Status: Done
 
 - Output: `/account/requests` with the Become an admin form and live status; Become an admin links in the side menu and the Admin access tile on the overview.
 - Check: matches A v2 · Requests and M-Requests (status says Not sent until sent).
 
+- Built: `/account/requests` (desktop and M-Requests) with two cards. Become an admin: Not sent with the three perks, the reason (20 to 300 characters, with a counter) and Send request; once sent, Sent, In review and Approved move live (LiveUpdates refreshes the request and the account), with the note "approved on its own in about 10 s in demo mode" or "Waiting for an admin" when auto-processing is off; a Super-admin sees Approved and Open admin panel; a rejected request shows its reason and the form again. Become a seller (included, decided by the owner, 23 Dec 2026): Not sent with Start your request (to `/account/sell`), or the request's live steps with its store name, fee, categories, contact and location, and Open seller panel once approved. The side menu has Requests, and a second card with Become a seller (or Seller panel) and Become an admin (or Admin panel); the overview has an Admin access tile with the request's status. `GET /api/requests/seller` now also returns the categories (slugs), contact and location. Changed from the frames: no Withdraw request (the server has none, and a request is decided in about 10 s; decided by the owner, 23 Dec 2026); the note says the request follows auto-processing, not "never approved automatically" (6.10 approves it on its own). Checked live: an admin request sent at 1440 px moved to Approved about 10 s later without a refresh, and the menu switched to Admin panel; English and Persian at 1440, 390 and 320 px with no sideways scroll.
+
 ### 6.15 Client · Become a seller
 
-Status: Todo
+Status: Done
 
 - Output: `/account/sell` in five parts with done markers (desktop) and as steps with a progress bar (mobile); the Identity part says "Demo: documents are checked and not kept"; Send lists every missing item; then Request sent with Sent, In review and Approved moving live.
 - Check: matches A v2 · Become a seller and M-SellApply.
 
+- Built: `/account/sell` (breadcrumb Home / Account / Requests / Become a seller). Desktop: the five parts with a done marker each and "n of 5 parts done"; mobile: one part per step with the red progress bar and a Continue bar that checks the step (and lists its missing items). The logo and both ID sides are picked as files (checked under 5 MB here, sniffed on the server); the Identity part says "Demo: documents are checked and not kept". Send lists every missing item in the red box; then Request sent with Sent, In review and Approved moving live, and "Your store is open" with Open seller panel once approved. A rejected request's reason shows above a new form. The form's checks (`modules/requests/sell-form.ts`) match the server's rules. Changed from the frames: no Save draft (decided by the owner, 23 Dec 2026); categories are the catalog's top-level ones, so the server now takes category slugs instead of ids; the fees box says earnings are released 7 days after delivery, not "1 to 2 days to reach your bank". Checked live: the mobile steps in English at 390 px, the full form and its error box in Persian at 1440 px, a request sent and approved on its own about 13 s later on the open page. Tested: the form check (complete form, and each missing item with its part).
+
 ### 6.16 Server · Nightly demo reset
 
-Status: Todo
+Status: Done
 
 - Output: `jobs/demo-reset.ts` at `POST /internal/jobs/demo-reset` (QStash signature checked), called by a QStash schedule at 03:00 UTC. It restores seeded offers' stock and prices and the demo accounts to their seed state (Sara: $498.50, 3-item cart, Erbil address), deletes orders seeded accounts placed that day, deletes visitor accounts inactive for 7 days with everything they own (store, offers, wallets, ledger entries, content), removes their offers from other carts and lists, and rebuilds platform revenue from the remaining ledger. Admin settings are not reset. Packages in other people's orders keep their snapshots.
 - Check: a test with an active visitor, an inactive visitor whose store sold to Sara, and a changed seed price; running it twice gives the same result.
 
+- Built: `jobs/demo-reset.ts` at `POST /internal/jobs/demo-reset` (QStash signature checked; a schedule's empty body is accepted). In order, each step safe to run again: the seeded accounts' orders are undone everywhere (stock back, their ledger entries deleted from every wallet and the wallets rebuilt, code uses given back; `seed/undo-orders.ts`, now shared with the end-to-end reset), with their notifications and requests; visitors with no activity for 7 days (`lastActiveAt`, else the sign-up date) are deleted one per transaction with their store, its offers (also out of other carts), both wallets and their entries, cart, addresses, notifications, sessions, codes and requests; then `seedDemoAccounts`, `seedCatalog` and `seedCheckout` put the demo accounts, the seeded offers' stock and prices and Sara's $498.50, cart and addresses back; then the platform's revenue is rebuilt from the remaining ledger. Decided by the owner, 23 Dec 2026: the seeded stores' wallets lose only the entries of the orders the reset deletes, so sales to visitors still around keep their pending money; a deleted visitor's own orders stay for the sellers who sent them; if a buyer later cancels or returns a package from a deleted store, the platform pays the earning back (`reverseMoney`). `pnpm --filter server jobs:schedule` creates or updates both QStash schedules (reset at 03:00 UTC, release hourly) for the .env's `SERVER_URL`; run once per environment. The Owner admin's account is not touched. Tested: the full reset through the signed route (seed price changed, Sara buying from an inactive visitor's store, an active visitor keeping her order with the deleted store's snapshot and losing its offer from her cart, every wallet equal to its entries, the run repeated with the same result) and an unsigned call.
+
 ### 6.17 Server · Release seller earnings
 
-Status: Todo
+Status: Done
 
 - Output: `jobs/release-earnings.ts` at `POST /internal/jobs/release-earnings` on an hourly QStash schedule: moves each pending earning whose `earningAvailableAt` has passed and that has no open return request to available, with ledger entries and a notification to the seller.
 - Check: tests for a due earning, one not yet due and one with an open return.
+
+- Built: `jobs/release-earnings.ts` at `POST /internal/jobs/release-earnings` (QStash signature checked, hourly schedule from `jobs:schedule`): each Delivered package whose `earningAvailableAt` has passed and that has no `earningReleasedAt` moves its earning from pending to available in one transaction (two ledger entries on the seller's wallet) and is marked `earningReleasedAt`, so a second run does nothing; an open return keeps the package in Return requested, so it waits, and a rejected one lets it move. Dukan's own packages are skipped, and so is a store the demo reset deleted. The seller's owner gets `earning_released` (Payments and wallet, opens `/seller/wallet`), worded in the four languages. Tested: a due earning released once with its entries and notice, one not yet due, one with an open return released after the rejection, and a deleted store skipped with the platform paying back its return.

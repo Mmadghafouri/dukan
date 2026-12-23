@@ -409,7 +409,16 @@
     "recentOrders": "Recent orders",
     "allOrders": "All orders",
     "itemPlus": "{title} + {n} more",
-    "notifications": "Notifications"
+    "notifications": "Notifications",
+    "requests": "Requests",
+    "becomeSeller": "Become a seller",
+    "becomeAdmin": "Become an admin",
+    "sellerPanel": "Seller panel",
+    "adminPanel": "Admin panel",
+    "viewRequest": "View request",
+    "adminAccess": "Admin access",
+    "adminTileNone": "Help review products, orders and requests.",
+    "adminTileYou": "You are a Super-admin."
   },
   "Profile": {
     "sub": "Your details, password, sign-in methods and devices.",
@@ -1204,6 +1213,10 @@
       "password_changed": {
         "title": "Your password was changed",
         "text": "Your other devices were signed out."
+      },
+      "earning_released": {
+        "title": "{amount} is now available in your seller wallet",
+        "text": "From package {n} of {order}: the 7-day return window closed."
       }
     },
     "categories": {
@@ -1245,5 +1258,194 @@
         "hint": "New sign-ins and password changes"
       }
     }
+  },
+  "Requests": {
+    "title": "Requests",
+    "sub": "Ask for a new role, as a buyer or a seller. You can have one open request at a time.",
+    "oneOpen": "One open request at a time",
+    "status": {
+      "notSent": "Not sent",
+      "pending": "Pending",
+      "approved": "Approved",
+      "rejected": "Rejected"
+    },
+    "steps": {
+      "sent": "Sent",
+      "review": "In review",
+      "approved": "Approved",
+      "rejected": "Rejected"
+    },
+    "progress": "Progress",
+    "done": "done",
+    "waiting": "Waiting",
+    "waitingAdmin": "Waiting for an admin",
+    "about": "About {s} s",
+    "subSent": "Sent {date}",
+    "sent": "Request sent",
+    "failed": "Could not send the request. Try again.",
+    "send": "Send request",
+    "rejected": "Not approved: {reason}",
+    "admin": {
+      "title": "Become an admin",
+      "subNew": "Help review products, orders and requests.",
+      "subAdmin": "You have full access to the admin panel.",
+      "perks": {
+        "review": "Review products",
+        "reviewText": "Approve or reject new products sellers add.",
+        "orders": "Handle orders",
+        "ordersText": "Help with stuck packages and returns.",
+        "requests": "Answer requests",
+        "requestsText": "Seller sign-ups and wallet withdrawals."
+      },
+      "reason": "Why do you want admin access?",
+      "reasonPlaceholder": "For example: I know phones well and can review new products.",
+      "reasonShort": "Tell the Super-admin why, in 20 to 300 characters.",
+      "noteAuto": "In demo mode the request is approved on its own in about {s} s. Then you are a Super-admin with full access to the admin panel.",
+      "noteOff": "Auto-processing is off, so a Super-admin reviews your request. If approved, you become a Super-admin.",
+      "openAdmin": "Open admin panel",
+      "youllKnow": "You’ll get a notification when it is decided."
+    },
+    "seller": {
+      "title": "Become a seller",
+      "subNew": "Open your store and sell new or used items.",
+      "subOpen": "Your store is open.",
+      "noteAuto": "In demo mode the request is approved on its own in about {s} s, and the Seller panel appears in your menu.",
+      "noteOff": "Auto-processing is off, so an admin reviews your request.",
+      "start": "Start your request",
+      "again": "Send a new request",
+      "openSeller": "Open seller panel",
+      "storeName": "Store name",
+      "fee": "Sale fee",
+      "feeValue": "5% per sale",
+      "categories": "Main categories",
+      "email": "Contact email",
+      "phone": "Contact phone",
+      "location": "Location",
+      "locationValue": "{city}, {country}"
+    },
+    "countries": {
+      "IQ": "Iraq",
+      "IR": "Iran",
+      "TR": "Türkiye"
+    }
+  },
+  "Sell": {
+    "title": "Become a seller",
+    "sub": "Open your store on Dukan. Five short parts.",
+    "partsDone": "{n} of 5 parts done",
+    "stepOf": "Step {n} of 5",
+    "steps": "Steps",
+    "partDone": "Done",
+    "parts": {
+      "store": "Your store",
+      "storeSub": "What buyers see on your storefront",
+      "sell": "What you sell",
+      "sellSub": "Pick up to 3 main categories",
+      "contact": "Contact and location",
+      "contactSub": "Where you ship from and how we reach you",
+      "identity": "Identity",
+      "identitySub": "Only our review team sees this",
+      "payouts": "Payouts",
+      "payoutsSub": "Where we send your earnings"
+    },
+    "short": {
+      "store": "Store",
+      "sell": "Products",
+      "contact": "Contact",
+      "identity": "Identity",
+      "payouts": "Payouts"
+    },
+    "name": "Store name",
+    "namePlaceholder": "Hassan Mobile",
+    "nameHint": "3 to 40 characters. You can change it later.",
+    "description": "Short description",
+    "descriptionPlaceholder": "What you sell and why buyers should pick you",
+    "logo": "Logo",
+    "logoHint": "PNG, JPG or WebP, under 5 MB",
+    "chooseFile": "Choose a file",
+    "uploaded": "Ready to send",
+    "remove": "Remove {what}",
+    "condition": "Condition",
+    "conditions": {
+      "new": "New only",
+      "used": "Used only",
+      "both": "Both"
+    },
+    "startingSize": "How many products to start",
+    "sizes": {
+      "1-20": "1 to 20",
+      "21-100": "21 to 100",
+      "100+": "More than 100"
+    },
+    "email": "Contact email",
+    "phone": "Phone",
+    "phoneHint": "Buyers do not see your phone.",
+    "country": "Country",
+    "countries": {
+      "IQ": "Iraq",
+      "IR": "Iran",
+      "TR": "Türkiye"
+    },
+    "city": "City",
+    "cityPlaceholder": "Baghdad",
+    "document": "Document",
+    "idTypes": {
+      "national_id": "National ID",
+      "passport": "Passport"
+    },
+    "idNumber": "Document number",
+    "idNumberPlaceholder": "As printed on the document",
+    "front": "Front side",
+    "back": "Back side",
+    "idHint": "Photo, JPG or PNG, under 5 MB",
+    "demoNote": "Demo: documents are checked and not kept.",
+    "holder": "Account holder",
+    "holderPlaceholder": "Name on the bank account",
+    "bank": "Bank",
+    "chooseBank": "Choose your bank",
+    "banks": {
+      "rafidain": "Rafidain Bank",
+      "rasheed": "Rasheed Bank",
+      "tbi": "Trade Bank of Iraq",
+      "kib": "Kurdistan International Bank"
+    },
+    "iban": "IBAN",
+    "ibanHint": "Earnings become available 7 days after a package is delivered.",
+    "commission": "commission per sale",
+    "monthly": "monthly fee",
+    "releaseDays": "7 days",
+    "toAvailable": "after delivery, earnings are yours",
+    "agree": "I agree to the seller terms and the 5% commission on each sale",
+    "fix": "Fix these before sending:",
+    "errors": {
+      "name": "Store name: 3 to 40 characters.",
+      "description": "Description: 20 to 160 characters.",
+      "logo": "Add a logo.",
+      "categories": "Pick at least one category.",
+      "email": "Enter a contact email.",
+      "phone": "Enter a phone number with at least 10 digits.",
+      "city": "Enter your city.",
+      "idNumber": "Enter the document number.",
+      "idFiles": "Upload both sides of your document.",
+      "holder": "Enter the account holder.",
+      "bank": "Choose your bank.",
+      "iban": "IBAN starts with IQ and has 23 characters.",
+      "agree": "Agree to the seller terms.",
+      "tooBig": "Use a file under 5 MB."
+    },
+    "send": "Send request",
+    "continue": "Continue",
+    "previous": "Previous step",
+    "oneOpen": "One open request at a time",
+    "rejectedTitle": "Your last request was not approved:",
+    "failed": "Could not send the request. Try again.",
+    "sentTitle": "Request sent",
+    "sentAuto": "We check your details and ID. In demo mode the request is approved on its own in about {s} s, and the Seller panel appears in your menu.",
+    "sentOff": "Auto-processing is off, so an admin reviews your request. The Seller panel appears in your menu once it is approved.",
+    "seeRequests": "See it in Requests",
+    "approvedTitle": "Your store is open",
+    "approvedText": "{store} is approved. Add your first offer from the seller panel.",
+    "hasStore": "Your account already has a store.",
+    "openSeller": "Open seller panel"
   }
 }

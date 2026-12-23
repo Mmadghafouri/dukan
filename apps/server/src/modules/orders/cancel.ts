@@ -1,6 +1,7 @@
 import mongoose, { type ClientSession, type Types } from "mongoose";
 import { HttpError } from "../../middleware/errors.js";
 import { Offer } from "../stores/offer.model.js";
+import { Store } from "../stores/store.model.js";
 import { post, type Posting } from "../wallets/ledger.js";
 import { Package, type PackageDoc, type PackageStatus } from "./order.model.js";
 import { earningCents } from "./place.js";
@@ -45,17 +46,23 @@ export async function reverseMoney(pkg: PackageDoc, session: ClientSession) {
   const refundCents = pkg.itemsTotalCents + pkg.shippingCents - pkg.discountShareCents;
   const ref = { kind: "package" as const, id: String(pkg._id) };
   const platform = { kind: "platform" as const };
+  // The demo reset deletes an inactive visitor's store with its wallet; the platform then pays
+  // back the earning (decided by the owner, 23 Dec 2026).
+  const storeGone =
+    !pkg.storeSnapshot?.isPlatform && !(await Store.exists({ _id: pkg.store }).session(session));
   const postings: Posting[] = [
     { wallet: { kind: "user", owner: pkg.user }, type: "refund", amountCents: refundCents, ref },
     pkg.storeSnapshot?.isPlatform
       ? { wallet: platform, type: "seller_earning", amountCents: -pkg.shippingCents, ref }
-      : {
-          wallet: { kind: "seller", owner: pkg.store },
-          type: "seller_earning",
-          bucket: "pending",
-          amountCents: -earningCents(pkg),
-          ref,
-        },
+      : storeGone
+        ? { wallet: platform, type: "seller_earning", amountCents: -earningCents(pkg), ref }
+        : {
+            wallet: { kind: "seller", owner: pkg.store },
+            type: "seller_earning",
+            bucket: "pending",
+            amountCents: -earningCents(pkg),
+            ref,
+          },
     { wallet: platform, type: "commission", amountCents: -pkg.commissionCents, ref },
     { wallet: platform, type: "discount_cost", amountCents: pkg.discountShareCents, ref },
   ];

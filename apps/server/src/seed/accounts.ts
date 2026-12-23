@@ -35,6 +35,11 @@ export async function seedAccounts(owner: OwnerSeed) {
     },
     { upsert: true },
   );
+  await seedDemoAccounts();
+}
+
+/** The demo accounts alone, back to their seed state; the nightly reset leaves the Owner as is. */
+export async function seedDemoAccounts() {
   for (const account of DEMO) {
     await User.updateOne(
       { email: account.email },

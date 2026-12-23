@@ -1,7 +1,19 @@
 "use client";
 
 import { useMutation } from "@tanstack/react-query";
-import { Bell, LayoutGrid, LogOut, MapPin, Package, User, Wallet } from "lucide-react";
+import {
+  Bell,
+  ChevronRight,
+  LayoutGrid,
+  LogOut,
+  MapPin,
+  Package,
+  Shield,
+  ShieldCheck,
+  Store,
+  User,
+  Wallet,
+} from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Avatar } from "@/components/avatar";
 import { getPathname, Link, usePathname } from "@/i18n/navigation";
@@ -26,6 +38,7 @@ export const links = [
   { href: "/account/wallet", key: "wallet", Icon: Wallet },
   { href: "/account/addresses", key: "addresses", Icon: MapPin },
   { href: "/account/notifications", key: "notifications", Icon: Bell },
+  { href: "/account/requests", key: "requests", Icon: Shield },
   { href: "/account/profile", key: "profile", Icon: User },
 ] as const;
 
@@ -61,6 +74,7 @@ export function AccountMenu() {
   });
 
   if (!me) return null;
+  const seller = me.roles.includes("seller");
 
   return (
     <aside
@@ -87,7 +101,7 @@ export function AccountMenu() {
             {t("memberSince", { date: formatMonth(me.createdAt, locale) })}
           </p>
         </div>
-        {me.roles.includes("seller") && (
+        {seller && (
           <span className="flex-none rounded-full bg-navy-tint px-2 py-0.75 text-[11px] font-bold text-navy-text">
             {t("seller")}
           </span>
@@ -133,9 +147,11 @@ export function AccountMenu() {
 
       <nav aria-label={mobile("account")} className={cn(card, list)}>
         {links.map(({ href, key, Icon }) => {
-          // An order's page keeps Orders lit
+          // An order's page keeps Orders lit; Become a seller keeps Requests lit
           const active =
-            pathname === href || (href !== "/account" && pathname.startsWith(`${href}/`));
+            pathname === href ||
+            (href !== "/account" && pathname.startsWith(`${href}/`)) ||
+            (key === "requests" && pathname === "/account/sell");
           return (
             <Link
               key={key}
@@ -173,6 +189,58 @@ export function AccountMenu() {
       </nav>
 
       <div className={cn(card, list)}>
+        {/* Seller panel or Become a seller, then Become an admin (A v2 · Requests) */}
+        {(seller
+          ? [
+              {
+                href: "/seller/dashboard",
+                label: t("sellerPanel"),
+                Icon: Store,
+                tone: "text-brand-deep",
+              },
+            ]
+          : [
+              {
+                href: "/account/sell",
+                label: t("becomeSeller"),
+                Icon: Store,
+                tone: "text-brand-deep",
+              },
+            ]
+        )
+          .concat(
+            me.roles.includes("superadmin")
+              ? [
+                  {
+                    href: "/admin",
+                    label: t("adminPanel"),
+                    Icon: ShieldCheck,
+                    tone: "text-navy-text",
+                  },
+                ]
+              : [
+                  {
+                    href: "/account/requests",
+                    label: t("becomeAdmin"),
+                    Icon: ShieldCheck,
+                    tone: "text-navy-text",
+                  },
+                ],
+          )
+          .map(({ href, label, Icon, tone }) => (
+            <Link
+              key={href}
+              href={href}
+              aria-current={pathname === href ? "page" : undefined}
+              className={cn(row, "font-semibold", tone)}
+            >
+              <span className={tile}>
+                <Icon className="size-4.5" strokeWidth={1.8} aria-hidden />
+              </span>
+              <span className="flex-1">{label}</span>
+              <ChevronRight className="size-4 rtl:-scale-x-100" strokeWidth={1.8} aria-hidden />
+            </Link>
+          ))}
         <button
           type="button"
           onClick={() => signOut.isPending || signOut.mutate()}

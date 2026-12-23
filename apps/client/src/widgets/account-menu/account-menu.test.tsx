@@ -52,3 +52,20 @@ test("says so when signing out fails, and stays on the page", async () => {
   await waitFor(() => expect(error).toHaveBeenCalledWith("Could not sign you out. Try again."));
   expect(screen.queryByRole("button", { name: "Sign out" })).not.toBeNull();
 });
+
+test("links each role's next step: Become a seller or the seller panel, Become an admin or the admin panel", () => {
+  renderMenu(["user"]);
+  expect(screen.getByRole("link", { name: "Become a seller" }).getAttribute("href")).toBe(
+    "/account/sell",
+  );
+  expect(screen.getByRole("link", { name: "Become an admin" }).getAttribute("href")).toBe(
+    "/account/requests",
+  );
+  cleanup();
+  renderMenu(["user", "seller", "superadmin"]);
+  expect(screen.getByRole("link", { name: "Seller panel" }).getAttribute("href")).toBe(
+    "/seller/dashboard",
+  );
+  expect(screen.getByRole("link", { name: "Admin panel" }).getAttribute("href")).toBe("/admin");
+  expect(screen.queryByRole("link", { name: "Become an admin" })).toBeNull();
+});
