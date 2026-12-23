@@ -510,6 +510,26 @@ export const STORES = {
     replyHours: 3,
     handlingDays: 1,
   },
+  // Sara Karimi's store, the seller panel's demo (A v2 · Seller dashboard).
+  karimi: {
+    name: "Karimi Tech",
+    owner: "sara.karimi@example.com",
+    city: "Erbil",
+    description: t(
+      "A small Erbil shop for phones, audio and smart home, new and lightly used. Every order is checked and packed the same day.",
+      "یک فروشگاه کوچک در اربیل برای گوشی، لوازم صوتی و خانه هوشمند، نو و کم‌کارکرد. هر سفارش همان روز بررسی و بسته‌بندی می‌شود.",
+      "متجر صغير في أربيل للهواتف والصوتيات والمنزل الذكي، جديدة ومستعملة قليلًا. نفحص كل طلب ونغلّفه في اليوم نفسه.",
+      "فرۆشگایەکی بچووکی هەولێرە بۆ مۆبایل و دەنگ و ماڵی زیرەک، نوێ و کەم بەکارهاتوو. هەموو داواکارییەک هەمان ڕۆژ پشکنین و پێچانەوەی بۆ دەکرێت.",
+    ),
+    startedAt: new Date("2025-06-01"),
+    rating: 4.8,
+    ratingCount: 126,
+    happyPercent: 96,
+    cancelPercent: 0.8,
+    soldCount: 214,
+    replyHours: 3,
+    handlingDays: 1,
+  },
   dukan: {
     name: "Dukan",
     owner: undefined,

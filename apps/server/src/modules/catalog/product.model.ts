@@ -28,6 +28,11 @@ const productSchema = new Schema(
     // Times the product page was opened, for the "most viewed" sort.
     viewCount: { type: Number, min: 0, default: 0 },
     createdBy: { type: Schema.Types.ObjectId, ref: "User", required: true },
+    // A seller's submission: live products of the same brand with a similar title, for the review.
+    duplicates: { type: [{ type: Schema.Types.ObjectId, ref: "Product" }], default: undefined },
+    rejectReason: String,
+    // The existing product an admin merged it into.
+    mergedInto: { type: Schema.Types.ObjectId, ref: "Product" },
   },
   { timestamps: true, minimize: false },
 );
@@ -47,6 +52,8 @@ productSchema.pre("save", async function () {
     );
   }
 });
+
+productSchema.index({ createdBy: 1, createdAt: -1 });
 
 export const Product = model("Product", productSchema);
 export type ProductDoc = HydratedDocument<InferSchemaType<typeof productSchema>>;

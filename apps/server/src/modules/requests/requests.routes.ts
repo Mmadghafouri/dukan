@@ -4,7 +4,7 @@ import type { ZodOpenApiPathsObject } from "zod-openapi";
 import { startProcessing } from "../../jobs/advance.js";
 import { blobConfigured, putImage, sniffImage } from "../../lib/blob.js";
 import { errorResponse } from "../../lib/openapi.js";
-import { requireAuth } from "../../middleware/auth.js";
+import { requireAuth, requireRole } from "../../middleware/auth.js";
 import { HttpError } from "../../middleware/errors.js";
 import { validate } from "../../middleware/validate.js";
 import { json } from "../auth/auth.routes.js";
@@ -12,6 +12,7 @@ import { Category } from "../catalog/category.model.js";
 import { Store } from "../stores/store.model.js";
 import { MAX_IMAGE_BYTES } from "../uploads/uploads.routes.js";
 import { AdminRequest, type AdminRequestDoc } from "./admin-request.model.js";
+import { CATEGORY_REQUEST_STATUSES, CategoryRequest } from "./category-request.model.js";
 import {
   BANKS,
   COUNTRIES,
@@ -257,7 +258,77 @@ requestsRouter.post("/admin", validate({ body: adminForm }), async (req, res) =>
   res.status(201).json(adminView(created));
 });
 
+const categoryForm = z.object({
+  name: z.string().trim().min(2, "2 to 40 characters").max(40, "2 to 40 characters"),
+  parent: z
+    .string()
+    .optional()
+    .meta({ description: "The slug of the category it goes under; leave out for a top-level one" }),
+  note: z.string().trim().min(3, "Say what you will list there").max(300),
+});
+
+const categoryRequestView = z
+  .object({
+    id: z.string(),
+    status: z.enum(CATEGORY_REQUEST_STATUSES),
+    name: z.string(),
+    parent: z.string().optional().meta({ description: "Slug" }),
+    note: z.string(),
+    createdAt: z.iso.datetime(),
+  })
+  .meta({ id: "CategoryRequest" });
+
+requestsRouter.post(
+  "/category",
+  requireRole("seller"),
+  validate({ body: categoryForm }),
+  async (req, res) => {
+    const input = req.body as z.infer<typeof categoryForm>;
+    const store = await Store.findOne({ owner: req.user!._id }, { _id: 1 }).lean();
+    if (!store) throw new HttpError(404, "no_store", "This account has no store");
+    const parent = input.parent ? await Category.findOne({ slug: input.parent }).lean() : null;
+    if (input.parent && !parent) {
+      throw new HttpError(400, "invalid_input", "Some fields are not valid", {
+        parent: "Pick a category from the list",
+      });
+    }
+    const created = await CategoryRequest.create({
+      user: req.user!._id,
+      store: store._id,
+      locale: req.locale,
+      name: input.name,
+      parent: parent?._id,
+      note: input.note,
+    });
+    // Never auto-processed: it waits for an admin.
+    const body: z.infer<typeof categoryRequestView> = {
+      id: String(created._id),
+      status: created.status,
+      name: created.name,
+      parent: parent?.slug,
+      note: created.note,
+      createdAt: created.createdAt.toISOString(),
+    };
+    res.status(201).json(body);
+  },
+);
+
 export const requestsPaths: ZodOpenApiPathsObject = {
+  "/api/requests/category": {
+    post: {
+      summary: "Ask for a new category (sellers)",
+      description:
+        "Never approved automatically: it waits until a Super-admin adds the category with names in all four languages.",
+      requestBody: { content: json(categoryForm) },
+      responses: {
+        "201": { description: "Sent, waiting for an admin", content: json(categoryRequestView) },
+        "400": errorResponse("Invalid input or an unknown parent category"),
+        "401": errorResponse("Not signed in"),
+        "403": errorResponse("Not a seller"),
+        "404": errorResponse("The account has no store"),
+      },
+    },
+  },
   "/api/requests/seller": {
     get: {
       summary: "The signed-in user's latest Become a seller request, or null",

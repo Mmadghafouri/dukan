@@ -6,7 +6,11 @@ import { Package, type PackageStatus } from "../modules/orders/order.model.js";
 import { approveReturn, refundReturn, RETURN_DAYS } from "../modules/orders/return.js";
 import { AdminRequest, approveAdminRequest } from "../modules/requests/admin-request.model.js";
 import { approveSellerRequest, SellerRequest } from "../modules/requests/seller-request.model.js";
+import { Product } from "../modules/catalog/product.model.js";
+import { inLocale } from "../lib/translated.js";
 import { loadSettings } from "../modules/settings/settings.model.js";
+import { Store } from "../modules/stores/store.model.js";
+import { payOut, Withdrawal } from "../modules/wallets/withdrawals.js";
 
 type Item = {
   /** The states auto-processing walks through, in order. */
@@ -113,6 +117,49 @@ export const ITEMS = {
     async waiting() {
       const requests = await AdminRequest.find({ status: "pending" }, { status: 1 }).lean();
       return requests.map((r) => ({ id: String(r._id), state: r.status }));
+    },
+  },
+  // A seller's new product. Auto-approval skips the duplicate check (PRD, Avoiding duplicates).
+  product: {
+    steps: ["pending", "live"],
+    async move(id) {
+      const product = await Product.findOneAndUpdate(
+        { _id: id, status: "pending" },
+        { status: "live" },
+        { returnDocument: "after" },
+      );
+      if (product) {
+        await notify(product.createdBy, "product_live", {
+          product: product.slug,
+          item: inLocale(product.title, product.title.source ?? "en"),
+        });
+      }
+      return !!product;
+    },
+    async state(id) {
+      return (await Product.findById(id, { status: 1 }).lean())?.status;
+    },
+    async waiting() {
+      const products = await Product.find({ status: "pending" }, { status: 1 }).lean();
+      return products.map((p) => ({ id: String(p._id), state: p.status }));
+    },
+  },
+  withdrawal: {
+    steps: ["pending", "paid_out"],
+    async move(id) {
+      const withdrawal = await payOut(id);
+      const store = withdrawal && (await Store.findById(withdrawal.store, { owner: 1 }).lean());
+      if (store?.owner) {
+        await notify(store.owner, "withdrawal_paid", { amountCents: withdrawal!.amountCents });
+      }
+      return !!withdrawal;
+    },
+    async state(id) {
+      return (await Withdrawal.findById(id, { status: 1 }).lean())?.status;
+    },
+    async waiting() {
+      const pending = await Withdrawal.find({ status: "pending" }, { status: 1 }).lean();
+      return pending.map((w) => ({ id: String(w._id), state: w.status }));
     },
   },
 } satisfies Record<string, Item>;

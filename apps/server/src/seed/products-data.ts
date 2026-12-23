@@ -142,6 +142,7 @@ export const PRODUCTS: ProductSeed[] = [
       fresh("mobilehub", 699, { storage: "128gb", colour: "silver" }, { stock: 12 }),
       fresh("dukan", 709, { storage: "128gb", colour: "silver" }),
       fresh("techhaus", 719, { storage: "128gb", colour: "silver" }),
+      fresh("karimi", 729, { storage: "128gb", colour: "silver" }, { stock: 5 }),
       fresh("mobilehub", 759, { storage: "256gb", colour: "red" }, { was: 799 }),
       fresh("dukan", 769, { storage: "256gb", colour: "red" }),
     ],
@@ -199,6 +200,7 @@ export const PRODUCTS: ProductSeed[] = [
     offers: [
       fresh("dukan", 549, { storage: "128gb", colour: "blue" }),
       used("secondlife", "like_new", 380, { storage: "128gb", colour: "blue" }),
+      used("karimi", "like_new", 395, { storage: "128gb", colour: "blue" }, { stock: 2 }),
     ],
   },
   {
@@ -227,6 +229,7 @@ export const PRODUCTS: ProductSeed[] = [
       fresh("techhaus", 449, { storage: "256gb", colour: "coral" }, { was: 499, stock: 6 }),
       fresh("mobilehub", 455, { storage: "256gb", colour: "coral" }),
       fresh("dukan", 465, { storage: "256gb", colour: "coral" }),
+      fresh("karimi", 459, { storage: "256gb", colour: "coral" }, { stock: 3 }),
     ],
   },
   {
@@ -254,6 +257,7 @@ export const PRODUCTS: ProductSeed[] = [
     offers: [
       fresh("techhaus", 329, { storage: "128gb", colour: "sage" }, { was: 379, stock: 11 }),
       fresh("mobilehub", 339, { storage: "128gb", colour: "sage" }),
+      fresh("karimi", 345, { storage: "128gb", colour: "sage" }, { stock: 7 }),
       fresh("mobilehub", 279, { storage: "64gb", colour: "lilac" }),
       used("secondlife", "good", 190, { storage: "64gb", colour: "lilac" }),
     ],
@@ -591,7 +595,10 @@ export const PRODUCTS: ProductSeed[] = [
       connection: "bluetooth",
       weight: 52,
     },
-    offers: [fresh("techhaus", 119, { colour: "midnight" }, { was: 139, stock: 25 })],
+    offers: [
+      fresh("techhaus", 119, { colour: "midnight" }, { was: 139, stock: 25 }),
+      fresh("karimi", 125, { colour: "midnight" }, { stock: 9 }),
+    ],
   },
   // Wearables and accessories
   {
@@ -615,6 +622,7 @@ export const PRODUCTS: ProductSeed[] = [
     offers: [
       fresh("techhaus", 199, { colour: "midnight" }, { was: 239, stock: 15 }),
       fresh("dukan", 205, { colour: "midnight" }),
+      fresh("karimi", 209, { colour: "midnight" }, { stock: 6 }),
       used("secondlife", "good", 129, { colour: "midnight" }),
       fresh("techhaus", 199, { colour: "red" }, { was: 239 }),
       fresh("techhaus", 199, { colour: "sage" }, { was: 239 }),
@@ -638,7 +646,11 @@ export const PRODUCTS: ProductSeed[] = [
     shape: "watch",
     rating: [4.2, 164],
     values: { material: silicone, compatibleWith: "iOS, Android", size: same("40 mm"), weight: 29 },
-    offers: [fresh("dukan", 129, { colour: "gold" }), fresh("mobilehub", 135, { colour: "gold" })],
+    offers: [
+      fresh("dukan", 129, { colour: "gold" }),
+      fresh("mobilehub", 135, { colour: "gold" }),
+      fresh("karimi", 139, { colour: "gold" }, { stock: 4 }),
+    ],
   },
   {
     title: t(
@@ -843,7 +855,10 @@ export const PRODUCTS: ProductSeed[] = [
     shape: "speaker",
     rating: [4.5, 421],
     values: { material: fabric, compatibleWith: "Wi-Fi, Bluetooth", weight: 980 },
-    offers: [fresh("dukan", 129, { colour: "sage" })],
+    offers: [
+      fresh("dukan", 129, { colour: "sage" }),
+      fresh("karimi", 135, { colour: "sage" }, { stock: 0 }),
+    ],
   },
   {
     title: t("Lumo Mini speaker", "اسپیکر لومو مینی", "مكبر لومو ميني", "بڵندگۆی لومۆ مینی"),

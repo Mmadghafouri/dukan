@@ -37,6 +37,9 @@ export const KINDS = {
   admin_approved: "requests",
   deposit_added: "payments",
   earning_released: "payments",
+  withdrawal_paid: "payments",
+  product_live: "requests",
+  price_drop: "price_drops",
   question_asked: "reviews",
   question_answered: "reviews",
   new_sign_in: "security",
@@ -50,7 +53,8 @@ export type NotificationData = Record<string, string | number>;
 export function linkFor(kind: Kind, data: NotificationData) {
   if (kind === "deposit_added" || kind === "return_refunded") return "/account/wallet";
   if (kind === "seller_approved") return "/seller/dashboard";
-  if (kind === "earning_released") return "/seller/wallet";
+  if (kind === "earning_released" || kind === "withdrawal_paid") return "/seller/wallet";
+  if (kind === "product_live" || kind === "price_drop") return `/p/${data.product}`;
   if (kind === "admin_approved") return "/admin";
   if (KINDS[kind] === "reviews") return `/p/${data.product}#questions`;
   if (KINDS[kind] === "security") return "/account/profile";

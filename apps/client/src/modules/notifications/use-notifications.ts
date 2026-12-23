@@ -170,6 +170,9 @@ export function useNoticeText() {
       item: String(d.item ?? ""),
       refund: formatPrice(Number(d.refundCents ?? 0), locale),
       amount: formatPrice(Number(d.amountCents ?? 0), locale),
+      // A price drop's old and new best price
+      from: formatPrice(Number(d.fromCents ?? 0), locale),
+      to: formatPrice(Number(d.toCents ?? 0), locale),
     };
     const minutes = Math.floor((now - new Date(n.createdAt).getTime()) / 60_000);
     const when =

@@ -15,6 +15,8 @@ const variantSchema = new Schema(
     // The one of the product's pictures that shows this variant, such as its colour.
     image: String,
     sku: { type: String, required: true, unique: true },
+    // The maker's barcode (EAN or UPC), when the seller gave one; sellers search by it.
+    barcode: { type: String, trim: true, index: true },
   },
   { timestamps: true, minimize: false },
 );

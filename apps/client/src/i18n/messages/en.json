@@ -1243,6 +1243,18 @@
         "title": "{amount} is now available in your seller wallet",
         "text": "From package {n} of {order}: the 7-day return window closed."
       },
+      "price_drop": {
+        "title": "{item} is now {to}",
+        "text": "A product in your lists dropped from {from}."
+      },
+      "product_live": {
+        "title": "{item} is live",
+        "text": "Your product passed review. Add your offer to start selling it."
+      },
+      "withdrawal_paid": {
+        "title": "{amount} was paid out",
+        "text": "Your withdrawal reached your bank account."
+      },
       "question_asked": {
         "title": "New question about {item}",
         "text": "A buyer asked about a product you sell. Answer it on the product page."

@@ -29,53 +29,60 @@ Status: Done
 
 ### 8.3 Server · Seller dashboard
 
-Status: Todo
+Status: Done
 
 - Output: `/api/seller/dashboard` (sales, packages to handle, pending and available earnings, commission this month, last 30 days by day), Seller role required.
 - Check: tests with Karimi Tech's seed data.
+- Built: `GET /api/seller/dashboard`: this month's sales and commission (UTC, cancelled and returned packages left out), Paid and Checking counts, the wallet's available and pending money, and 30 days of sales by day. The seed now has Karimi Tech (Sara's store, Erbil) with 8 offers and 13 sales to Ali, Lena and Omar over the last 27 days (3 to handle, 2 on the way, 3 delivered inside the return window, 5 with their earning available), rebuilt by the nightly reset (owner, 23 Dec). All seller routes need a signed-in Seller who owns a store.
 
 ### 8.4 Server · Offers
 
-Status: Todo
+Status: Done
 
 - Output: `/api/seller/offers`: search the catalog by name, brand or barcode; add an offer to a variant; edit price, stock, condition, handling time and warranty; pause; used offers with their own photos and note.
 - Check: tests for each, and that a seller cannot edit another store's offer.
 - Note: every add, edit, pause or delete calls `recordPrices()` (7.15) in its transaction, so the price history follows; a deleted offer is passed before it is deleted.
+- Built: list, catalog search (name in any language, brand, or a version's barcode, which versions can now hold), add and edit; an edit covers condition and pause. A store has one offer per version, condition and grade (`offer_exists`). Notes are translated on save. Karimi Tech's seeded offers cost a little more than each product's best price, so buy boxes and the home banners' seller counts stay as they were. No delete: pausing takes an offer off sale.
 
 ### 8.5 Server · Price-drop alerts
 
-Status: Todo
+Status: Done
 
 - Output: when an offer's price drops, people with that product in a list get a Price drops notification.
 - Check: a test with a saved product.
+- Built: when a seller's edit lowers a product's best new or used price, everyone with it in a list gets a `price_drop` notification in their language (old and new price). Price rises, and sales that sell out an offer, send nothing.
 
 ### 8.6 Server · Submit a product
 
-Status: Todo
+Status: Done
 
 - Output: `/api/seller/products`: submit a new product (category, title, photos, the type's fields) as pending, with likely duplicates stored; auto-processing moves it to live; status list (pending, live, rejected with reason, merged).
 - Check: tests for required fields and auto-approval.
+- Built: `POST /api/seller/products` checks the category type's fields; for each variant field the seller picks one or more values and every combination becomes a version (owner, 23 Dec), up to 50. Likely duplicates (same brand, at least half the title's words shared) are stored for the admin's review. Auto-processing moves it Pending → Live and sends `product_live`. A barcode is only taken for a single-version product. `GET` lists the seller's products with their status.
 
 ### 8.7 Server · Ask for a new category
 
-Status: Todo
+Status: Done
 
 - Output: `/api/requests/category` (name 2 to 40, where it goes, what will be listed); never approved automatically.
 - Check: a test that it waits for an admin.
+- Built: a seller with a store sends name, optional parent category and what they will list; it stays Pending until an admin acts (phase 9).
 
 ### 8.8 Server · Seller packages
 
-Status: Todo
+Status: Done
 
 - Output: `/api/seller/packages` with To handle, On the way and Done; mark Checking and Sending by hand.
 - Check: tests for allowed steps only.
+- Built: tabs To handle (Paid, Checking), On the way (Sending) and Done (Delivered, Return requested, Returned, Cancelled), with counts, labels like PK-10460-1, the buyer as "Ali H." and the city. `POST /api/seller/packages/:id/status` only allows Paid → Checking → Sending, tells the buyer, and lets auto-processing carry on from there.
 
 ### 8.9 Server · Seller wallet and withdrawals
 
-Status: Todo
+Status: Done
 
 - Output: `/api/seller/wallet` (available; pending, each with the date it becomes available; commission; per-sale item total, commission on items, shipping and net); withdrawal requests of $20 or more up to the available balance, moving Pending to Paid out on their own.
 - Check: ledger tests; 90% coverage.
+- Built: `GET /api/seller/wallet` (balances, this month's sales and commission, paid out this year, the latest 50 sales with items, commission, shipping, net and state, and the payouts); `POST /api/seller/wallet/withdrawals` takes $20 or more out of the available balance at once (so it cannot be asked for twice), and auto-processing marks it Paid out with a `withdrawal_paid` notification. An admin's rejection, which puts the money back, comes with the admin panel. Wallets module at 100% line coverage.
 
 ### 8.10 Server · Seller questions, reviews and store profile
 
