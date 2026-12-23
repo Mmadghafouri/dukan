@@ -6,9 +6,11 @@ import { SearchBox } from "@/widgets/search/search-box";
 import { AccountSlot } from "./account-slot";
 import { CategoryNav } from "./category-nav";
 import { LanguageMenu } from "./language-menu";
+import { MiniCart } from "./mini-cart";
 
 // Desktop header (A v2 · Home): demo bar, then logo, search, language and account, then the
-// category row. Notifications, cart and the delivery address join it in phases 5 and 6.
+// category row, with the cart and its mini-cart at the end. Notifications and the delivery
+// address join it in phases 5 and 6.
 export function Header() {
   const t = useTranslations("Header");
   return (
@@ -26,6 +28,7 @@ export function Header() {
               <LanguageMenu />
             </Suspense>
             <AccountSlot />
+            <MiniCart />
           </div>
         </div>
         <CategoryNav />

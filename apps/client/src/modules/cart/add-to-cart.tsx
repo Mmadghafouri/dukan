@@ -1,0 +1,88 @@
+"use client";
+
+import { Check, Plus, ShoppingBag } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
+import { useTranslations } from "next-intl";
+import { useEffect, useState } from "react";
+import { cn } from "@/lib/utils";
+import { Button } from "@/ui/button";
+import { useCartAction } from "./use-cart";
+
+type Offer = { id: string; priceCents: number; stock: number };
+
+/** True for about a second after a successful add, for the check (PRD, Motion). */
+function useAdded() {
+  const [added, setAdded] = useState(false);
+  useEffect(() => {
+    if (!added) return;
+    const timer = setTimeout(() => setAdded(false), 1100);
+    return () => clearTimeout(timer);
+  }, [added]);
+  return [added, () => setAdded(true)] as const;
+}
+
+/** The buy box's main button; it turns into a check for a second while the badge pops. */
+export function AddToCartButton({ offer, className }: { offer: Offer; className?: string }) {
+  const t = useTranslations("Cart");
+  const act = useCartAction();
+  const [added, markAdded] = useAdded();
+  return (
+    <Button
+      size="52"
+      aria-live="polite"
+      onClick={() =>
+        // A second press while the first is on its way would add it twice
+        !act.isPending && act.mutate({ kind: "add", offer }, { onSuccess: markAdded })
+      }
+      className={cn("text-[15px]", className)}
+    >
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.span
+          key={added ? "added" : "add"}
+          initial={{ opacity: 0, y: 4 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -4 }}
+          transition={{ duration: 0.15, ease: "easeOut" }}
+          className="flex items-center gap-2"
+        >
+          {added ? (
+            <>
+              <Check className="size-5" strokeWidth={2.4} aria-hidden />
+              {t("added")}
+            </>
+          ) : (
+            <>
+              <ShoppingBag className="size-5" strokeWidth={1.8} aria-hidden />
+              {t("add")}
+            </>
+          )}
+        </motion.span>
+      </AnimatePresence>
+    </Button>
+  );
+}
+
+/** The small add button on each of the other sellers' offers. */
+export function AddOfferButton({ offer, seller }: { offer: Offer; seller: string }) {
+  const t = useTranslations("Cart");
+  const act = useCartAction();
+  const [added, markAdded] = useAdded();
+  return (
+    <motion.button
+      type="button"
+      whileTap={{ scale: 0.97 }}
+      aria-label={added ? t("added") : t("addOffer", { seller })}
+      onClick={() =>
+        // A second press while the first is on its way would add it twice
+        !act.isPending && act.mutate({ kind: "add", offer }, { onSuccess: markAdded })
+      }
+      className="flex size-11 flex-none cursor-pointer items-center justify-center rounded-sm border border-brand/30 bg-brand-tint text-brand transition-colors duration-(--duration-fast) hover:border-brand max-md:border-transparent md:size-8.5"
+    >
+      {added ? (
+        <Check className="size-4.5" strokeWidth={2.4} aria-hidden />
+      ) : (
+        <Plus className="size-4.5" strokeWidth={2.2} aria-hidden />
+      )}
+    </motion.button>
+  );
+}

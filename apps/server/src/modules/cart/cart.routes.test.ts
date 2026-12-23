@@ -59,6 +59,29 @@ const lineOf = (res: Response, offerId: string) =>
     .flatMap((p: { items: { offerId: string }[] }) => p.items)
     .find((i: { offerId: string }) => i.offerId === offerId);
 
+describe("POST /api/cart/preview", () => {
+  const preview = (items: object[]) => request(app).post("/api/cart/preview").send({ items });
+
+  it("shapes a guest's lines like the account cart without sign-in, and saves nothing", async () => {
+    const res = await preview([
+      { offerId: nova, quantity: 1, seenPriceCents: 89900 },
+      { offerId: bulb, quantity: 2, seenPriceCents: 3500 },
+      { offerId: usedNova, quantity: 1, seenPriceCents: 72000, savedForLater: true },
+    ]);
+    expect(res.status).toBe(200);
+    expect(res.body).toMatchObject({ count: 3, itemsTotalCents: 89900 + 7800 });
+    expect(res.body.packages).toHaveLength(2);
+    expect(res.body.saved).toHaveLength(1);
+    expect(lineOf(res, bulb).priceWasCents).toBe(3500);
+    expect(lineOf(res, nova).priceWasCents).toBeUndefined();
+    expect(await Cart.countDocuments()).toBe(0);
+  });
+
+  it("refuses a line without the price it was added at", async () => {
+    expect((await preview([{ offerId: nova, quantity: 1 }])).status).toBe(400);
+  });
+});
+
 describe("/api/cart", () => {
   it("is 401 without sign-in", async () => {
     expect((await request(app).get("/api/cart")).status).toBe(401);

@@ -15,8 +15,8 @@ export type LedgerType = (typeof LEDGER_TYPES)[number];
 export const BUCKETS = ["available", "pending"] as const;
 export type Bucket = (typeof BUCKETS)[number];
 
-// "payment" is a Stripe PaymentIntent id, for deposits.
-export const REF_KINDS = ["order", "package", "request", "payment"] as const;
+// "payment" is a Stripe PaymentIntent id, for deposits; "seed" is the demo seed's adjustment.
+export const REF_KINDS = ["order", "package", "request", "payment", "seed"] as const;
 export type RefKind = (typeof REF_KINDS)[number];
 
 const wholeNumber = { validator: Number.isInteger, message: "{PATH} must be a whole number" };

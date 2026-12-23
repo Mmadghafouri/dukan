@@ -114,105 +114,122 @@ Status: Done
 
 ### 5.13 Server · Cancel a package
 
-Status: Todo
+Status: Done
 
 - Output: `POST /api/packages/:id/cancel` while Paid or Checking: refund what was paid for the package (items + shipping − its discount share) to the wallet at once, reverse the seller's pending earning, the commission and the platform's discount cost share, restore stock.
 - Check: tests for each allowed and refused state; ledger balances stay correct.
+- Built: `modules/orders/cancel.ts` and `packages.routes.ts`. `POST /api/packages/:id/cancel` (the buyer's own package, else 404) answers `{ refundCents }`. One transaction marks the package Cancelled with its history, writes the reverse of each package entry from 5.11 (refund to the buyer's wallet, seller pending earning out, commission out, the platform's discount cost back; for Dukan's own package the shipping comes off the platform wallet) and puts the stock back. Sending, Delivered, Returned or already Cancelled: 409 `not_cancellable`, nothing written. Two cancels at once refund once. Tested: every wallet still matches its ledger and no money appears or vanishes. Not changed by a cancel: the discount code's use stays counted, even if every package is cancelled (decided by the owner, 22 Dec 2026).
 
 ### 5.14 Server · Ask for a return
 
-Status: Todo
+Status: Done
 
 - Output: `POST /api/packages/:id/return` within 7 real days of delivery (also in demo mode), with a reason and optional photos; the package shows Return requested and its seller earning stays pending while the request is open (processing comes in phase 6).
 - Check: tests for the 7-day limit.
+- Built: `modules/orders/return.ts` and `packages.routes.ts`. `POST /api/packages/:id/return` (the buyer's own package, else 404) takes a reason (`changed_mind`, `damaged`, `not_as_described`, `wrong_item`, as on the order frame), optional details (up to 500 characters) and up to 3 photos, each a URL from `POST /api/uploads` in the buyer's own folder. One conditional update moves a package delivered in the last 7 days to the new `return_requested` status, with its history and the request on the package (`returnRequest`, also shown in the order view). Not delivered, already asked or past 7 days: 409 `not_returnable`, nothing written. No money moves, so the seller's earning stays pending; phase 6.7 processes the request and 6.x skips packages in `return_requested` when releasing earnings. The order's worked-out status is Return requested while any package has an open request (decided by the owner, 22 Dec 2026).
 
 ### 5.15 Server · Order email
 
-Status: Todo
+Status: In progress
 
 - Output: the order confirmation email (E-Order) in the buyer's language.
 - Check: a real email for SA-10482 matches the frame.
+- Built: `modules/orders/order-email.ts`. `orderEmail()` builds E-Order in the buyer's language (en, fa, ar, ckb; right to left with native digits, Persian dates in the Solar Hijri calendar): items with store and condition, items, shipping, discount, total, wallet and card parts, the address, Track your order (`/account/orders/:number`) and Choose which emails you get (`/account/notifications`). `sendOrderEmail()` sends it after a wallet-only order (`/api/checkout/pay`) and after the Stripe webhook places a card order; it never fails the order. Changed from the frame (decided by the owner, 22 Dec 2026): no arrival date (no delivery estimate exists yet; add it with the seller's ships-within in phase 8); the card line asks Stripe for the brand and last 4 digits and says "Paid by card" if Stripe can't answer; times are in UTC, like the website. Item pictures show only for https images, since email clients block the seeded drawings (data: SVG), so those show a grey tile. Sent while the buyer waits (marked `shortcut:`). Waiting on: a real send needs `SMTP_USER` and `SMTP_APP_PASSWORD` in `apps/server/.env`; the rendered SA-10482 HTML was compared with the frame in a browser instead.
 
 ### 5.16 Server · Checkout demo seed
 
-Status: Todo
+Status: Done
 
 - Output: Sara's wallet $498.50 and cart of three items (Nova X12 Pro from TechHaus, used Aurel headphones from SecondLife, Lumo bulb from Mobile Hub, $1,092.00), her Erbil address, and the order counter set so her next order is SA-10482.
 - Check: seed values match the Cart and Payment frames (balance $498.50, not $250).
+- Built: `seed/checkout.ts`, run by `pnpm --filter server seed` after the discounts. The wallet is brought to $498.50 by one `adjustment` ledger entry for the difference (new ref kind `seed`), so the balance still equals its ledger. The cart is the Cart frame's: the three items at quantity 1, the bulb seen at $35 (now $39, so the cart flags the change) and Kite Buds 2 from Dukan saved for later. Two addresses from the Addresses frame: Home (60 Meter Street, Building 12, Floor 3, Erbil, the default) and Work (Empire Business Towers, Tower B, Floor 9). The counter only moves forward (`$max`), so a rerun after Sara has ordered never reuses a number; getting SA-10482 again needs her orders deleted, which is the nightly reset's job (6.16). Changed: two addresses instead of one, the saved item and the price flag, because the frames show them. Not done (owner, 22 Dec 2026): the Wallet frame's history; see 5.23. The address map points are estimates.
 
 ### 5.17 Client · Cart page
 
-Status: Todo
+Status: Done
 
 - Output: `/cart` grouped by seller with quantity, remove, save for later and change flags; guest cart in local storage merged on sign-in; cart count on the header and dock.
 - Check: matches A v2 · Cart and M-Cart; the badge says 3.
+- Built: `/cart` (`views/cart/cart-view.tsx`) with the checkout stepper (`widgets/checkout-steps`, current step only; done steps come with 5.21): a card per seller with package number and ships-within, the free-shipping pill (desktop) or progress bar (mobile), quantity capped by stock (mobile minus turns into remove at one), Save for later, Remove, the price-changed, low-stock and no-longer-available flags, the package figures, Saved for later with Move to cart, the order summary, and on mobile a total-and-Checkout bar above the dock. `modules/cart`: `useCart` and `useCartAction` (TanStack Query) serve both guests and accounts; a guest cart lives in local storage (`guest-cart.ts`, tested) and is merged once on the first account load after sign-in, then cleared. The header and dock show the count, which pops when it changes. Changed: a new public route `POST /api/cart/preview` shapes the guest's lines like the account cart without saving anything (the cart routes need sign-in, so a guest cart had no way to get names, prices or shipping); cart lines gain `storeName` (Saved for later shows the seller); the client API types are regenerated. A guest's Saved for later lines are not merged on sign-in (marked `shortcut:`). Cart changes run one at a time in order and show at once (`applyAction`, tested), so quick presses are never lost; Add to cart ignores a second press while the first is on its way. A failed load shows Your cart could not be loaded with Try again (cart page and mini-cart); browser-cart lines the server would refuse are skipped, so one bad line can't break a guest's cart. Checkout links go to `/checkout/address`, which 5.21 builds; guests go to Sign in first.
 
 ### 5.18 Client · Add to cart
 
-Status: Todo
+Status: Done
 
 - Output: Add to cart on the buy box and other sellers; on mobile it flies to the dock's Cart, pops the badge and opens the Added sheet; the buy bar then shows the stepper.
 - Check: matches the product page frames and the mobile Added popup.
+- Built: Add to cart in the desktop buy box (turns into a check for a second while the badge pops) and a small add button on each other seller's offer. On mobile a buy bar above the dock (`views/product/buy-bar.tsx`) shows the price, seller and ships-within with Add to cart; adding flies a copy of the product picture into the dock's Cart (skipped under reduced motion), the badge pops and the Added sheet opens (count, the line, cart total, Go to cart, Continue shopping); the bar then shows In your cart with the stepper. The bottom sheet gained optional `icon` and `description`. Changed: the bar shows ships-within instead of an arrival date, since no delivery estimate exists yet (same as the order email).
 
 ### 5.19 Client · Mini-cart
 
-Status: Todo
+Status: Done
 
 - Output: the header cart icon opens the mini-cart (items with remove, subtotal, Edit cart, Proceed to checkout, empty state).
 - Check: matches the Product page mini-cart state.
+- Built: `widgets/header/mini-cart.tsx`: the header's cart icon with its count opens a popover with each line (picture, title, condition, seller, quantity, price, remove), the subtotal, the at-checkout note, Edit cart and Proceed to checkout, or the empty state with Continue shopping.
 
 ### 5.20 Client · Addresses
 
-Status: Todo
+Status: Done
 
 - Output: the add-address modal with a Leaflet map picker (bottom sheet on mobile), shared by checkout and `/account/addresses`; the address chip in the header.
 - Check: matches A v2 · Addresses, M-Addresses and M-Address-New.
+- Built: `modules/addresses`: `useAddresses` and `useAddressAction` (every answer is the whole list, which replaces the cache), `MapPicker` (Leaflet with OpenStreetMap tiles, loaded in the browser only; the pin stays in the centre and the map moves under it; a search box over the map goes through `GET /api/geocode` and retries once on `busy`; Use my location) and `AddressForm` (a modal from 768 px, a bottom sheet below; Home / Work / Other, the fields, Make default; the same form edits). `/account/addresses` (`views/addresses`) with the frame's cards, Set as default, Edit and Delete; Wallet and Addresses rows in the account menu. The header's second row shows Deliver to (the default address's label), linking to the Addresses page (decided by the owner, 22 Dec 2026). Changed: moving the pin changes only the point; the fields fill in only from a search result (no reverse lookup, decided by the owner, 22 Dec 2026). The mobile sheet also has the Country field, which the server needs and M-Address-New leaves out. Fields use the house `Input` (label above) rather than the frame's label-inside boxes.
 
 ### 5.21 Client · Checkout, Address and Review
 
-Status: Todo
+Status: Done
 
 - Output: `/checkout` four-step stepper (Cart, Address, Review, Payment) with the Address and Review steps and the sticky total bar on mobile; a guest pressing Proceed to checkout goes to Sign in and comes back to Address with the merged cart; an account without a verified email (Telegram only) gets an "Add your email" box with a 6-digit code before it can continue.
 - Check: matches A v2 · Address and Review, M-Address and M-Review; a Playwright test for the guest sign-in return and one for the email box.
+- Built: `/checkout/address`, `/checkout/review` (behind sign-in; a guest goes to Sign in and comes back), `views/checkout` with shared parts (title and steps, summary, trust card, the mobile total bar above the dock) and `modules/checkout` (`useQuote`, which waits for the cart so a guest cart is merged before the first quote; the chosen address, kept for the tab). The steps widget now shows done steps as a red check that links back. Address: saved addresses as radio cards, Add a new address (Save and deliver here picks it), and the "Add your email" box (`AddEmail`: add an email, then the 6-digit code; Continue stays off until confirmed). Review: Deliver to with Change, a card per package (desktop) or one list (mobile), the summary. Playwright: `e2e/checkout.spec.ts` (guest sign-in return with the cart merged; the email box). Changed: no arrival dates, ships-within instead (no delivery estimate exists yet, as on the cart); the mobile steps keep the dock, like the cart page.
 
 ### 5.22 Client · Payment and result
 
-Status: Todo
+Status: Done
 
 - Output: Payment step (discount code, wallet, card with Stripe's inline Payment Element, or both; hint "Test card: 4242 4242 4242 4242, any future date, any CVC") and `/checkout/result` for success and failure; Pay goes straight to the result (no 3D Secure screen of our own).
 - Check: matches A v2 · Payment, both Results, M-Payment, M-Result and M-Result-Failed.
+- Built: `/checkout/payment` (`views/checkout/payment-step.tsx`): the discount code (checked with the quote route; the server's reason shows when refused), then Wallet and card, Stripe test card or Wallet only (offered only when the wallet covers the order). Wallet and card has an amount field filled with the whole balance, so Sara can take $250 (decided by the owner, 22 Dec 2026); `modules/checkout/split.ts` works out the split and refuses a card part under $0.50 (tested). `modules/payments/card-payment.tsx`: Stripe's Payment Element inside the page before the payment exists (deferred intent); Pay checks the card, calls `/api/checkout/pay`, then confirms with Stripe without leaving the page. Wallet only goes straight to `/checkout/result?order=`; a card goes to `?pi=`, where the page waits for the webhook's order (looked up by PaymentIntent id, up to 20 s); a declined card goes to `?failed=1` with Stripe's reason. Changed: both PaymentIntents (orders and deposits) now use `allowed_payment_method_types: ["card"]` instead of automatic methods, because Stripe refuses a cards-only Payment Element against an automatic intent (found on a live run). The desktop code box sits above the summary, as on A v2 · Payment.
+- Checked live on 22 Dec 2026 with `stripe listen` running: Sara paid $250 from the wallet and $846.99 by the test card, the webhook placed SA-10482 (3 packages, $1,096.99) and her wallet showed $248.50; the result page matched A v2 · Result and M-Result. A $5 card top-up was credited the same way. The test order was then deleted (its packages and ledger entries too), the touched wallets rebuilt from their ledgers, stock put back and the counter set back to 481, so SA-10482 is free for 5.27 (decided by the owner). Fixed on that run: the result page refreshes the cart and wallet once the webhook's order shows up. Added after that run: `POST /api/checkout/release` (`{ paymentIntentId }`, the buyer's own hold, else 404). It cancels the PaymentIntent with Stripe so it can never succeed later, then puts the held stock back at once; if Stripe says the payment already went through it answers 409 `payment_done` and keeps the hold. The Payment step calls it whenever a card payment fails after it was created, because Stripe sends no `payment_failed` event when a card fails before it is charged, and the stock would otherwise stay held for 15 minutes. Tested, and checked live with no webhook listener: a declined card left nothing held and all 3 items buyable.
 
 ### 5.23 Client · Wallet page
 
-Status: Todo
+Status: Done
 
 - Output: `/account/wallet` with balance, deposit (inline Payment Element with the test-card hint) and history; the wallet balance in the account pill.
 - Check: matches A v2 · Wallet and M-Wallet.
+- Waiting on: the seed gives Sara one `adjustment` entry (+$498.50), not the frame's 8-entry history (deposits, payments for SA-10088 to SA-10277, refunds). Decided by the owner, 22 Dec 2026: seed that history later, together with Sara's past orders, so its order links work.
+- Built: `/account/wallet` (`views/wallet`): the balance tile, Deposited, Spent from wallet and Refunds received, the history (table on desktop, list on mobile) with All, Deposits, Payments, Refunds, and Add money (quick amounts, an amount field that reads Persian and Arabic digits, $5 to $10,000, then the inline card form with the test-card hint; the balance updates once the webhook credits it). The wallet balance shows in the account pill and the account menu. Changed: `GET /api/wallet` now also answers each entry's `orderNumber` and `refundFor` (cancel or return) and the history `totals`, because the page needs them and the ledger keeps only ids; the totals' sub-lines say "2 deposits" and "1 refund" rather than the frame's "this year" and "1 return, 1 cancellation". The mobile top-up keeps the PRD's $10,000 limit (M-Wallet says $1,000).
 
 ### 5.24 Client · Orders and order detail
 
-Status: Todo
+Status: Done
 
 - Output: `/account/orders` with a status filter; order detail with each package's timeline, inline cancel confirmation and the return form.
 - Check: matches A v2 · Orders, Order detail, M-Orders and M-Order.
+- Built: `/account/orders` (`views/orders/orders-view.tsx`): the count, a search by order number or product (desktop), the chips All, On the way, Delivered, Returned, Cancelled with counts (an open return request counts as Returned, decided by the owner, 23 Dec 2026), a table on desktop and cards on mobile, and the empty and no-match states. `/account/orders/[number]` (`order-view.tsx`): a card per package with the seller, its items, the Paid, Checking, Sending, Delivered steps with their times, a red note once cancelled and a grey one while a return is open or done, Cancel package with the inline confirmation (Paid or Checking), and Return item with the return form (`return-form.tsx`: reason, details, and up to 3 photos uploaded through `POST /api/uploads`, decided by the owner, 23 Dec 2026); then Payment (items, shipping, discount, total, wallet, card, refunded to wallet) and Delivery address, and Invoice and Get help (to `/help`). `modules/orders/use-orders.ts` holds the queries, the cancel and return calls (which refresh the orders and the wallet) and the rules (tested). The account menu has an Orders row with "N on the way", and the crumbs show the order. Changed: the card shows as "Card", not "Visa •• 4242", since orders don't keep the card brand (decided by the owner, 23 Dec 2026). No Demo mode box (auto-processing is phase 6), no Write a review (phase 7), and no arrival dates (none exist yet): the footer of each package says what is happening instead. The account layout is wrapped in Suspense, because an order's page has a URL parameter. Checked live: cancelling a package put $154 back in Sara's wallet at once, and a return with a photo was saved.
 
 ### 5.25 Client · Invoice
 
-Status: Todo
+Status: Done
 
 - Output: the invoice page for an order with Print, Download PDF (the browser's print to PDF) and Share.
 - Check: matches A v2 · Invoice and M-Invoice for INV-10482.
+- Built: `/invoice/INV-…` (`views/invoice/invoice-view.tsx`), a page of its own outside the store's header, footer and dock, so printing shows only the invoice: the number, order, issue date and Paid; billed and shipped to (with the account's email); sold through Dukan with the sellers; the items with seller, condition, quantity and price; items, shipping, total, paid from wallet, paid by card and balance due. Print and Download PDF both open the browser's print dialog; on mobile, Share (the share sheet, or copies the link) and Download PDF sit in a bar at the bottom. Changed: amounts follow the site's format, so whole dollars show no cents ($899, not $899.00), and the card part reads "Paid by card".
 
 ### 5.26 Client · Account overview
 
-Status: Todo
+Status: Done
 
 - Output: `/account` overview with recent orders and wallet balance.
 - Check: matches A v2 · Account overview for the parts built so far.
+- Built: `/account` (`views/account/overview-view.tsx`) on desktop: Hi, the member-since month, Continue shopping, the Wallet balance and On the way tiles, and Recent orders (the last 3). On mobile the Account tab gained the black wallet card with Top up, the On the way tile, and the member-since line. `GET /api/me` now also returns `createdAt` ("Member since"). Not built yet: the Admin access tile and the requests card (phase 6 requests), notifications (phase 6), and the To review and Lists tiles (phase 7).
 
 ### 5.27 Client · Checkout end-to-end test
 
-Status: Todo
+Status: Done
 
 - Output: a Playwright test: a guest adds three items, signs in as Sara, pays $250 from the wallet and the rest by test card, and sees SA-10482.
 - Check: the test passes and the wallet shows $248.50.
+- Built: `e2e/sara-checkout.spec.ts`: a guest adds the Nova X12 Pro, the used Aurel headphones and the Lumo bulb from their pages, goes to checkout, signs in as Sara, keeps her Home address, takes $250 from the wallet and pays $846.99 with the test card in Stripe's form, sees SA-10482 on the result page and $248.50 on the Wallet page. Before it starts it runs `pnpm --filter server e2e:reset` (`seed/e2e-reset.ts`, tested): Sara's orders are undone (stock, every ledger entry they wrote in any wallet, code uses, open holds), the counter goes back so her next order is SA-10482, her cart is emptied (the guest's cart fills it) and she gets a password from `E2E_SARA_PASSWORD` (new, in `.env.example`), which the test makes up each run; the script refuses to run in production (decided by the owner, 23 Dec 2026). To run it: the API with its Stripe keys, `stripe listen --events payment_intent.succeeded,payment_intent.payment_failed --forward-to localhost:4000/api/stripe/webhook`, then `pnpm --filter client test:e2e`. `E2E_BASE_URL` points Playwright at another port. Checked on 23 Dec 2026: passed four runs in a row; afterwards Sara was reset and seeded again, so SA-10482 is free.

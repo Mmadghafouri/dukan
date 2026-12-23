@@ -23,6 +23,7 @@ import { Skeleton } from "@/ui/skeleton";
 import { listPage } from "@/views/product-list/product-list-view";
 import { Description, Highlights, SectionLinks, SpecTable } from "./details";
 import { Gallery } from "./gallery";
+import { BuyBar } from "./buy-bar";
 import { OfferBox, offerColumn, SoldOutBox } from "./offer-box";
 import { Options } from "./options";
 import { cheapest, offersOf, type Condition, type Product, type Variant } from "./pick";
@@ -105,7 +106,8 @@ function Loaded({ product }: { product: Product }) {
   const category = categories.at(-1);
   const categoryHref = category ? `/c/${category.slug}` : "/search";
   return (
-    <main className={listPage}>
+    // Room under the page for the mobile buy bar above the dock
+    <main className={cn(listPage, offer && "max-md:pb-20")}>
       <Crumbs
         path={[
           ...(category ? [{ href: categoryHref, name: category.name }] : []),
@@ -217,6 +219,8 @@ function Loaded({ product }: { product: Product }) {
           </ul>
         </section>
       )}
+
+      {offer && <BuyBar offer={offer} title={name} image={shown} />}
     </main>
   );
 }

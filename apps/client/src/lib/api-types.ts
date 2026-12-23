@@ -2172,6 +2172,1589 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/settings/public": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** The settings anyone may see: commission and shipping */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description The settings */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              commissionPercent: number;
+              /** @description Per package */
+              shippingFeeCents: number;
+              /** @description A package's item total, before any discount, that ships free */
+              freeShippingFromCents: number;
+            };
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/cart": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** The cart, by store, with shipping per package and change flags */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description The cart */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Cart"];
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/cart/items": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Add an offer; the quantity is capped by stock */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: {
+        content: {
+          "application/json": {
+            offerId: string;
+            /** @default 1 */
+            quantity?: number;
+          };
+        };
+      };
+      responses: {
+        /** @description The cart */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Cart"];
+          };
+        };
+        /** @description Invalid input */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description The offer is not for sale */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Sold out (sold_out), or the cart is full (cart_full) */
+        409: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/cart/items/{offerId}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /** Remove a line */
+    delete: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          offerId: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description The cart */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Cart"];
+          };
+        };
+        /** @description Invalid input */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    options?: never;
+    head?: never;
+    /** Change the quantity (capped by stock), or save for later and back */
+    patch: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          offerId: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: {
+        content: {
+          "application/json": {
+            quantity?: number;
+            savedForLater?: boolean;
+          };
+        };
+      };
+      responses: {
+        /** @description The cart */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Cart"];
+          };
+        };
+        /** @description Invalid input */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not in the cart, or the offer is not for sale */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Sold out */
+        409: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    trace?: never;
+  };
+  "/api/cart/preview": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** A guest's cart from the browser, shaped like the account cart; nothing is saved */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: {
+        content: {
+          "application/json": {
+            items: {
+              offerId: string;
+              quantity: number;
+              /** @description The price when it was added */
+              seenPriceCents: number;
+              /** @default false */
+              savedForLater?: boolean;
+            }[];
+          };
+        };
+      };
+      responses: {
+        /** @description The cart */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Cart"];
+          };
+        };
+        /** @description Invalid input */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/cart/merge": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Add a guest cart into the account cart on sign-in
+     * @description Quantities add up with lines already there, capped by stock; offers no longer for sale are skipped.
+     */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: {
+        content: {
+          "application/json": {
+            items: {
+              offerId: string;
+              quantity: number;
+            }[];
+          };
+        };
+      };
+      responses: {
+        /** @description The cart */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Cart"];
+          };
+        };
+        /** @description Invalid input */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/addresses": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** The buyer's addresses */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description The addresses, the default first */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              addresses: components["schemas"]["Address"][];
+            };
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    put?: never;
+    /** Add an address; the first one becomes the default */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: {
+        content: {
+          "application/json": {
+            /** @enum {string} */
+            label: "home" | "work" | "other";
+            fullName: string;
+            phone: string;
+            street: string;
+            building?: string;
+            city: string;
+            country: string;
+            lat: number;
+            lng: number;
+            /** @default false */
+            isDefault?: boolean;
+          };
+        };
+      };
+      responses: {
+        /** @description The addresses, the default first */
+        201: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              addresses: components["schemas"]["Address"][];
+            };
+          };
+        };
+        /** @description Invalid input */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Already 20 addresses */
+        409: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/addresses/{id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /** Delete an address; if it was the default, the newest other one takes over */
+    delete: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description The addresses, the default first */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              addresses: components["schemas"]["Address"][];
+            };
+          };
+        };
+        /** @description Invalid input */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description No such address */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    options?: never;
+    head?: never;
+    /** Edit an address */
+    patch: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: {
+        content: {
+          "application/json": {
+            /** @enum {string} */
+            label?: "home" | "work" | "other";
+            fullName?: string;
+            phone?: string;
+            street?: string;
+            building?: string;
+            city?: string;
+            country?: string;
+            lat?: number;
+            lng?: number;
+            /**
+             * @description Make it the default; to change the default, set it on another
+             * @constant
+             */
+            isDefault?: true;
+          };
+        };
+      };
+      responses: {
+        /** @description The addresses, the default first */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              addresses: components["schemas"]["Address"][];
+            };
+          };
+        };
+        /** @description Invalid input */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description No such address */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    trace?: never;
+  };
+  "/api/addresses/{id}/default": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Make an address the default */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description The addresses, the default first */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              addresses: components["schemas"]["Address"][];
+            };
+          };
+        };
+        /** @description Invalid input */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description No such address */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/geocode": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Search for an address on OpenStreetMap (Nominatim)
+     * @description Answers repeated searches from a 30-day cache; new searches reach Nominatim at most once a second for the whole site.
+     */
+    get: {
+      parameters: {
+        query: {
+          q: string;
+        };
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Up to 5 places */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              results: {
+                /** @description The full address, for the list */
+                label: string;
+                lat: number;
+                lng: number;
+                street?: string;
+                city?: string;
+                country?: string;
+              }[];
+            };
+          };
+        };
+        /** @description Invalid input */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Another search went out less than a second ago (busy), or too many */
+        429: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Nominatim did not answer */
+        502: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/wallet": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** The buyer's wallet balance and history */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description The wallet */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Wallet"];
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/wallet/deposits": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Start a deposit ($5 to $10,000) paid by card
+     * @description Returns a PaymentIntent client secret for Stripe's Payment Element. The wallet is credited when Stripe's payment_intent.succeeded webhook arrives.
+     */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: {
+        content: {
+          "application/json": {
+            amountCents: number;
+          };
+        };
+      };
+      responses: {
+        /** @description The payment to confirm */
+        201: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              /** @description For Stripe's Payment Element */
+              clientSecret: string;
+              paymentIntentId: string;
+            };
+          };
+        };
+        /** @description Invalid input */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Stripe is not set up (payments_off) */
+        503: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/stripe/webhook": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Stripe's events (signed); not for the client
+     * @description payment_intent.succeeded credits a deposit or places a card order, once; payment_intent.payment_failed releases the stock held for the payment.
+     */
+    post: {
+      parameters: {
+        query?: never;
+        header: {
+          "stripe-signature": string;
+        };
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: {
+        content: {
+          "application/json": {
+            [key: string]: unknown;
+          };
+        };
+      };
+      responses: {
+        /** @description Received */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              received: boolean;
+            };
+          };
+        };
+        /** @description The signature does not match (bad_signature) */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Stripe is not set up (payments_off) */
+        503: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/checkout/quote": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Price the cart for payment: packages, shipping, discount, wallet and card
+     * @description Free shipping is judged on each package's item total before the discount. The discount is split across the packages it applies to, in proportion to their totals.
+     */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: {
+        content: {
+          "application/json": {
+            code?: string;
+            /** @description The most to take from the wallet; default the whole balance */
+            walletCents?: number;
+          };
+        };
+      };
+      responses: {
+        /** @description The quote */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["CheckoutQuote"];
+          };
+        };
+        /** @description Invalid input */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Nothing in the cart can be bought (cart_empty) */
+        409: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description The code can't be used here (invalid_code), with the reason */
+        422: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/checkout/release": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Give back the stock held for a card payment that failed in the browser
+     * @description Cancels the PaymentIntent so it can never succeed later, then releases its hold at once instead of after 15 minutes. Nothing to do if the hold was already released.
+     */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: {
+        content: {
+          "application/json": {
+            paymentIntentId: string;
+          };
+        };
+      };
+      responses: {
+        /** @description Released, or nothing was held */
+        204: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+        /** @description Invalid input */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not the buyer's payment (not_found) */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description The payment already went through (payment_done) */
+        409: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Stripe is not set up (payments_off) */
+        503: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/checkout/pay": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Pay for the cart by wallet, card, or wallet then card
+     * @description Holds the stock for 15 minutes. Paid by wallet alone, the order is placed at once. With a card part, it answers a PaymentIntent client secret and Stripe's payment_intent.succeeded webhook places the order; if it can no longer be placed then, the card's money goes to the wallet.
+     */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: {
+        content: {
+          "application/json": {
+            code?: string;
+            /** @description The most to take from the wallet; default the whole balance */
+            walletCents?: number;
+            addressId: string;
+          };
+        };
+      };
+      responses: {
+        /** @description Placed, or waiting for the card */
+        201: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["CheckoutPayment"];
+          };
+        };
+        /** @description Invalid input */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description The address is not the buyer's (not_found) */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Nothing to buy (cart_empty), not enough stock (out_of_stock) or wallet money (insufficient_funds) */
+        409: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description The code can't be used (invalid_code), or the card part is under $0.50 (card_minimum) */
+        422: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Stripe is not set up (payments_off) */
+        503: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/orders": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** The buyer's orders, newest first, with their packages */
+    get: {
+      parameters: {
+        query?: {
+          status?:
+            | "paid"
+            | "checking"
+            | "sending"
+            | "partly_delivered"
+            | "delivered"
+            | "cancelled"
+            | "return_requested"
+            | "returned";
+        };
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description The orders */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              orders: components["schemas"]["Order"][];
+            };
+          };
+        };
+        /** @description Invalid input */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/orders/{number}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** One order: packages, each package's history, and the invoice data */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          number: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description The order */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Order"];
+          };
+        };
+        /** @description Invalid input */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not the buyer's order (not_found) */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/packages/{id}/cancel": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Cancel a package while it is Paid or Checking
+     * @description Refunds what was paid for the package to the wallet at once (its discount share is not refunded), takes back the seller's pending earning, the commission and the discount cost, and restores the stock.
+     */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Cancelled */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              /** @description Put in the buyer's wallet: items + shipping − its discount share */
+              refundCents: number;
+            };
+          };
+        };
+        /** @description Invalid input */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not the buyer's package (not_found) */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Already sending, delivered or cancelled (not_cancellable) */
+        409: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/packages/{id}/return": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Ask for a return within 7 days of delivery
+     * @description Opens a return request with a reason, optional details and up to 3 photos uploaded first. The package shows Return requested and its seller earning stays pending while the request is open.
+     */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: {
+        content: {
+          "application/json": {
+            /** @enum {string} */
+            reason: "changed_mind" | "damaged" | "not_as_described" | "wrong_item";
+            details?: string;
+            /** @default [] */
+            photos?: string[];
+          };
+        };
+      };
+      responses: {
+        /** @description Return requested */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              /** @enum {string} */
+              reason: "changed_mind" | "damaged" | "not_as_described" | "wrong_item";
+              details?: string;
+              photos: string[];
+              /** Format: date-time */
+              at: string;
+            };
+          };
+        };
+        /** @description Invalid input */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not the buyer's package (not_found) */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not delivered, or delivered over 7 days ago (not_returnable) */
+        409: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -2185,6 +3768,11 @@ export interface components {
       /** @enum {string} */
       locale: "en" | "fa" | "ar" | "ckb";
       avatarUrl: string | null;
+      /**
+       * Format: date-time
+       * @description Member since
+       */
+      createdAt: string;
     };
     Category: {
       slug: string;
@@ -2328,6 +3916,308 @@ export interface components {
         slug: string;
         name: string;
         count: number;
+      }[];
+    };
+    Cart: {
+      packages: {
+        store: {
+          slug: string;
+          name: string;
+          logo?: string;
+          rating: number;
+        };
+        items: {
+          offerId: string;
+          productSlug: string;
+          title: string;
+          /** @description For Saved for later lines, which have no package */
+          storeName: string;
+          image?: string;
+          /** @description The variant's picked choices, such as Colour: Graphite */
+          options: {
+            label: string;
+            value: string;
+          }[];
+          /** @enum {string} */
+          condition: "new" | "used";
+          /** @enum {string} */
+          grade?: "like_new" | "good" | "fair";
+          priceCents: number;
+          compareAtCents?: number;
+          stock: number;
+          handlingDays: number;
+          quantity: number;
+          /** @description False when sold out, paused or the product is hidden */
+          available: boolean;
+          /** @description The price when last added or changed, if it has changed since */
+          priceWasCents?: number;
+          /** @description Fewer in stock now than the quantity */
+          stockShort: boolean;
+        }[];
+        /** @description Available lines only */
+        itemsTotalCents: number;
+        shippingCents: number;
+        totalCents: number;
+      }[];
+      /** @description Saved for later, outside the totals */
+      saved: {
+        offerId: string;
+        productSlug: string;
+        title: string;
+        /** @description For Saved for later lines, which have no package */
+        storeName: string;
+        image?: string;
+        /** @description The variant's picked choices, such as Colour: Graphite */
+        options: {
+          label: string;
+          value: string;
+        }[];
+        /** @enum {string} */
+        condition: "new" | "used";
+        /** @enum {string} */
+        grade?: "like_new" | "good" | "fair";
+        priceCents: number;
+        compareAtCents?: number;
+        stock: number;
+        handlingDays: number;
+        quantity: number;
+        /** @description False when sold out, paused or the product is hidden */
+        available: boolean;
+        /** @description The price when last added or changed, if it has changed since */
+        priceWasCents?: number;
+        /** @description Fewer in stock now than the quantity */
+        stockShort: boolean;
+      }[];
+      /** @description Items in the cart, for the badge */
+      count: number;
+      itemsTotalCents: number;
+      shippingCents: number;
+      totalCents: number;
+      freeShippingFromCents: number;
+    };
+    Address: {
+      /** @enum {string} */
+      label: "home" | "work" | "other";
+      fullName: string;
+      phone: string;
+      street: string;
+      building?: string;
+      city: string;
+      country: string;
+      lat: number;
+      lng: number;
+      id: string;
+      isDefault: boolean;
+    };
+    Wallet: {
+      availableCents: number;
+      /** @description The latest 50, newest first */
+      entries: {
+        id: string;
+        /** @enum {string} */
+        type:
+          | "deposit"
+          | "order_payment"
+          | "seller_earning"
+          | "commission"
+          | "refund"
+          | "withdrawal"
+          | "discount_cost"
+          | "adjustment";
+        /** @description Signed: money in is positive */
+        amountCents: number;
+        balanceAfterCents: number;
+        ref: {
+          /** @enum {string} */
+          kind: "order" | "package" | "request" | "payment" | "seed";
+          id: string;
+        };
+        /** @description The order paid or refunded, for order and package refs */
+        orderNumber?: string;
+        /**
+         * @description Why a package was refunded
+         * @enum {string}
+         */
+        refundFor?: "cancel" | "return";
+        /** Format: date-time */
+        createdAt: string;
+      }[];
+      /** @description Over the whole history */
+      totals: {
+        depositedCents: number;
+        deposits: number;
+        /** @description Paid for orders from the wallet, positive */
+        spentCents: number;
+        payments: number;
+        refundedCents: number;
+        refunds: number;
+      };
+    };
+    CheckoutQuote: {
+      packages: {
+        store: {
+          slug: string;
+          name: string;
+          logo?: string;
+          rating: number;
+        };
+        items: {
+          offerId: string;
+          productSlug: string;
+          title: string;
+          /** @description For Saved for later lines, which have no package */
+          storeName: string;
+          image?: string;
+          /** @description The variant's picked choices, such as Colour: Graphite */
+          options: {
+            label: string;
+            value: string;
+          }[];
+          /** @enum {string} */
+          condition: "new" | "used";
+          /** @enum {string} */
+          grade?: "like_new" | "good" | "fair";
+          priceCents: number;
+          compareAtCents?: number;
+          stock: number;
+          handlingDays: number;
+          quantity: number;
+          /** @description False when sold out, paused or the product is hidden */
+          available: boolean;
+          /** @description The price when last added or changed, if it has changed since */
+          priceWasCents?: number;
+          /** @description Fewer in stock now than the quantity */
+          stockShort: boolean;
+        }[];
+        /** @description Available lines only */
+        itemsTotalCents: number;
+        shippingCents: number;
+        /** @description Items + shipping − the discount share */
+        totalCents: number;
+        discountShareCents: number;
+      }[];
+      itemsTotalCents: number;
+      shippingCents: number;
+      discount?: {
+        code: string;
+        cents: number;
+      };
+      totalCents: number;
+      wallet: {
+        balanceCents: number;
+        /** @description Taken from the wallet */
+        useCents: number;
+      };
+      /** @description Left to pay by card */
+      cardCents: number;
+    };
+    CheckoutPayment:
+      | {
+          /** @description Paid by wallet: placed at once */
+          orderNumber: string;
+        }
+      | {
+          /** @description For Stripe's Payment Element */
+          clientSecret: string;
+          paymentIntentId: string;
+        };
+    Order: {
+      number: string;
+      /** @example INV-10482 */
+      invoiceNumber: string;
+      /** @enum {string} */
+      status:
+        | "paid"
+        | "checking"
+        | "sending"
+        | "partly_delivered"
+        | "delivered"
+        | "cancelled"
+        | "return_requested"
+        | "returned";
+      /** Format: date-time */
+      createdAt: string;
+      address: {
+        /** @enum {string} */
+        label?: "home" | "work" | "other";
+        fullName?: string;
+        phone?: string;
+        street?: string;
+        building?: string;
+        city?: string;
+        country?: string;
+      };
+      discount?: {
+        code: string;
+        cents: number;
+      };
+      itemsTotalCents: number;
+      shippingCents: number;
+      totalCents: number;
+      walletCents: number;
+      cardCents: number;
+      /** @description Paid partly by card: finds the order the card placed */
+      paymentIntentId?: string;
+      packages: {
+        id: string;
+        store: {
+          name: string;
+          slug: string;
+          logo?: string;
+          isPlatform: boolean;
+        };
+        /** @enum {string} */
+        status:
+          | "paid"
+          | "checking"
+          | "sending"
+          | "delivered"
+          | "cancelled"
+          | "return_requested"
+          | "returned";
+        history: {
+          /** @enum {string} */
+          status:
+            | "paid"
+            | "checking"
+            | "sending"
+            | "delivered"
+            | "cancelled"
+            | "return_requested"
+            | "returned";
+          /** Format: date-time */
+          at: string;
+        }[];
+        items: {
+          productSlug?: string;
+          title?: string;
+          image?: string;
+          options: {
+            label: string;
+            value: string;
+          }[];
+          /** @enum {string} */
+          condition?: "new" | "used";
+          /** @enum {string} */
+          grade?: "like_new" | "good" | "fair";
+          priceCents: number;
+          quantity: number;
+        }[];
+        itemsTotalCents: number;
+        shippingCents: number;
+        discountShareCents: number;
+        /** @description Items + shipping − the discount share */
+        totalCents: number;
+        /** Format: date-time */
+        deliveredAt?: string;
+        returnRequest?: {
+          /** @enum {string} */
+          reason: "changed_mind" | "damaged" | "not_as_described" | "wrong_item";
+          details?: string;
+          photos: string[];
+          /** Format: date-time */
+          at: string;
+        };
       }[];
     };
     Error: {

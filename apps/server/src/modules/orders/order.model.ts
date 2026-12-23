@@ -8,9 +8,16 @@ export const PACKAGE_STATUSES = [
   "sending",
   "delivered",
   "cancelled",
+  "return_requested",
   "returned",
 ] as const;
 export type PackageStatus = (typeof PACKAGE_STATUSES)[number];
+export const RETURN_REASONS = [
+  "changed_mind",
+  "damaged",
+  "not_as_described",
+  "wrong_item",
+] as const;
 
 const wholeNumber = { validator: Number.isInteger, message: "{PATH} must be a whole number" };
 const cents = { type: Number, required: true, min: 0, validate: wholeNumber };
@@ -84,6 +91,16 @@ const packageSchema = new Schema(
       new Schema({ status: { type: String, enum: PACKAGE_STATUSES }, at: Date }, { _id: false }),
     ],
     deliveredAt: Date,
+    // The buyer's return request; phase 6 processes it.
+    returnRequest: {
+      type: {
+        reason: { type: String, enum: RETURN_REASONS, required: true },
+        details: String,
+        photos: [String],
+        at: { type: Date, required: true },
+      },
+      default: undefined,
+    },
     // Delivery + 7 days: when the seller's pending earning becomes available (phase 6).
     earningAvailableAt: Date,
   },
@@ -93,7 +110,7 @@ const packageSchema = new Schema(
 export const Order = model("Order", orderSchema);
 export const Package = model("Package", packageSchema);
 /** The next order number, SA-10001 up. Numbers skipped by a failed checkout stay unused. */
-const Counter = model("Counter", new Schema({ _id: String, seq: Number }));
+export const Counter = model("Counter", new Schema({ _id: String, seq: Number }));
 export async function nextOrderNumber() {
   const counter = await Counter.findOneAndUpdate(
     { _id: "order" },

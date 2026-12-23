@@ -1,19 +1,28 @@
 "use client";
 
 import { useMutation } from "@tanstack/react-query";
-import { LayoutGrid, LogOut, User } from "lucide-react";
+import { LayoutGrid, LogOut, MapPin, Package, User, Wallet } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Avatar } from "@/components/avatar";
 import { getPathname, Link, usePathname } from "@/i18n/navigation";
 import { api } from "@/lib/api";
 import { cn } from "@/lib/utils";
 import { useMe } from "@/modules/auth/use-me";
+import { orderGroup, useOrders } from "@/modules/orders/use-orders";
+import { useWallet } from "@/modules/wallet/use-wallet";
+import { Price } from "@/components/price";
+import { formatMonth, formatNumber } from "@/i18n/format";
+import type { Locale } from "@/i18n/routing";
+import { buttonVariants } from "@/ui/button";
 import { notify } from "@/ui/toaster";
 import { LanguageSheet } from "./language-sheet";
 
 // Each account page adds its row here when it is built, in the order of A v2 · Account.
 export const links = [
   { href: "/account", key: "overview", Icon: LayoutGrid },
+  { href: "/account/orders", key: "orders", Icon: Package },
+  { href: "/account/wallet", key: "wallet", Icon: Wallet },
+  { href: "/account/addresses", key: "addresses", Icon: MapPin },
   { href: "/account/profile", key: "profile", Icon: User },
 ] as const;
 
@@ -30,9 +39,12 @@ const tile =
 export function AccountMenu() {
   const t = useTranslations("Account");
   const mobile = useTranslations("Mobile");
-  const locale = useLocale();
+  const locale = useLocale() as Locale;
   const pathname = usePathname();
   const { data: me } = useMe();
+  const { data: wallet } = useWallet();
+  const { data: orders } = useOrders();
+  const onTheWay = orders?.filter((o) => orderGroup(o.status) === "way") ?? [];
 
   const signOut = useMutation({
     mutationFn: async () => {
@@ -67,6 +79,9 @@ export function AccountMenu() {
               {me.email}
             </p>
           )}
+          <p className="text-[12.5px] text-text-label md:hidden">
+            {t("memberSince", { date: formatMonth(me.createdAt, locale) })}
+          </p>
         </div>
         {me.roles.includes("seller") && (
           <span className="flex-none rounded-full bg-navy-tint px-2 py-0.75 text-[11px] font-bold text-navy-text">
@@ -75,9 +90,48 @@ export function AccountMenu() {
         )}
       </div>
 
+      {/* The Account tab's wallet and counts (M-Account); the overview shows them on desktop */}
+      <div className="flex flex-col gap-3 md:hidden">
+        {wallet && (
+          <section className="flex items-center gap-3 rounded-3xl bg-ink p-4 text-surface">
+            <span className="flex-1">
+              <span className="block text-[12.5px] text-surface/75">{t("walletBalance")}</span>
+              <Price
+                cents={wallet.availableCents}
+                className="text-[26px] font-extrabold tracking-[-0.02em]"
+              />
+            </span>
+            <Link
+              href="/account/wallet#deposit"
+              className={buttonVariants({ size: "44", className: "rounded-[14px] px-4" })}
+            >
+              {t("topUp")}
+            </Link>
+          </section>
+        )}
+        {orders && (
+          <div className="grid auto-cols-fr grid-flow-col gap-2">
+            <Link
+              href={
+                onTheWay.length === 1 ? `/account/orders/${onTheWay[0]!.number}` : "/account/orders"
+              }
+              className="flex flex-col items-center gap-0.5 rounded-3xl bg-surface px-2 py-3.5 text-center"
+            >
+              <span className="text-[12.5px] text-text-label">{t("onTheWayTile")}</span>
+              <b className="text-xl tabular-nums">{formatNumber(onTheWay.length, locale)}</b>
+              <span dir="ltr" className="text-[11.5px] text-text-label">
+                {onTheWay[0]?.number ?? "—"}
+              </span>
+            </Link>
+          </div>
+        )}
+      </div>
+
       <nav aria-label={mobile("account")} className={cn(card, list)}>
         {links.map(({ href, key, Icon }) => {
-          const active = pathname === href;
+          // An order's page keeps Orders lit
+          const active =
+            pathname === href || (href !== "/account" && pathname.startsWith(`${href}/`));
           return (
             <Link
               key={key}
@@ -94,7 +148,18 @@ export function AccountMenu() {
               <span className={tile}>
                 <Icon className="size-4.5" strokeWidth={1.8} aria-hidden />
               </span>
-              {t(key)}
+              <span className="flex-1">{t(key)}</span>
+              {key === "orders" && onTheWay.length > 0 && (
+                <span className="text-xs font-semibold text-text-label max-md:text-[13px]">
+                  {t("onTheWay", { n: formatNumber(onTheWay.length, locale) })}
+                </span>
+              )}
+              {key === "wallet" && wallet && (
+                <Price
+                  cents={wallet.availableCents}
+                  className="text-xs font-semibold text-text-label max-md:text-[13px]"
+                />
+              )}
             </Link>
           );
         })}
