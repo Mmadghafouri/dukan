@@ -3755,6 +3755,287 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/notifications": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * The user's notifications, newest first, and the unread count
+     * @description Pages of `limit`: pass the last id as `before` while `hasMore`.
+     */
+    get: {
+      parameters: {
+        query?: {
+          unread?: "true";
+          category?:
+            | "orders"
+            | "payments"
+            | "requests"
+            | "reviews"
+            | "price_drops"
+            | "promotions"
+            | "security";
+          /** @description The last id of the previous page */
+          before?: string;
+          limit?: number;
+        };
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description A page of notifications */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              notifications: components["schemas"]["Notification"][];
+              /** @description All unread, whatever the filter */
+              unreadCount: number;
+              hasMore: boolean;
+            };
+          };
+        };
+        /** @description Invalid input */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/notifications/read-all": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Mark every notification read */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Done */
+        204: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/notifications/{id}/read": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Mark one notification read */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Done */
+        204: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+        /** @description Invalid input */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not the user's notification (not_found) */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/notifications/preferences": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Which categories reach the user in the app and by email */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description The switches */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["NotificationPrefs"];
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /** Turn categories on or off; Security cannot be turned off */
+    patch: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: {
+        content: {
+          "application/json": {
+            inApp?: {
+              orders?: boolean;
+              payments?: boolean;
+              requests?: boolean;
+              reviews?: boolean;
+              price_drops?: boolean;
+              promotions?: boolean;
+            };
+            email?: {
+              orders?: boolean;
+              requests?: boolean;
+            };
+          };
+        };
+      };
+      responses: {
+        /** @description The switches now */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["NotificationPrefs"];
+          };
+        };
+        /** @description Invalid input, e.g. a Security switch */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    trace?: never;
+  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -4219,6 +4500,46 @@ export interface components {
           at: string;
         };
       }[];
+    };
+    Notification: {
+      id: string;
+      /** @enum {string} */
+      category:
+        "orders" | "payments" | "requests" | "reviews" | "price_drops" | "promotions" | "security";
+      /** @enum {string} */
+      kind:
+        | "order_placed"
+        | "package_sent"
+        | "package_cancelled"
+        | "return_requested"
+        | "return_approved"
+        | "deposit_added"
+        | "new_sign_in"
+        | "password_changed";
+      /** @description The details the website words the kind with, e.g. order, store */
+      data: {
+        [key: string]: string | number;
+      };
+      /** @example /account/orders/SA-10482 */
+      link: string;
+      read: boolean;
+      /** Format: date-time */
+      createdAt: string;
+    };
+    /** @description Security has no switch: it is always on, in the app and by email */
+    NotificationPrefs: {
+      inApp: {
+        orders: boolean;
+        payments: boolean;
+        requests: boolean;
+        reviews: boolean;
+        price_drops: boolean;
+        promotions: boolean;
+      };
+      email: {
+        orders: boolean;
+        requests: boolean;
+      };
     };
     Error: {
       error: {

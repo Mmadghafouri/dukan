@@ -13,6 +13,7 @@ import { checkTelegram, telegramBody, type TelegramBody } from "../auth/telegram
 import { endAllSessions, startSession } from "../auth/session.js";
 import { LOCALES, User, type UserDoc } from "./user.model.js";
 import { publicUser, toPublicUser } from "./user.schema.js";
+import { notify } from "../notifications/notify.js";
 
 const patchBody = z.object({
   name: z.string().trim().min(1).max(80).optional(),
@@ -100,6 +101,7 @@ meRouter.patch("/", validate({ body: patchBody }), async (req, res) => {
     // Same as a reset: every other device signs out, this one gets a fresh session.
     await endAllSessions(user._id);
     await startSession(req, res, user._id);
+    await notify(user._id, "password_changed", {});
   }
   res.json(me(user));
 });

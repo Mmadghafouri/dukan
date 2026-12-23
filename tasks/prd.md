@@ -246,7 +246,7 @@ Vercel functions cannot keep a 10-second timer, so each step schedules the next 
 5. If there is a next step, it schedules another message. Messages carry an idempotency key (item id + target state), so retries never double-apply.
 6. Turning auto back on re-schedules every waiting item once.
 
-Budget check: QStash's free tier is around 1,000 messages a day (confirm at setup), which is about 250 four-step orders a day. If the demo gets busier, the fallback is a client tick: an open page pings the server, which advances any overdue items.
+Budget check: QStash's free tier is 1,000 messages a day (a soft limit, confirmed on 23 Dec), which is about 250 four-step orders a day. If the demo gets busier, the fallback is a client tick: an open page pings the server, which advances any overdue items.
 
 **What users see**
 
@@ -697,6 +697,6 @@ These are deferred on purpose and do not block the foundation phase; each is set
 - [x] Map provider: Leaflet with OpenStreetMap, confirmed on 20 Dec.
 - [ ] Yekan Bakh font files: you will provide them; until then RTL screens use a free stand-in.
 - [x] English typeface: Plus Jakarta Sans, confirmed by the finished design on 16 Dec.
-- [ ] Free-tier limits for QStash and Pusher: confirm current numbers when the accounts are created.
+- [x] Free-tier limits for QStash and Pusher, confirmed on 23 Dec when the accounts were created: QStash Free allows 1,000 messages a day (a soft limit: Upstash gets in touch if usage stays above it), delays up to 7 days, and counts each retry as a message; the account is in the EU region. Pusher Sandbox allows 200,000 messages a day and 100 connections at once; the app is on the eu cluster.
 - [x] Seed catalog: seven top categories, chosen on 18 Dec from the finished design: Electronics, Fashion, Home and kitchen, Beauty, Sports, Books, and Toys and kids. Phones, Laptops and Audio sit under Electronics. Used deals is a menu link to used offers, not a category.
 - [ ] Pages with no frame: Help (contact us), Terms, Privacy, and the page a shared favorite list opens to. Build them from existing patterns (the About page and the Favorite lists page) when their phase comes.

@@ -9,6 +9,7 @@ import { json } from "../auth/auth.routes.js";
 import { cancelPackage } from "./cancel.js";
 import { RETURN_REASONS } from "./order.model.js";
 import { requestReturn } from "./return.js";
+import { notify, packageData } from "../notifications/notify.js";
 
 const idParams = z.object({ id: z.string().regex(/^[0-9a-f]{24}$/, "Not a package id") });
 const cancelResponse = z.object({
@@ -36,10 +37,12 @@ export const packagesRouter = Router();
 packagesRouter.use(requireAuth);
 
 packagesRouter.post("/:id/cancel", validate({ params: idParams }), async (req, res) => {
-  const body: z.infer<typeof cancelResponse> = await cancelPackage(
-    (req.params as z.infer<typeof idParams>).id,
-    req.user!._id,
-  );
+  const { id } = req.params as z.infer<typeof idParams>;
+  const body: z.infer<typeof cancelResponse> = await cancelPackage(id, req.user!._id);
+  await notify(req.user!._id, "package_cancelled", {
+    ...(await packageData(id)),
+    refundCents: body.refundCents,
+  });
   res.json(body);
 });
 
@@ -61,6 +64,11 @@ packagesRouter.post(
       input,
     );
     const body: z.infer<typeof returnResponse> = { ...rest, at: at.toISOString() };
+    await notify(
+      req.user!._id,
+      "return_requested",
+      await packageData((req.params as z.infer<typeof idParams>).id),
+    );
     res.json(body);
   },
 );

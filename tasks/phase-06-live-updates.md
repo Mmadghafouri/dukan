@@ -12,11 +12,12 @@ PRD: Requests and auto-processing, Engagement features (Notification center), Pa
 
 ### 6.1 Owner · Real-time and job accounts
 
-Status: Todo
+Status: Done
 
 - Owner: create a Pusher Channels app and an Upstash QStash account; put `PUSHER_APP_ID`, `PUSHER_KEY`, `PUSHER_SECRET`, `PUSHER_CLUSTER`, `QSTASH_TOKEN`, `QSTASH_CURRENT_SIGNING_KEY` and `QSTASH_NEXT_SIGNING_KEY` in `.env`.
 - Output: the current free-tier limits written in the PRD open question.
 - Check: the open question is ticked.
+- Built: Pusher app on the eu cluster and QStash in the EU region; all keys are in `apps/server/.env`, plus `QSTASH_URL`, because an EU account must call its region's address rather than the default. The key names are listed in `.env.example`. The limits are in the PRD open question (ticked on 23 Dec).
 
 ### 6.2 Server · Pusher
 
@@ -27,17 +28,19 @@ Status: Todo
 
 ### 6.3 Server · Notifications
 
-Status: Todo
+Status: Done
 
 - Output: notification model and service (categories Orders, Payments and wallet, Requests and roles, Reviews and questions, Price drops, Promotions, Security, each switchable except Security); `/api/notifications` (list, unread count, mark one or all read, preferences); each new one is pushed through Pusher.
 - Check: tests for preferences and for Security always on.
+- Built: `modules/notifications`: `Notification` (user, category, kind, data, link, readAt) and `notify(user, kind, data)`, which saves the notice if the user's in-app switch allows it and sends the email copy for Orders, Requests and Security if their email switch allows it; Security always does both. A notice stores its kind and details (e.g. order, package, store, refund), and the website words it in the reader's language (decided by the owner, 23 Dec 2026). The switches live on the user (`notificationPrefs`), with the frame's defaults: all on in the app but Promotions, email on for Orders and Requests. Routes: `GET /api/notifications` (newest first, `unread`, `category`, `before` and `limit` for pages, `unreadCount`, `hasMore`), `POST /api/notifications/{id}/read`, `POST /api/notifications/read-all`, `GET` and `PATCH /api/notifications/preferences` (a Security switch is refused, 400). Raised now by the events that exist (decided by the owner, 23 Dec 2026): order placed, package cancelled (with the refund), return requested, wallet deposit added (once, also when Stripe resends it), new sign-in (password, email code, and Google or Telegram for an account that already existed) and password changed (reset or profile). The order confirmation (5.15) is now the Orders email copy of `order_placed`, so it follows the Orders email switch (decided by the owner, 23 Dec 2026). Changed: a new notice is not pushed live yet; 6.2 adds Pusher and sends each one to the user's channel (marked `shortcut:` in `notify.ts`). Tested: 19 tests (switches, Security always on, which categories email, list, filters, pages, read, events).
 
 ### 6.4 Server · Notification emails
 
-Status: Todo
+Status: In progress
 
 - Output: email copies for Security, Orders and Requests when switched on; package shipped (E-Shipped) and return approved (E-Return) emails in the user's language.
 - Check: real emails match the frames.
+- Built: `modules/notifications/notice-email.ts`, in the user's language (en, fa, ar, ckb; right to left with native digits): E-Shipped (the package's Paid, Checking, Sending, Delivered steps with dates, its items, and the other packages still on their way), E-Return (the item with the return reason, the refund, refunded to the Dukan wallet, and the wallet balance after it), and email copies for a cancelled package, a return request, a new sign-in ("Safari on iPhone", from the browser's user agent) and a changed password. Security emails say they cannot be turned off; the others link to Choose which emails you get. Shipped and return approved are sent once 6.6 and 6.7 raise `package_sent` and `return_approved`. Changed from the frames: no arrival date (no delivery estimate exists yet, as in 5.15), and no "free return label" line on E-Return (there is no label flow). The order email's wordmark said "storeapp"; it now says Dukan like the rest. Found while testing and fixed: a store name with HTML in it was shown as HTML in the email body; values are now escaped on their own. Waiting on: a real send needs `SMTP_USER` and `SMTP_APP_PASSWORD` in `apps/server/.env` (as for 5.15); the rendered E-Shipped, E-Return and sign-in emails were compared with the frames in a browser instead, in English and Persian.
 
 ### 6.5 Server · Job engine
 
