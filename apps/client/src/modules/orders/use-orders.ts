@@ -69,6 +69,18 @@ export function useOrders() {
   });
 }
 
+/** Whether waiting packages move on their own, and how often (the admin's setting). */
+export function useAutoProcessing() {
+  return useQuery({
+    queryKey: ["settings", "public"],
+    queryFn: async () => {
+      const { data, error } = await api.GET("/api/settings/public");
+      if (!data) throw new Error(JSON.stringify(error));
+      return { on: data.autoProcessing, seconds: data.autoProcessingSeconds };
+    },
+  });
+}
+
 /** One order; null when it is not this buyer's. */
 export function useOrder(number: string) {
   const { data: me } = useMe();

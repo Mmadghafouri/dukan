@@ -54,6 +54,9 @@ export async function notify(
         link: linkFor(kind, data),
       });
       await pushTo(userId, "notification", notificationView(notice));
+    } else {
+      // No notice, but the user's open screens still refresh (an order's timeline, the wallet).
+      await pushTo(userId, "changed", { kind, category });
     }
     if (!user.email || !wantsEmail(prefs, category)) return;
     const order =

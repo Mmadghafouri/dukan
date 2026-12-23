@@ -408,7 +408,8 @@
     "track": "Track",
     "recentOrders": "Recent orders",
     "allOrders": "All orders",
-    "itemPlus": "{title} + {n} more"
+    "itemPlus": "{title} + {n} more",
+    "notifications": "Notifications"
   },
   "Profile": {
     "sub": "Your details, password, sign-in methods and devices.",
@@ -1079,7 +1080,9 @@
     "photoFailed": "The photo could not be uploaded. Try again.",
     "sendReturn": "Send return request",
     "notNow": "Not now",
-    "returnSent": "Return requested. We'll let you know when it is approved."
+    "returnSent": "Return requested. We'll let you know when it is approved.",
+    "liveNote": "Updates automatically every {s} s (demo mode)",
+    "waitingAdmin": "Waiting for an admin"
   },
   "Invoice": {
     "title": "Invoice",
@@ -1118,5 +1121,129 @@
     "itemsSold": "Items, sold through Dukan",
     "qty": "Qty {n}",
     "noteShort": "Prices in US dollars. Demo store: Stripe test mode, no real money moved."
+  },
+  "Notices": {
+    "title": "Notifications",
+    "bell": "{count, plural, =0 {Notifications} other {Notifications, {n} unread}}",
+    "unread": "{n} unread",
+    "caughtUp": "You are all caught up",
+    "markAll": "Mark all as read",
+    "all": "All",
+    "unreadChip": "Unread",
+    "filter": "Filter notifications",
+    "seeAll": "See all notifications",
+    "unreadDot": "Unread",
+    "none": "No notifications here",
+    "noneText": "Pick another filter to see more.",
+    "emptyText": "New order, wallet and request updates show here.",
+    "more": "Show more",
+    "settings": "Settings",
+    "settingsTitle": "What we send you",
+    "settingsSub": "In-app notifications arrive in real time. Email copies are sent in your language.",
+    "category": "Category",
+    "inApp": "In app",
+    "email": "Email",
+    "notSent": "Not sent",
+    "alwaysOn": "Always on",
+    "inAppLabel": "{category} in app",
+    "emailLabel": "{category} by email",
+    "saveFailed": "Could not save. Try again.",
+    "open": "Open",
+    "now": "Just now",
+    "minutesAgo": "{n} min ago",
+    "hoursAgo": "{n} h ago",
+    "kinds": {
+      "order_placed": {
+        "title": "Order {order} is placed",
+        "text": "We got your order. Each package moves on its own."
+      },
+      "package_checking": {
+        "title": "{store} is checking package {n} of {order}",
+        "text": "{item} is checked before it ships."
+      },
+      "package_sent": {
+        "title": "{store} sent package {n} of {order}",
+        "text": "{item} is on its way to you."
+      },
+      "package_delivered": {
+        "title": "Package {n} of {order} was delivered",
+        "text": "{item} from {store} was delivered. Rate it to help others."
+      },
+      "package_cancelled": {
+        "title": "Package {n} of {order} is cancelled",
+        "text": "{refund} is back in your wallet."
+      },
+      "return_requested": {
+        "title": "Return requested for {item}",
+        "text": "Order {order}, sold by {store}. We tell you once it is approved."
+      },
+      "return_approved": {
+        "title": "Your return of {item} is approved",
+        "text": "The refund reaches your wallet next."
+      },
+      "return_refunded": {
+        "title": "{refund} was refunded to your wallet",
+        "text": "For {item}, order {order}."
+      },
+      "seller_approved": {
+        "title": "Seller request approved",
+        "text": "{store} is open. Open the seller panel to add your first offer."
+      },
+      "admin_approved": {
+        "title": "Admin request approved",
+        "text": "You are a Super-admin now. Open the admin panel."
+      },
+      "deposit_added": {
+        "title": "{amount} was added to your wallet",
+        "text": "Deposit in Stripe test mode."
+      },
+      "new_sign_in": {
+        "title": "New sign-in to your account",
+        "text": "If this was not you, reset your password."
+      },
+      "password_changed": {
+        "title": "Your password was changed",
+        "text": "Your other devices were signed out."
+      }
+    },
+    "categories": {
+      "orders": "Orders",
+      "payments": "Payments",
+      "requests": "Requests",
+      "reviews": "Reviews and questions",
+      "price_drops": "Price drops",
+      "promotions": "Promotions",
+      "security": "Security"
+    },
+    "rows": {
+      "orders": {
+        "name": "Orders",
+        "hint": "Status of each package"
+      },
+      "payments": {
+        "name": "Payments and wallet",
+        "hint": "Deposits, refunds and payments"
+      },
+      "requests": {
+        "name": "Requests and roles",
+        "hint": "Seller and admin requests"
+      },
+      "reviews": {
+        "name": "Reviews and questions",
+        "hint": "Answers, replies and likes"
+      },
+      "price_drops": {
+        "name": "Price drops on list items",
+        "hint": "When a saved product gets cheaper"
+      },
+      "promotions": {
+        "name": "Promotions",
+        "hint": "Deals and campaigns"
+      },
+      "security": {
+        "name": "Security",
+        "hint": "New sign-ins and password changes"
+      }
+    }
   }
 }

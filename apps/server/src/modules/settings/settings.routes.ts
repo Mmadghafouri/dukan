@@ -10,16 +10,20 @@ const publicSettings = z.object({
   freeShippingFromCents: z
     .int()
     .meta({ description: "A package's item total, before any discount, that ships free" }),
+  autoProcessing: z.boolean().meta({ description: "Waiting items move on their own" }),
+  autoProcessingSeconds: z.int().meta({ description: "Seconds between steps" }),
 });
 
 export const settingsRouter = Router();
 
 settingsRouter.get("/public", async (_req, res) => {
-  const { commissionPercent, shippingFeeCents, freeShippingFromCents } = await loadSettings();
+  const s = await loadSettings();
   const body: z.infer<typeof publicSettings> = {
-    commissionPercent,
-    shippingFeeCents,
-    freeShippingFromCents,
+    commissionPercent: s.commissionPercent,
+    shippingFeeCents: s.shippingFeeCents,
+    freeShippingFromCents: s.freeShippingFromCents,
+    autoProcessing: s.autoProcessing,
+    autoProcessingSeconds: s.autoProcessingSeconds,
   };
   res.json(body);
 });
@@ -27,7 +31,7 @@ settingsRouter.get("/public", async (_req, res) => {
 export const settingsPaths: ZodOpenApiPathsObject = {
   "/api/settings/public": {
     get: {
-      summary: "The settings anyone may see: commission and shipping",
+      summary: "The settings anyone may see: commission, shipping and auto-processing",
       responses: { "200": { description: "The settings", content: json(publicSettings) } },
     },
   },

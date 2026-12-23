@@ -1,18 +1,20 @@
 "use client";
 
 import { useMutation } from "@tanstack/react-query";
-import { LayoutGrid, LogOut, MapPin, Package, User, Wallet } from "lucide-react";
+import { Bell, LayoutGrid, LogOut, MapPin, Package, User, Wallet } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Avatar } from "@/components/avatar";
 import { getPathname, Link, usePathname } from "@/i18n/navigation";
 import { api } from "@/lib/api";
 import { cn } from "@/lib/utils";
 import { useMe } from "@/modules/auth/use-me";
+import { useNotifications } from "@/modules/notifications/use-notifications";
 import { orderGroup, useOrders } from "@/modules/orders/use-orders";
 import { useWallet } from "@/modules/wallet/use-wallet";
 import { Price } from "@/components/price";
 import { formatMonth, formatNumber } from "@/i18n/format";
 import type { Locale } from "@/i18n/routing";
+import { Badge } from "@/ui/badge";
 import { buttonVariants } from "@/ui/button";
 import { notify } from "@/ui/toaster";
 import { LanguageSheet } from "./language-sheet";
@@ -23,6 +25,7 @@ export const links = [
   { href: "/account/orders", key: "orders", Icon: Package },
   { href: "/account/wallet", key: "wallet", Icon: Wallet },
   { href: "/account/addresses", key: "addresses", Icon: MapPin },
+  { href: "/account/notifications", key: "notifications", Icon: Bell },
   { href: "/account/profile", key: "profile", Icon: User },
 ] as const;
 
@@ -44,6 +47,7 @@ export function AccountMenu() {
   const { data: me } = useMe();
   const { data: wallet } = useWallet();
   const { data: orders } = useOrders();
+  const unread = useNotifications("all", 5).data?.pages[0]?.unreadCount ?? 0;
   const onTheWay = orders?.filter((o) => orderGroup(o.status) === "way") ?? [];
 
   const signOut = useMutation({
@@ -153,6 +157,9 @@ export function AccountMenu() {
                 <span className="text-xs font-semibold text-text-label max-md:text-[13px]">
                   {t("onTheWay", { n: formatNumber(onTheWay.length, locale) })}
                 </span>
+              )}
+              {key === "notifications" && unread > 0 && (
+                <Badge>{formatNumber(unread, locale)}</Badge>
               )}
               {key === "wallet" && wallet && (
                 <Price

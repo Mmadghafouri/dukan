@@ -113,7 +113,7 @@ describe("notify", () => {
     expect(await Notification.countDocuments()).toBe(2); // the app notices still come
   });
 
-  it("pushes each new app notice to the user's own channel, and nothing for a switched-off one", async () => {
+  it("pushes each new app notice to the user's own channel, and only a refresh for a switched-off one", async () => {
     pushed.mockClear();
     await notify(me, "password_changed", {});
     const notice = await Notification.findOne().orFail();
@@ -124,7 +124,12 @@ describe("notify", () => {
     );
     await User.updateOne({ _id: me }, { "notificationPrefs.inApp.payments": false });
     await notify(me, "deposit_added", { amountCents: 500 });
-    expect(pushed).toHaveBeenCalledOnce();
+    expect(pushed).toHaveBeenCalledTimes(2);
+    expect(pushed).toHaveBeenLastCalledWith(`private-user-${String(me)}`, "changed", {
+      kind: "deposit_added",
+      category: "payments",
+    });
+    expect(await Notification.countDocuments({ kind: "deposit_added" })).toBe(0);
   });
 
   it("never throws", async () => {

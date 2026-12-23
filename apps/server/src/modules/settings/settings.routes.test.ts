@@ -15,8 +15,9 @@ describe("GET /api/settings/public", () => {
       commissionPercent: 5,
       shippingFeeCents: 499,
       freeShippingFromCents: 5000,
+      autoProcessing: true,
+      autoProcessingSeconds: 10,
     });
-    expect(await loadSettings()).toMatchObject({ autoProcessing: true, autoProcessingSeconds: 10 });
   });
 
   it("keeps changed values and one document", async () => {

@@ -7,10 +7,10 @@ import { AccountSlot } from "./account-slot";
 import { CategoryNav } from "./category-nav";
 import { LanguageMenu } from "./language-menu";
 import { MiniCart } from "./mini-cart";
+import { NotificationsMenu } from "./notifications-menu";
 
 // Desktop header (A v2 · Home): demo bar, then logo, search, language and account, then the
-// category row, with the cart and its mini-cart at the end. Notifications and the delivery
-// address join it in phases 5 and 6.
+// category row, with the bell and its dropdown, and the cart and its mini-cart at the end.
 export function Header() {
   const t = useTranslations("Header");
   return (
@@ -27,6 +27,7 @@ export function Header() {
             <Suspense>
               <LanguageMenu />
             </Suspense>
+            <NotificationsMenu />
             <AccountSlot />
             <MiniCart />
           </div>

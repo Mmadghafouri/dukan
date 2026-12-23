@@ -89,31 +89,39 @@ Status: Done
 
 ### 6.10 Server · Become an admin
 
-Status: Todo
+Status: Done
 
 - Output: `/api/requests/admin` with a 20 to 300 character reason; one open request at a time; refused for someone already a Super-admin; follows auto-processing (Pending → Approved after one step) and approval adds the Super-admin role; waits for a Super-admin while auto is off.
 - Check: tests for auto-approval, waiting while off, and the refusals.
 
+- Built: `AdminRequest` (reason 20 to 300, status, history, reject reason; one open request per account, also a unique index) and `POST` / `GET /api/requests/admin` (send; the latest request with its status). 409 `already_admin` for a Super-admin, 409 `request_open` while one is pending. Job kind `admin_request`: Pending → Approved after one step adds the Super-admin role in one transaction and notifies `admin_approved` (Requests and roles, in the app only: no email copy was designed for it; it opens `/admin`). While auto is off it waits and `restartWaiting()` picks it up. Tested: 4 tests (auto-approval with the role, the notice and a repeated message; waiting while off and the restart; a second open request, a Super-admin, a too short and too long reason and a visitor; a rejection and a new request).
+
 ### 6.11 Client · Real-time updates
 
-Status: Todo
+Status: Done
 
 - Output: `lib/pusher.ts` joins the user's private channel; events refresh the matching queries and show a toast.
 - Check: a status change on the server shows on screen without a refresh.
 
+- Built: `lib/pusher.ts` (one connection, or none without `NEXT_PUBLIC_PUSHER_KEY`; private channels signed through `fetchWithRefresh`, so an expired access cookie is refreshed first) and `LiveUpdates` in the providers: it joins `private-user-<id>` once signed in; each `notification` refreshes the notifications and what its category changes (Orders: orders and wallet; Payments: wallet; Requests: account and requests) and shows a toast with Open (green for delivered, refunded, approved and deposits; navy for the rest). Changed from the plan: the server now also sends a silent `changed` event when the user switched a category off in the app, so open screens still update without a notice. New env: `NEXT_PUBLIC_PUSHER_KEY` and `NEXT_PUBLIC_PUSHER_CLUSTER` (the server's public key and cluster). Checked live: SA-10482's notices, the wallet ($248.50) and the Orders count arrived without a refresh.
+
 ### 6.12 Client · Notifications
 
-Status: Todo
+Status: Done
 
 - Output: the bell dropdown (five latest, All and Unread, Mark all as read, See all) on every page's header; `/account/notifications` with settings; the mobile Notifications screen.
 - Check: matches the Notifications panel, A v2 · Notifications and M-Notifications.
 
+- Built: the bell in the desktop header (A v2 · Home, notifications open: five latest, All and Unread with the count, Mark all as read, See all, the caught-up state) and on mobile a bell with a red dot that opens the screen; `/account/notifications` (desktop and M-Notifications): All, Unread and the seven categories, rows that mark themselves read and open their link, Show more pages, and What we send you with in-app and email switches (Security always on; others Not sent). The side menu has Notifications with the unread count. Each notice is worded on the website from its kind and details in en, fa, ar and ckb, with how long ago. Changed from the frames: the Payments icon tile is green, not cream (owner rule: no cream fills); the switches are the house switch (ink), not the frame's red one; on mobile Settings scrolls to the switches on the same page. Tested: every kind in every language fills all its values, and the time words.
+
 ### 6.13 Client · Live package timeline
 
-Status: Todo
+Status: Done
 
 - Output: order detail's four-step timeline moves live, with the note "Updates automatically every 10 s (demo mode)" or "Waiting for an admin".
 - Check: watching SA-10482 shows each step arrive without a refresh.
+
+- Built: under a package still moving (Paid, Checking, Sending) the order page says "Updates automatically every 10 s (demo mode)" (the admin's interval) or "Waiting for an admin" when auto-processing is off; `/api/settings/public` now gives `autoProcessing` and `autoProcessingSeconds`. The steps move through 6.11's refresh. Checked live: SA-10482 placed by card and wallet, each package's Checking, Sending and Delivered arrived on the open page with a toast each, without a refresh.
 
 ### 6.14 Client · Requests page
 
