@@ -6,6 +6,7 @@ import { env } from "../../lib/env.js";
 import { currentUser } from "../../middleware/auth.js";
 import { User } from "../users/user.model.js";
 import { readCookie, startSession } from "./session.js";
+import { notify } from "../notifications/notify.js";
 
 const AUTH_URL = "https://accounts.google.com/o/oauth2/v2/auth";
 const TOKEN_URL = "https://oauth2.googleapis.com/token";
@@ -136,6 +137,10 @@ googleRouter.get("/callback", async (req, res) => {
   }
   if (user.blocked) return fail(res, "blocked");
   await startSession(req, res, user._id);
+  // A first sign-up is not news; a linked or returning account is
+  if (user.createdAt < new Date(Date.now() - 60_000)) {
+    await notify(user._id, "new_sign_in", { device: req.get("user-agent") ?? "" });
+  }
   res.redirect("/");
 });
 

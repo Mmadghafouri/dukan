@@ -1,7 +1,7 @@
 import { env } from "../../lib/env.js";
-import { sendMail, type Mail } from "../../lib/mailer.js";
+import type { Mail } from "../../lib/mailer.js";
 import { stripe } from "../../lib/stripe.js";
-import { User, type Locale } from "../users/user.model.js";
+import type { Locale, UserDoc } from "../users/user.model.js";
 import { Package, type Order } from "./order.model.js";
 
 type OrderDoc = InstanceType<typeof Order>;
@@ -130,10 +130,15 @@ const copy: Record<Locale, Strings> = {
 };
 
 // The website's digits (PRD, Languages); Kurdish borrows Arabic locale data, as on the client.
-const numbering: Record<Locale, string> = { en: "latn", fa: "arabext", ar: "arab", ckb: "arab" };
-const intl: Record<Locale, string> = { en: "en-GB", fa: "fa", ar: "ar", ckb: "ar" };
+export const numbering: Record<Locale, string> = {
+  en: "latn",
+  fa: "arabext",
+  ar: "arab",
+  ckb: "arab",
+};
+export const intl: Record<Locale, string> = { en: "en-GB", fa: "fa", ar: "ar", ckb: "ar" };
 
-const money = (cents: number, locale: Locale) =>
+export const money = (cents: number, locale: Locale) =>
   new Intl.NumberFormat(intl[locale], {
     style: "currency",
     currency: "USD",
@@ -141,7 +146,7 @@ const money = (cents: number, locale: Locale) =>
   })
     .format(cents / 100)
     .replace("US$", () => "$");
-const count = (n: number, locale: Locale) =>
+export const count = (n: number, locale: Locale) =>
   new Intl.NumberFormat(intl[locale], { numberingSystem: numbering[locale] }).format(n);
 // UTC, like the website's dates (decided by the owner, 22 Dec 2026).
 const when = (date: Date, locale: Locale) =>
@@ -152,7 +157,7 @@ const when = (date: Date, locale: Locale) =>
     numberingSystem: numbering[locale],
   }).format(date)} UTC`;
 
-const escapeHtml = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+export const escapeHtml = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
 /** The E-Order email for a placed order, in the buyer's language. `card` is like "Visa •• 4242". */
 export function orderEmail(
@@ -246,7 +251,7 @@ export function orderEmail(
 <div style="display:none;max-height:0;overflow:hidden">${escapeHtml(t.preview(n, k, m(order.totalCents)))}</div>
 <div style="max-width:600px;margin:0 auto;padding:24px 16px 40px;font-family:${font};color:#0F1115">
 <div style="background:#fff;border-radius:20px;padding:36px 40px">
-<p style="margin:0 0 20px;font-weight:800;font-size:20px;letter-spacing:-0.03em"><span dir="ltr">store<span style="color:#6B7280;font-weight:600">app</span></span></p>
+<p style="margin:0 0 20px;font-weight:800;font-size:20px;letter-spacing:-0.03em"><span dir="ltr">Dukan</span></p>
 <h1 style="margin:0 0 20px;font-size:26px;line-height:32px;font-weight:800">${h(t.title)}</h1>
 <p style="margin:0 0 20px;font-size:15px;line-height:23px;color:#374151">${h(t.intro(n, k))}</p>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 20px;border-collapse:collapse">
@@ -288,26 +293,21 @@ async function cardLabel(paymentMethodId: string) {
 }
 
 /**
- * Sends the order confirmation to the buyer. Never throws: the order is placed whether or not the
- * email goes out. `paymentMethodId` is the card's, for the "Paid by Visa •• 4242" line.
+ * The order confirmation (E-Order) for `user`: the Orders email copy of an `order_placed`
+ * notification. `paymentMethodId` is the card's, for the "Paid by Visa •• 4242" line.
  */
-export async function sendOrderEmail(order: OrderDoc, paymentMethodId?: string) {
-  try {
-    const user = await User.findById(order.user);
-    if (!user?.email) return;
-    const packages = await Package.find({ order: order._id }).sort({ _id: 1 });
-    const card = paymentMethodId && stripe ? await cardLabel(paymentMethodId) : undefined;
-    // shortcut: sent while the buyer waits (about a second over Gmail); move to a QStash job if
-    // checkout feels slow.
-    await sendMail(
-      orderEmail(
-        order,
-        packages,
-        { name: user.name, email: user.email, locale: user.locale },
-        card,
-      ),
-    );
-  } catch (err) {
-    console.error(`[mail] order email for ${order.number} failed`, err);
-  }
+export async function orderPlacedMail(
+  order: OrderDoc,
+  user: Pick<UserDoc, "name" | "email" | "locale">,
+  paymentMethodId?: string,
+) {
+  if (!user.email) return undefined;
+  const packages = await Package.find({ order: order._id }).sort({ _id: 1 });
+  const card = paymentMethodId && stripe ? await cardLabel(paymentMethodId) : undefined;
+  return orderEmail(
+    order,
+    packages,
+    { name: user.name, email: user.email, locale: user.locale },
+    card,
+  );
 }

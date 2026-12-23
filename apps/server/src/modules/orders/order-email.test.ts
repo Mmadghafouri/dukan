@@ -5,7 +5,8 @@ import { stripe } from "../../lib/stripe.js";
 import { useTestDb } from "../../test/db.js";
 import { User } from "../users/user.model.js";
 import { Order, Package } from "./order.model.js";
-import { orderEmail, sendOrderEmail } from "./order-email.js";
+import { notify } from "../notifications/notify.js";
+import { orderEmail } from "./order-email.js";
 
 vi.mock("../../lib/mailer.js", () => ({ sendMail: vi.fn() }));
 const mailed = vi.mocked(sendMail);
@@ -150,7 +151,7 @@ describe("every language", () => {
   });
 });
 
-describe("sendOrderEmail", () => {
+describe("the order_placed email copy", () => {
   beforeEach(() => {
     mailed.mockReset();
     vi.restoreAllMocks();
@@ -162,7 +163,7 @@ describe("sendOrderEmail", () => {
       .spyOn(stripe!.paymentMethods, "retrieve")
       .mockResolvedValue({ card: { brand: "visa", last4: "4242" } } as never);
     const { order } = await sa10482(user._id);
-    await sendOrderEmail(order, "pm_card");
+    await notify(user._id, "order_placed", { order: order.number }, { paymentMethodId: "pm_card" });
     expect(retrieve).toHaveBeenCalledWith("pm_card");
     expect(mailed).toHaveBeenCalledOnce();
     expect(mailed.mock.calls[0]![0].html).toContain("Paid by Visa •• 4242");
@@ -171,13 +172,22 @@ describe("sendOrderEmail", () => {
   it("says card when Stripe can't answer", async () => {
     const user = await User.create(sara);
     vi.spyOn(stripe!.paymentMethods, "retrieve").mockRejectedValue(new Error("down"));
-    await sendOrderEmail((await sa10482(user._id)).order, "pm_card");
+    await sa10482(user._id);
+    await notify(user._id, "order_placed", { order: "SA-10482" }, { paymentMethodId: "pm_card" });
     expect(mailed.mock.calls[0]![0].html).toContain("Paid by card");
   });
 
   it("sends nothing to an account without an email", async () => {
     const user = await User.create({ name: "Telegram user", telegramId: "42" });
-    await sendOrderEmail((await sa10482(user._id)).order);
+    await sa10482(user._id);
+    await notify(user._id, "order_placed", { order: "SA-10482" });
+    expect(mailed).not.toHaveBeenCalled();
+  });
+
+  it("follows the Orders email switch (decided by the owner, 23 Dec 2026)", async () => {
+    const user = await User.create({ ...sara, notificationPrefs: { email: { orders: false } } });
+    await sa10482(user._id);
+    await notify(user._id, "order_placed", { order: "SA-10482" });
     expect(mailed).not.toHaveBeenCalled();
   });
 
@@ -185,7 +195,8 @@ describe("sendOrderEmail", () => {
     const user = await User.create(sara);
     mailed.mockRejectedValueOnce(new Error("smtp down"));
     const log = vi.spyOn(console, "error").mockImplementation(() => {});
-    await expect(sendOrderEmail((await sa10482(user._id)).order)).resolves.toBeUndefined();
+    await sa10482(user._id);
+    await expect(notify(user._id, "order_placed", { order: "SA-10482" })).resolves.toBeUndefined();
     expect(log).toHaveBeenCalled();
   });
 });

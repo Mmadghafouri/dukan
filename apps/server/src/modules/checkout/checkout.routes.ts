@@ -13,7 +13,6 @@ import { cartPackage } from "../cart/cart.routes.js";
 import { checkDiscount } from "../discounts/discount.js";
 import { Address } from "../addresses/address.model.js";
 import { Order } from "../orders/order.model.js";
-import { sendOrderEmail } from "../orders/order-email.js";
 import { placeOrder, type Draft } from "../orders/place.js";
 import { loadSettings } from "../settings/settings.model.js";
 import { Store } from "../stores/store.model.js";
@@ -21,6 +20,7 @@ import { requireStripe } from "../../lib/stripe.js";
 import { release, reserve } from "./reservation.js";
 import { Reservation } from "./reservation.model.js";
 import { Wallet } from "../wallets/wallet.model.js";
+import { notify } from "../notifications/notify.js";
 
 const quoteBody = z.object({
   code: z.string().trim().min(1).max(32).optional(),
@@ -200,7 +200,7 @@ checkoutRouter.post("/pay", validate({ body: payBody }), async (req, res) => {
       throw err;
     }
     body = { orderNumber: order.number };
-    await sendOrderEmail(order);
+    await notify(order.user, "order_placed", { order: order.number });
   } else {
     const intent = await requireStripe().paymentIntents.create({
       amount: draft.cardCents,

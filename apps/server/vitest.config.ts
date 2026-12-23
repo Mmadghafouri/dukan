@@ -4,6 +4,7 @@ export default defineConfig({
   test: {
     // The first run downloads the MongoDB binary for mongodb-memory-server.
     hookTimeout: 120_000,
+    setupFiles: ["src/test/setup.ts"],
     // Tests connect to mongodb-memory-server themselves; these only satisfy lib/env.ts.
     env: {
       MONGODB_URI: "mongodb://unused",
@@ -14,6 +15,15 @@ export default defineConfig({
       BLOB_READ_WRITE_TOKEN: "vercel_blob_rw_test",
       STRIPE_SECRET_KEY: "sk_test_unused",
       STRIPE_WEBHOOK_SECRET: "whsec_test_secret",
+      // Fake keys: authorizeChannel signs locally, and src/test/setup.ts stubs trigger.
+      PUSHER_APP_ID: "1",
+      PUSHER_KEY: "test-key",
+      PUSHER_SECRET: "test-secret",
+      PUSHER_CLUSTER: "eu",
+      // Fake QStash keys: src/test/setup.ts stubs publishJSON; src/test/qstash.ts signs with these.
+      QSTASH_TOKEN: "qstash-test-token",
+      QSTASH_CURRENT_SIGNING_KEY: "sig_test_current",
+      QSTASH_NEXT_SIGNING_KEY: "sig_test_next",
     },
     coverage: {
       provider: "v8",

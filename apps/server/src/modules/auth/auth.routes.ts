@@ -13,6 +13,7 @@ import { codeEmail } from "./code-email.js";
 import { checkCode, issueCode, type CodePurpose } from "./email-code.model.js";
 import { hashPassword, isCommonPassword, verifyPassword } from "./password.js";
 import { endAllSessions, endSession, rotateSession, startSession } from "./session.js";
+import { notify } from "../notifications/notify.js";
 
 export const email = z.email().max(254).toLowerCase();
 
@@ -64,6 +65,7 @@ authRouter.post("/signin", validate({ body: signinBody }), signinLimit, async (r
   }
   if (user.blocked) throw new HttpError(403, "blocked", "This account is blocked");
   await startSession(req, res, user._id);
+  await notify(user._id, "new_sign_in", { device: req.get("user-agent") ?? "" });
   res.json({ user: toPublicUser(user) });
 });
 
@@ -133,6 +135,7 @@ authRouter.post(
       throw new HttpError(400, "wrong_code", "The code is wrong", { code: "The code is wrong" });
     refuseBlocked(user);
     await startSession(req, res, user._id);
+    await notify(user._id, "new_sign_in", { device: req.get("user-agent") ?? "" });
     res.json({ user: toPublicUser(user) });
   },
 );
@@ -160,6 +163,7 @@ authRouter.post("/password/reset", validate({ body: resetBody }), resetLimit, as
   await user.save();
   await endAllSessions(user._id);
   await startSession(req, res, user._id);
+  await notify(user._id, "password_changed", {});
   res.json({ user: toPublicUser(user) });
 });
 

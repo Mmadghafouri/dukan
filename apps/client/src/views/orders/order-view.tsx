@@ -5,8 +5,10 @@ import {
   CircleHelp,
   CreditCard,
   FileText,
+  Hourglass,
   PackageCheck,
   PackageX,
+  RefreshCw,
   RotateCcw,
   Truck,
   Wallet,
@@ -27,6 +29,7 @@ import {
   type OrderPackage,
   returnUntil,
   STEPS,
+  useAutoProcessing,
   useCancelPackage,
   useOrder,
 } from "@/modules/orders/use-orders";
@@ -150,6 +153,7 @@ function PackageCard({ pkg, n }: { pkg: OrderPackage; n: number }) {
   const day = (at: string) => formatDate(at, locale, { day: "numeric", month: "short" });
   const cancelled = pkg.status === "cancelled";
   const refund = refundedAt(pkg);
+  const moving = ["paid", "checking", "sending"].includes(pkg.status);
 
   function doCancel() {
     cancel.mutate(pkg.id, {
@@ -242,6 +246,7 @@ function PackageCard({ pkg, n }: { pkg: OrderPackage; n: number }) {
       ))}
 
       {!cancelled && <Steps pkg={pkg} />}
+      {moving && <LiveNote />}
 
       {note && (
         <div
@@ -302,6 +307,24 @@ function PackageCard({ pkg, n }: { pkg: OrderPackage; n: number }) {
         )}
       </div>
     </article>
+  );
+}
+
+/** Says how a waiting package moves on: on its own every X s, or when an admin moves it. */
+function LiveNote() {
+  const t = useTranslations("Orders");
+  const locale = useLocale() as Locale;
+  const { data: auto } = useAutoProcessing();
+  if (!auto) return null;
+  return (
+    <p className="-mt-1 flex items-center gap-2 text-xs text-text-label">
+      {auto.on ? (
+        <RefreshCw className="size-3.5 flex-none" strokeWidth={1.8} aria-hidden />
+      ) : (
+        <Hourglass className="size-3.5 flex-none" strokeWidth={1.8} aria-hidden />
+      )}
+      {auto.on ? t("liveNote", { s: formatNumber(auto.seconds, locale) }) : t("waitingAdmin")}
+    </p>
   );
 }
 

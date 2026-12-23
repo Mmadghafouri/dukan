@@ -32,6 +32,22 @@ const userSchema = new Schema(
     lastActiveAt: Date,
     // Access tokens issued before this date are refused (see endAllSessions).
     sessionsRevokedAt: Date,
+    // Which notifications reach the user; Security has no switch (always on). Defaults as on
+    // A v2 · Notifications: everything on except Promotions in the app.
+    notificationPrefs: {
+      inApp: {
+        orders: { type: Boolean, default: true },
+        payments: { type: Boolean, default: true },
+        requests: { type: Boolean, default: true },
+        reviews: { type: Boolean, default: true },
+        price_drops: { type: Boolean, default: true },
+        promotions: { type: Boolean, default: false },
+      },
+      email: {
+        orders: { type: Boolean, default: true },
+        requests: { type: Boolean, default: true },
+      },
+    },
   },
   { timestamps: true },
 );

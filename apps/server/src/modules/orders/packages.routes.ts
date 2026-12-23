@@ -9,6 +9,8 @@ import { json } from "../auth/auth.routes.js";
 import { cancelPackage } from "./cancel.js";
 import { RETURN_REASONS } from "./order.model.js";
 import { requestReturn } from "./return.js";
+import { notify, packageData } from "../notifications/notify.js";
+import { startProcessing } from "../../jobs/advance.js";
 
 const idParams = z.object({ id: z.string().regex(/^[0-9a-f]{24}$/, "Not a package id") });
 const cancelResponse = z.object({
@@ -36,10 +38,12 @@ export const packagesRouter = Router();
 packagesRouter.use(requireAuth);
 
 packagesRouter.post("/:id/cancel", validate({ params: idParams }), async (req, res) => {
-  const body: z.infer<typeof cancelResponse> = await cancelPackage(
-    (req.params as z.infer<typeof idParams>).id,
-    req.user!._id,
-  );
+  const { id } = req.params as z.infer<typeof idParams>;
+  const body: z.infer<typeof cancelResponse> = await cancelPackage(id, req.user!._id);
+  await notify(req.user!._id, "package_cancelled", {
+    ...(await packageData(id)),
+    refundCents: body.refundCents,
+  });
   res.json(body);
 });
 
@@ -55,12 +59,11 @@ packagesRouter.post(
         photos: "Upload the photos first",
       });
     }
-    const { at, ...rest } = await requestReturn(
-      (req.params as z.infer<typeof idParams>).id,
-      req.user!._id,
-      input,
-    );
+    const { id } = req.params as z.infer<typeof idParams>;
+    const { at, ...rest } = await requestReturn(id, req.user!._id, input);
+    await startProcessing("return", id, "pending");
     const body: z.infer<typeof returnResponse> = { ...rest, at: at.toISOString() };
+    await notify(req.user!._id, "return_requested", await packageData(id));
     res.json(body);
   },
 );
@@ -93,7 +96,9 @@ export const packagesPaths: ZodOpenApiPathsObject = {
         "400": errorResponse("Invalid input"),
         "401": errorResponse("Not signed in"),
         "404": errorResponse("Not the buyer's package (not_found)"),
-        "409": errorResponse("Not delivered, or delivered over 7 days ago (not_returnable)"),
+        "409": errorResponse(
+          "Not delivered, delivered over 7 days ago, or already returned once (not_returnable)",
+        ),
       },
     },
   },

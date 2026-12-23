@@ -1,10 +1,13 @@
 "use client";
 
 import { Bell, ChevronLeft, Heart, Share2 } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Logo } from "@/components/logo";
+import { formatNumber } from "@/i18n/format";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
+import type { Locale } from "@/i18n/routing";
 import { useShare } from "@/lib/use-share";
+import { useNotifications } from "@/modules/notifications/use-notifications";
 import { MobileSearch } from "@/widgets/search/mobile-search";
 
 // Tab roots show the logo instead of Back (PRD, Mobile)
@@ -31,9 +34,7 @@ export function MobileHeader() {
           <Link href="/" aria-label={t("home")}>
             <Logo />
           </Link>
-          <Link href="/notifications" aria-label={t("notifications")} className={iconButton}>
-            <Bell className="size-5" strokeWidth={1.8} aria-hidden />
-          </Link>
+          <BellLink />
         </div>
         <MobileSearch className="h-12 flex-none gap-2.5 rounded-[16px] px-4 text-sm" />
       </header>
@@ -68,13 +69,34 @@ export function MobileHeader() {
           <Share2 className="size-5" strokeWidth={1.8} aria-hidden />
         </button>
       ) : (
-        <Link href="/notifications" aria-label={t("notifications")} className={iconButton}>
-          <Bell className="size-5" strokeWidth={1.8} aria-hidden />
-        </Link>
+        <BellLink />
       )}
       <Link href="/lists" aria-label={t("lists")} className={iconButton}>
         <Heart className="size-5" strokeWidth={1.8} aria-hidden />
       </Link>
     </header>
+  );
+}
+
+// The bell opens the Notifications screen (M-Notifications); a red dot while any is unread.
+function BellLink() {
+  const t = useTranslations("Notices");
+  const locale = useLocale() as Locale;
+  const { data } = useNotifications("all", 5);
+  const unread = data?.pages[0]?.unreadCount ?? 0;
+  return (
+    <Link
+      href="/account/notifications"
+      aria-label={t("bell", { count: unread, n: formatNumber(unread, locale) })}
+      className={iconButton}
+    >
+      <Bell className="size-5" strokeWidth={1.8} aria-hidden />
+      {unread > 0 && (
+        <span
+          aria-hidden
+          className="absolute end-2.5 top-2.5 size-2 rounded-full bg-brand ring-2 ring-surface"
+        />
+      )}
+    </Link>
   );
 }

@@ -77,15 +77,16 @@ describe("code sign-in", () => {
     expect(mailed).toHaveBeenCalledOnce();
     expect(mailed.mock.lastCall?.[0].to).toBe(email);
 
-    const res = await request(app).post("/api/auth/code/verify").send({ email, code: lastCode() });
+    const code = lastCode();
+    const res = await request(app).post("/api/auth/code/verify").send({ email, code });
     expect(res.status).toBe(200);
     expect(res.body.user.emailVerified).toBe(true);
     expect(cookies(res)).toContain("access_token=");
+    // The sign-in itself is a Security notice, emailed too
+    expect(mailed.mock.lastCall?.[0].subject).toBe("New sign-in to your Dukan account");
 
     // A code works once.
-    const again = await request(app)
-      .post("/api/auth/code/verify")
-      .send({ email, code: lastCode() });
+    const again = await request(app).post("/api/auth/code/verify").send({ email, code });
     expect(again.body.error.code).toBe("code_expired");
   });
 

@@ -1,4 +1,4 @@
-import { model, Schema } from "mongoose";
+import { model, Schema, type HydratedDocument, type InferSchemaType } from "mongoose";
 import { ADDRESS_LABELS } from "../addresses/address.model.js";
 import { CONDITIONS, GRADES } from "../stores/offer.model.js";
 
@@ -18,6 +18,9 @@ export const RETURN_REASONS = [
   "not_as_described",
   "wrong_item",
 ] as const;
+
+export const RETURN_STATUSES = ["pending", "approved", "refunded", "rejected"] as const;
+export type ReturnStatus = (typeof RETURN_STATUSES)[number];
 
 const wholeNumber = { validator: Number.isInteger, message: "{PATH} must be a whole number" };
 const cents = { type: Number, required: true, min: 0, validate: wholeNumber };
@@ -91,13 +94,18 @@ const packageSchema = new Schema(
       new Schema({ status: { type: String, enum: PACKAGE_STATUSES }, at: Date }, { _id: false }),
     ],
     deliveredAt: Date,
-    // The buyer's return request; phase 6 processes it.
+    // The buyer's return request, moved Pending → Approved → Refunded by auto-processing.
     returnRequest: {
       type: {
         reason: { type: String, enum: RETURN_REASONS, required: true },
         details: String,
         photos: [String],
         at: { type: Date, required: true },
+        status: { type: String, enum: RETURN_STATUSES, default: "pending" },
+        rejectReason: String,
+        history: [
+          new Schema({ status: { type: String, enum: RETURN_STATUSES }, at: Date }, { _id: false }),
+        ],
       },
       default: undefined,
     },
@@ -109,6 +117,7 @@ const packageSchema = new Schema(
 
 export const Order = model("Order", orderSchema);
 export const Package = model("Package", packageSchema);
+export type PackageDoc = HydratedDocument<InferSchemaType<typeof packageSchema>>;
 /** The next order number, SA-10001 up. Numbers skipped by a failed checkout stay unused. */
 export const Counter = model("Counter", new Schema({ _id: String, seq: Number }));
 export async function nextOrderNumber() {
