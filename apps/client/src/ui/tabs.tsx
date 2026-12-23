@@ -27,7 +27,7 @@ export function Tab({ className, ...props }: Base.Tab.Props) {
   return (
     <Base.Tab
       className={cn(
-        "flex h-12 cursor-pointer items-center gap-1.5 text-sm font-semibold whitespace-nowrap text-text-support transition-colors duration-(--duration-fast) ease-out hover:text-ink data-active:font-bold data-active:text-ink max-md:h-10 max-md:flex-1 max-md:justify-center max-md:px-3 max-md:data-active:text-surface",
+        "flex h-12 cursor-pointer items-center gap-1.5 text-sm font-semibold whitespace-nowrap text-text-support transition-colors duration-(--duration-fast) ease-out hover:text-ink data-active:font-bold data-active:text-ink max-md:h-auto max-md:min-h-10 max-md:min-w-0 max-md:flex-1 max-md:justify-center max-md:px-3 max-md:py-1.5 max-md:text-center max-md:leading-tight max-md:whitespace-normal max-md:data-active:text-surface",
         className,
       )}
       {...props}
