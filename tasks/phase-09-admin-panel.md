@@ -66,45 +66,51 @@ Status: Done
 
 ### 9.8 Server · Users and sellers
 
-Status: Todo
+Status: Done
 
 - Output: `/api/admin/users` with search and type filter, detail, password reset link, block and unblock with a reason, remove the Super-admin role; Super-admins can manage each other, except the Owner admin and seeded accounts; blocking revokes the person's sessions.
 - Check: tests for blocking, that a blocked user cannot sign in, a Super-admin demoting another, and the protected refusals.
+- Built: the type filter's Buyers are people who are neither Seller nor Super-admin. The password reset link sends the same 6-digit reset code email as Forgot password (the app signs in with codes, not links). An admin cannot block or demote their own account (409 `own_account`).
 
 ### 9.9 Server · Requests
 
-Status: Todo
+Status: Done
 
 - Output: `/api/admin/requests` for seller, admin, new category, return and withdrawal requests, with approve and reject; admin requests need a person only while auto-processing is off, and approving one makes a Super-admin; new category requests always need a person, and approving one adds it with four names.
 - Check: tests for each request type.
+- Built: approving a return approves and refunds it in one step (the button reads Refund). A new category is added through its own route with the category form (`/api/admin/requests/category/{id}/add`). Rejecting a withdrawal puts the money back in the available balance. Every rejection, and an added category, now notifies the person in the app, with an email for the Requests and Orders ones (new notice kinds in four languages, decided by the owner on 24 Dec).
 
 ### 9.10 Server · Finance
 
-Status: Todo
+Status: Done
 
 - Output: `/api/admin/finance` with the platform ledger (type filters), commission by seller and discount-code cost.
 - Check: totals equal the ledger.
+- Built: every figure is a sum of ledger entries, except sales, which come from the sold packages' item totals (card payments never enter a wallet). Commission by seller and discount cost by code add up to their figures.
 
 ### 9.11 Server · Discount codes admin
 
-Status: Todo
+Status: Done
 
 - Output: create, edit and pause discount codes, with usage counts.
 - Check: tests for the form rules.
+- Built: scopes are those of the model (whole cart, category, product, seller); the design's "Used items" scope does not exist yet. A code's cost comes from the platform's ledger, the same sum as Finance.
 
 ### 9.12 Server · Moderation
 
-Status: Todo
+Status: Done
 
 - Output: reported reviews and questions with Hide and warn, Hide, Keep; recently hidden with Restore.
 - Check: tests for each action.
+- Built: every action dismisses the post's reports; the hidden reason is the reason reporters gave most. Hide and warn sends a `post_warned` notice and email (always sent, like Security). The automatic checks on the Moderation frame (links, blocked words, review photos) are not built: they are not in this Output.
 
 ### 9.13 Server · Home page content
 
-Status: Todo
+Status: Done
 
 - Output: edit slides and sections (order, on/off) and flash deals, then Publish.
 - Check: Home shows the published version.
+- Built: changes are saved as a draft document (the whole page in one `PUT`); Publish copies it over the live page. Switched-off slides and sections stay in the editor and leave the home page. Slide titles are written in the admin's language, like other admin texts.
 
 ### 9.14 Client · Admin layout
 

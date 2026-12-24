@@ -23,6 +23,12 @@ type Strings = {
   new_sign_in: Notice;
   password_changed: Notice;
   seller_approved: Notice;
+  seller_rejected: Notice;
+  admin_rejected: Notice;
+  category_rejected: Notice;
+  return_rejected: Notice;
+  post_warned: Notice;
+  posts: { review: string; question: string };
   shipped: Notice & { others: string; item: string };
   returned: Notice & {
     item: string;
@@ -102,6 +108,48 @@ const copy: Record<Locale, Strings> = {
       balance: "Wallet balance now",
       button: "Open my wallet",
     },
+    seller_rejected: {
+      subject: "Your seller request for {store} was not approved",
+      preview: "Reason from the admin: {reason}",
+      title: "Seller request not approved",
+      body: "We could not approve <b>{store}</b> this time. Reason from the admin: {reason}. You can fix it and send a new request.",
+      button: "Open my requests",
+    },
+    admin_rejected: {
+      subject: "Your admin request was not approved",
+      preview: "Reason from the admin: {reason}",
+      title: "Admin request not approved",
+      body: "A Super-admin turned down your request to become an admin. Reason from the admin: {reason}.",
+      after: "You can send a new request at any time.",
+      button: "Open my requests",
+    },
+    category_rejected: {
+      subject: "Your category request {name} was not added",
+      preview: "Reason from the admin: {reason}",
+      title: "Category not added",
+      body: "We did not add <b>{name}</b> to the catalog. Reason from the admin: {reason}. Pick the closest category for your product, or ask for another one.",
+      button: "Open my products",
+    },
+    return_rejected: {
+      subject: "Your return of {item} was not approved",
+      preview: "Order {order}, sold by {store}.",
+      title: "Return not approved",
+      body: "We could not approve the return of <b>{item}</b> from order {order}, sold by {store}. Reason from the admin: {reason}. Nothing was refunded.",
+      button: "See the order",
+    },
+    post_warned: {
+      subject: "We hid {post} on Dukan",
+      preview: "Other shoppers reported it.",
+      title: "We hid {post}",
+      body: "A moderator hid {post} about <b>{item}</b> after other shoppers reported it.",
+      after:
+        "Please keep posts about the product: no links, contact details or claims without proof. Accounts that keep breaking these rules can be blocked.",
+      button: "See my posts",
+    },
+    posts: {
+      review: "your review",
+      question: "your question",
+    },
     steps: { paid: "Paid", checking: "Checking", sending: "Sending", delivered: "Delivered" },
     today: "today",
     reasons: {
@@ -179,6 +227,48 @@ const copy: Record<Locale, Strings> = {
       wallet: "کیف پول Dukan",
       balance: "موجودی کنونی کیف پول",
       button: "باز کردن کیف پول",
+    },
+    seller_rejected: {
+      subject: "درخواست فروشندگی {store} تأیید نشد",
+      preview: "دلیل از طرف مدیر: {reason}",
+      title: "درخواست فروشندگی تأیید نشد",
+      body: "این بار نتوانستیم <b>{store}</b> را تأیید کنیم. دلیل از طرف مدیر: {reason}. می‌توانید آن را اصلاح کنید و درخواست تازه‌ای بفرستید.",
+      button: "باز کردن درخواست‌های من",
+    },
+    admin_rejected: {
+      subject: "درخواست مدیریت شما تأیید نشد",
+      preview: "دلیل از طرف مدیر: {reason}",
+      title: "درخواست مدیریت تأیید نشد",
+      body: "یک مدیر کل درخواست شما برای مدیر شدن را رد کرد. دلیل از طرف مدیر: {reason}.",
+      after: "هر زمان بخواهید می‌توانید درخواست تازه‌ای بفرستید.",
+      button: "باز کردن درخواست‌های من",
+    },
+    category_rejected: {
+      subject: "دسته‌بندی درخواستی {name} اضافه نشد",
+      preview: "دلیل از طرف مدیر: {reason}",
+      title: "دسته‌بندی اضافه نشد",
+      body: "<b>{name}</b> را به کاتالوگ اضافه نکردیم. دلیل از طرف مدیر: {reason}. نزدیک‌ترین دسته‌بندی را برای محصولتان انتخاب کنید یا دسته‌بندی دیگری درخواست دهید.",
+      button: "باز کردن محصولات من",
+    },
+    return_rejected: {
+      subject: "مرجوعی {item} تأیید نشد",
+      preview: "سفارش {order}، فروشنده {store}.",
+      title: "مرجوعی تأیید نشد",
+      body: "نتوانستیم مرجوعی <b>{item}</b> از سفارش {order} (فروشنده {store}) را تأیید کنیم. دلیل از طرف مدیر: {reason}. مبلغی بازگردانده نشد.",
+      button: "دیدن سفارش",
+    },
+    post_warned: {
+      subject: "{post} در Dukan پنهان شد",
+      preview: "خریداران دیگر آن را گزارش کردند.",
+      title: "{post} پنهان شد",
+      body: "پس از گزارش خریداران دیگر، یک ناظر {post} درباره <b>{item}</b> را پنهان کرد.",
+      after:
+        "لطفاً مطالب را درباره خود محصول بنویسید: بدون لینک، اطلاعات تماس یا ادعای بدون مدرک. حساب‌هایی که بارها این قوانین را زیر پا بگذارند ممکن است مسدود شوند.",
+      button: "دیدن مطالب من",
+    },
+    posts: {
+      review: "دیدگاه شما",
+      question: "پرسش شما",
     },
     steps: {
       paid: "پرداخت‌شده",
@@ -262,6 +352,48 @@ const copy: Record<Locale, Strings> = {
       balance: "رصيد المحفظة الآن",
       button: "افتح محفظتي",
     },
+    seller_rejected: {
+      subject: "لم تتم الموافقة على طلب البائع لـ {store}",
+      preview: "السبب من المشرف: {reason}",
+      title: "لم تتم الموافقة على طلب البائع",
+      body: "لم نتمكن من الموافقة على <b>{store}</b> هذه المرة. السبب من المشرف: {reason}. يمكنك تصحيحه وإرسال طلب جديد.",
+      button: "افتح طلباتي",
+    },
+    admin_rejected: {
+      subject: "لم تتم الموافقة على طلب الإدارة",
+      preview: "السبب من المشرف: {reason}",
+      title: "لم تتم الموافقة على طلب الإدارة",
+      body: "رفض أحد المشرفين العامين طلبك لتصبح مشرفًا. السبب من المشرف: {reason}.",
+      after: "يمكنك إرسال طلب جديد في أي وقت.",
+      button: "افتح طلباتي",
+    },
+    category_rejected: {
+      subject: "لم تتم إضافة الفئة المطلوبة {name}",
+      preview: "السبب من المشرف: {reason}",
+      title: "لم تتم إضافة الفئة",
+      body: "لم نضف <b>{name}</b> إلى الكتالوج. السبب من المشرف: {reason}. اختر أقرب فئة لمنتجك، أو اطلب فئة أخرى.",
+      button: "افتح منتجاتي",
+    },
+    return_rejected: {
+      subject: "لم تتم الموافقة على إرجاع {item}",
+      preview: "الطلب {order}، من {store}.",
+      title: "لم تتم الموافقة على الإرجاع",
+      body: "لم نتمكن من الموافقة على إرجاع <b>{item}</b> من الطلب {order}، من {store}. السبب من المشرف: {reason}. لم يُسترد أي مبلغ.",
+      button: "عرض الطلب",
+    },
+    post_warned: {
+      subject: "أخفينا {post} على Dukan",
+      preview: "أبلغ عنه متسوقون آخرون.",
+      title: "تم إخفاء {post}",
+      body: "أخفى أحد المشرفين {post} عن <b>{item}</b> بعد أن أبلغ عنه متسوقون آخرون.",
+      after:
+        "يُرجى أن تكون المنشورات عن المنتج نفسه: بلا روابط أو بيانات اتصال أو ادعاءات بلا دليل. قد يُحظر الحساب الذي يكرر مخالفة هذه القواعد.",
+      button: "عرض منشوراتي",
+    },
+    posts: {
+      review: "تقييمك",
+      question: "سؤالك",
+    },
     steps: { paid: "مدفوع", checking: "قيد التحقق", sending: "قيد الشحن", delivered: "تم التسليم" },
     today: "اليوم",
     reasons: {
@@ -339,6 +471,48 @@ const copy: Record<Locale, Strings> = {
       wallet: "جزدانی Dukan",
       balance: "باڵانسی ئێستای جزدان",
       button: "کردنەوەی جزدانەکەم",
+    },
+    seller_rejected: {
+      subject: "داواکاریی فرۆشیاریی {store} پەسەند نەکرا",
+      preview: "هۆکار لە بەڕێوەبەرەوە: {reason}",
+      title: "داواکاریی فرۆشیاری پەسەند نەکرا",
+      body: "ئەم جارە نەمانتوانی <b>{store}</b> پەسەند بکەین. هۆکار لە بەڕێوەبەرەوە: {reason}. دەتوانیت چاکی بکەیت و داواکارییەکی نوێ بنێریت.",
+      button: "داواکارییەکانم بکەرەوە",
+    },
+    admin_rejected: {
+      subject: "داواکاریی بەڕێوەبەرایەتییەکەت پەسەند نەکرا",
+      preview: "هۆکار لە بەڕێوەبەرەوە: {reason}",
+      title: "داواکاریی بەڕێوەبەرایەتی پەسەند نەکرا",
+      body: "بەڕێوەبەرێکی گشتی داواکارییەکەتی بۆ بوون بە بەڕێوەبەر ڕەت کردەوە. هۆکار لە بەڕێوەبەرەوە: {reason}.",
+      after: "هەر کاتێک بتەوێت دەتوانیت داواکارییەکی نوێ بنێریت.",
+      button: "داواکارییەکانم بکەرەوە",
+    },
+    category_rejected: {
+      subject: "پۆلی داواکراوی {name} زیاد نەکرا",
+      preview: "هۆکار لە بەڕێوەبەرەوە: {reason}",
+      title: "پۆل زیاد نەکرا",
+      body: "<b>{name}</b>مان بۆ کاتالۆگ زیاد نەکرد. هۆکار لە بەڕێوەبەرەوە: {reason}. نزیکترین پۆل بۆ بەرهەمەکەت هەڵبژێرە، یان داوای پۆلێکی تر بکە.",
+      button: "بەرهەمەکانم بکەرەوە",
+    },
+    return_rejected: {
+      subject: "گەڕاندنەوەی {item} پەسەند نەکرا",
+      preview: "داواکاری {order}، فرۆشیار {store}.",
+      title: "گەڕاندنەوە پەسەند نەکرا",
+      body: "نەمانتوانی گەڕاندنەوەی <b>{item}</b> لە داواکاری {order} کە {store} دەیفرۆشێت پەسەند بکەین. هۆکار لە بەڕێوەبەرەوە: {reason}. هیچ پارەیەک نەگەڕێندرایەوە.",
+      button: "بینینی داواکاری",
+    },
+    post_warned: {
+      subject: "{post} لە Dukan شاردرایەوە",
+      preview: "کڕیارانی تر ڕاپۆرتیان کرد.",
+      title: "{post} شاردرایەوە",
+      body: "دوای ئەوەی کڕیارانی تر ڕاپۆرتیان کرد، چاودێرێک {post} دەربارەی <b>{item}</b> شاردەوە.",
+      after:
+        "تکایە بابەتەکان دەربارەی خودی بەرهەمەکە بنووسە: بێ بەستەر، زانیاریی پەیوەندی یان بانگەشەی بێ بەڵگە. ئەو هەژمارانەی بەردەوام ئەم یاسایانە دەشکێنن لەوانەیە ڕابگیرێن.",
+      button: "بابەتەکانم ببینە",
+    },
+    posts: {
+      review: "هەڵسەنگاندنەکەت",
+      question: "پرسیارەکەت",
     },
     steps: {
       paid: "پارەدراو",
@@ -598,6 +772,7 @@ export async function noticeMail(kind: Kind, to: Recipient, data: NotificationDa
   if (!to.email) return undefined;
   const t = copy[to.locale];
   const m = (cents: unknown) => money(Number(cents), to.locale);
+  const reason = String(data.reason ?? "");
   switch (kind) {
     case "package_cancelled":
       return layout(
@@ -636,6 +811,40 @@ export async function noticeMail(kind: Kind, to: Recipient, data: NotificationDa
       return returnedMail(to, data);
     case "seller_approved":
       return layout(to, t.seller_approved, { store: String(data.store) }, "/seller/dashboard");
+    case "seller_rejected":
+      return layout(
+        to,
+        t.seller_rejected,
+        { store: String(data.store), reason },
+        "/account/requests",
+      );
+    case "admin_rejected":
+      return layout(to, t.admin_rejected, { reason }, "/account/requests");
+    case "category_rejected":
+      return layout(
+        to,
+        t.category_rejected,
+        { name: String(data.name), reason },
+        "/seller/products",
+      );
+    case "return_rejected":
+      return layout(
+        to,
+        t.return_rejected,
+        { item: String(data.item), order: String(data.order), store: String(data.store), reason },
+        `/account/orders/${data.order}`,
+      );
+    case "post_warned":
+      return layout(
+        to,
+        t.post_warned,
+        {
+          post: t.posts[data.post === "question" ? "question" : "review"],
+          item: String(data.item),
+        },
+        data.post === "question" ? "/account/questions" : "/account/reviews",
+        { security: true },
+      );
     default:
       return undefined;
   }

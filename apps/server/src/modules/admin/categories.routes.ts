@@ -20,7 +20,7 @@ const names = z
   .object({ en: name, fa: name, ar: name, ckb: name })
   .meta({ description: "Written by the admin in all four languages; none is machine translated" });
 
-const categoryBody = z.object({
+export const categoryBody = z.object({
   name: names,
   parent: objectId.nullable().default(null).meta({ description: "None for a top-level one" }),
   productType: objectId,
@@ -123,15 +123,19 @@ adminCategoriesRouter.get("/categories", async (_req, res) => {
   res.json({ categories: body });
 });
 
-adminCategoriesRouter.post("/categories", validate({ body: categoryBody }), async (req, res) => {
-  const input = req.body as z.infer<typeof categoryBody>;
+/** Checks and makes a category; also how an admin adds a seller's requested one. */
+export async function createCategory(input: z.infer<typeof categoryBody>) {
   await Promise.all([checkParent(input.parent), checkType(input.productType)]);
-  const category = await Category.create({
+  return Category.create({
     ...input,
     name: { ...input.name, source: "en", edited: [] },
     parent: input.parent ?? undefined,
     slug: await freeSlug(input.name.en, (slug) => Category.exists({ slug }).exec()),
   });
+}
+
+adminCategoriesRouter.post("/categories", validate({ body: categoryBody }), async (req, res) => {
+  const category = await createCategory(req.body as z.infer<typeof categoryBody>);
   res.status(201).json({ id: String(category._id), slug: category.slug });
 });
 

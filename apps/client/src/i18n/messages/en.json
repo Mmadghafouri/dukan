@@ -1227,6 +1227,34 @@
         "title": "Admin request approved",
         "text": "You are a Super-admin now. Open the admin panel."
       },
+      "seller_rejected": {
+        "title": "Seller request not approved",
+        "text": "{store}. Reason from the admin: {reason}"
+      },
+      "admin_rejected": {
+        "title": "Admin request not approved",
+        "text": "Reason from the admin: {reason}"
+      },
+      "category_added": {
+        "title": "Category added",
+        "text": "{name} is in the catalog now. You can list products in it."
+      },
+      "category_rejected": {
+        "title": "Category not added",
+        "text": "{name}. Reason from the admin: {reason}"
+      },
+      "return_rejected": {
+        "title": "Return not approved",
+        "text": "For {item}, order {order}. Reason from the admin: {reason}"
+      },
+      "withdrawal_rejected": {
+        "title": "Withdrawal not approved",
+        "text": "{amount} is back in your available balance. Reason from the admin: {reason}"
+      },
+      "post_warned": {
+        "title": "Your post was hidden",
+        "text": "A moderator hid your post about {item} after other shoppers reported it."
+      },
       "deposit_added": {
         "title": "{amount} was added to your wallet",
         "text": "Deposit in Stripe test mode."

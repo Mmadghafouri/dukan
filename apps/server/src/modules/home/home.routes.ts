@@ -74,8 +74,9 @@ homeRouter.get("/", async (req, res) => {
   const home = await HomeContent.findById("home").lean();
   if (!home) throw new HttpError(404, "not_found", "The home page has no content yet");
   const deals = home.flashDeals;
+  const slides = home.slides.filter((slide) => slide.on !== false);
 
-  const slideIds = home.slides.map((slide) => slide.product);
+  const slideIds = slides.map((slide) => slide.product);
   const [slugs, slideList, dealList, tags] = await Promise.all([
     Product.find({ _id: { $in: slideIds } })
       .select("slug")
@@ -90,16 +91,15 @@ homeRouter.get("/", async (req, res) => {
 
   const body: z.infer<typeof homeResponse> = {
     // A slide whose product is no longer live is left out.
-    slides: home.slides.flatMap(({ title, product }, i) => {
+    slides: slides.flatMap(({ title, product }, i) => {
       const card = slideList.products.find((p) => p.slug === slugOf.get(String(product)));
       return card
         ? [{ title: inLocale(title, req.locale), product: card, priceTags: tags[i]! }]
         : [];
     }),
-    sections: home.sections.map(({ type, category }) => ({
-      type,
-      category: category ?? undefined,
-    })),
+    sections: home.sections
+      .filter((section) => section.on !== false)
+      .map(({ type, category }) => ({ type, category: category ?? undefined })),
     flashDeals:
       deals && dealList
         ? { endsAt: deals.endsAt.toISOString(), products: dealList.products }

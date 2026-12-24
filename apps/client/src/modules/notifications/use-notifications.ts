@@ -168,6 +168,9 @@ export function useNoticeText() {
       n: formatNumber(Number(d.package ?? 0), locale),
       store: String(d.store ?? ""),
       item: String(d.item ?? ""),
+      // A rejection's reason, as the admin wrote it, and a category's name
+      reason: String(d.reason ?? ""),
+      name: String(d.name ?? ""),
       refund: formatPrice(Number(d.refundCents ?? 0), locale),
       amount: formatPrice(Number(d.amountCents ?? 0), locale),
       // A price drop's old and new best price
