@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown, ChevronUp } from "lucide-react";
+import { ThumbsDown, ThumbsUp } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { Count } from "@/components/count";
@@ -16,6 +16,10 @@ type Value = "like" | "dislike" | "none";
 /** Small vote button: a 30 px outlined box on desktop, a borderless 44 px one on mobile. */
 export const voteClass =
   "flex h-7.5 cursor-pointer items-center gap-1.5 rounded-[8px] border border-line-control bg-surface px-2.5 text-[12.5px] text-text-support transition-colors duration-(--duration-fast) ease-out hover:border-text-label max-md:h-11 max-md:border-0 max-md:bg-transparent max-md:px-1.5 max-md:text-[13.5px] max-md:font-bold";
+
+/** The thumb fills when pressed; fill starts transparent so it can fade in. */
+const thumbClass =
+  "size-3.5 fill-transparent transition-[fill] duration-300 ease-out group-aria-pressed:fill-current motion-reduce:transition-none";
 
 async function send(kind: Kind, id: string, value: Value) {
   const body = { value };
@@ -43,18 +47,7 @@ export function counted(votes: Votes, value: Value): Votes {
  * Helpful and Not helpful, one vote per reader that can change or be taken back. The counts change
  * at once and roll; the server's answer then settles them.
  */
-export function VoteButtons({
-  kind,
-  id,
-  initial,
-  down = true,
-}: {
-  kind: Kind;
-  id: string;
-  initial: Votes;
-  /** Without Not helpful (questions, M-Product answers). */
-  down?: boolean;
-}) {
+export function VoteButtons({ kind, id, initial }: { kind: Kind; id: string; initial: Votes }) {
   const t = useTranslations("Engage");
   const signedIn = useSignInFirst();
   const [votes, setVotes] = useState(initial);
@@ -81,27 +74,25 @@ export function VoteButtons({
         onClick={() => vote("like")}
         className={cn(
           voteClass,
-          "aria-pressed:border-success-border aria-pressed:bg-success-tint aria-pressed:font-semibold aria-pressed:text-success-text max-md:aria-pressed:bg-transparent",
+          "group aria-pressed:bg-success-tint aria-pressed:font-semibold aria-pressed:text-success-text max-md:aria-pressed:bg-success-tint",
         )}
       >
-        <ChevronUp className="size-3.5" strokeWidth={2.4} aria-hidden />
+        <ThumbsUp className={thumbClass} strokeWidth={2.4} aria-hidden />
         <Count value={votes.likes} />
       </button>
-      {down && (
-        <button
-          type="button"
-          aria-pressed={votes.myVote === "dislike"}
-          aria-label={t("notHelpful", { count: votes.dislikes })}
-          onClick={() => vote("dislike")}
-          className={cn(
-            voteClass,
-            "aria-pressed:border-error-border aria-pressed:bg-error-tint aria-pressed:font-semibold aria-pressed:text-error-text max-md:aria-pressed:bg-transparent",
-          )}
-        >
-          <ChevronDown className="size-3.5" strokeWidth={2.4} aria-hidden />
-          <Count value={votes.dislikes} />
-        </button>
-      )}
+      <button
+        type="button"
+        aria-pressed={votes.myVote === "dislike"}
+        aria-label={t("notHelpful", { count: votes.dislikes })}
+        onClick={() => vote("dislike")}
+        className={cn(
+          voteClass,
+          "group aria-pressed:bg-error-tint aria-pressed:font-semibold aria-pressed:text-error-text max-md:aria-pressed:bg-error-tint",
+        )}
+      >
+        <ThumbsDown className={thumbClass} strokeWidth={2.4} aria-hidden />
+        <Count value={votes.dislikes} />
+      </button>
     </>
   );
 }

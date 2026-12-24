@@ -264,7 +264,6 @@ function QuestionItem({ slug, question }: { slug: string; question: Question }) 
               dislikes: question.dislikes,
               myVote: question.myVote,
             }}
-            down={false}
           />
         </div>
       </div>
