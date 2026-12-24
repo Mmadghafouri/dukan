@@ -146,6 +146,19 @@
     @apply bg-page font-sans text-ink;
   }
 
+  /* The desktop header's sticky row: in-page links and scrollIntoView stop below it, and sticky
+     parts of a page sit under it (top-(--sticky-top)) */
+  :root {
+    --sticky-top: 0px;
+  }
+  @media (width >= 48rem) {
+    :root {
+      --header-row: 4.5rem;
+      --sticky-top: calc(var(--header-row) + 1rem);
+      scroll-padding-top: var(--header-row);
+    }
+  }
+
   /* Right-to-left locales use Vazirmatn until the Yekan Bakh files arrive */
   :root[dir="rtl"] body {
     @apply font-fa;

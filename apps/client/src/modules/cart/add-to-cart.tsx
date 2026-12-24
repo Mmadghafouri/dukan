@@ -15,9 +15,8 @@ type Offer = { id: string; priceCents: number; stock: number };
 export const miniCart = Popover.createHandle();
 export const MINI_CART_TRIGGER = "mini-cart-trigger";
 
-// The header does not stick, so scroll up to where the mini-cart drops down
+// The header's cart sticks at the top, so the mini-cart opens where the buyer is
 function showMiniCart() {
-  window.scrollTo({ top: 0, behavior: "smooth" });
   miniCart.open(MINI_CART_TRIGGER);
 }
 

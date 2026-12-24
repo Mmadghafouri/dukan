@@ -1586,6 +1586,7 @@
     "noMatchesText": "جرّب عامل تصفية آخر.",
     "showAll": "عرض كل المراجعات",
     "moreReviews": "عرض مراجعات أكثر",
+    "silentNote": "{n} مشترين آخرين قيّموا هذا المنتج دون كتابة مراجعة",
     "ofFive": "{count, plural, other {من 5 · {n} مراجعة}}",
     "breakdown": "التقييمات حسب النجوم",
     "recommend": "{percent}٪ ينصحون به",

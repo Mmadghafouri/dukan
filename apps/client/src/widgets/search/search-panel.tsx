@@ -151,7 +151,7 @@ function DealsLink({
 }) {
   const t = useTranslations("Search");
   const locale = useLocale() as Locale;
-  const { over, parts } = useCountdown(deals.endsAt);
+  const { over, days, parts, text } = useCountdown(deals.endsAt);
   const most = Math.max(
     ...deals.products.map(({ offer }) =>
       offer?.compareAtCents ? 1 - offer.priceCents / offer.compareAtCents : 0,
@@ -172,8 +172,8 @@ function DealsLink({
         <b>
           {t.rich("dealsEnd", {
             time: () => (
-              <bdi dir="ltr" className="tabular-nums">
-                {parts.slice(0, 2).join(":")}
+              <bdi dir={days ? undefined : "ltr"} className="tabular-nums">
+                {days ? text : parts.slice(0, 2).join(":")}
               </bdi>
             ),
           })}

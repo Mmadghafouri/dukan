@@ -133,6 +133,14 @@ export function Reviews({ slug }: { slug: string }) {
             {t("moreReviews")}
           </Button>
         )}
+        {/* Most buyers rate without writing: say so under the last written review, rather than
+            leave "2,148 ratings" beside two reviews unexplained */}
+        {filter === "all" && !hasNextPage && summary && summary.count > reviews.length && (
+          <p className="flex items-center justify-center gap-2 py-2 text-center text-[13px] text-text-label">
+            <Star className="size-4 flex-none fill-amber text-amber" strokeWidth={0} aria-hidden />
+            {t("silentNote", { n: n(summary.count - reviews.length) })}
+          </p>
+        )}
         <div className="flex flex-col gap-2 md:hidden">{write}</div>
       </div>
       {form}

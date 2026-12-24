@@ -1586,6 +1586,7 @@
     "noMatchesText": "Try another filter to see more reviews.",
     "showAll": "Show all reviews",
     "moreReviews": "Show more reviews",
+    "silentNote": "{n} more buyers rated this without writing a review",
     "ofFive": "{count, plural, one {of 5 · # review} other {of 5 · {n} reviews}}",
     "breakdown": "Ratings by stars",
     "recommend": "{percent}% recommend it",

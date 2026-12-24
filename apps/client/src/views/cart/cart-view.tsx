@@ -142,7 +142,7 @@ export function CartView() {
             {cart.saved.length > 0 && <Saved lines={cart.saved} />}
           </div>
           {!!count && (
-            <aside className="flex flex-col gap-3 max-md:hidden md:sticky md:top-4 md:w-80 md:flex-none">
+            <aside className="flex flex-col gap-3 max-md:hidden md:sticky md:top-(--sticky-top) md:w-80 md:flex-none">
               <Summary cart={cart} checkout={checkout} />
               <div
                 className={cn(card, "flex flex-col gap-2.5 px-5 py-4 text-[13px] text-text-body")}

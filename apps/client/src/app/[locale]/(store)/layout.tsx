@@ -10,8 +10,9 @@ export default function StoreLayout({ children }: { children: React.ReactNode })
   return (
     // 98 px under 768: the dock (66) plus 16 above and below it never covers the page's end
     <div className="flex flex-1 flex-col max-md:pb-24.5">
-      {/* Under 768 px the mobile header and dock replace the desktop header */}
-      <div className="max-md:hidden">
+      {/* Under 768 px the mobile header and dock replace the desktop header. display: contents
+          lets its main row stick for the whole page. */}
+      <div className="max-md:hidden md:contents">
         <Header />
       </div>
       <Suspense fallback={<div className="h-17 md:hidden" />}>

@@ -294,7 +294,7 @@ function StoreForm({ store }: { store: SellerStore }) {
       <aside
         className={cn(
           card,
-          "flex min-w-0 flex-[1_1_300px] flex-col gap-3 p-5 max-md:p-4 md:sticky md:top-4",
+          "flex min-w-0 flex-[1_1_300px] flex-col gap-3 p-5 max-md:p-4 md:sticky md:top-(--sticky-top)",
         )}
       >
         <span className="text-xs font-bold tracking-wide text-text-label uppercase">

@@ -101,7 +101,7 @@ export function CategoriesView() {
       </div>
       <Tabs.Root value={open.slug} onValueChange={(slug: string) => void setPicked(slug)}>
         {/* 68 px: under the sticky mobile header */}
-        <div className="sticky top-17 z-20 bg-page pt-3 pb-2 md:top-0">
+        <div className="sticky top-17 z-20 bg-page pt-3 pb-2 md:top-(--header-row)">
           <Tabs.List
             activateOnFocus
             aria-label={tc("departments")}

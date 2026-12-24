@@ -86,6 +86,12 @@ export function MiniCart() {
                     >
                       {keepLatinEnd(line.title)}
                     </Link>
+                    {/* The variant, so two offers of one product can be told apart */}
+                    {line.options.length > 0 && (
+                      <span className="mt-0.5 block truncate text-xs text-text-support">
+                        {line.options.map((o) => o.value).join(" · ")}
+                      </span>
+                    )}
                     <span className="mt-0.75 block truncate text-xs text-text-label">
                       {condition(line)} · <bdi>{store.name}</bdi> ·{" "}
                       {t("qty", { n: formatNumber(line.quantity, locale) })}
