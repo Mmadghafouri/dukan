@@ -123,7 +123,7 @@ function HeroSlide({ slide, active }: { slide: Slide; active: boolean }) {
             href={`/p/${product.slug}`}
             className={cn(
               buttonVariants({ variant: "ink", size: "48" }),
-              "gap-2.5 px-6 text-[15px] font-bold max-[359px]:gap-1 max-[359px]:px-2.5 max-[359px]:text-[12.5px] max-md:h-9 max-md:gap-1.5 max-md:rounded-md max-md:px-3.5 max-md:text-[13px]",
+              "gap-2.5 px-6 text-[15px] font-bold max-md:h-9 max-md:gap-1.5 max-md:rounded-md max-md:px-3.5 max-md:text-[13px] max-md:max-[359px]:gap-1 max-md:max-[359px]:px-2.5 max-md:max-[359px]:text-[12.5px]",
             )}
           >
             {t("compare")}
@@ -140,7 +140,7 @@ function HeroSlide({ slide, active }: { slide: Slide; active: boolean }) {
       {/* Pictures and price tags do not mirror in right-to-left pages */}
       <div
         dir="ltr"
-        className="relative flex-none max-[359px]:w-28 max-md:w-34 max-md:self-stretch md:h-75 md:w-85 md:max-lg:w-80"
+        className="relative flex-none max-md:w-34 max-md:self-stretch max-md:max-[359px]:w-28 md:h-75 md:w-85 md:max-lg:w-80"
       >
         {product.image && (
           // eslint-disable-next-line @next/next/no-img-element -- data and Blob URLs; next/image needs remote patterns set first
