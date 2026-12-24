@@ -61,7 +61,7 @@
   /* Secondary text */
   --color-text-body: #374151;
   --color-text-support: #4b5563;
-  --color-text-label: #6b7280;
+  --color-text-label: #636a77; /* #6b7280 fell under 4.5:1 on the soft and hero greys (B16) */
 
   /* Amber: stars, used grades, demo notes, waiting statuses */
   --color-amber: #ffb800;

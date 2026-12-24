@@ -7,6 +7,7 @@ import { Price } from "@/components/price";
 import { formatNumber } from "@/i18n/format";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
+import { cn } from "@/lib/utils";
 import { MINI_CART_TRIGGER, miniCart } from "@/modules/cart/add-to-cart";
 import { CartCount } from "@/modules/cart/cart-count";
 import { LineImage, useCheckoutHref, useConditionLabel } from "@/modules/cart/line-parts";
@@ -89,9 +90,20 @@ export function MiniCart() {
                       {condition(line)} · <bdi>{store.name}</bdi> ·{" "}
                       {t("qty", { n: formatNumber(line.quantity, locale) })}
                     </span>
+                    {!line.available && (
+                      <span className="mt-0.75 block text-xs font-semibold text-error-text">
+                        {t("unavailable")}
+                      </span>
+                    )}
                   </span>
                   <span className="flex flex-none flex-col items-end gap-1">
-                    <Price cents={line.priceCents * line.quantity} className="text-sm font-bold" />
+                    <Price
+                      cents={line.priceCents * line.quantity}
+                      className={cn(
+                        "text-sm font-bold",
+                        !line.available && "text-text-label line-through",
+                      )}
+                    />
                     <button
                       type="button"
                       aria-label={t("remove", { name: line.title })}

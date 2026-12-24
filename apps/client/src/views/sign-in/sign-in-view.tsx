@@ -47,6 +47,12 @@ export function SignInView() {
   const [password, setPassword] = useState("");
   const [code, setCode] = useState("");
   const [codeSent, setCodeSent] = useState(false);
+  // Fields the last check found wrong: red, and pointing at the problems box (B5)
+  const [invalid, setInvalid] = useState<Set<"name" | "email" | "password">>(new Set());
+  const mark = (field: "name" | "email" | "password") =>
+    invalid.has(field) ? { "aria-invalid": true, "aria-describedby": "si-problems" } : {};
+  const edited = (field: "name" | "email" | "password") =>
+    invalid.has(field) && setInvalid(new Set([...invalid].filter((f) => f !== field)));
   const { wait, setWait, busy, problems, setProblems, problemFor, run } = useAuthForm(
     params.get("error"),
   );
@@ -59,6 +65,7 @@ export function SignInView() {
   function switchMode(to: Mode) {
     setMode(to);
     setProblems([]);
+    setInvalid(new Set());
     setCode("");
     setCodeSent(false);
   }
@@ -82,10 +89,16 @@ export function SignInView() {
   function submit(e: React.FormEvent) {
     e.preventDefault();
     const missing: string[] = [];
-    if (mode === "up" && !name.trim()) missing.push(t("errors.enterName"));
-    if (mode !== "verify" && !isEmail(email)) missing.push(t("errors.badEmail"));
-    if (mode === "in" && !password) missing.push(t("errors.enterPassword"));
-    if (mode === "up" && password.length < 8) missing.push(t("errors.shortPassword"));
+    const wrong = new Set<"name" | "email" | "password">();
+    const flag = (field: "name" | "email" | "password", problem: string) => {
+      wrong.add(field);
+      missing.push(problem);
+    };
+    if (mode === "up" && !name.trim()) flag("name", t("errors.enterName"));
+    if (mode !== "verify" && !isEmail(email)) flag("email", t("errors.badEmail"));
+    if (mode === "in" && !password) flag("password", t("errors.enterPassword"));
+    if (mode === "up" && password.length < 8) flag("password", t("errors.shortPassword"));
+    setInvalid(wrong);
     if ((mode === "verify" || (mode === "code" && codeSent)) && code.length < 6) {
       missing.push(t("errors.enterCode"));
     }
@@ -255,7 +268,11 @@ export function SignInView() {
             <Input
               id="si-name"
               value={name}
-              onChange={(e) => setName(e.target.value)}
+              onChange={(e) => {
+                setName(e.target.value);
+                edited("name");
+              }}
+              {...mark("name")}
               autoComplete="name"
               placeholder={t("namePlaceholder")}
             />
@@ -269,7 +286,11 @@ export function SignInView() {
               id="si-email"
               type="email"
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              onChange={(e) => {
+                setEmail(e.target.value);
+                edited("email");
+              }}
+              {...mark("email")}
               autoComplete="email"
               inputMode="email"
               placeholder="you@example.com"
@@ -293,10 +314,18 @@ export function SignInView() {
             <PasswordInput
               id="si-password"
               value={password}
-              onChange={(e) => setPassword(e.target.value)}
+              onChange={(e) => {
+                setPassword(e.target.value);
+                edited("password");
+              }}
               autoComplete={mode === "in" ? "current-password" : "new-password"}
               placeholder={mode === "in" ? t("passwordPlaceholder") : t("newPasswordPlaceholder")}
-              aria-describedby={mode === "up" ? "si-strength" : undefined}
+              aria-invalid={invalid.has("password") || undefined}
+              aria-describedby={
+                [invalid.has("password") && "si-problems", mode === "up" && "si-strength"]
+                  .filter(Boolean)
+                  .join(" ") || undefined
+              }
             />
             {mode === "up" && <PasswordStrength id="si-strength" password={password} />}
           </Field>
@@ -326,7 +355,7 @@ export function SignInView() {
           </>
         )}
 
-        <ProblemsBox problems={problems} />
+        <ProblemsBox id="si-problems" problems={problems} />
         <Button
           type="submit"
           size="52"

@@ -18,11 +18,11 @@ export function Footer() {
     {
       title: t("shop"),
       links: [
-        [t("allCategories"), "/search"],
+        [t("allCategories"), "/categories"],
         [t("flashDeals"), "/search?discount=true"],
         [t("usedDeals"), "/search?condition=used"],
         [t("newArrivals"), "/search?sort=newest"],
-        [t("brands"), "/search"],
+        [t("brands"), "/categories#brands"],
       ],
     },
     {

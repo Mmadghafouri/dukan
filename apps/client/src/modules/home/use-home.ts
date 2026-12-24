@@ -20,6 +20,8 @@ export function useHome() {
       if (!data) throw new Error(`GET /api/home answered ${response.status}`);
       return data;
     },
+    // One retry, not three: the error screen with Try again shows in seconds, not ~20 s (B19)
+    retry: 1,
   });
 }
 

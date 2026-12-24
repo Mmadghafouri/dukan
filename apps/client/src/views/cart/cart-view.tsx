@@ -13,6 +13,7 @@ import {
   Trash2,
   Truck,
 } from "lucide-react";
+import { useIsMutating } from "@tanstack/react-query";
 import { AnimatePresence, motion } from "motion/react";
 import { useLocale, useTranslations } from "next-intl";
 import { Crumbs } from "@/components/crumbs";
@@ -35,6 +36,11 @@ import { listPage } from "@/views/product-list/product-list-view";
 import { storeInitials } from "@/views/store/store-card";
 import { CheckoutSteps } from "@/widgets/checkout-steps/checkout-steps";
 
+/** True while a cart change is on its way: totals are the old ones until the server answers. */
+const useSaving = () => useIsMutating({ mutationKey: ["cart"] }) > 0;
+// Old totals fade while they wait; checkout waits for the new ones
+const waiting = "transition-opacity duration-(--duration-fast)";
+
 // Borderless 24 px cards on mobile, bordered 16 px cards on desktop (M-Cart, A v2 · Cart)
 const card =
   "rounded-3xl bg-surface md:rounded-[16px] md:border md:border-line-card max-md:p-4 max-md:flex max-md:flex-col max-md:gap-3";
@@ -56,6 +62,7 @@ export function CartView() {
   const checkout = useCheckoutHref();
   const packages = cart?.packages.length ?? 0;
   const count = cart?.count ?? 0;
+  const saving = useSaving();
 
   return (
     <main className={cn(listPage, "max-md:pb-24 md:gap-5")}>
@@ -106,7 +113,7 @@ export function CartView() {
       ) : (
         <div className="flex flex-col gap-3 md:flex-row md:items-start md:gap-6">
           <div className="flex min-w-0 flex-1 flex-col gap-3 md:gap-4">
-            {count === 0 && (
+            {packages === 0 && (
               <EmptyState
                 icon={<ShoppingBag strokeWidth={1.8} aria-hidden />}
                 title={t("empty")}
@@ -164,10 +171,15 @@ export function CartView() {
             <span className="block text-[12.5px] text-text-label">
               {t("totalItems", { count, n: n(count) })}
             </span>
-            <Price cents={cart!.totalCents} className="text-lg leading-5.5 font-extrabold" />
+            <Price
+              cents={cart!.totalCents}
+              className={cn(waiting, "text-lg leading-5.5 font-extrabold", saving && "opacity-40")}
+            />
           </span>
           <Link
             href={checkout}
+            aria-disabled={saving}
+            onClick={(e) => saving && e.preventDefault()}
             className={buttonVariants({ size: "52", className: "min-w-41 rounded-[16px]" })}
           >
             {t("checkout")}
@@ -192,6 +204,7 @@ function PackageCard({
   const tp = useTranslations("ProductPage");
   const locale = useLocale() as Locale;
   const n = (value: number) => formatNumber(value, locale);
+  const saving = useSaving();
   const days = Math.max(...pkg.items.map((i) => i.handlingDays));
   const more = pkg.shippingCents > 0 ? freeFrom - pkg.itemsTotalCents : 0;
   const ships = days === 0 ? t("shipsToday") : tp("ships", { count: days, n: n(days) });
@@ -242,7 +255,14 @@ function PackageCard({
         </AnimatePresence>
       </ul>
       {/* Desktop: the package's figures in a row. Mobile: shipping, then how far from free. */}
-      <div className="flex flex-wrap justify-end gap-x-7 gap-y-1 px-5 py-3.5 text-[13.5px] text-text-support max-md:hidden">
+      <div
+        aria-busy={saving}
+        className={cn(
+          waiting,
+          "flex flex-wrap justify-end gap-x-7 gap-y-1 px-5 py-3.5 text-[13.5px] text-text-support max-md:hidden",
+          saving && "opacity-40",
+        )}
+      >
         <span>
           {t("items")} <Price cents={pkg.itemsTotalCents} className="font-bold text-ink" />
         </span>
@@ -374,7 +394,12 @@ function LineRow({ line }: { line: CartLine }) {
               </div>
             )}
             <SaveButton line={line} />
-            <button type="button" onClick={remove} className={textButton}>
+            <button
+              type="button"
+              aria-label={t("remove", { name: line.title })}
+              onClick={remove}
+              className={textButton}
+            >
               <Trash2 className="size-3.75" strokeWidth={1.8} aria-hidden />
               {t("removeShort")}
             </button>
@@ -428,7 +453,12 @@ function LineRow({ line }: { line: CartLine }) {
             </button>
           </div>
         ) : (
-          <button type="button" onClick={remove} className={textButton}>
+          <button
+            type="button"
+            aria-label={t("remove", { name: line.title })}
+            onClick={remove}
+            className={textButton}
+          >
             <Trash2 className="size-4" strokeWidth={1.8} aria-hidden />
             {t("removeShort")}
           </button>
@@ -499,6 +529,7 @@ function Saved({ lines }: { lines: CartLine[] }) {
                 </button>
                 <button
                   type="button"
+                  aria-label={t("remove", { name: line.title })}
                   onClick={() => act.mutate({ kind: "remove", offerId: line.offerId })}
                   className={cn(textButton, "max-md:hidden")}
                 >
@@ -518,7 +549,8 @@ function Summary({ cart, checkout }: { cart: Cart; checkout?: string }) {
   const locale = useLocale() as Locale;
   const n = (value: number) => formatNumber(value, locale);
   const packages = cart.packages.length;
-  const row = "flex items-center justify-between gap-3";
+  const saving = useSaving();
+  const row = cn(waiting, "flex items-center justify-between gap-3", saving && "opacity-40");
   return (
     <div className={cn(card, "flex flex-col gap-3 text-[13.5px] text-text-support md:p-5")}>
       <h2 className="text-base font-extrabold text-ink md:font-bold">
@@ -545,7 +577,15 @@ function Summary({ cart, checkout }: { cart: Cart; checkout?: string }) {
         />
       </div>
       {checkout && (
-        <Link href={checkout} className={buttonVariants({ size: "52", className: "text-[15px]" })}>
+        <Link
+          href={checkout}
+          aria-disabled={saving}
+          onClick={(e) => saving && e.preventDefault()}
+          className={buttonVariants({
+            size: "52",
+            className: cn("text-[15px]", saving && "cursor-wait opacity-60"),
+          })}
+        >
           {t("continueAddress")}
         </Link>
       )}

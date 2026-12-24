@@ -158,7 +158,8 @@ export async function cartView(cart: CartDoc, locale: Locale) {
   return {
     packages: shaped,
     saved: lines.filter((l) => l.savedForLater).map((l) => l.line),
-    count: inCart.reduce((n, l) => n + l.line.quantity, 0),
+    // Sold-out lines stay listed but leave the badge, like they leave the totals
+    count: inCart.reduce((n, l) => n + (l.line.available ? l.line.quantity : 0), 0),
     itemsTotalCents: sum("itemsTotalCents"),
     shippingCents: sum("shippingCents"),
     totalCents: sum("totalCents"),

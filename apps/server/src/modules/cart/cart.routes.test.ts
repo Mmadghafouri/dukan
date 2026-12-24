@@ -149,7 +149,8 @@ describe("/api/cart", () => {
     await Offer.updateOne({ _id: nova }, { stock: 0 });
     const res = await get();
     expect(lineOf(res, nova)).toMatchObject({ available: false, stockShort: false });
-    expect(res.body).toMatchObject({ itemsTotalCents: 0, shippingCents: 0, count: 1 });
+    // Still listed, but out of the totals and the badge alike
+    expect(res.body).toMatchObject({ itemsTotalCents: 0, shippingCents: 0, count: 0 });
   });
 
   it("refuses offers that are not for sale", async () => {

@@ -249,7 +249,11 @@ function FieldFilter({
   );
 }
 
-/** Tick boxes with counts. A long list scrolls and, with a `searchLabel`, can be searched. */
+// A long list shows this many until See all; no inner scroll, which hid brands (B15) and
+// trapped flicks inside the mobile filter sheet (B23)
+const FIRST = 6;
+
+/** Tick boxes with counts. A long list folds after six and, with a `searchLabel`, can be searched. */
 function Options({
   title,
   searchLabel,
@@ -264,11 +268,18 @@ function Options({
   onToggle: (value: string) => void;
 }) {
   const t = useTranslations("ProductList");
+  const tc = useTranslations("CategoriesTab");
+  const tp = useTranslations("ProductPage");
   const locale = useLocale() as Locale;
   const [words, setWords] = useState("");
-  const shown = options.filter(({ label }) =>
+  const [all, setAll] = useState(false);
+  const found = options.filter(({ label }) =>
     label.toLowerCase().includes(words.trim().toLowerCase()),
   );
+  // Picked ones always show, even past the fold
+  const folds = !words.trim() && found.length > FIRST + 1;
+  const shown =
+    folds && !all ? found.filter(({ value }, i) => i < FIRST || picked.includes(value)) : found;
 
   return (
     <FilterBox
@@ -290,7 +301,7 @@ function Options({
         </label>
       )}
       {/* The padding keeps focus rings inside the scrolling list */}
-      <div className="-m-1 flex max-h-56 flex-col gap-3 overflow-y-auto p-1 max-lg:max-h-80 max-lg:gap-0">
+      <div className="-m-1 flex flex-col gap-3 p-1 max-lg:gap-0">
         {shown.map(({ value, label, count }) => (
           <label key={value} className={cn(row, "flex-none")}>
             <Checkbox checked={picked.includes(value)} onCheckedChange={() => onToggle(value)} />
@@ -302,6 +313,16 @@ function Options({
         ))}
         {shown.length === 0 && <p className="text-[13px] text-text-label">{t("noBrand")}</p>}
       </div>
+      {folds && (
+        <button
+          type="button"
+          aria-expanded={all}
+          onClick={() => setAll(!all)}
+          className="flex min-h-9 cursor-pointer items-center self-start text-[13px] font-bold text-ink underline-offset-2 hover:underline max-lg:min-h-11"
+        >
+          {all ? tp("fewerSpecs") : `${tc("seeAll")} (${formatNumber(found.length, locale)})`}
+        </button>
+      )}
     </FilterBox>
   );
 }

@@ -96,18 +96,18 @@ function HeroSlide({ slide, active }: { slide: Slide; active: boolean }) {
     <div
       inert={!active}
       className={cn(
-        "relative col-start-1 row-start-1 flex items-center overflow-hidden rounded-3xl transition-opacity duration-500 ease-out max-md:h-49 max-md:ps-5 md:min-h-95 md:gap-6 md:p-12 md:max-lg:p-8",
+        "relative col-start-1 row-start-1 flex items-center overflow-hidden rounded-3xl transition-opacity duration-500 ease-out max-md:min-h-49 max-md:py-4 max-md:ps-5 md:min-h-95 md:gap-6 md:p-12 md:max-lg:p-8",
         !active && "opacity-0",
       )}
     >
-      <div className="relative z-1 flex min-w-0 flex-1 flex-col gap-2.5 md:gap-5.5">
+      <div className="relative z-1 flex min-w-0 flex-1 flex-col gap-2.5 md:gap-5.5 md:self-stretch">
         <span className="truncate text-[12.5px] font-semibold text-text-label max-md:hidden">
           {t("pick")} · {product.title}
         </span>
         <span className="truncate text-[11px] font-extrabold tracking-[.06em] text-text-label uppercase md:hidden rtl:tracking-normal">
           {product.title}
         </span>
-        <h2 className="text-[22px] leading-[1.18] font-extrabold tracking-[-0.02em] md:text-[40px] md:leading-[1.04] md:tracking-[-0.045em] xl:text-[46px] rtl:tracking-normal md:rtl:text-[34px] md:rtl:leading-[1.35] xl:rtl:text-[40px]">
+        <h2 className="text-[22px] leading-[1.18] font-extrabold tracking-[-0.02em] max-[359px]:text-[19px] md:flex md:flex-1 md:flex-col md:justify-center md:text-[40px] md:leading-[1.04] md:tracking-[-0.045em] xl:text-[46px] rtl:tracking-normal md:rtl:text-[34px] md:rtl:leading-[1.35] xl:rtl:text-[40px]">
           {lines.map((line, i) => (
             <span
               key={line}
@@ -140,7 +140,7 @@ function HeroSlide({ slide, active }: { slide: Slide; active: boolean }) {
       {/* Pictures and price tags do not mirror in right-to-left pages */}
       <div
         dir="ltr"
-        className="relative flex-none max-md:h-full max-md:w-34 md:h-75 md:w-85 md:max-lg:w-80"
+        className="relative flex-none max-[359px]:w-28 max-md:w-34 max-md:self-stretch md:h-75 md:w-85 md:max-lg:w-80"
       >
         {product.image && (
           // eslint-disable-next-line @next/next/no-img-element -- data and Blob URLs; next/image needs remote patterns set first

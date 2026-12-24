@@ -2,6 +2,7 @@
 
 import { ChevronRight } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
+import { useEffect } from "react";
 import { BrandTile } from "@/components/brand-tile";
 import { Price } from "@/components/price";
 import { Rating } from "@/components/rating";
@@ -15,7 +16,9 @@ import { Skeleton } from "@/ui/skeleton";
 
 type Category = components["schemas"]["Category"];
 
-const rail = "flex [scrollbar-width:none] snap-x overflow-x-auto py-1";
+// Swipe rails on phones; from 1024 px everything fits, so they wrap instead of being cut off
+const rail =
+  "flex [scrollbar-width:none] snap-x overflow-x-auto py-1 lg:flex-wrap lg:overflow-visible";
 const chevron = "size-4 flex-none rtl:-scale-x-100";
 
 /** Only the categories that hold something, counted by `countOf`. */
@@ -62,20 +65,27 @@ export function Department({
   const onSale = data?.filters.discount ?? 0;
   const picture = data?.products[0]?.image;
   const bento = types.slice(0, 4);
+  const hasBrands = !!data?.filters.brand.length;
+  // The footer's Brands link lands on #brands, which appears only once the products load
+  useEffect(() => {
+    if (hasBrands && location.hash === "#brands")
+      document.getElementById("brands")?.scrollIntoView();
+  }, [hasBrands]);
 
+  // Desktop: the banner and the types side by side, then the rows across the full width
   return (
-    <>
+    <div className="flex flex-col lg:grid lg:grid-cols-2">
       <Link
         href={allHref}
-        className="relative mx-5 mt-2 block h-53 overflow-hidden rounded-sheet bg-ink text-surface"
+        className="relative mx-5 mt-2 block h-53 overflow-hidden rounded-sheet bg-ink text-surface lg:order-1 lg:mt-17 lg:h-auto lg:min-h-53"
       >
         <span
           aria-hidden
-          className="absolute -end-8.5 top-5.5 size-49 overflow-hidden rounded-full bg-page"
+          className="absolute -end-8.5 top-5.5 size-49 overflow-hidden rounded-full bg-page lg:end-8 lg:top-1/2 lg:size-80 lg:-translate-y-1/2"
         >
           {picture && <Picture src={picture} className="object-cover" />}
         </span>
-        <span className="absolute inset-y-5 start-5 flex w-44 flex-col gap-1.5">
+        <span className="absolute inset-y-5 start-5 flex w-44 flex-col gap-1.5 lg:inset-y-8 lg:start-8 lg:w-56">
           {onSale > 0 && (
             <span className="flex h-6 items-center self-start rounded-full bg-brand px-2.5 text-[11.5px] font-extrabold">
               {t("onSale", { n: n(onSale) })}
@@ -97,7 +107,7 @@ export function Department({
       </Link>
 
       {picks.length > 0 && (
-        <section>
+        <section className="lg:order-3 lg:col-span-2">
           <Head title={t("quickPicks")} />
           <div className={cn(rail, "scroll-ps-4 gap-1 px-4")}>
             {picks.slice(0, 10).map((pick) => (
@@ -117,7 +127,7 @@ export function Department({
       )}
 
       {bento.length > 0 && (
-        <section>
+        <section className="lg:order-2">
           <Head title={t("byType")} href={allHref} link={t("seeAll")} />
           <div className="grid grid-cols-2 gap-2.5 px-5">
             {bento.map((type, i) => (
@@ -134,7 +144,7 @@ export function Department({
       )}
 
       {!!data?.filters.brand.length && (
-        <section>
+        <section id="brands" className="scroll-mt-40 lg:order-4 lg:col-span-2 lg:scroll-mt-4">
           <Head title={tc("topBrands", { name })} />
           <div className={cn(rail, "scroll-ps-5 gap-2.5 px-5")}>
             {data.filters.brand.slice(0, 8).map(({ value, label }) => (
@@ -147,9 +157,9 @@ export function Department({
       )}
 
       {data?.total !== 0 && (
-        <section>
+        <section className="lg:order-5 lg:col-span-2">
           <Head title={t("trending", { name })} />
-          <div className={cn(rail, "scroll-ps-5 gap-2.5 px-5")}>
+          <div className={cn(rail, "scroll-ps-5 gap-2.5 px-5 lg:grid lg:grid-cols-6")}>
             {data
               ? data.products
                   .slice(0, 6)
@@ -157,12 +167,12 @@ export function Department({
                     <TrendingCard key={product.slug} product={product} rank={n(i + 1)} />
                   ))
               : Array.from({ length: 4 }, (_, i) => (
-                  <Skeleton key={i} className="h-65 w-37.5 flex-none rounded-[20px]" />
+                  <Skeleton key={i} className="h-65 w-37.5 flex-none rounded-[20px] lg:w-auto" />
                 ))}
           </div>
         </section>
       )}
-    </>
+    </div>
   );
 }
 
@@ -244,7 +254,7 @@ function TrendingCard({
     <Link
       href={`/p/${product.slug}`}
       // relative: holds the rating's hidden text, which would widen the page from inside the rail
-      className="relative flex w-37.5 flex-none snap-start flex-col rounded-[20px] bg-surface p-1.5 text-ink"
+      className="relative flex w-37.5 flex-none snap-start flex-col rounded-[20px] bg-surface p-1.5 text-ink transition-shadow duration-(--duration-fast) hover:shadow-float lg:w-auto"
     >
       <span className="relative aspect-4/5 overflow-hidden rounded-lg bg-page">
         {product.image && <Picture src={product.image} className="object-cover" />}

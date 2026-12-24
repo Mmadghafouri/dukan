@@ -4,7 +4,7 @@ import { Popover } from "@base-ui/react/popover";
 import { Check, Plus, ShoppingBag } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useTranslations } from "next-intl";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/ui/button";
 import { useCartAction } from "./use-cart";
@@ -32,30 +32,33 @@ function useAdded() {
   return [added, () => setAdded(true)] as const;
 }
 
+/**
+ * Adds the offer once per press. The ref, not isPending, guards it: a double click fires both
+ * clicks before React re-renders, so isPending is still false for the second one.
+ */
+function useAdd(offer: Offer, onAdded: () => void) {
+  const act = useCartAction();
+  const busy = useRef(false);
+  return () => {
+    if (busy.current) return;
+    busy.current = true;
+    act.mutate(
+      { kind: "add", offer },
+      { onSuccess: onAdded, onSettled: () => void (busy.current = false) },
+    );
+  };
+}
+
 /** The buy box's main button; it turns into a check for a second while the badge pops. */
 export function AddToCartButton({ offer, className }: { offer: Offer; className?: string }) {
   const t = useTranslations("Cart");
-  const act = useCartAction();
   const [added, markAdded] = useAdded();
+  const add = useAdd(offer, () => {
+    markAdded();
+    showMiniCart();
+  });
   return (
-    <Button
-      size="52"
-      aria-live="polite"
-      onClick={() =>
-        // A second press while the first is on its way would add it twice
-        !act.isPending &&
-        act.mutate(
-          { kind: "add", offer },
-          {
-            onSuccess: () => {
-              markAdded();
-              showMiniCart();
-            },
-          },
-        )
-      }
-      className={cn("text-[15px]", className)}
-    >
+    <Button size="52" aria-live="polite" onClick={add} className={cn("text-[15px]", className)}>
       <AnimatePresence mode="wait" initial={false}>
         <motion.span
           key={added ? "added" : "add"}
@@ -85,27 +88,18 @@ export function AddToCartButton({ offer, className }: { offer: Offer; className?
 /** The small add button on each of the other sellers' offers. */
 export function AddOfferButton({ offer, seller }: { offer: Offer; seller: string }) {
   const t = useTranslations("Cart");
-  const act = useCartAction();
   const [added, markAdded] = useAdded();
+  const add = useAdd(offer, () => {
+    markAdded();
+    // Phones have no header mini-cart; the badge pop is enough there
+    if (window.matchMedia("(min-width: 48rem)").matches) showMiniCart();
+  });
   return (
     <motion.button
       type="button"
       whileTap={{ scale: 0.97 }}
       aria-label={added ? t("added") : t("addOffer", { seller })}
-      onClick={() =>
-        // A second press while the first is on its way would add it twice
-        !act.isPending &&
-        act.mutate(
-          { kind: "add", offer },
-          {
-            onSuccess: () => {
-              markAdded();
-              // Phones have no header mini-cart; the badge pop is enough there
-              if (window.matchMedia("(min-width: 48rem)").matches) showMiniCart();
-            },
-          },
-        )
-      }
+      onClick={add}
       className="flex size-11 flex-none cursor-pointer items-center justify-center rounded-sm border border-brand/30 bg-brand-tint text-brand transition-colors duration-(--duration-fast) hover:border-brand max-md:border-transparent md:size-8.5"
     >
       {added ? (
@@ -120,13 +114,13 @@ export function AddOfferButton({ offer, seller }: { offer: Offer; seller: string
 /** The small white Add to cart on a favorite list's card (A v2 · Favorite lists). */
 export function AddCardButton({ offer, className }: { offer: Offer; className?: string }) {
   const t = useTranslations("Cart");
-  const act = useCartAction();
   const [added, markAdded] = useAdded();
+  const add = useAdd(offer, markAdded);
   return (
     <Button
       variant="white"
       aria-live="polite"
-      onClick={() => !act.isPending && act.mutate({ kind: "add", offer }, { onSuccess: markAdded })}
+      onClick={add}
       className={cn("h-9 px-3 text-[13px]", className)}
     >
       {added ? <Check className="size-4" strokeWidth={2.4} aria-hidden /> : null}
