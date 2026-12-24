@@ -37,11 +37,12 @@ Status: Done
 
 ### 6.4 Server · Notification emails
 
-Status: In progress
+Status: Done
 
 - Output: email copies for Security, Orders and Requests when switched on; package shipped (E-Shipped) and return approved (E-Return) emails in the user's language.
 - Check: real emails match the frames.
 - Built: `modules/notifications/notice-email.ts`, in the user's language (en, fa, ar, ckb; right to left with native digits): E-Shipped (the package's Paid, Checking, Sending, Delivered steps with dates, its items, and the other packages still on their way), E-Return (the item with the return reason, the refund, refunded to the Dukan wallet, and the wallet balance after it), and email copies for a cancelled package, a return request, a new sign-in ("Safari on iPhone", from the browser's user agent) and a changed password. Security emails say they cannot be turned off; the others link to Choose which emails you get. E-Shipped is sent at the Sending step (6.6, `package_sent`) and E-Return at the return's Refunded step (6.7, `return_refunded`). Changed from the frames: no arrival date (no delivery estimate exists yet, as in 5.15), and no "free return label" line on E-Return (there is no label flow). The order email's wordmark said "storeapp"; it now says Dukan like the rest. Found while testing and fixed: a store name with HTML in it was shown as HTML in the email body; values are now escaped on their own. Waiting on: a real send needs `SMTP_USER` and `SMTP_APP_PASSWORD` in `apps/server/.env` (as for 5.15); the rendered E-Shipped, E-Return and sign-in emails were compared with the frames in a browser instead, in English and Persian.
+- Checked 24 Dec 2026: real emails sent through Gmail (port 587) arrived in English and Persian; the owner confirmed them.
 
 ### 6.5 Server · Job engine
 
