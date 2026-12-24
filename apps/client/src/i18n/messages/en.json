@@ -30,7 +30,8 @@
     "en": "English",
     "fa": "Persian",
     "ar": "Arabic",
-    "ckb": "Kurdish (Sorani)"
+    "ckb": "Kurdish (Sorani)",
+    "newCount": "{n} new"
   },
   "Categories": {
     "all": "All categories",

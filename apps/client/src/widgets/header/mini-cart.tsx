@@ -3,11 +3,11 @@
 import { ArrowRight, CloudOff, Pencil, ShoppingBag, ShoppingCart, Trash2 } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useLocale, useTranslations } from "next-intl";
-import { useState } from "react";
 import { Price } from "@/components/price";
 import { formatNumber } from "@/i18n/format";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
+import { MINI_CART_TRIGGER, miniCart } from "@/modules/cart/add-to-cart";
 import { CartCount } from "@/modules/cart/cart-count";
 import { LineImage, useCheckoutHref, useConditionLabel } from "@/modules/cart/line-parts";
 import { useCart, useCartAction } from "@/modules/cart/use-cart";
@@ -19,18 +19,21 @@ import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from "@/ui/popo
 export function MiniCart() {
   const t = useTranslations("Cart");
   const locale = useLocale() as Locale;
-  const [open, setOpen] = useState(false);
   const { data: cart, isError, refetch } = useCart();
   const act = useCartAction();
   const condition = useConditionLabel();
   const checkout = useCheckoutHref();
   const lines = cart?.packages.flatMap((p) => p.items.map((line) => ({ line, store: p.store })));
   const count = cart?.count ?? 0;
-  const close = () => setOpen(false);
+  const close = () => miniCart.close();
 
   return (
-    <Popover open={open} onOpenChange={setOpen}>
+    <Popover handle={miniCart}>
       <PopoverTrigger
+        id={MINI_CART_TRIGGER}
+        openOnHover
+        delay={200}
+        closeDelay={150}
         aria-label={t("label", { count, n: formatNumber(count, locale) })}
         className="relative flex size-11 cursor-pointer items-center justify-center rounded-md text-ink transition-colors duration-(--duration-fast) hover:bg-soft data-popup-open:bg-brand-tint data-popup-open:text-brand"
       >

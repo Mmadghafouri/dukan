@@ -76,8 +76,7 @@ export function MapPicker({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the map is made once; later moves come from it
   }, []);
 
-  async function search(e: React.FormEvent) {
-    e.preventDefault();
+  async function search() {
     const q = query.trim();
     if (q.length < 3) return setProblem(t("searchShort"));
     setProblem("");
@@ -120,10 +119,8 @@ export function MapPicker({
         className="pointer-events-none absolute top-1/2 left-1/2 z-[500] size-9 -translate-x-1/2 -translate-y-full fill-brand text-surface"
         strokeWidth={1.6}
       />
-      <form
-        onSubmit={search}
-        className="absolute inset-x-2.5 top-2.5 z-[600] flex flex-col gap-1.5"
-      >
+      {/* Not a form: it sits inside the address form, and forms cannot nest */}
+      <div className="absolute inset-x-2.5 top-2.5 z-[600] flex flex-col gap-1.5">
         <label className="flex h-10 items-center gap-2 rounded-[12px] bg-surface px-3 shadow-float">
           <Search className="size-4 flex-none text-text-label" strokeWidth={1.8} aria-hidden />
           <input
@@ -131,6 +128,12 @@ export function MapPicker({
             placeholder={t("searchPlaceholder")}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
+            onKeyDown={(e) => {
+              // Enter searches the map instead of saving the address
+              if (e.key !== "Enter") return;
+              e.preventDefault();
+              void search();
+            }}
             className="min-w-0 flex-1 bg-transparent text-[13.5px] outline-none placeholder:text-text-label max-md:text-[15px]"
           />
         </label>
@@ -160,7 +163,7 @@ export function MapPicker({
             ))}
           </ul>
         )}
-      </form>
+      </div>
       <button
         type="button"
         onClick={locate}

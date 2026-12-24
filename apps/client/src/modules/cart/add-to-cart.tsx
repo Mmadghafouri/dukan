@@ -1,5 +1,6 @@
 "use client";
 
+import { Popover } from "@base-ui/react/popover";
 import { Check, Plus, ShoppingBag } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useTranslations } from "next-intl";
@@ -9,6 +10,16 @@ import { Button } from "@/ui/button";
 import { useCartAction } from "./use-cart";
 
 type Offer = { id: string; priceCents: number; stock: number };
+
+/** Opens the header's mini-cart from anywhere; MiniCart's root and trigger use it. */
+export const miniCart = Popover.createHandle();
+export const MINI_CART_TRIGGER = "mini-cart-trigger";
+
+// The header does not stick, so scroll up to where the mini-cart drops down
+function showMiniCart() {
+  window.scrollTo({ top: 0, behavior: "smooth" });
+  miniCart.open(MINI_CART_TRIGGER);
+}
 
 /** True for about a second after a successful add, for the check (PRD, Motion). */
 function useAdded() {
@@ -32,7 +43,16 @@ export function AddToCartButton({ offer, className }: { offer: Offer; className?
       aria-live="polite"
       onClick={() =>
         // A second press while the first is on its way would add it twice
-        !act.isPending && act.mutate({ kind: "add", offer }, { onSuccess: markAdded })
+        !act.isPending &&
+        act.mutate(
+          { kind: "add", offer },
+          {
+            onSuccess: () => {
+              markAdded();
+              showMiniCart();
+            },
+          },
+        )
       }
       className={cn("text-[15px]", className)}
     >
@@ -74,7 +94,17 @@ export function AddOfferButton({ offer, seller }: { offer: Offer; seller: string
       aria-label={added ? t("added") : t("addOffer", { seller })}
       onClick={() =>
         // A second press while the first is on its way would add it twice
-        !act.isPending && act.mutate({ kind: "add", offer }, { onSuccess: markAdded })
+        !act.isPending &&
+        act.mutate(
+          { kind: "add", offer },
+          {
+            onSuccess: () => {
+              markAdded();
+              // Phones have no header mini-cart; the badge pop is enough there
+              if (window.matchMedia("(min-width: 48rem)").matches) showMiniCart();
+            },
+          },
+        )
       }
       className="flex size-11 flex-none cursor-pointer items-center justify-center rounded-sm border border-brand/30 bg-brand-tint text-brand transition-colors duration-(--duration-fast) hover:border-brand max-md:border-transparent md:size-8.5"
     >
