@@ -1,6 +1,6 @@
 "use client";
 
-import { ShieldCheck, Truck, Wallet } from "lucide-react";
+import { Truck, Wallet } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Price } from "@/components/price";
 import { formatDate, formatMonth, formatNumber } from "@/i18n/format";
@@ -9,18 +9,16 @@ import type { Locale } from "@/i18n/routing";
 import { cn } from "@/lib/utils";
 import { useMe } from "@/modules/auth/use-me";
 import { orderGroup, useOrders } from "@/modules/orders/use-orders";
-import { useAdminRequest } from "@/modules/requests/use-requests";
 import { useWallet } from "@/modules/wallet/use-wallet";
 import { buttonVariants } from "@/ui/button";
 import { Skeleton } from "@/ui/skeleton";
-import { StatusPill } from "@/ui/status-pill";
 import { card, OrderPill } from "@/views/orders/parts";
 
 const tileLink = "font-bold text-brand hover:text-brand-deep";
 
 /**
  * The account's overview (A v2 · Account overview): wallet, orders on the way and the latest
- * orders, and Admin access (the Become an admin request). On mobile
+ * orders. On mobile
  * the Account tab (the side menu) shows the wallet and counts, so this page is desktop only.
  */
 export function OverviewView() {
@@ -52,7 +50,7 @@ export function OverviewView() {
         </Link>
       </div>
 
-      <div className="grid grid-cols-3 gap-3.5 max-md:hidden">
+      <div className="grid grid-cols-2 gap-3.5 max-md:hidden">
         <section className={cn(card, "flex flex-col gap-2.5 p-4.5")}>
           <span className="flex items-center gap-2 text-[13px] text-text-label">
             <Wallet className="size-4" strokeWidth={1.8} aria-hidden />
@@ -101,7 +99,6 @@ export function OverviewView() {
             )}
           </span>
         </section>
-        <AdminTile admin={me.roles.includes("superadmin")} />
       </div>
 
       <section className={cn(card, "overflow-hidden max-md:hidden")}>
@@ -171,45 +168,5 @@ export function OverviewView() {
         )}
       </section>
     </>
-  );
-}
-
-/** Admin access: the Become an admin request's status, and where to see it. */
-function AdminTile({ admin }: { admin: boolean }) {
-  const t = useTranslations("Account");
-  const tr = useTranslations("Requests");
-  const locale = useLocale() as Locale;
-  const { data: request, isPending } = useAdminRequest();
-  const status = admin ? "approved" : request?.status === "pending" ? "pending" : "notSent";
-  return (
-    <section className={cn(card, "flex flex-col gap-2.5 p-4.5")}>
-      <span className="flex items-center justify-between gap-2 text-[13px] text-text-label">
-        <span className="flex items-center gap-2">
-          <ShieldCheck className="size-4" strokeWidth={1.8} aria-hidden />
-          {t("adminAccess")}
-        </span>
-        {!isPending && <StatusPill status={status}>{tr(`status.${status}`)}</StatusPill>}
-      </span>
-      {isPending ? (
-        <Skeleton className="h-8 w-28" />
-      ) : (
-        <b className="text-[15px] leading-snug">
-          {admin
-            ? t("adminTileYou")
-            : request?.status === "pending"
-              ? tr("subSent", { date: formatDate(request.createdAt, locale) })
-              : t("adminTileNone")}
-        </b>
-      )}
-      <span className="mt-auto flex justify-end text-[12.5px]">
-        <Link href={admin ? "/admin" : "/account/requests"} className={tileLink}>
-          {admin
-            ? t("adminPanel")
-            : request?.status === "pending"
-              ? t("viewRequest")
-              : t("becomeAdmin")}
-        </Link>
-      </span>
-    </section>
   );
 }
