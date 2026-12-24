@@ -99,7 +99,7 @@ export function ForgotPasswordView() {
       <button
         type="button"
         onClick={() => run(sendCode)}
-        className="min-h-11 cursor-pointer font-bold text-brand md:min-h-0 md:text-ink md:underline"
+        className="min-h-11 cursor-pointer font-bold text-brand-text md:min-h-0 md:text-ink md:underline"
       >
         {ts("resend")}
       </button>

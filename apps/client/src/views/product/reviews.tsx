@@ -228,7 +228,7 @@ function useWriteAction(slug: string) {
         variant="white"
         size="44"
         onClick={open}
-        className="border-brand font-bold text-brand hover:border-brand-deep hover:text-brand-deep max-md:border-transparent max-md:bg-ink max-md:text-surface max-md:hover:text-surface"
+        className="border-brand font-bold text-brand-text hover:border-brand-deep hover:text-brand-deep max-md:border-transparent max-md:bg-ink max-md:text-surface max-md:hover:text-surface"
       >
         {t("writeReview")}
       </Button>

@@ -63,7 +63,7 @@ export function UsedBox({
               <Price cents={used.priceCents} className="font-bold text-ink" />
             </span>
             <span className={rule} />
-            <span className={cn(line, "font-bold text-brand")}>
+            <span className={cn(line, "font-bold text-brand-text")}>
               {t("saved")}
               <Price cents={fresh.priceCents - used.priceCents} />
             </span>

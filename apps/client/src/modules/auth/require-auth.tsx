@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { usePathname, useRouter } from "@/i18n/navigation";
+import { useHydrated } from "@/lib/use-hydrated";
 import { useMe } from "./use-me";
 
 /**
@@ -13,7 +14,8 @@ export function RequireAuth({ children }: { children: React.ReactNode }) {
   const { data: me, isPending } = useMe();
   const pathname = usePathname();
   const router = useRouter();
-  const signedOut = !isPending && !me;
+  const hydrated = useHydrated();
+  const signedOut = hydrated && !isPending && !me;
 
   useEffect(() => {
     if (signedOut) router.replace(`/signin?next=${encodeURIComponent(pathname)}`);

@@ -78,7 +78,7 @@ export function SortFilterSheets({
             <button
               type="button"
               onClick={clear}
-              className="h-11 cursor-pointer rounded-sm text-sm font-bold text-brand"
+              className="h-11 cursor-pointer rounded-sm text-sm font-bold text-brand-text"
             >
               {ts("clearAll")}
             </button>

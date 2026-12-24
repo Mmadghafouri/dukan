@@ -75,7 +75,7 @@ function History({
             <button
               type="button"
               onClick={() => forget(undefined)}
-              className="cursor-pointer rounded-sm text-[12.5px] font-semibold text-brand max-md:h-11 max-md:text-[13.5px] max-md:font-bold"
+              className="cursor-pointer rounded-sm text-[12.5px] font-semibold text-brand-text max-md:h-11 max-md:text-[13.5px] max-md:font-bold"
             >
               {t("clearAll")}
             </button>
@@ -267,7 +267,7 @@ function Suggestions({
               data-row
               href={searchPath(words)}
               onClick={() => onSearch(words)}
-              className="mx-2.5 mt-2 flex items-center gap-1 self-start rounded-sm text-[13.5px] font-bold text-brand max-md:mx-0 max-md:h-11 max-md:w-full max-md:justify-center max-md:rounded-lg max-md:bg-soft max-md:text-sm max-md:text-ink"
+              className="mx-2.5 mt-2 flex items-center gap-1 self-start rounded-sm text-[13.5px] font-bold text-brand-text max-md:mx-0 max-md:h-11 max-md:w-full max-md:justify-center max-md:rounded-lg max-md:bg-soft max-md:text-sm max-md:text-ink"
             >
               <span className="line-clamp-1">
                 {t("seeAll", { n: formatNumber(total, locale), q: words })}

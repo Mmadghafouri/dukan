@@ -150,7 +150,7 @@ export function FinanceView() {
       sub: t("finance.requests", { count: payouts?.n ?? 0, n: n(payouts?.n ?? 0) }),
       short: t("finance.requests", { count: payouts?.n ?? 0, n: n(payouts?.n ?? 0) }),
       action: (
-        <Link href="/admin/requests" className="font-bold text-brand">
+        <Link href="/admin/requests" className="font-bold text-brand-text">
           {t("requests.payOut")}
         </Link>
       ),
@@ -162,7 +162,7 @@ export function FinanceView() {
       sub: uses === undefined ? "" : t("finance.uses", { count: uses, n: n(uses) }),
       short: uses === undefined ? "" : t("finance.usesShort", { count: uses, n: n(uses) }),
       action: (
-        <Link href="/admin/discounts" className="font-bold text-brand">
+        <Link href="/admin/discounts" className="font-bold text-brand-text">
           {t("finance.codes")}
         </Link>
       ),

@@ -1,7 +1,6 @@
 "use client";
 
 import {
-  BookOpen,
   Dumbbell,
   Headphones,
   House,
@@ -74,13 +73,6 @@ export const tiles = [
     mobile: undefined,
   },
   {
-    key: "books",
-    slug: "books",
-    Icon: BookOpen,
-    tint: "bg-amber-tint text-amber-text",
-    mobile: undefined,
-  },
-  {
     key: "used",
     slug: undefined,
     Icon: RefreshCw,
@@ -106,7 +98,7 @@ export function CategoriesCard() {
         <SectionHead
           small
           title={t("byCategory")}
-          href="/search"
+          href="/categories"
           link={
             categories.length
               ? t("allCategories", { n: formatNumber(categories.length, locale) })
@@ -114,7 +106,7 @@ export function CategoriesCard() {
           }
         />
       </div>
-      <ul className="grid grid-cols-5 gap-2 md:gap-2.5 lg:grid-cols-9">
+      <ul className="grid grid-cols-5 gap-2 md:grid-cols-4 md:gap-2.5 lg:grid-cols-8">
         {tiles.map(({ key, slug, Icon, tint, mobile }) => {
           const count = slug ? categories.find((c) => c.slug === slug)?.count : used;
           return (

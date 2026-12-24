@@ -20,6 +20,7 @@ import {
 import { useLocale, useTranslations } from "next-intl";
 import { Avatar } from "@/components/avatar";
 import { Link, usePathname } from "@/i18n/navigation";
+import { useHydrated } from "@/lib/use-hydrated";
 import { cn } from "@/lib/utils";
 import { useMe } from "@/modules/auth/use-me";
 import { useSignOut } from "@/modules/auth/use-sign-out";
@@ -75,8 +76,9 @@ export function AccountMenu() {
   const onTheWay = orders?.filter((o) => orderGroup(o.status) === "way") ?? [];
 
   const signOut = useSignOut();
+  const hydrated = useHydrated();
 
-  if (!me) return null;
+  if (!me || !hydrated) return null;
   const seller = me.roles.includes("seller");
 
   return (

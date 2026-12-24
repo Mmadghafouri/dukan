@@ -434,7 +434,7 @@ function Editor({ product: p, onDone }: { product: AdminProduct; onDone: () => v
                 : shownFields,
             b: (c) => <b className="text-ink">{c}</b>,
           })}{" "}
-          <Link href="/admin/types" className="font-semibold text-brand">
+          <Link href="/admin/types" className="font-semibold text-brand-text">
             {t("products.editType")}
           </Link>
         </p>

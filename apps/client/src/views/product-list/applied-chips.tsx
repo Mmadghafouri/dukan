@@ -123,7 +123,7 @@ export function AppliedChips({ applied, onClear }: { applied: Applied[]; onClear
         onClick={onClear}
         className={cn(
           chipClass,
-          "border-transparent bg-transparent font-semibold text-brand hover:border-transparent hover:text-brand-deep",
+          "border-transparent bg-transparent font-semibold text-brand-text hover:border-transparent hover:text-brand-deep",
         )}
       >
         {ts("clearAll")}

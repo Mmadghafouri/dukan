@@ -495,7 +495,7 @@ function AddOffer({ initial, onDone }: { initial: string; onDone: () => void }) 
           <span className="text-[13px] text-text-support">
             {t.rich("cantFind", {
               link: (chunks) => (
-                <Link href="/seller/products?new=1" className="font-bold text-brand">
+                <Link href="/seller/products?new=1" className="font-bold text-brand-text">
                   {chunks}
                 </Link>
               ),

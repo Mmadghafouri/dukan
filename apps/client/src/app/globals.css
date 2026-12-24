@@ -6,6 +6,8 @@
   /* Brand and surfaces */
   --color-brand: #e5243b;
   --color-brand-deep: #b4142a;
+  /* Small red text and links: the brand red is 4.2:1 on the page grey, under the 4.5:1 minimum (B16) */
+  --color-brand-text: #d41f35;
   --color-brand-tint: #fff1f2; /* open header button, delivery chip */
   --color-ink: #0f1115;
   --color-page: #f6f7f9;

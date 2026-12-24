@@ -168,7 +168,7 @@ export function AdminMenu() {
         </div>
         <div className="flex items-center justify-between gap-2 border-t border-line-divider pt-2.5 text-[12.5px] text-text-support">
           <AutoLine settings={settings} />
-          <Link href="/admin/settings" className="flex-none font-bold text-brand">
+          <Link href="/admin/settings" className="flex-none font-bold text-brand-text">
             {t("change")}
           </Link>
         </div>

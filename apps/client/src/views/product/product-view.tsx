@@ -140,7 +140,7 @@ function Loaded({ product }: { product: Product }) {
           <div className="flex flex-col gap-2">
             <Link
               href={`/b/${brand.slug}`}
-              className="self-start rounded-sm text-[13px] font-bold text-brand hover:text-brand-deep"
+              className="self-start rounded-sm text-[13px] font-bold text-brand-text hover:text-brand-deep"
             >
               {brand.name}
             </Link>

@@ -28,7 +28,7 @@ import { NoticeRow } from "@/widgets/notifications/notice-row";
 const card = "rounded-2xl border border-line-card bg-surface max-md:rounded-3xl max-md:border-0";
 const filters: NoticeFilter[] = ["all", "unread", ...CATEGORIES];
 const linkButton =
-  "flex min-h-8 cursor-pointer items-center gap-1.5 text-[13px] font-bold text-brand md:hidden";
+  "flex min-h-8 cursor-pointer items-center gap-1.5 text-[13px] font-bold text-brand-text md:hidden";
 
 /** The full list with filters, and which notifications to get (A v2 · Notifications, M-Notifications). */
 export function NotificationsView() {

@@ -1,6 +1,10 @@
 # Dukan QA test report, 2026-12-24 (guest pass)
 
-## 1. Summary
+## Fix status (2026-12-24)
+
+- **Fixed:** B1, B2, B3, B4, B5 (fields marked; the one problems box stays, per the design), B8, B9 (no hydration error; redirect about 1.2 s on dev), B10, B12, B13 (missing product or store: not-found page, title and noindex; status stays 200 because the page streams), B15, B16, B18, B19, B20, B22, B23, B24.
+- **Gone with the new catalog:** B11 (190 products everywhere) and B14 (Persian titles: Persian type word plus the model name).
+- **Left as is:** B6 (photos, the owner's), B7 (owner's choice), B17 (401 on `/api/me` is how a guest is detected), B21 (seeded rating count vs reviews; recheck with the new seed).
 
 - **Who tested:** QA, guest only (no login credentials were given).
 - **Pages tested:** home, all-categories menu, search (results, filters, sort, no-results), `/categories`, `/c/phones`, `/b/nova`, `/s/techhaus`, `/p/nova-x12-pro` (plus 3 other products), cart (desktop popover, mobile sheet, `/cart`), `/signin` (sign in and create account), `/forgot-password`, `/about`, `/help`, `/terms`, `/privacy`, 404 (made-up URL, missing product, bad list token). I also opened the guest redirects for `/checkout/*`, `/account/*`, `/seller/*`, `/admin`, `/invoice/SA-10482`.

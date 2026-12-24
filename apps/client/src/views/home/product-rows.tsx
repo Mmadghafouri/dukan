@@ -137,7 +137,7 @@ export function Fashion() {
         </div>
         <Link
           href="/c/fashion"
-          className="ms-auto rounded-sm text-sm font-semibold text-brand hover:text-brand-deep"
+          className="ms-auto rounded-sm text-sm font-semibold text-brand-text hover:text-brand-deep"
         >
           {t("viewAllFashion")}
         </Link>
