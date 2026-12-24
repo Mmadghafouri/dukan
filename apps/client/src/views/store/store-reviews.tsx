@@ -67,6 +67,8 @@ export function StoreReviews({
   const summary = data?.pages[0]?.summary;
   const reviews = data?.pages.flatMap((p) => p.reviews) ?? [];
   const n = (value: number) => formatNumber(value, locale);
+  // Most buyers rate without writing: say so, rather than leave the stretched card blank (QA B21)
+  const silent = summary && !hasNextPage ? summary.count - reviews.length : 0;
   const percent = (value: number, digits = 0) =>
     formatNumber(value / 100, locale, { style: "percent", maximumFractionDigits: digits });
 
@@ -156,12 +158,22 @@ export function StoreReviews({
             className="h-full justify-center max-md:rounded-3xl"
           />
         ) : (
-          <ul className="flex h-full flex-col justify-between gap-2.5 md:gap-0 md:rounded-[20px] md:border md:border-line-card md:bg-surface md:px-6 md:py-1.5">
+          <ul className="flex h-full flex-col gap-2.5 md:gap-0 md:rounded-[20px] md:border md:border-line-card md:bg-surface md:px-6 md:py-1.5">
             <AnimatePresence initial={false}>
               {reviews.map((review) => (
                 <ReviewRow key={review.id} review={review} />
               ))}
             </AnimatePresence>
+            {silent > 0 && (
+              <li className="flex flex-1 items-center justify-center gap-2.5 border-line-divider py-4.5 text-center text-[13px] text-text-label not-first:border-t max-md:rounded-3xl max-md:bg-surface max-md:p-4">
+                <Star
+                  className="size-4 flex-none fill-amber text-amber"
+                  strokeWidth={0}
+                  aria-hidden
+                />
+                {t("silentRatings", { count: silent, n: n(silent) })}
+              </li>
+            )}
           </ul>
         )}
         {hasNextPage && (

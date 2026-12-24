@@ -3,7 +3,7 @@ import { z } from "zod";
 import type { ZodOpenApiPathsObject } from "zod-openapi";
 import { errorResponse } from "../../lib/openapi.js";
 import { sendMail } from "../../lib/mailer.js";
-import { requireAuth } from "../../middleware/auth.js";
+import { currentUser, requireAuth } from "../../middleware/auth.js";
 import { HttpError } from "../../middleware/errors.js";
 import { resetLimit, sendCodeLimit, signinLimit } from "../../middleware/rate-limit.js";
 import { validate } from "../../middleware/validate.js";
@@ -12,7 +12,14 @@ import { publicUser, toPublicUser } from "../users/user.schema.js";
 import { codeEmail } from "./code-email.js";
 import { checkCode, issueCode, type CodePurpose } from "./email-code.model.js";
 import { hashPassword, isCommonPassword, verifyPassword } from "./password.js";
-import { endAllSessions, endSession, rotateSession, startSession } from "./session.js";
+import {
+  endAllSessions,
+  endSession,
+  readCookie,
+  REFRESH_COOKIE,
+  rotateSession,
+  startSession,
+} from "./session.js";
 import { notify } from "../notifications/notify.js";
 
 export const email = z.email().max(254).toLowerCase();
@@ -36,6 +43,12 @@ const emailCodeBody = z.object({ email, code });
 const resetBody = z.object({ email, code, password: newPassword });
 
 const userResponse = z.object({ user: publicUser });
+const sessionResponse = z.object({
+  user: publicUser.nullable(),
+  canRefresh: z.boolean().meta({
+    description: "No valid access cookie, but a refresh cookie to try: refresh, then ask again",
+  }),
+});
 export const json = (schema: z.ZodType) => ({ "application/json": { schema } });
 
 export const authRouter = Router();
@@ -77,6 +90,15 @@ authRouter.post("/signout", async (req, res) => {
 authRouter.post("/refresh", async (req, res) => {
   await rotateSession(req, res);
   res.status(204).end();
+});
+
+// Who is signed in, answered 200 for visitors too, so a guest's page load logs no 401s (QA B17).
+// Under /api/auth so it sees the refresh cookie; it never rotates it itself: the client's one
+// refresh at a time does, or two refreshes at once would look like token reuse.
+authRouter.get("/session", async (req, res) => {
+  const current = await currentUser(req);
+  const user = current && !current.user.blocked ? toPublicUser(current.user) : null;
+  res.json({ user, canRefresh: !current && !!readCookie(req, REFRESH_COOKIE) });
 });
 
 authRouter.get("/me", requireAuth, (req, res) => {
@@ -216,6 +238,12 @@ export const authPaths: ZodOpenApiPathsObject = {
         "204": { description: `Refreshed. ${cookiesNote}` },
         "401": errorResponse("No refresh cookie, or the session has ended"),
       },
+    },
+  },
+  "/api/auth/session": {
+    get: {
+      summary: "The signed-in user, or null for a visitor; never 401",
+      responses: { "200": { description: "The session", content: json(sessionResponse) } },
     },
   },
   "/api/auth/me": {

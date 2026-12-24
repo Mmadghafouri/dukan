@@ -196,10 +196,45 @@ describe("POST /api/auth/signout", () => {
   });
 });
 
+describe("GET /api/auth/session", () => {
+  it("answers 200 with no user for a visitor, so nothing logs a 401", async () => {
+    const res = await request(app).get("/api/auth/session");
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual({ user: null, canRefresh: false });
+  });
+
+  it("returns the user behind a valid access cookie", async () => {
+    const { cookie, email } = await signUp();
+    const res = await request(app).get("/api/auth/session").set("Cookie", cookie);
+    expect(res.body).toMatchObject({ user: { email }, canRefresh: false });
+  });
+
+  it("says to refresh when only the refresh cookie is left, and rotates nothing itself", async () => {
+    const { cookie } = await signUp();
+    const refreshOnly = cookie
+      .split("; ")
+      .filter((c) => c.startsWith("refresh_token="))
+      .join("; ");
+    const res = await request(app).get("/api/auth/session").set("Cookie", refreshOnly);
+    expect(res.body).toEqual({ user: null, canRefresh: true });
+    expect(res.headers["set-cookie"]).toBeUndefined();
+    expect((await request(app).post("/api/auth/refresh").set("Cookie", refreshOnly)).status).toBe(
+      204,
+    );
+  });
+
+  it("gives no user for a blocked account", async () => {
+    const { cookie, email } = await signUp();
+    await User.updateOne({ email }, { blocked: true });
+    const res = await request(app).get("/api/auth/session").set("Cookie", cookie);
+    expect(res.body.user).toBeNull();
+  });
+});
+
 describe("openapi", () => {
   it("documents every auth route", async () => {
     const res = await request(app).get("/api/openapi.json");
-    for (const path of ["signup", "signin", "signout", "refresh", "me"]) {
+    for (const path of ["signup", "signin", "signout", "refresh", "session", "me"]) {
       expect(res.body.paths).toHaveProperty(`/api/auth/${path}`);
     }
     expect(res.body.components.schemas).toHaveProperty("User");

@@ -5,7 +5,8 @@ import type { paths } from "./api-types";
 // the refresh token rotates and a second use would revoke the whole session family.
 let refreshing: Promise<boolean> | null = null;
 
-function refresh() {
+/** Swaps the refresh cookie for new cookies; true when signed in again. */
+export function refresh() {
   refreshing ??= fetch("/api/auth/refresh", { method: "POST" })
     .then((res) => res.ok)
     .catch(() => false)
