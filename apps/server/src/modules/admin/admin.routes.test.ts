@@ -224,6 +224,7 @@ describe("/api/admin/products (9.3)", () => {
     expect(all.body.total).toBe(counts.all);
     const nova = await get("/api/admin/products?q=nova x12 pro");
     expect(nova.body.products[0]).toMatchObject({
+      id: expect.stringMatching(/^[0-9a-f]{24}$/),
       slug: "nova-x12-pro",
       brand: "Nova",
       type: "Phone",

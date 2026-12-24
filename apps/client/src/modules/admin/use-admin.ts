@@ -24,6 +24,18 @@ export type AdminOrders = Json<"/api/admin/orders", "get">;
 export type OrderState = AdminOrders["orders"][number]["status"];
 export type AdminOrder = Json<"/api/admin/orders/{number}", "get">;
 export type AdminPackage = AdminOrder["packages"][number];
+export type AdminUsers = Json<"/api/admin/users", "get">;
+export type AdminUser = AdminUsers["users"][number];
+export type UserType = "all" | "buyers" | "sellers" | "admins" | "blocked";
+export type AdminRequests = Json<"/api/admin/requests", "get">;
+export type AdminRequest = AdminRequests["requests"][number];
+export type RequestType = AdminRequest["type"];
+export type AdminFinance = Json<"/api/admin/finance", "get">;
+export type LedgerType = AdminFinance["ledger"]["entries"][number]["type"];
+export type AdminDiscounts = Json<"/api/admin/discounts", "get">;
+export type AdminCode = AdminDiscounts["codes"][number];
+export type AdminModeration = Json<"/api/admin/moderation", "get">;
+export type AdminHome = Json<"/api/admin/home", "get">;
 
 // Every admin query starts with "admin", so one invalidation refreshes the panel after a change
 const get = async <T>(call: Promise<{ data?: T; response: Response }>, what: string) => {
@@ -113,6 +125,58 @@ export function useAdminOrder(number: string) {
       return data;
     },
     refetchInterval: 10_000,
+  });
+}
+
+export function useAdminUsers(query: { q?: string; type: UserType; page: number }) {
+  return useQuery({
+    queryKey: ["admin", "users", query],
+    queryFn: () => get(api.GET("/api/admin/users", { params: { query } }), "/api/admin/users"),
+    placeholderData: (last) => last,
+  });
+}
+
+export function useAdminRequests(query: {
+  view: "waiting" | "handled";
+  type: RequestType | "all";
+  page: number;
+}) {
+  return useQuery({
+    queryKey: ["admin", "requests", useLocale(), query],
+    queryFn: () =>
+      get(api.GET("/api/admin/requests", { params: { query } }), "/api/admin/requests"),
+    placeholderData: (last) => last,
+    // Auto-processing approves waiting requests every few seconds
+    refetchInterval: 10_000,
+  });
+}
+
+export function useAdminFinance(query: { type: LedgerType | "all"; page: number }) {
+  return useQuery({
+    queryKey: ["admin", "finance", query],
+    queryFn: () => get(api.GET("/api/admin/finance", { params: { query } }), "/api/admin/finance"),
+    placeholderData: (last) => last,
+  });
+}
+
+export function useAdminDiscounts() {
+  return useQuery({
+    queryKey: ["admin", "discounts", useLocale()],
+    queryFn: () => get(api.GET("/api/admin/discounts"), "/api/admin/discounts"),
+  });
+}
+
+export function useAdminModeration() {
+  return useQuery({
+    queryKey: ["admin", "moderation", useLocale()],
+    queryFn: () => get(api.GET("/api/admin/moderation"), "/api/admin/moderation"),
+  });
+}
+
+export function useAdminHome() {
+  return useQuery({
+    queryKey: ["admin", "home", useLocale()],
+    queryFn: () => get(api.GET("/api/admin/home"), "/api/admin/home"),
   });
 }
 

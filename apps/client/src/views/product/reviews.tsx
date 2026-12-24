@@ -190,7 +190,7 @@ function Summary({ summary }: { summary: ReviewSummary }) {
   );
 }
 
-function Stars({ value, className }: { value: number; className?: string }) {
+export function Stars({ value, className }: { value: number; className?: string }) {
   return (
     <span className={cn("flex gap-px", className)} aria-hidden>
       {[1, 2, 3, 4, 5].map((i) => (

@@ -32,6 +32,7 @@ const listQuery = z.object({
   page: pageQuery,
 });
 const adminProduct = z.object({
+  id: z.string(),
   slug: z.string(),
   title: z.string(),
   image: z.string().optional(),
@@ -239,6 +240,7 @@ adminProductsRouter.get("/", validate({ query: listQuery }), async (req, res) =>
     products: rows.map((r) => {
       const category = categories.find((c) => c._id.equals(r.category));
       return {
+        id: String(r._id),
         slug: r.slug,
         title: inLocale(r.title, req.locale),
         image: r.images[0],

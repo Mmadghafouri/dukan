@@ -22,13 +22,15 @@ import {
   type AdminDashboard,
   type AdminSettings,
   useAdminDashboard,
+  useAdminDiscounts,
+  useAdminFinance,
   useAdminSettings,
 } from "@/modules/admin/use-admin";
 import { Badge } from "@/ui/badge";
 import { buttonVariants } from "@/ui/button";
 import { Skeleton } from "@/ui/skeleton";
 import { StatusPill } from "@/ui/status-pill";
-import { adminLinks, AutoLine, menuCount } from "@/widgets/admin-menu/admin-menu";
+import { adminLinks, AutoLine, useMenuCounts } from "@/widgets/admin-menu/admin-menu";
 import { Figure, SalesChart } from "@/views/seller/dashboard-view";
 import { card, mcard, useN } from "./admin-parts";
 
@@ -368,6 +370,9 @@ function Mobile({ dash, settings }: { dash: AdminDashboard; settings?: AdminSett
   const percent = settings?.settings.commissionPercent;
   const all = Object.values(dash.packages).reduce((a, b) => a + b, 0);
   const w = dash.waiting;
+  const countOf = useMenuCounts();
+  const discountCost = useAdminFinance({ type: "all", page: 1 }).data?.figures.discountCostCents;
+  const uses = useAdminDiscounts().data?.codes.reduce((s, c) => s + c.usedCount, 0);
 
   return (
     <div className="flex flex-col gap-3 md:hidden">
@@ -467,10 +472,10 @@ function Mobile({ dash, settings }: { dash: AdminDashboard; settings?: AdminSett
             sub: t("withdrawalsCount", { count: w.withdrawals.n, n: n(w.withdrawals.n) }),
           },
           {
-            href: "/admin/requests",
-            label: t("waitingRefunds"),
-            value: <Price cents={w.returns.cents ?? 0} />,
-            sub: t("returnsCount", { count: w.returns.n, n: n(w.returns.n) }),
+            href: "/admin/finance",
+            label: t("finance.discountCost"),
+            value: <Price cents={discountCost ?? 0} />,
+            sub: uses === undefined ? "" : t("finance.usesShort", { count: uses, n: n(uses) }),
           },
         ].map((f) => (
           <Link key={f.label} href={f.href} className={cn(mcard, "flex flex-col gap-0.5 p-3.5")}>
@@ -561,7 +566,7 @@ function Mobile({ dash, settings }: { dash: AdminDashboard; settings?: AdminSett
         {adminLinks
           .filter((l) => l.key !== "dashboard")
           .map(({ href, key, Icon }, i) => {
-            const count = menuCount(key, dash);
+            const count = countOf(key);
             return (
               <Link
                 key={key}

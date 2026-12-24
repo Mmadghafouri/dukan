@@ -12,6 +12,8 @@ import {
   useAdminTypes,
 } from "@/modules/admin/use-admin";
 import { Button } from "@/ui/button";
+import { Input } from "@/ui/input";
+import { Label } from "@/ui/label";
 import { chipClass } from "@/ui/chip";
 import { catalogLinks } from "@/widgets/admin-menu/admin-menu";
 
@@ -142,3 +144,59 @@ export const range = (page: number, pageSize: number, total: number) => ({
   from: total ? (page - 1) * pageSize + 1 : 0,
   to: Math.min(page * pageSize, total),
 });
+
+type Pick = { id: string; label: string };
+
+/** A search field whose results open under it; picking one fills the field with its name. */
+export function SearchPick({
+  id,
+  label,
+  value,
+  typed,
+  onType,
+  options,
+  onPick,
+}: {
+  id: string;
+  label: string;
+  value?: Pick;
+  typed: string;
+  onType: (text: string) => void;
+  options: Pick[];
+  onPick: (pick: Pick) => void;
+}) {
+  const t = useTranslations("Admin");
+  return (
+    <div className="relative flex flex-col gap-1.5">
+      <Label htmlFor={id}>{label}</Label>
+      <Input
+        id={id}
+        value={value && !typed ? value.label : typed}
+        placeholder={t("search")}
+        onChange={(e) => onType(e.target.value)}
+        autoComplete="off"
+      />
+      {typed && (
+        <ul className="absolute inset-x-0 top-full z-10 mt-1 max-h-60 overflow-auto rounded-md border border-line-card bg-surface p-1 shadow-[0_8px_24px_rgb(15_17_21/0.08)]">
+          {options.slice(0, 8).map((o) => (
+            <li key={o.id}>
+              <button
+                type="button"
+                className="w-full cursor-pointer truncate rounded-sm px-3 py-2 text-start text-[13.5px] hover:bg-page"
+                onClick={() => {
+                  onPick(o);
+                  onType("");
+                }}
+              >
+                {o.label}
+              </button>
+            </li>
+          ))}
+          {options.length === 0 && (
+            <li className="px-3 py-2 text-[13px] text-text-label">{t("noResults")}</li>
+          )}
+        </ul>
+      )}
+    </div>
+  );
+}

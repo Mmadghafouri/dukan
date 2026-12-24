@@ -54,7 +54,9 @@ const adminUser = z.object({
   phone: z.string().optional().meta({ description: "From their first saved address" }),
   orders: z.int(),
   spentCents: z.int(),
-  store: z.object({ name: z.string(), slug: z.string(), since: z.iso.datetime() }).optional(),
+  store: z
+    .object({ id: z.string(), name: z.string(), slug: z.string(), since: z.iso.datetime() })
+    .optional(),
   blocked: z.boolean(),
   blockReason: z.string().optional(),
   protected: z
@@ -128,6 +130,7 @@ async function rows(users: Listed[]): Promise<AdminUser[]> {
       orders: bought?.n ?? 0,
       spentCents: bought?.cents ?? 0,
       store: store && {
+        id: String(store._id),
         name: store.name,
         slug: store.slug ?? "",
         since: store.createdAt.toISOString(),

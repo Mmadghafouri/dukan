@@ -162,45 +162,51 @@ Status: Done
 
 ### 9.20 Client · Users and sellers
 
-Status: Todo
+Status: Done
 
 - Output: the list with expanding cards (Account, Access, Actions) and block with a reason.
 - Check: matches the admin Users and sellers frames, desktop and mobile.
+- Built: the open card also has Remove Super-admin for another admin who isn't protected, because the 9.8 API has it. The Owner admin and demo accounts show why they can't be changed instead of actions. A block reason is picked from the frame's list, and Other takes a written reason. The admin's own account has no Block. The side menu counts accounts, and the Activity line shows orders and spending (the API has no sales count or rating for sellers). Server: each row's store now carries its id, for the discount-code seller picker.
 
 ### 9.21 Client · Requests
 
-Status: Todo
+Status: Done
 
 - Output: Waiting and Handled, type chips, Make Super-admin, Add category.
 - Check: matches the admin Requests frames, desktop and mobile (10 requests in the seed).
+- Built: Add category opens the category form inline, with the seller's name filled in its language, and adds it through the request's own route. Reject asks for the reason the person sees (the API requires one). There are no RQ- numbers (requests have no number), no bank account digits, and no Undo, because the API has none of them. The seed has no requests (and no reports), so the 10-request check was replaced by sample data served to the page in the browser; seeding them is left for later.
 
 ### 9.22 Client · Finance
 
-Status: Todo
+Status: Done
 
 - Output: four figures, where the money went, commission by seller, the ledger.
 - Check: matches the admin Finance frames, desktop and mobile.
+- Built: figures are all-time, because the API has no date range. Server: the finance API now also returns what was paid out to sellers and how many withdrawals (paidOutCents, paidOut), for the Paid to sellers figure (decided by the owner on 24 Dec). Waiting payouts comes from the dashboard API. There is no Export CSV button. The mobile dashboard's figure the frame calls Discount cost now shows it (the 9.15 swap).
 
 ### 9.23 Client · Discount codes
 
-Status: Todo
+Status: Done
 
 - Output: the New code form, usage bars and pause switches.
 - Check: matches the admin Discount codes frames, desktop and mobile.
+- Built: the form covers every API field; a category is picked from a list and a product or seller by search. Server: each row of /api/admin/products now carries its id (decided by the owner on 24 Dec). The mobile form has only code, type and amount, as in the frame. Paused uses the amber waiting colour. The side menu counts active codes.
 
 ### 9.24 Client · Moderation
 
-Status: Todo
+Status: Done
 
 - Output: reports, automatic checks and recently hidden.
 - Check: matches the admin Moderation frames, desktop and mobile.
+- Built: the Automatic checks box is left out, because the server has no such checks (decided by the owner on 24 Dec); it can be its own subtask. Reports and Hidden recently are built, with Unhide. There is no Undo, and no buyer badge, because the API has neither. The side menu shows the reports count in red.
 
 ### 9.25 Client · Home page content
 
-Status: Todo
+Status: Done
 
 - Output: slides and sections with move up, move down and on/off, flash deals, and a Publish bar.
 - Check: matches the admin Home page content frames, desktop and mobile.
+- Built: every change saves the draft at once (the whole page, as the API takes it), and Publish makes it live; a reload keeps unpublished changes. Slides can be added (product by search, with a title), retitled, moved and switched; deals can be added and removed. Slides show their number instead of a picture, and deals show no price or seller, because the API gives neither. The flash deals end time and slide dates can't be edited (the API has no slide dates).
 
 ### 9.26 Owner + Server · Real photos
 
