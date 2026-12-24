@@ -15,7 +15,7 @@ async function newAccount(request: APIRequestContext) {
 /** As a guest: one item in the browser cart, then the cart page's checkout button. */
 async function guestCheckout(page: import("@playwright/test").Page) {
   await page.setViewportSize({ width: 1440, height: 1000 });
-  await page.goto("/p/nova-x12-pro", { waitUntil: "networkidle" });
+  await page.goto("/p/iphone-16-pro", { waitUntil: "networkidle" });
   await page.getByRole("button", { name: "Add to cart", exact: true }).first().click();
   await page.goto("/cart", { waitUntil: "networkidle" });
   await page.getByRole("link", { name: "Continue to address" }).click();

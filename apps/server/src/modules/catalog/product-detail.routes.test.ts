@@ -80,7 +80,7 @@ beforeAll(async () => {
   const electronics = await category("electronics");
   const phones = await category("phones", electronics._id);
   const audio = await category("audio", electronics._id);
-  const brand = await Brand.create({ name: "Nova", slug: "nova" });
+  const brand = await Brand.create({ name: "Nova", slug: "apple" });
   const store = (name: string, rating: number) =>
     Store.create({ name, rating, happyPercent: 90, owner: new Types.ObjectId() });
   stores = {
@@ -139,7 +139,7 @@ describe("GET /api/products/:slug", () => {
       title: "x1",
       description: "A phone",
       images: ["a.jpg", "b.jpg"],
-      brand: { slug: "nova", name: "Nova" },
+      brand: { slug: "apple", name: "Nova" },
       categories: [
         { slug: "electronics", name: "electronics" },
         { slug: "phones", name: "phones" },

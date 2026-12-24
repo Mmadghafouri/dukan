@@ -10,15 +10,15 @@ import { Store } from "../modules/stores/store.model.js";
 import { User } from "../modules/users/user.model.js";
 import { STORES, type StoreKey } from "./catalog-data.js";
 
-const NOVA = "nova-x12-pro";
+const NOVA = "iphone-16-pro";
 const days = (n: number) => new Date(Date.now() - n * 86_400_000);
 const userId = async (email: string) => (await User.findOne({ email }).orFail())._id;
 
 /**
- * A delivered past order of the Nova X12 Pro (256 GB, Graphite) from one store, so its buyer is a
+ * A delivered past order of the iPhone 16 Pro (256 GB, Graphite) from one store, so its buyer is a
  * verified buyer. Fixed numbers below SA-10482: the order counter never hands them out again.
  */
-async function deliveredNova(
+async function deliveredIphone(
   number: string,
   user: Types.ObjectId,
   storeKey: StoreKey,
@@ -26,7 +26,7 @@ async function deliveredNova(
   deliveredDaysAgo: number,
 ) {
   const store = await Store.findOne({ slug: slugify(STORES[storeKey].name) }).orFail();
-  const variant = await Variant.findOne({ sku: "NOVA-X12-PRO-256GB-GRAPHITE" }).orFail();
+  const variant = await Variant.findOne({ sku: "IPHONE-16-PRO-256GB-GRAPHITE" }).orFail();
   const offer = await Offer.findOne({
     store: store._id,
     variant: variant._id,
@@ -52,7 +52,7 @@ async function deliveredNova(
       {
         offer: offer._id,
         productSlug: NOVA,
-        title: "Nova X12 Pro",
+        title: "iPhone 16 Pro",
         image: variant.image,
         options: [
           { label: "Storage", value: "256 GB" },
@@ -80,7 +80,7 @@ async function deliveredNova(
 }
 
 /**
- * The product page's reviews and questions for the Nova X12 Pro (A v2 · Product page, M-Product),
+ * The product page's reviews and questions for the iPhone 16 Pro (A v2 · Product page, M-Product),
  * by the demo buyers (owner, 23 Dec 2026). The seeded rating totals already count these reviews,
  * so they are not tallied again. Safe to run twice; needs seedAccounts and seedCatalog first. The
  * nightly reset removes them with the seeded accounts' orders and runs this again.
@@ -109,7 +109,7 @@ export async function seedEngagement() {
 
   const review = async (
     user: Types.ObjectId,
-    line: Awaited<ReturnType<typeof deliveredNova>>,
+    line: Awaited<ReturnType<typeof deliveredIphone>>,
     fields: { stars: number; title: string; text: string; pros: string[]; cons: string[] },
     likes: number,
     dislikes: number,
@@ -138,7 +138,7 @@ export async function seedEngagement() {
 
   await review(
     daniel,
-    await deliveredNova("SA-10301", daniel, "techhaus", undefined, 5),
+    await deliveredIphone("SA-10301", daniel, "techhaus", undefined, 5),
     {
       stars: 5,
       title: "Best camera I have had",
@@ -152,7 +152,7 @@ export async function seedEngagement() {
   );
   await review(
     omar,
-    await deliveredNova("SA-10302", omar, "dukan", "like_new", 10),
+    await deliveredIphone("SA-10302", omar, "dukan", "like_new", 10),
     {
       stars: 4,
       title: "Great phone, used one was spotless",
@@ -172,7 +172,7 @@ export async function seedEngagement() {
     likes: 21,
     createdAt: days(12),
   });
-  // SecondLife sells the Nova used: its owner answers as the Seller.
+  // SecondLife sells the iPhone used: its owner answers as the Seller.
   await Answer.create({
     question: charger._id,
     user: lana,

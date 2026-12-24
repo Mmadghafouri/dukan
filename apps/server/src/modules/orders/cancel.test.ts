@@ -46,10 +46,10 @@ const DEPOSIT = 200000;
 beforeAll(async () => {
   await seedAccounts({ name: "Owner", email: "owner@example.com", password: "a-long-owner-pass" });
   await seedCatalog();
-  offers.nova = await offerOf("nova-x12-pro", "techhaus", 89900);
-  offers.aurel = await offerOf("aurel-studio-wireless-headphones", "secondlife", 15400);
-  offers.bulb = await offerOf("lumo-light-bulb-2-pack", "mobile-hub", 3900);
-  offers.dukan = await offerOf("nova-x12-pro", "dukan", 90900);
+  offers.nova = await offerOf("iphone-16-pro", "techhaus", 89900);
+  offers.aurel = await offerOf("marshall-monitor-iii-a-n-c", "secondlife", 15400);
+  offers.bulb = await offerOf("xiaomi-smart-led-bulb-2-pack", "mobile-hub", 3900);
+  offers.dukan = await offerOf("iphone-16-pro", "dukan", 90900);
   for (const offer of Object.values(offers)) stock[offer] = await stockOf(offer);
   const signUp = (email: string) =>
     request(app)

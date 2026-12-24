@@ -19,8 +19,8 @@ beforeAll(async () => {
 }, 180_000);
 
 describe("seedEngagement", () => {
-  it("gives the Nova X12 Pro the frames' reviews and questions, once, without new totals", async () => {
-    const before = await Product.findOne({ slug: "nova-x12-pro" }).orFail();
+  it("gives the iPhone 16 Pro the frames' reviews and questions, once, without new totals", async () => {
+    const before = await Product.findOne({ slug: "iphone-16-pro" }).orFail();
     await seedEngagement();
     await seedEngagement();
 
@@ -28,17 +28,17 @@ describe("seedEngagement", () => {
     expect(await Question.countDocuments()).toBe(2);
     expect(await Answer.countDocuments()).toBe(2);
     expect(await Order.countDocuments({ number: { $in: ["SA-10301", "SA-10302"] } })).toBe(2);
-    const after = await Product.findOne({ slug: "nova-x12-pro" }).orFail();
+    const after = await Product.findOne({ slug: "iphone-16-pro" }).orFail();
     expect(after.ratingCount).toBe(before.ratingCount);
 
-    const reviews = await request(app).get("/api/reviews?product=nova-x12-pro&sort=helpful");
+    const reviews = await request(app).get("/api/reviews?product=iphone-16-pro&sort=helpful");
     expect(reviews.body.reviews).toMatchObject([
       { author: "Daniel P.", stars: 5, likes: 128, condition: "new", store: { name: "TechHaus" } },
       { author: "Omar R.", stars: 4, likes: 64, condition: "used", grade: "like_new" },
     ]);
     expect(reviews.body.summary.count).toBe(2148);
 
-    const questions = await request(app).get("/api/questions?product=nova-x12-pro");
+    const questions = await request(app).get("/api/questions?product=iphone-16-pro");
     expect(questions.body.questions).toMatchObject([
       { author: "Ali H.", answers: [{ author: "Daniel P.", badge: "verified_buyer" }] },
       { author: "Lena M.", answers: [{ author: "Lana A.", badge: "seller" }] },

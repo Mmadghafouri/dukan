@@ -15,7 +15,7 @@ useTestDb({ replSet: true });
 
 const DAY = 24 * 60 * 60 * 1000;
 const sara = new Types.ObjectId();
-// Sara's cart: Nova X12 Pro (TechHaus), used Aurel Studio (SecondLife), Lumo bulb (Mobile Hub).
+// Sara's cart: iPhone 16 Pro (TechHaus), used Aurel Studio (SecondLife), Lumo bulb (Mobile Hub).
 let cart: { lines: DiscountLine[] }[];
 
 async function offerOf(product: string, store: string, priceCents: number) {
@@ -43,18 +43,21 @@ beforeAll(async () => {
   await seedAccounts({ name: "Owner", email: "owner@example.com", password: "a-long-owner-pass" });
   await seedCatalog();
   cart = [
-    { lines: [{ offerId: await offerOf("nova-x12-pro", "techhaus", 89900), totalCents: 89900 }] },
+    { lines: [{ offerId: await offerOf("iphone-16-pro", "techhaus", 89900), totalCents: 89900 }] },
     {
       lines: [
         {
-          offerId: await offerOf("aurel-studio-wireless-headphones", "secondlife", 15400),
+          offerId: await offerOf("marshall-monitor-iii-a-n-c", "secondlife", 15400),
           totalCents: 15400,
         },
       ],
     },
     {
       lines: [
-        { offerId: await offerOf("lumo-light-bulb-2-pack", "mobile-hub", 3900), totalCents: 3900 },
+        {
+          offerId: await offerOf("xiaomi-smart-led-bulb-2-pack", "mobile-hub", 3900),
+          totalCents: 3900,
+        },
       ],
     },
   ];
@@ -121,7 +124,7 @@ describe("checkDiscount", () => {
     });
     expect((await check()).shares).toEqual([1000, 0, 0]);
 
-    const bulb = (await Product.findOne({ slug: "lumo-light-bulb-2-pack" }).orFail())._id;
+    const bulb = (await Product.findOne({ slug: "xiaomi-smart-led-bulb-2-pack" }).orFail())._id;
     await Discount.deleteMany({});
     await makeCode({ scope: { kind: "product", id: bulb } });
     expect(await check()).toMatchObject({ discountCents: 390, shares: [0, 0, 390] });

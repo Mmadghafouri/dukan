@@ -35,7 +35,7 @@ const PILL: Record<SellerPackage["status"], Status> = {
 
 const card = "rounded-2xl border border-line-card bg-surface max-md:rounded-3xl max-md:border-0";
 
-/** "Nova X12, 128 GB × 1", and "+ 1 more" for a package with more lines. */
+/** "iPhone 16, 128 GB × 1", and "+ 1 more" for a package with more lines. */
 function useItems() {
   const t = useTranslations("Seller");
   const locale = useLocale() as Locale;

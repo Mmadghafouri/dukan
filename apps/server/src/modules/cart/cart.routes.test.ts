@@ -14,7 +14,7 @@ useTestDb();
 const app = createApp();
 
 let cookie = "";
-let nova = ""; // Nova X12 Pro, new, from TechHaus: $899
+let nova = ""; // iPhone 16 Pro, new, from TechHaus: $899
 let bulb = ""; // Lumo bulb from Mobile Hub: $39
 let usedNova = "";
 
@@ -30,8 +30,8 @@ async function offerOf(product: string, store: string, priceCents: number) {
 beforeAll(async () => {
   await seedAccounts({ name: "Owner", email: "owner@example.com", password: "a-long-owner-pass" });
   await seedCatalog();
-  nova = await offerOf("nova-x12-pro", "techhaus", 89900);
-  bulb = await offerOf("lumo-light-bulb-2-pack", "mobile-hub", 3900);
+  nova = await offerOf("iphone-16-pro", "techhaus", 89900);
+  bulb = await offerOf("xiaomi-smart-led-bulb-2-pack", "mobile-hub", 3900);
   usedNova = String(
     (await Offer.findOne({ condition: "used", grade: "like_new", priceCents: 72000 }).orFail())._id,
   );
@@ -107,7 +107,7 @@ describe("/api/cart", () => {
     expect(hub).toMatchObject({ itemsTotalCents: 7800, shippingCents: 0, totalCents: 7800 });
     expect(res.body).toMatchObject({ count: 4, itemsTotalCents: 89900 + 72000 + 7800 });
     expect(lineOf(res, nova)).toMatchObject({
-      title: "Nova X12 Pro",
+      title: "iPhone 16 Pro",
       condition: "new",
       quantity: 1,
       available: true,

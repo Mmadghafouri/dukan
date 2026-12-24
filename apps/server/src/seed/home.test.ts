@@ -118,9 +118,9 @@ describe("with the demo data", () => {
   it("returns the slides with a price tag for each state", async () => {
     const { slides } = (await get("/api/home")).body;
     expect(slides.map((s: { product: { slug: string } }) => s.product.slug)).toEqual([
-      "nova-x12-pro",
-      "aurel-studio-wireless-headphones",
-      "kite-air-14-laptop",
+      "iphone-16-pro",
+      "marshall-monitor-iii-a-n-c",
+      "asus-zenbook-a14",
     ]);
     expect(slides[0]).toMatchObject({
       title: "Same phone. Four sellers. You choose.",
@@ -147,7 +147,7 @@ describe("with the demo data", () => {
     const { flashDeals } = (await get("/api/home")).body;
     expect(new Date(flashDeals.endsAt).getTime()).toBeGreaterThan(Date.now());
     expect(flashDeals.products).toHaveLength(6);
-    expect(flashDeals.products[0].slug).toBe("nova-x12-pro");
+    expect(flashDeals.products[0].slug).toBe("iphone-16-pro");
     for (const { offer } of flashDeals.products) {
       expect(offer.compareAtCents).toBeGreaterThan(offer.priceCents);
     }
@@ -157,9 +157,9 @@ describe("with the demo data", () => {
   });
 
   it("leaves out a slide whose product is hidden, and can be seeded twice", async () => {
-    await Product.updateOne({ slug: "nova-x12-pro" }, { status: "rejected" });
+    await Product.updateOne({ slug: "iphone-16-pro" }, { status: "rejected" });
     expect((await get("/api/home")).body.slides).toHaveLength(2);
-    await Product.updateOne({ slug: "nova-x12-pro" }, { status: "live" });
+    await Product.updateOne({ slug: "iphone-16-pro" }, { status: "live" });
 
     await PopularSearch.updateOne({ locale: "en", q: "shoes" }, { count: 50 });
     await seedHome();
@@ -169,7 +169,7 @@ describe("with the demo data", () => {
     expect(await PopularSearch.countDocuments()).toBe(32);
     expect((await get("/api/search/history")).body.popular.slice(0, 2)).toEqual([
       "shoes",
-      "nova x12",
+      "iphone 16",
     ]);
   });
 

@@ -49,7 +49,7 @@ describe("seedCatalog", () => {
     const before = await counts();
     const offer = await Offer.findOne({ priceCents: 89900, stock: 4 }).orFail();
     await Offer.updateOne({ _id: offer._id }, { priceCents: 100, stock: 0, paused: true });
-    const { createdAt } = await Product.findOne({ slug: "nova-x12-pro" }).orFail();
+    const { createdAt } = await Product.findOne({ slug: "iphone-16-pro" }).orFail();
 
     await seedCatalog();
 
@@ -60,14 +60,14 @@ describe("seedCatalog", () => {
       stock: 4,
       paused: false,
     });
-    const again = await Product.findOne({ slug: "nova-x12-pro" }).orFail();
+    const again = await Product.findOne({ slug: "iphone-16-pro" }).orFail();
     expect(again.createdAt).toEqual(createdAt);
-  });
+  }, 60_000); // Seeds 190 products a second time.
 
-  it("matches the Product page frame for the Nova X12 Pro", async () => {
-    const phone = await Product.findOne({ slug: "nova-x12-pro" }).orFail();
+  it("matches the Product page frame for the iPhone 16 Pro", async () => {
+    const phone = await Product.findOne({ slug: "iphone-16-pro" }).orFail();
     expect(phone).toMatchObject({ rating: 4.7, ratingCount: 2148, soldCount: 12000 });
-    const sku = "NOVA-X12-PRO-256GB-GRAPHITE";
+    const sku = "IPHONE-16-PRO-256GB-GRAPHITE";
     expect(await offers(sku, "new")).toEqual([
       ["TechHaus", undefined, 89900, 4, 1, 12],
       ["Dukan", undefined, 90900, 10, 1, 12],
@@ -99,13 +99,13 @@ describe("seedCatalog", () => {
   });
 
   it("has the headphones and the bulb of the Cart frame", async () => {
-    const aurel = await offers("AUREL-STUDIO-WIRELESS-HEADPHONES-SAND", "used");
-    expect(aurel[0]?.slice(0, 4)).toEqual(["SecondLife", "good", 15400, 1]);
-    const bulb = await offers("LUMO-LIGHT-BULB-2-PACK", "new");
+    const headphones = await offers("MARSHALL-MONITOR-III-A-N-C-SAND", "used");
+    expect(headphones[0]?.slice(0, 4)).toEqual(["SecondLife", "good", 15400, 1]);
+    const bulb = await offers("XIAOMI-SMART-LED-BULB-2-PACK", "new");
     expect(bulb[0]?.slice(0, 4)).toEqual(["Mobile Hub", undefined, 3900, 12]);
   });
 
-  it("has four product types, seven departments and no empty category", async () => {
+  it("has four product types, five departments and no empty category", async () => {
     const types = await ProductType.find();
     expect(Object.fromEntries(types.map((type) => [type.name, type.fields.length]))).toEqual({
       Phone: 10,
@@ -114,7 +114,7 @@ describe("seedCatalog", () => {
       General: 5,
     });
     const categories = await Category.find();
-    expect(categories.filter((c) => !c.parent)).toHaveLength(7);
+    expect(categories.filter((c) => !c.parent)).toHaveLength(5);
     const filled = new Set([
       ...categories.map((c) => String(c.parent)),
       ...(await Product.distinct("category")).map(String),

@@ -57,9 +57,9 @@ const deposit = (amountCents: number) =>
 beforeAll(async () => {
   await seedAccounts({ name: "Owner", email: "owner@example.com", password: "a-long-owner-pass" });
   await seedCatalog();
-  nova = await offerOf("nova-x12-pro", "techhaus", 89900);
-  aurel = await offerOf("aurel-studio-wireless-headphones", "secondlife", 15400);
-  bulb = await offerOf("lumo-light-bulb-2-pack", "mobile-hub", 3900);
+  nova = await offerOf("iphone-16-pro", "techhaus", 89900);
+  aurel = await offerOf("marshall-monitor-iii-a-n-c", "secondlife", 15400);
+  bulb = await offerOf("xiaomi-smart-led-bulb-2-pack", "mobile-hub", 3900);
   for (const offer of [nova, aurel, bulb]) stock[offer] = await stockOf(offer);
   const res = await request(app)
     .post("/api/auth/signup")
@@ -159,7 +159,7 @@ describe("POST /api/checkout/pay", () => {
       ["mobile-hub", 3900, 499, 5, 195, "paid", ["paid"]],
     ]);
     expect(packages[0]!.items[0]).toMatchObject({
-      productSlug: "nova-x12-pro",
+      productSlug: "iphone-16-pro",
       condition: "new",
       priceCents: 89900,
       quantity: 1,
@@ -318,7 +318,7 @@ describe("POST /api/checkout/pay", () => {
   });
 
   it("gives Dukan's own package all of its price as platform revenue", async () => {
-    const dukan = await offerOf("nova-x12-pro", "dukan", 90900);
+    const dukan = await offerOf("iphone-16-pro", "dukan", 90900);
     await Cart.deleteMany({});
     await request(app).post("/api/cart/items").set("Cookie", cookie).send({ offerId: dukan });
     await deposit(100000);

@@ -273,12 +273,12 @@ async function shippedOrder() {
     history,
   });
   const [sent] = await Package.create([
-    pkg("TechHaus", "Nova X12 Pro", 89900, "sending", [
+    pkg("TechHaus", "iPhone 16 Pro", 89900, "sending", [
       { status: "paid", at: at("12") },
       { status: "checking", at: at("13") },
       { status: "sending", at: at("14") },
     ]),
-    pkg("SecondLife", "Aurel Studio wireless headphones", 15400, "checking", [
+    pkg("SecondLife", "Marshall Monitor III A.N.C.", 15400, "checking", [
       { status: "paid", at: at("12") },
     ]),
   ]);

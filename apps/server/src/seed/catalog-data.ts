@@ -413,24 +413,6 @@ export const CATEGORIES: CategorySeed[] = [
       { slug: "fitness", name: t("Fitness", "تناسب اندام", "اللياقة", "لەشجوانی") },
     ],
   },
-  {
-    slug: "books",
-    name: t("Books", "کتاب", "كتب", "کتێب"),
-    icon: "book-open",
-    children: [
-      { slug: "fiction", name: t("Fiction", "داستان", "روايات", "چیرۆک") },
-      { slug: "learning", name: t("Learning", "آموزش", "تعليم", "فێربوون") },
-    ],
-  },
-  {
-    slug: "toys-and-kids",
-    name: t("Toys and kids", "اسباب‌بازی و کودک", "ألعاب وأطفال", "یاری و منداڵان"),
-    icon: "blocks",
-    children: [
-      { slug: "toys", name: t("Toys", "اسباب‌بازی", "ألعاب", "یاری") },
-      { slug: "baby", name: t("Baby", "نوزاد", "رضّع", "کۆرپە") },
-    ],
-  },
 ];
 
 export type StoreSeed = {

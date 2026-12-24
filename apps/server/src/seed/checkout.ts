@@ -33,7 +33,7 @@ const sara = {
 
 /**
  * Sara's checkout as the Cart, Payment and Addresses frames show it: $498.50 in her wallet,
- * three items ($1,092.00) plus Kite Buds saved for later, her Home and Work addresses, and the
+ * three items ($1,092.00) plus Beats Solo Buds saved for later, her Home and Work addresses, and the
  * order counter so her next order is SA-10482. Needs seedAccounts and seedCatalog first.
  */
 export async function seedCheckout() {
@@ -60,14 +60,11 @@ export async function seedCheckout() {
     savedForLater,
   });
   const items = [
-    line(await offerId("techhaus", sku("Nova X12 Pro", "256gb", "graphite")), 89900),
-    line(
-      await offerId("secondlife", sku("Aurel Studio wireless headphones", "sand"), "good"),
-      15400,
-    ),
+    line(await offerId("techhaus", sku("iPhone 16 Pro", "256gb", "graphite")), 89900),
+    line(await offerId("secondlife", sku("Marshall Monitor III A.N.C.", "sand"), "good"), 15400),
     // Seen at $35, now $39: the cart shows the price change.
-    line(await offerId("mobilehub", sku("Lumo Light bulb, 2-pack")), 3500),
-    line(await offerId("dukan", sku("Kite Buds 2 noise cancelling earbuds", "white")), 8900, true),
+    line(await offerId("mobilehub", sku("Xiaomi Smart LED Bulb, 2-pack")), 3500),
+    line(await offerId("dukan", sku("Beats Solo Buds", "white")), 8900, true),
   ];
   await Cart.updateOne({ user }, { $set: { items } }, { upsert: true });
 

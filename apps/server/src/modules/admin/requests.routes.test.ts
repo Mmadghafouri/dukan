@@ -82,8 +82,8 @@ async function returnRequest() {
   const buyer = await newUser();
   const pkg = await makePackage(
     String(buyer),
-    "nova-x12-pro",
-    await offersOf("nova-x12-pro", "techhaus"),
+    "iphone-16-pro",
+    await offersOf("iphone-16-pro", "techhaus"),
   );
   await requestReturn(String(pkg._id), buyer, { reason: "not_as_described", photos: [] });
   return { id: String(pkg._id), buyer };

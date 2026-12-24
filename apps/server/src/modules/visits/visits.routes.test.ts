@@ -10,8 +10,8 @@ import { MAX_VISITS, recordVisit, Visit, VISIT_DAYS } from "./visits.js";
 
 useTestDb();
 const app = createApp();
-const NOVA = "nova-x12-pro";
-const BULB = "lumo-light-bulb-2-pack";
+const NOVA = "iphone-16-pro";
+const BULB = "xiaomi-smart-led-bulb-2-pack";
 
 let sara: Awaited<ReturnType<typeof signUp>>;
 beforeAll(async () => {
@@ -107,7 +107,7 @@ describe("POST /api/visits", () => {
         { product: BULB, viewedAt: iso(5) },
         { product: NOVA, viewedAt: iso(60 * 24) },
         { product: "no-such-product", viewedAt: iso(1) },
-        { product: "nova-x12-pro", viewedAt: iso(60 * 24 * 40) },
+        { product: "iphone-16-pro", viewedAt: iso(60 * 24 * 40) },
       ],
       sara.cookie,
     );

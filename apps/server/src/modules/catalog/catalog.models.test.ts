@@ -63,8 +63,8 @@ describe("categories", () => {
 
 describe("brands", () => {
   it("refuses a second brand with the same slug", async () => {
-    await Brand.create({ name: "Nova", slug: "nova" });
-    await expect(Brand.create({ name: "NOVA", slug: "nova" })).rejects.toMatchObject(duplicate);
+    await Brand.create({ name: "Nova", slug: "apple" });
+    await expect(Brand.create({ name: "NOVA", slug: "apple" })).rejects.toMatchObject(duplicate);
   });
 });
 
