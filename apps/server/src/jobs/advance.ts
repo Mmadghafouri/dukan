@@ -1,5 +1,7 @@
+import type { Types } from "mongoose";
 import { z } from "zod";
 import { jobUrl, qstash } from "../lib/qstash.js";
+import { countUsage } from "../lib/usage.js";
 import { notify, packageData } from "../modules/notifications/notify.js";
 import type { Kind } from "../modules/notifications/notification.model.js";
 import { Package, type PackageStatus } from "../modules/orders/order.model.js";
@@ -19,7 +21,7 @@ type Item = {
    * Moves the item from one state to the next, writes a history entry and tells its owner, only
    * if it is still in `from`.
    */
-  move(id: string, from: string, to: string): Promise<boolean>;
+  move(id: string, from: string, to: string, by?: Types.ObjectId): Promise<boolean>;
   state(id: string): Promise<string | undefined>;
   /** Every item waiting in a step that is not the last, for a restart. */
   waiting(): Promise<{ id: string; state: string }[]>;
@@ -37,7 +39,7 @@ export const ITEMS = {
   package: {
     steps: ["paid", "checking", "sending", "delivered"],
     // `from` and `to` are steps: advanceBody only lets the next step through
-    async move(id, from, to) {
+    async move(id, from, to, by?: Types.ObjectId) {
       const at = new Date();
       // Delivered starts the 7-day return window; the earning stays pending until it closes.
       const delivered =
@@ -46,7 +48,7 @@ export const ITEMS = {
           : {};
       const pkg = await Package.findOneAndUpdate(
         { _id: id, status: from as PackageStatus },
-        { status: to, ...delivered, $push: { history: { status: to, at } } },
+        { status: to, ...delivered, $push: { history: { status: to, at, by } } },
       );
       if (pkg) await notify(pkg.user, PACKAGE_NOTICES[to]!, await packageData(id));
       return !!pkg;
@@ -205,6 +207,7 @@ export async function scheduleNext(kind: ItemKind, id: string, from: string, res
     // last message may have fired (and done nothing) while auto was off.
     deduplicationId: `${kind}-${id}-${to}${restart ? `-r${restart}` : ""}`,
   });
+  countUsage("qstash");
 }
 
 export type AdvanceResult = "moved" | "repeat" | "off" | "stale";

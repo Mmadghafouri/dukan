@@ -19,6 +19,8 @@ export const RETURN_REASONS = [
   "wrong_item",
 ] as const;
 
+export const REFUND_REASONS = ["returned", "damaged", "goodwill"] as const;
+
 export const RETURN_STATUSES = ["pending", "approved", "refunded", "rejected"] as const;
 export type ReturnStatus = (typeof RETURN_STATUSES)[number];
 
@@ -91,7 +93,27 @@ const packageSchema = new Schema(
     commissionCents: cents,
     status: { type: String, enum: PACKAGE_STATUSES, default: "paid" },
     history: [
-      new Schema({ status: { type: String, enum: PACKAGE_STATUSES }, at: Date }, { _id: false }),
+      new Schema(
+        {
+          status: { type: String, enum: PACKAGE_STATUSES },
+          at: Date,
+          // Who moved it by hand (buyer, seller or admin); none for auto-processing and checkout.
+          by: { type: Schema.Types.ObjectId, ref: "User" },
+        },
+        { _id: false },
+      ),
+    ],
+    // An admin's refunds to the buyer's wallet, taken from the seller's earning.
+    refunds: [
+      new Schema(
+        {
+          amountCents: { type: Number, required: true, min: 1, validate: wholeNumber },
+          reason: { type: String, enum: REFUND_REASONS, required: true },
+          at: { type: Date, required: true },
+          by: { type: Schema.Types.ObjectId, ref: "User", required: true },
+        },
+        { _id: false },
+      ),
     ],
     deliveredAt: Date,
     // The buyer's return request, moved Pending → Approved → Refunded by auto-processing.

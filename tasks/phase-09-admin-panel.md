@@ -1,6 +1,6 @@
 # Phase 9: Admin panel
 
-Status: Todo
+Status: In progress
 
 **Main task:** the Super-admin runs the marketplace: catalog, orders, users, requests, money, discount codes, moderation, home page content and settings.
 
@@ -12,52 +12,57 @@ PRD: Roles and permissions, Requests and auto-processing (Settings), Marketplace
 
 ### 9.1 Server · Admin access and dashboard
 
-Status: Todo
+Status: Done
 
 - Output: Super-admin guard on `/api/admin/*`; an `assertNotProtected` check refuses (403 `protected_account`) any action on the Owner admin or a seeded account; `/api/admin/dashboard` (revenue, commission, orders by status, new users and sellers, 30-day chart, waiting counts, today's free-tier usage).
 - Check: tests for the guard and for each protected-account refusal.
+- Built: the usage figures come from the app's own counters (Pusher messages, QStash messages, Gmail sends, DeepL characters, bytes uploaded to Blob) and MongoDB's own size. Pusher's open connections are not counted: that needs Pusher's channel API. QStash's limit is the PRD's 1,000 a day, Blob's is 1 GB.
 
 ### 9.2 Server · Settings
 
-Status: Todo
+Status: Done
 
 - Output: `PATCH /api/admin/settings` (auto on or off, interval 5 to 3,600 s, commission 0% to 30%, shipping fee and free threshold) with a change history; turning auto on calls the restart service from 6.8.
 - Check: tests for every limit and the restart.
 
 ### 9.3 Server · All products
 
-Status: Todo
+Status: Done
 
 - Output: `/api/admin/products` with search, status (All, Live, No offers, Hidden), edit and hide or show.
 - Check: tests for each.
+- Built: hiding sets a new product status, Hidden, so every storefront query (which shows only Live) leaves the product out with no other change. Its seller still sees it as Live until the seller page gets a Hidden label.
 
 ### 9.4 Server · Pending products
 
-Status: Todo
+Status: Done
 
 - Output: `/api/admin/products/pending` with likely duplicates and their differences; approve, reject with a reason, or merge (moves the seller's offer onto the existing product).
 - Check: tests for the merge moving the offer.
+- Built: rejecting and merging send the seller no notification yet (no notice kinds exist for them; adding them needs client copy in four languages). Approving sends the existing Product live notice.
 
 ### 9.5 Server · Categories and brands
 
-Status: Todo
+Status: Done
 
 - Output: create, edit, move and remove categories (names in all four languages, product type, icon) and brands (with on/off).
 - Check: tests for each.
+- Built: a category's type changes, and a category is removed, only while it holds no products (and, for removal, no categories under it). A brand switched off is left out of `/api/brands`; its products stay.
 
 ### 9.6 Server · Product types
 
-Status: Todo
+Status: Done
 
 - Output: create and edit types and fields; refuse an empty or duplicate name and a choice field with fewer than 2 choices; removing a field hides it.
 - Check: tests for each rule.
 
 ### 9.7 Server · Orders
 
-Status: Todo
+Status: Done
 
 - Output: `/api/admin/orders` with search by order, buyer or seller and status filters; an order page with manual next step for each package, cancel and refund, and an activity log.
 - Check: tests for manual steps with auto off.
+- Built: an admin cancels with the buyer's rule (Paid or Checking) and refunds part or all of any other package, with a reason (returned, damaged, goodwill); the refund comes out of the seller's earning, pending or available. Each package step records who made it, for the activity log.
 
 ### 9.8 Server · Users and sellers
 

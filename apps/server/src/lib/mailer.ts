@@ -1,5 +1,6 @@
 import nodemailer from "nodemailer";
 import { env } from "./env.js";
+import { countUsage } from "./usage.js";
 
 const smtp = Boolean(env.SMTP_USER && env.SMTP_APP_PASSWORD);
 
@@ -18,6 +19,7 @@ export async function sendMail(mail: Mail) {
     from: `"Dukan" <${env.SMTP_USER || "hello@dukan.example"}>`,
     ...mail,
   });
+  if (smtp) countUsage("email");
   if (!smtp && env.NODE_ENV === "development") {
     console.log(`[mail] to ${mail.to}: ${mail.subject}\n${mail.text}`);
   }

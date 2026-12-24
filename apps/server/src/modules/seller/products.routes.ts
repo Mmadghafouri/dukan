@@ -19,6 +19,8 @@ import type { Locale } from "../users/user.model.js";
 import { requireStore, storeErrors } from "./seller.js";
 
 const MAX_VERSIONS = 50;
+// A seller never sees Hidden: see the list below.
+const sellerStatus = z.enum(PRODUCT_STATUSES).exclude(["hidden"]);
 
 const submitBody = z.object({
   category: z.string().min(1).meta({ description: "Category slug" }),
@@ -52,7 +54,7 @@ const sellerProduct = z
     title: z.string(),
     category: z.string().meta({ description: "Its category's name" }),
     image: z.string().optional(),
-    status: z.enum(PRODUCT_STATUSES),
+    status: sellerStatus,
     rejectReason: z.string().optional(),
     mergedInto: z
       .object({ slug: z.string(), title: z.string() })
@@ -184,7 +186,9 @@ sellerProductsRouter.get("/", ...requireStore, async (req, res) => {
     title: inLocale(p.title, req.locale),
     category: inLocale(categories.find((c) => c._id.equals(p.category))?.name ?? {}, req.locale),
     image: p.images[0],
-    status: p.status,
+    // shortcut: a product an admin hid shows as live to its seller; give it its own label when
+    // the seller page needs one.
+    status: p.status === "hidden" ? "live" : p.status,
     rejectReason: p.rejectReason ?? undefined,
     mergedInto: merged
       .filter((m) => p.mergedInto?.equals(m._id))
@@ -342,7 +346,7 @@ export const sellerProductsPaths: ZodOpenApiPathsObject = {
           content: json(
             z.object({
               slug: z.string(),
-              status: z.enum(PRODUCT_STATUSES),
+              status: sellerStatus,
               versions: z.int(),
               duplicates: z.int().meta({ description: "How many live products look the same" }),
             }),
@@ -385,7 +389,7 @@ export const sellerProductsPaths: ZodOpenApiPathsObject = {
       responses: {
         "200": {
           description: "Pending again",
-          content: json(z.object({ slug: z.string(), status: z.enum(PRODUCT_STATUSES) })),
+          content: json(z.object({ slug: z.string(), status: sellerStatus })),
         },
         "400": errorResponse("No photos, or photos that are not the seller's uploads"),
         ...storeErrors,

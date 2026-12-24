@@ -74,7 +74,7 @@ catalogRouter.get("/categories", async (req, res) => {
 
 catalogRouter.get("/brands", async (_req, res) => {
   const [brands, groups] = await Promise.all([
-    Brand.find()
+    Brand.find({ hidden: { $ne: true } })
       .sort({ name: 1 })
       .populate<{ categories: { slug: string }[] }>("categories", "slug"),
     Product.aggregate<{ _id: Types.ObjectId; sold: number }>([
@@ -105,7 +105,7 @@ export const catalogPaths: ZodOpenApiPathsObject = {
   },
   "/api/brands": {
     get: {
-      summary: "Every brand, best-selling first",
+      summary: "Every brand an admin has not switched off, best-selling first",
       responses: { "200": { description: "The brands", content: json(brandsResponse) } },
     },
   },

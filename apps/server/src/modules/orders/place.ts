@@ -40,6 +40,10 @@ export const earningCents = (
   p: Pick<Draft["packages"][number], "itemsTotalCents" | "commissionCents" | "shippingCents">,
 ) => p.itemsTotalCents - p.commissionCents + p.shippingCents;
 
+/** What an admin already refunded on a package; the seller's earning paid it. */
+export const refundedCents = (p: { refunds?: { amountCents: number }[] }) =>
+  (p.refunds ?? []).reduce((sum, r) => sum + r.amountCents, 0);
+
 /** The ledger entries of a placed order: the wallet part, then each package's money. */
 function postings(draft: Draft, number: string, packageIds: Types.ObjectId[]): Posting[] {
   const user = new Types.ObjectId(draft.user);

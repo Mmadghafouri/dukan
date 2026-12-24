@@ -1,5 +1,6 @@
 import Pusher from "pusher";
 import { env } from "./env.js";
+import { countUsage } from "./usage.js";
 
 /** The Pusher client, or null when the PUSHER_* keys are not set. */
 export const pusher =
@@ -21,6 +22,7 @@ export async function pushTo(userId: unknown, event: string, data: unknown) {
   if (!pusher) return;
   try {
     await pusher.trigger(userChannel(userId), event, data);
+    countUsage("pusher");
   } catch (err) {
     console.error(`[pusher] ${event} for ${String(userId)} failed`, err);
   }
