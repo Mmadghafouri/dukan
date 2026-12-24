@@ -147,7 +147,7 @@ function HeroSlide({ slide, active }: { slide: Slide; active: boolean }) {
           <img
             src={product.image}
             alt=""
-            className="absolute rounded-full bg-page object-cover max-md:start-1 max-md:top-9.5 max-md:size-30 md:start-7.5 md:top-10 md:size-70"
+            className="p-[12%]max-md:start-1 absolute rounded-full bg-page object-contain max-md:top-9.5 max-md:size-30 md:start-7.5 md:top-10 md:size-70"
           />
         )}
         {priceTags.map(({ priceCents, condition, grade }, i) => {
