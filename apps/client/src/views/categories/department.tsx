@@ -10,7 +10,7 @@ import { formatNumber } from "@/i18n/format";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import type { components } from "@/lib/api-types";
-import { cn } from "@/lib/utils";
+import { cn, keepLatinEnd } from "@/lib/utils";
 import { useProducts } from "@/modules/catalog/use-catalog";
 import { Skeleton } from "@/ui/skeleton";
 
@@ -264,7 +264,7 @@ function TrendingCard({
       </span>
       <span className="flex flex-col gap-1 px-1.5 pt-2 pb-1.5">
         <span className="line-clamp-2 min-h-[2lh] text-[13px] leading-[1.35] font-semibold">
-          {product.title}
+          {keepLatinEnd(product.title)}
         </span>
         <span className="flex items-center justify-between gap-2">
           {product.offer && (

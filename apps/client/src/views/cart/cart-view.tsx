@@ -21,7 +21,7 @@ import { Price } from "@/components/price";
 import { formatNumber, formatPrice } from "@/i18n/format";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
-import { cn } from "@/lib/utils";
+import { cn, keepLatinEnd } from "@/lib/utils";
 import { LineImage, useCheckoutHref, useConditionLabel } from "@/modules/cart/line-parts";
 import {
   type CartLine,
@@ -341,7 +341,7 @@ function LineRow({ line }: { line: CartLine }) {
             href={`/p/${line.productSlug}`}
             className="text-sm leading-4.75 font-semibold hover:text-brand md:text-[14.5px]"
           >
-            {line.title}
+            {keepLatinEnd(line.title)}
           </Link>
           <span className="flex flex-wrap items-center gap-2 text-[12.5px] text-text-label">
             <span
@@ -475,6 +475,7 @@ function SaveButton({ line }: { line: CartLine }) {
   return (
     <button
       type="button"
+      aria-label={t("saveItem", { name: line.title })}
       onClick={() => act.mutate({ kind: "save", line, savedForLater: true })}
       className={textButton}
     >
@@ -509,7 +510,7 @@ function Saved({ lines }: { lines: CartLine[] }) {
                     href={`/p/${line.productSlug}`}
                     className="block truncate text-[13.5px] font-semibold hover:text-brand md:text-sm"
                   >
-                    {line.title}
+                    {keepLatinEnd(line.title)}
                   </Link>
                   <span className="text-[12.5px] text-text-label">
                     <Price cents={line.priceCents} className="md:hidden" />

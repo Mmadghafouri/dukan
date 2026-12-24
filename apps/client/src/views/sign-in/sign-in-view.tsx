@@ -62,6 +62,14 @@ export function SignInView() {
     if (me && mode !== "verify") router.replace(next);
   }, [me, mode, next, router]);
 
+  // The tab title follows the form; the page's metadata only knows Sign in (QA N7)
+  useEffect(() => {
+    if (mode !== "up" && mode !== "verify") return;
+    const before = document.title;
+    document.title = `${t("createAccount")} · Dukan`;
+    return () => void (document.title = before);
+  }, [mode, t]);
+
   function switchMode(to: Mode) {
     setMode(to);
     setProblems([]);

@@ -7,7 +7,7 @@ import { Price } from "@/components/price";
 import { formatNumber } from "@/i18n/format";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
-import { cn } from "@/lib/utils";
+import { cn, keepLatinEnd } from "@/lib/utils";
 import { MINI_CART_TRIGGER, miniCart } from "@/modules/cart/add-to-cart";
 import { CartCount } from "@/modules/cart/cart-count";
 import { LineImage, useCheckoutHref, useConditionLabel } from "@/modules/cart/line-parts";
@@ -84,7 +84,7 @@ export function MiniCart() {
                       onClick={close}
                       className="block truncate text-[13.5px] font-semibold hover:text-brand"
                     >
-                      {line.title}
+                      {keepLatinEnd(line.title)}
                     </Link>
                     <span className="mt-0.75 block truncate text-xs text-text-label">
                       {condition(line)} · <bdi>{store.name}</bdi> ·{" "}

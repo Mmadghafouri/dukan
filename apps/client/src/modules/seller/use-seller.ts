@@ -3,7 +3,12 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocale } from "next-intl";
 import { api } from "@/lib/api";
+import { useMe } from "@/modules/auth/use-me";
 import type { components, paths } from "@/lib/api-types";
+
+/** Panel data waits until the account is known to have the role: a guest or another account is
+ * sent away by the layout, and must not fire requests that only answer 401 or 403 (QA N4). */
+const useIsSeller = () => !!useMe().data?.roles.includes("seller");
 
 export type SellerStore = components["schemas"]["SellerStore"];
 export type SellerOffer = components["schemas"]["SellerOffer"];
@@ -26,6 +31,7 @@ const get = async <T>(call: Promise<{ data?: T; response: Response }>, what: str
 /** The store's profile and the side menu's counts. */
 export function useSellerStore() {
   return useQuery({
+    enabled: useIsSeller(),
     queryKey: ["seller", "store", useLocale()],
     queryFn: () => get(api.GET("/api/seller/store"), "/api/seller/store"),
   });
@@ -33,6 +39,7 @@ export function useSellerStore() {
 
 export function useSellerDashboard() {
   return useQuery({
+    enabled: useIsSeller(),
     queryKey: ["seller", "dashboard"],
     queryFn: () => get(api.GET("/api/seller/dashboard"), "/api/seller/dashboard"),
   });
@@ -40,6 +47,7 @@ export function useSellerDashboard() {
 
 export function useSellerOffers() {
   return useQuery({
+    enabled: useIsSeller(),
     queryKey: ["seller", "offers", useLocale()],
     queryFn: async () => (await get(api.GET("/api/seller/offers"), "/api/seller/offers")).offers,
   });
@@ -49,6 +57,7 @@ export type { PackageTab };
 
 export function useSellerPackages(tab: PackageTab, page = 1) {
   return useQuery({
+    enabled: useIsSeller(),
     queryKey: ["seller", "packages", tab, page],
     queryFn: () =>
       get(
@@ -63,6 +72,7 @@ export function useSellerPackages(tab: PackageTab, page = 1) {
 
 export function useSellerQuestions(tab: "waiting" | "answered") {
   return useQuery({
+    enabled: useIsSeller(),
     queryKey: ["seller", "questions", useLocale(), tab],
     queryFn: () =>
       get(
@@ -74,6 +84,7 @@ export function useSellerQuestions(tab: "waiting" | "answered") {
 
 export function useSellerProducts() {
   return useQuery({
+    enabled: useIsSeller(),
     queryKey: ["seller", "products", useLocale()],
     queryFn: async () =>
       (await get(api.GET("/api/seller/products"), "/api/seller/products")).products,
@@ -151,6 +162,7 @@ export const fieldsOf = (error: unknown) =>
 
 export function useSellerWallet() {
   return useQuery({
+    enabled: useIsSeller(),
     queryKey: ["seller", "wallet"],
     queryFn: () => get(api.GET("/api/seller/wallet"), "/api/seller/wallet"),
   });
@@ -160,6 +172,7 @@ export type ReviewFilter = "all" | "needs_reply" | "high" | "low";
 
 export function useSellerReviews(filter: ReviewFilter, page: number) {
   return useQuery({
+    enabled: useIsSeller(),
     queryKey: ["seller", "reviews", useLocale(), filter, page],
     queryFn: () =>
       get(

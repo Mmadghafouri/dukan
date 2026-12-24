@@ -1,5 +1,6 @@
 import { Link } from "@/i18n/navigation";
 import { Price } from "./price";
+import { keepLatinEnd } from "@/lib/utils";
 
 /** The small card of the Recently viewed strip (A v2 · Home). */
 export function CompactCard({
@@ -19,7 +20,7 @@ export function CompactCard({
         )}
       </span>
       <span className="min-w-0">
-        <span className="line-clamp-2 text-[12.5px] leading-[1.3]">{title}</span>
+        <span className="line-clamp-2 text-[12.5px] leading-[1.3]">{keepLatinEnd(title)}</span>
         {priceCents !== undefined && (
           <Price cents={priceCents} className="text-[13.5px] font-bold" />
         )}

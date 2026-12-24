@@ -11,6 +11,8 @@ export function isPageLink(e: MouseEvent) {
   if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return false;
   const a = (e.target as Element | null)?.closest?.("a");
   if (!a || (a.target && a.target !== "_self") || a.hasAttribute("download")) return false;
+  // A link switched off for now (checkout while the cart saves) goes nowhere: no bar (QA N2)
+  if (a.getAttribute("aria-disabled") === "true") return false;
   const url = new URL(a.href, location.href);
   return (
     url.origin === location.origin &&

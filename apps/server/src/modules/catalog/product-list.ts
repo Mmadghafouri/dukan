@@ -56,7 +56,7 @@ type OfferRow = {
   compareAtCents?: number | null;
   stock: number;
   handlingDays: number;
-  store: { slug?: string | null; name: string; rating: number };
+  store: { slug?: string | null; name: string; rating: number; logo?: string | null };
 };
 
 const ONE_BATCH = 10_000;

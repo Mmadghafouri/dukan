@@ -7,12 +7,9 @@ import { currentUser, requireAuth } from "../../middleware/auth.js";
 import { searchLimit } from "../../middleware/rate-limit.js";
 import { validate } from "../../middleware/validate.js";
 import { json } from "../auth/auth.routes.js";
-import { Category } from "../catalog/category.model.js";
-import { listProducts, NO_FILTERS } from "../catalog/product-list.js";
-import { Product } from "../catalog/product.model.js";
+import { listProducts, loadCatalog, NO_FILTERS } from "../catalog/product-list.js";
 import { named, productCard } from "../catalog/products.routes.js";
 import { User } from "../users/user.model.js";
-import { Store } from "../stores/store.model.js";
 import { PopularSearch } from "./popular-search.model.js";
 import { searchWords } from "./search.pipeline.js";
 import { searchBrands, searchCategories, searchProducts, searchStores } from "./search.js";
@@ -50,19 +47,29 @@ export const searchRouter = Router();
 
 searchRouter.get("/suggest", validate({ query: search }), async (req, res) => {
   const { q } = req.query as z.infer<typeof search>;
+  // The catalog read does not need the search: start it now so the two overlap. Its error, if
+  // any, reaches listProducts below; this copy only keeps it from going unhandled.
+  loadCatalog().catch(() => {});
   const [{ ids }, named, brands, stores] = await Promise.all([
     searchProducts(q),
     searchCategories(q),
     searchBrands(q),
     searchStores(q, NAMES),
   ]);
-  const [{ products, total, filters }, ownSlugs] = await Promise.all([
+  // Both share the one catalog read; the categories and stores below come from it too, rather
+  // than from more round trips to the database
+  const [{ products, total, filters }, [rows, categories]] = await Promise.all([
     listProducts(NO_FILTERS, req.locale, ids),
-    // Only the products' own categories, not those above them.
-    Product.distinct("category", { _id: { $in: ids } }).then((own) =>
-      Category.find({ _id: { $in: own } }).distinct("slug"),
-    ),
+    loadCatalog(),
   ]);
+  // Only the products' own categories, not those above them.
+  const found = new Set(ids.map(String));
+  const own = new Set(
+    rows
+      .filter((row) => found.has(String(row.product._id)))
+      .map((row) => String(row.product.category)),
+  );
+  const ownSlugs = categories.filter((c) => own.has(String(c._id))).map((c) => c.slug);
 
   // Each group starts with the names that match, then where the products found are.
   type Found = { value: string; label: string; count: number };
@@ -77,7 +84,8 @@ searchRouter.get("/suggest", validate({ query: search }), async (req, res) => {
     stores.map(({ slug, name }) => ({ slug: slug ?? "", name })),
     filters.store,
   );
-  const storeDocs = await Store.find({ slug: { $in: storeGroups.map((s) => s.slug) } }).lean();
+  // Stores found by name, and stores selling what was found (from the catalog's offers)
+  const storeDocs = [...stores, ...rows.flatMap((row) => row.offer?.store ?? [])];
 
   const body: z.infer<typeof suggestResponse> = {
     products: products.slice(0, PRODUCTS),

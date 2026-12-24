@@ -28,3 +28,23 @@ test("keeps the plain title when a list has no such name", async () => {
   vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json({ title: "" })));
   expect(await title()).toEqual({});
 });
+
+test("a name missing from a cached list is a 404 only once a fresh read agrees", async () => {
+  const list = () =>
+    pageTitle("/api/brands", "en", ({ brands: all }) => all.find((b) => b.slug === "kite")?.name);
+  const fetch = vi.fn().mockImplementation(async () => Response.json({ brands: [] }));
+  vi.stubGlobal("fetch", fetch);
+  await expect(list()).rejects.toThrow("NEXT_HTTP_ERROR_FALLBACK;404");
+  expect(fetch).toHaveBeenCalledTimes(2);
+
+  fetch.mockReset();
+  fetch
+    .mockResolvedValueOnce(Response.json({ brands: [] }))
+    .mockResolvedValueOnce(Response.json({ brands: [{ slug: "kite", name: "Kite" }] }));
+  expect(await list()).toEqual({ title: "Kite · Dukan" });
+});
+
+test("a malformed address (400) is a 404 page too", async () => {
+  vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(null, { status: 400 })));
+  await expect(title()).rejects.toThrow("NEXT_HTTP_ERROR_FALLBACK;404");
+});

@@ -123,7 +123,7 @@ function HeroSlide({ slide, active }: { slide: Slide; active: boolean }) {
             href={`/p/${product.slug}`}
             className={cn(
               buttonVariants({ variant: "ink", size: "48" }),
-              "gap-2.5 px-6 text-[15px] font-bold max-md:h-9 max-md:gap-1.5 max-md:rounded-md max-md:px-3.5 max-md:text-[13px]",
+              "gap-2.5 px-6 text-[15px] font-bold max-[359px]:gap-1 max-[359px]:px-2.5 max-[359px]:text-[12.5px] max-md:h-9 max-md:gap-1.5 max-md:rounded-md max-md:px-3.5 max-md:text-[13px]",
             )}
           >
             {t("compare")}

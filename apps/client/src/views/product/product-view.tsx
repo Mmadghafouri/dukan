@@ -13,7 +13,7 @@ import { SectionHead } from "@/components/section-head";
 import { formatNumber } from "@/i18n/format";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
-import { cn } from "@/lib/utils";
+import { cn, keepLatinEnd } from "@/lib/utils";
 import { openedCard, setOpenedCard } from "@/modules/catalog/opened-card";
 import { useProduct } from "@/modules/catalog/use-catalog";
 import { useRecordVisit } from "@/modules/visits/use-visits";
@@ -145,7 +145,7 @@ function Loaded({ product }: { product: Product }) {
               {brand.name}
             </Link>
             <h1 className="text-xl leading-6.5 font-extrabold tracking-[-0.02em] wrap-anywhere md:text-[28px] md:leading-[1.2] rtl:tracking-normal">
-              {name}
+              {keepLatinEnd(name)}
             </h1>
             <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1 text-[13px] text-text-support tabular-nums">
               <Rating value={product.rating} className="text-[13px] [&_svg]:size-4" />

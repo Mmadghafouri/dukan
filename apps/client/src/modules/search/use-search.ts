@@ -20,10 +20,13 @@ function useDebounced(value: string, ms: number) {
   return settled;
 }
 
-/** What matches the words typed so far, grouped. The last answer stays while the next one loads. */
+/**
+ * What matches the words typed so far, grouped. The last answer stays while the next one loads;
+ * `stale` says the shown answer is for other words, so it must not be read as this search's.
+ */
 export function useSuggestions(words: string) {
   const q = useDebounced(words, 250);
-  return useQuery({
+  const query = useQuery({
     queryKey: ["search", useLocale(), q],
     enabled: q !== "",
     placeholderData: keepPreviousData,
@@ -36,6 +39,7 @@ export function useSuggestions(words: string) {
       return data;
     },
   });
+  return { ...query, stale: query.isPlaceholderData || q !== words };
 }
 
 /** The closest product titles when the words have a typo; none when they match as typed. */

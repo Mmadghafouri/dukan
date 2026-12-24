@@ -134,7 +134,7 @@ export function StoreCard({ store }: { store: Store }) {
           href="#store-reviews"
           className="flex h-12 items-center gap-1.5 font-semibold text-text-support hover:text-ink"
         >
-          {t("reviews")}
+          {t("ratingsTab")}
           <span className="text-xs font-semibold text-text-label">{n(trust.ratingCount)}</span>
         </a>
         <a

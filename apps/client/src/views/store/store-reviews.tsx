@@ -165,13 +165,16 @@ export function StoreReviews({
               ))}
             </AnimatePresence>
             {silent > 0 && (
-              <li className="flex flex-1 items-center justify-center gap-2.5 border-line-divider py-4.5 text-center text-[13px] text-text-label not-first:border-t max-md:rounded-3xl max-md:bg-surface max-md:p-4">
-                <Star
-                  className="size-4 flex-none fill-amber text-amber"
-                  strokeWidth={0}
-                  aria-hidden
-                />
-                {t("silentRatings", { count: silent, n: n(silent) })}
+              <li className="flex flex-1 flex-col items-center justify-center gap-1.5 border-line-divider py-6 text-center not-first:border-t max-md:rounded-3xl max-md:bg-surface max-md:p-5">
+                <span className="mb-1 flex size-11 items-center justify-center rounded-full bg-page">
+                  <Star className="size-5 fill-amber text-amber" strokeWidth={0} aria-hidden />
+                </span>
+                <b className="text-base font-extrabold tabular-nums">
+                  {t("silentCount", { n: n(silent) })}
+                </b>
+                <span className="max-w-64 text-[13px] text-text-label">
+                  {t("silentWho", { name })}
+                </span>
               </li>
             )}
           </ul>

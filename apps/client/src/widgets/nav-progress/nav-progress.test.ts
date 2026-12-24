@@ -21,4 +21,5 @@ test("ignores new tabs, other sites, downloads, the same page and non-links", ()
   expect(click('<a data-hit href="/file.pdf" download>x</a>')).toBe(false);
   expect(click(`<a data-hit href="${location.pathname}">x</a>`)).toBe(false);
   expect(click("<button data-hit>x</button>")).toBe(false);
+  expect(click('<a data-hit href="/en/checkout/address" aria-disabled="true">x</a>')).toBe(false);
 });

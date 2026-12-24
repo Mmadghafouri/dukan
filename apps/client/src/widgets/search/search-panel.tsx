@@ -208,14 +208,17 @@ function Suggestions({
 }) {
   const t = useTranslations("Search");
   const locale = useLocale() as Locale;
-  const { data, isError } = useSuggestions(words);
+  const { data, isError, stale } = useSuggestions(words);
   const items = (count: number) => t("items", { count, n: formatNumber(count, locale) });
 
   if (isError) return <p className="p-5 text-sm text-text-label">{t("failed")}</p>;
   if (!data) return <SuggestionsSkeleton />;
 
   const { products, total, categories, brands, stores } = data;
-  if (!products.length && !categories.length && !brands.length && !stores.length) {
+  const empty = !products.length && !categories.length && !brands.length && !stores.length;
+  // An empty answer for the last words says nothing about these ones (QA N1)
+  if (empty && stale) return <SuggestionsSkeleton />;
+  if (empty) {
     return (
       <p role="status" className="flex flex-col gap-1 p-5 text-sm">
         <b>{t("none", { q: words })}</b>
@@ -231,7 +234,14 @@ function Suggestions({
 
   return (
     <>
-      <div className="flex flex-col gap-3 md:grid md:gap-4 md:p-3.5 @2xl:grid-cols-[1.4fr_1fr]">
+      {/* The last words' matches stay, dimmed, while these words load (QA N1) */}
+      <div
+        aria-busy={stale}
+        className={cn(
+          "flex flex-col gap-3 transition-opacity duration-(--duration-fast) md:grid md:gap-4 md:p-3.5 @2xl:grid-cols-[1.4fr_1fr]",
+          stale && "opacity-50",
+        )}
+      >
         {products.length > 0 && (
           <section className={card}>
             <h2 className={groupTitle}>{t("products")}</h2>
