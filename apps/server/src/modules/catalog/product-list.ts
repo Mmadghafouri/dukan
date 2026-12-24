@@ -59,16 +59,31 @@ type OfferRow = {
   store: { slug?: string | null; name: string; rating: number };
 };
 
+const ONE_BATCH = 10_000;
+const pick = (fields: string) => Object.fromEntries(fields.split(" ").map((f) => [f, 1]));
+
 /** Every live product, once per offer that is not paused, or once without an offer. */
 async function loadRows() {
   // shortcut: filters in memory, good for a few thousand products; then move to aggregation.
+  // One batch each: the default first batch is 101 documents, and every further batch is
+  // another round trip to the database (about 150 ms from the dev machine to Atlas)
   const [products, variants, offers, stores] = await Promise.all([
+    // Only what the cards, filters and sorts read: every byte crosses the network on each read
     Product.find({ status: "live" })
-      .select({ description: 0, images: { $slice: 1 } })
+      .select({
+        ...pick(
+          "slug title brand category model values rating ratingCount soldCount viewCount createdAt",
+        ),
+        images: { $slice: 1 },
+      })
       .sort({ _id: 1 })
+      .batchSize(ONE_BATCH)
       .lean(),
-    Variant.find().select("product axes").lean(),
-    Offer.find({ paused: false }).select("-photos -note").lean(),
+    Variant.find().select("product axes").batchSize(ONE_BATCH).lean(),
+    Offer.find({ paused: false })
+      .select("variant store condition grade priceCents compareAtCents stock handlingDays")
+      .batchSize(ONE_BATCH)
+      .lean(),
     Store.find().lean(),
   ]);
   const variantById = new Map(variants.map((v) => [String(v._id), v]));
@@ -88,6 +103,26 @@ async function loadRows() {
   );
 }
 type Row = Awaited<ReturnType<typeof loadRows>>[number];
+
+const readCatalog = () =>
+  Promise.all([
+    loadRows(),
+    Category.find().sort({ _id: 1 }).lean(),
+    Brand.find().sort({ name: 1 }).lean(),
+    ProductType.find().lean(),
+  ]);
+let loading: ReturnType<typeof readCatalog> | null = null;
+
+/**
+ * The whole catalog, read fresh. Calls made while a read is on its way share it instead of
+ * starting another: the home page lists its slides and its flash deals at once, and visitors'
+ * requests overlap. Nothing is kept after the read ends, so no answer is older than one read.
+ * Start it early (`void loadCatalog()`) to overlap it with other reads.
+ */
+export function loadCatalog() {
+  loading ??= readCatalog().finally(() => (loading = null));
+  return loading;
+}
 
 /** Best offer first: in stock, new, lowest price, higher store rating, shorter handling time. */
 export const byBestOffer = (a: OfferRow, b: OfferRow) =>
@@ -151,12 +186,7 @@ export async function listProducts(
   ids?: Types.ObjectId[],
   pageSize = PAGE_SIZE,
 ) {
-  const [allRows, categories, brands, types] = await Promise.all([
-    loadRows(),
-    Category.find().sort({ _id: 1 }).lean(),
-    Brand.find().sort({ name: 1 }).lean(),
-    ProductType.find().lean(),
-  ]);
+  const [allRows, categories, brands, types] = await loadCatalog();
 
   const rank = ids && new Map(ids.map((id, i) => [String(id), i]));
   const rankOf = ({ product }: { product: Row["product"] }) => rank?.get(String(product._id)) ?? 0;

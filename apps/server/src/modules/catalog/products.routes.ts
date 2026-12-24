@@ -12,7 +12,7 @@ import { recordVisit } from "../visits/visits.js";
 import { HISTORY_MONTHS, priceHistory } from "./price-history.js";
 import { openProduct } from "./product-detail.js";
 import { Product } from "./product.model.js";
-import { CONDITION_FILTERS, listProducts, SORTS } from "./product-list.js";
+import { CONDITION_FILTERS, listProducts, loadCatalog, SORTS } from "./product-list.js";
 import { FIELD_KINDS } from "./product-type.model.js";
 
 /** A filter that takes several values: ?brand=nova&brand=orra. One value arrives as a string. */
@@ -219,6 +219,8 @@ export const productsRouter = Router();
 
 productsRouter.get("/", validate({ query: listQuery }), async (req, res) => {
   const query = req.query as unknown as z.infer<typeof listQuery>;
+  // A search or a slug lookup runs first; the catalog read overlaps it (errors reach listProducts)
+  if (query.q || query.slug.length) loadCatalog().catch(() => {});
   const body: z.infer<typeof listResponse> = query.slug.length
     ? await listProducts(query, req.locale, await idsOf(query.slug), query.slug.length)
     : await listProducts(

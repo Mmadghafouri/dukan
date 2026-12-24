@@ -6,7 +6,7 @@ import { errorResponse } from "../../lib/openapi.js";
 import { inLocale } from "../../lib/translated.js";
 import { HttpError } from "../../middleware/errors.js";
 import { json } from "../auth/auth.routes.js";
-import { listProducts, NO_FILTERS } from "../catalog/product-list.js";
+import { listProducts, loadCatalog, NO_FILTERS } from "../catalog/product-list.js";
 import { Product } from "../catalog/product.model.js";
 import { productCard } from "../catalog/products.routes.js";
 import { Variant } from "../catalog/variant.model.js";
@@ -71,6 +71,9 @@ async function priceTags(product: Types.ObjectId) {
 export const homeRouter = Router();
 
 homeRouter.get("/", async (req, res) => {
+  // The catalog read does not need the home content: start it now so the two overlap. Its error,
+  // if any, reaches listProducts below; this copy only keeps a 404 from leaving it unhandled.
+  loadCatalog().catch(() => {});
   const home = await HomeContent.findById("home").lean();
   if (!home) throw new HttpError(404, "not_found", "The home page has no content yet");
   const deals = home.flashDeals;
