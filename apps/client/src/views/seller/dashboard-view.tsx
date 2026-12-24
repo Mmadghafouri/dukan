@@ -191,7 +191,7 @@ function Desktop({ store, dash }: { store: SellerStore; dash: Dashboard }) {
   );
 }
 
-function Figure({
+export function Figure({
   Icon,
   label,
   value,
@@ -237,7 +237,8 @@ function niceMax(cents: number) {
   return step * 4;
 }
 
-function SalesChart({ days }: { days: Dashboard["days"] }) {
+/** The 30 days as a bar chart or a table; also on the admin dashboard. */
+export function SalesChart({ days }: { days: Dashboard["days"] }) {
   const t = useTranslations("Seller");
   const locale = useLocale() as Locale;
   const [view, setView] = useState("chart");

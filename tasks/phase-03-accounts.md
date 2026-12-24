@@ -48,12 +48,13 @@ Status: Done
 
 ### 3.6 Server · Email sending
 
-Status: In progress
+Status: Done
 
 - Owner: turn on 2-step verification on the Gmail account and create an app password; put `SMTP_USER` and `SMTP_APP_PASSWORD` in `.env`.
 - Output: `lib/mailer.ts` (Nodemailer, Gmail SMTP); verification code (E-Code) and password reset (E-Reset) emails in all four languages, matching the email frames.
 - Check: a real code email arrives in English and in Persian.
 - Built: without SMTP keys, dev prints emails to the console; production refuses to start without them. Templates are in `modules/auth/code-email.ts`; code sign-in uses an E-Code variant headed "Your sign-in code".
+- Checked 24 Dec 2026: real emails sent through Gmail (port 587) arrived in English and Persian; the owner confirmed them.
 
 ### 3.7 Server · Email codes
 

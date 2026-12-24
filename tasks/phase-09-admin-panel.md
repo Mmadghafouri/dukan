@@ -114,45 +114,51 @@ Status: Done
 
 ### 9.14 Client · Admin layout
 
-Status: Todo
+Status: Done
 
 - Output: `/admin` layout with the side menu and counts (desktop) and the mobile admin screens (not linked from the Account tab).
 - Check: matches the admin side menu on desktop and the mobile admin header.
+- Built: the side menu's counts are those the dashboard API gives today (Catalog: pending products, Orders, Requests: everything waiting). Users and sellers, Discount codes and Moderation get their counts with 9.20, 9.23 and 9.24, whose APIs are in PR #24; their menu links lead nowhere until those pages exist.
 
 ### 9.15 Client · Dashboard
 
-Status: Todo
+Status: Done
 
 - Output: auto-processing status, dark sales card, figures, Needs you, packages by status, usage bars (amber at 70%, red at 90%).
 - Check: matches the admin Dashboard frames, desktop and mobile.
+- Built: the mobile figure the frame calls Discount cost shows waiting refunds instead, because discount cost comes from the 9.10 finance API (PR #24); swap it once that is merged. Usage tiles name each service in the page's language.
 
 ### 9.16 Client · Settings
 
-Status: Todo
+Status: Done
 
 - Output: the settings form with live examples, limits, a Save bar and history; "Always waits for you" lists only new category requests.
 - Check: matches the admin Settings frames, desktop and mobile.
+- Built: the interval is chosen from 5, 10, 30 and 60 s (plus the saved value when it is another); the server takes 5 to 3,600 s.
 
 ### 9.17 Client · All products and Pending products
 
-Status: Todo
+Status: Done
 
 - Output: both Catalog pages with the shared section links; the comparison table uses the main table style with grey Differs tags.
 - Check: matches the All products and Pending products frames, desktop and mobile.
+- Built: the Pending page has no Approved today and Rejected today chips and no Undo, because the API keeps neither; the reject reasons fill the message, which the seller sees.
 
 ### 9.18 Client · Categories, brands and product types
 
-Status: Todo
+Status: Done
 
 - Output: the other two Catalog pages.
 - Check: matches the Categories and brands and Product types frames, desktop and mobile.
+- Built: a category has no Filters on its product list and no Show in the categories menu switch, because the API has neither. A brand's categories are picked from the top-level ones.
 
 ### 9.19 Client · Orders
 
-Status: Todo
+Status: Done
 
 - Output: orders list and order page with the four-step bar, manual actions and inline confirmations.
 - Check: matches the admin Orders and Order SA-10482 frames, desktop and mobile.
+- Built: there is no See it as the buyer link: the buyer's order page only opens for the buyer. Fixed a server bug found here: an order whose packages were saved before refunds existed failed to open (500); a test covers it.
 
 ### 9.20 Client · Users and sellers
 

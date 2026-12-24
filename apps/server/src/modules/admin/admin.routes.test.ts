@@ -681,6 +681,14 @@ describe("/api/admin/orders (9.7)", () => {
     await send("patch", "/api/admin/settings", { autoProcessing: true });
   });
 
+  it("shows an order whose packages were saved before refunds existed", async () => {
+    const { order } = await buyThree();
+    await Package.collection.updateMany({ order: order._id }, { $unset: { refunds: "" } });
+    const page = await get(`/api/admin/orders/${order.number}`);
+    expect(page.status, JSON.stringify(page.body)).toBe(200);
+    expect(page.body.packages[0].refundedCents).toBe(0);
+  });
+
   it("cancels a package for the buyer and refunds part of a delivered one", async () => {
     await send("patch", "/api/admin/settings", { autoProcessing: false });
     const { order, packages } = await buyThree();

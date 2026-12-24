@@ -223,7 +223,7 @@ adminOrdersRouter.get("/orders/:number", validate({ params: numberParams }), asy
   const pkgs = await Package.find({ order: order._id }).sort({ _id: 1 }).lean();
   const people = [
     order.user,
-    ...pkgs.flatMap((p) => [...p.history.map((h) => h.by), ...p.refunds.map((r) => r.by)]),
+    ...pkgs.flatMap((p) => [...p.history.map((h) => h.by), ...(p.refunds ?? []).map((r) => r.by)]),
   ].filter((id): id is Types.ObjectId => !!id);
   const [users, labels, orders, store] = await Promise.all([
     User.find({ _id: { $in: people } }, { name: 1, email: 1 }).lean(),
@@ -252,7 +252,8 @@ adminOrdersRouter.get("/orders/:number", validate({ params: numberParams }), asy
         by: nameOf(h.by),
         at: (h.at ?? p.createdAt).toISOString(),
       })),
-      ...p.refunds.map((r): Activity => ({
+      // Packages saved before refunds existed have no list
+      ...(p.refunds ?? []).map((r): Activity => ({
         kind: "refund",
         package: i + 1,
         amountCents: r.amountCents,
