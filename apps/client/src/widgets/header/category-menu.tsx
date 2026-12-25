@@ -89,17 +89,20 @@ function Departments({ onNavigate }: { onNavigate: () => void }) {
       className="grid min-h-105 grid-cols-[200px_minmax(0,1fr)] lg:grid-cols-[240px_minmax(0,1fr)_260px]"
     >
       <div className="flex flex-col gap-0.5 border-e border-line-divider bg-page p-3">
-        <Tabs.List activateOnFocus aria-label={t("departments")} className="flex flex-col gap-0.5">
+        <Tabs.List
+          activateOnFocus
+          aria-label={t("departments")}
+          className="relative isolate flex flex-col gap-0.5"
+        >
+          {/* One pink highlight that glides to the department under the pointer */}
+          <Tabs.Indicator className="absolute inset-x-0 top-0 -z-1 h-(--active-tab-height) translate-y-(--active-tab-top) rounded-sm bg-brand-tint transition-[translate,height] duration-(--duration-base) ease-(--ease-out)" />
           {departments.map(({ slug, name }) => (
             <Tabs.Tab
               key={slug}
               value={slug}
               // Touch has no hover: there a tap picks the department
               onPointerEnter={(e) => e.pointerType === "mouse" && setPicked(slug)}
-              className={cn(
-                railItem,
-                "data-active:bg-brand-tint data-active:font-bold data-active:text-brand-deep",
-              )}
+              className={cn(railItem, "data-active:font-bold data-active:text-brand-deep")}
             >
               {name}
               <ChevronRight className={chevron} aria-hidden />
