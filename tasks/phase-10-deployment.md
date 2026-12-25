@@ -12,8 +12,9 @@ PRD: Deployment, Services and credentials.
 
 ### 10.1 Server · Vercel project
 
-Status: Todo
+Status: Done (server https://dukan-server-pied.vercel.app, client https://dukan-navy.vercel.app)
 
+- Changed: reuses the dev Atlas cluster and Blob store (production and dev share data); `apps/server/index.ts` is Vercel's entry, since Vercel would otherwise pick `src/app.ts`.
 - Owner: create a Vercel project with root `apps/server`; add MongoDB Atlas and Vercel Blob from the Storage page.
 - Output: the Express app runs as a Vercel function; production env values set (SMTP, Google, Telegram, Pusher, QStash, Stripe, DeepL, client URL, secrets).
 - Check: production `/api/health` shows `db: "up"`.
