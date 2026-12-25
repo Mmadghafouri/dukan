@@ -204,7 +204,9 @@ function ProductCard({ product: p }: { product: SellerProduct }) {
       <div className="flex items-center gap-3.5 max-md:gap-3">
         <LineImage line={p} className="size-13 rounded-md max-md:rounded-[14px]" />
         <span className="min-w-0 flex-1">
-          <b className="block text-[15px] max-md:truncate max-md:text-[14.5px]">{p.title}</b>
+          <b className="block text-[15px] max-md:line-clamp-1 max-md:text-[14.5px] max-md:wrap-anywhere">
+            {p.title}
+          </b>
           <span className="text-[12.5px] text-text-label">
             {p.category} ·{" "}
             {t("submittedOn", {

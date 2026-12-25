@@ -241,7 +241,9 @@ function CodeRow({ code: c }: { code: AdminCode }) {
         </b>
         <span className="text-[12.5px] text-text-label">{x.what}</span>
       </th>
-      <td className="truncate px-4 py-3.5 text-text-support">{x.scope}</td>
+      <td className="px-4 py-3.5 text-text-support">
+        <span className="block truncate">{x.scope}</span>
+      </td>
       <td className="px-4 py-3.5">
         <span className="mb-1.5 block text-[13px] tabular-nums">{x.used}</span>
         <UsageBar width={x.width} ended={c.state === "ended"} />

@@ -256,7 +256,9 @@ function Editor({ type }: { type?: AdminType }) {
                         {f.label}
                       </th>
                       <td className="px-4 py-2.5">{t(`types.kinds.${f.kind}`)}</td>
-                      <td className="truncate px-4 py-2.5 text-text-support">{extra(f)}</td>
+                      <td className="px-4 py-2.5 text-text-support">
+                        <span className="block truncate">{extra(f)}</span>
+                      </td>
                       {SWITCHES.map((s) => (
                         <td key={s} className="px-4 py-2.5">
                           {(s !== "translated" || f.kind === "text") && (

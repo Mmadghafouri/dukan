@@ -401,8 +401,12 @@ function LedgerRow({ entry: e }: { entry: Entry }) {
       <td className="px-4 py-3.5">
         <TypePill type={e.type} />
       </td>
-      <td className="truncate px-4 py-3.5">{x.about}</td>
-      <td className="truncate px-4 py-3.5 text-text-support">{x.wallet}</td>
+      <td className="px-4 py-3.5">
+        <span className="block truncate">{x.about}</span>
+      </td>
+      <td className="px-4 py-3.5 text-text-support">
+        <span className="block truncate">{x.wallet}</span>
+      </td>
       <td
         className={cn(
           "px-4 py-3.5 text-end font-bold tabular-nums",
