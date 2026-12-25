@@ -223,21 +223,22 @@ Status: Done
 
 ### 4.28 Server · Header-link filters on the products API
 
-Status: Todo
+Status: Done
 
 - Output: `GET /api/products` gains what the four header links need, each validated with zod, in the OpenAPI spec and in the filter counts:
-  - `minDiscount` (20, 30 or 50): the best offer's percent off its compare-at price is at least that.
+  - `minDiscount` (10, 20 or 25): the best offer's percent off its compare-at price is at least that.
   - `soldWithin` (7 or 30 days): with `sort=best_selling`, products rank by units sold in that window, counted from placed orders minus cancelled and returned items. Each card gets `soldInWindow` and `rankChange` (places up or down against the window before; `null` when new to the ranking).
   - `addedWithin` (1, 7 or 30 days): products created in that window.
   - On discounted cards, `claimedPercent`: units sold in the last 7 days ÷ (those + stock left), the bar on Deals cards.
   - `GET /api/discounts/featured`: active, unexpired codes an admin marked "Show on Deals" (a new switch on the admin Discount codes page), for the Deals banner.
-- Check: a Supertest test for each new parameter and the featured codes route; on the running server, `/api/products?discount=true&minDiscount=30`, `?sort=best_selling&soldWithin=7` and `?sort=newest&addedWithin=7` return the right products with matching counts; the seed has dated orders and products so each list is filled for the demo.
+- Check: a Supertest test for each new parameter and the featured codes route; on the running server, `/api/products?discount=true&minDiscount=10`, `?sort=best_selling&soldWithin=7` and `?sort=newest&addedWithin=7` return the right products with matching counts; the seed has dated orders and products so each list is filled for the demo.
+- Built: `modules/catalog/sales.ts` counts units per product (each window and the one before) and per offer (7 days) from packages; `product-list.ts` reads it only for lists that show it (`soldWithin`, `discount`, `minDiscount`). Cards carry `sales: { units, rank, change }` (not `soldInWindow` and `rankChange`) and `createdAt` for "New · 2 h ago"; `rank` is the place among every product sold in the window, whatever other filters are on. Steps are 10, 20 and 25%, not 20, 30 and 50: the catalog's deepest discount is 25% (owner, 26 Dec). Percent off is worked out in whole numbers, so 10% off is not 9%. `GET /api/discounts/featured` gives up to 5 codes, ending soonest first, with what the client needs to word them. The seed dates products and discount codes from the day it runs (products: the frames' 49 over the last 30 days, the rest about four months old; codes keep the admin frame's states), and switches Show on Deals on for SAVE10 and WELCOME5. The admin page's switch moved to 4.29.
 
 ### 4.29 Client · Header links open filtered product lists
 
 Status: Todo
 
-- Output: the header's second row becomes All categories | Deals · Best sellers · Used & refurbished · New arrivals | Phones · Laptops … Sell on Dukan, the current one underlined in red; the footer's Shop column lists the same four. `/deals`, `/best-sellers`, `/used` and `/new` are the product list of 4.19 and 4.20 for the whole store, with the preset on (Has a discount; Best selling + this week; Condition Used; Newest + this month) and every filter still working. Each adds its own box at the top of the filter column (discount size; sold this week or this month; Used selected with the grades; added today, this week or this month), shown on mobile as a row of chips under the title. The preset shows as a chip; removing it opens `/search` with the other filters kept. All state stays in the URL, so Back and reload restore it.
+- Output: the header's second row becomes All categories | Deals · Best sellers · Used & refurbished · New arrivals | Phones · Laptops … Sell on Dukan, the current one underlined in red; the footer's Shop column lists the same four. `/deals`, `/best-sellers`, `/used` and `/new` are the product list of 4.19 and 4.20 for the whole store, with the preset on (Has a discount; Best selling + this week; Condition Used; Newest + this month) and every filter still working. Each adds its own box at the top of the filter column (discount size 10, 20 or 25%; sold this week or this month; Used selected with the grades; added today, this week or this month), shown on mobile as a row of chips under the title. The preset shows as a chip; removing it opens `/search` with the other filters kept. All state stays in the URL, so Back and reload restore it. The admin Discount codes page (desktop and mobile) gets the Show on Deals switch that 4.28 added to the API (`showOnDeals`). Run `pnpm gen:api` first for the new fields.
 - Check: matches A v3 · Deals, Best sellers, Used and refurbished, New arrivals (product list) and their four mobile frames, in English and Persian; on the running server every control changes the list and its counts (each filter, the page's own box, sort, pages, Load more, chip removal, Clear all), with no hard-coded products or numbers; the Playwright no-sideways-scroll test covers the four routes.
 
 ### 4.30 Client · Banners and card details for the header links
