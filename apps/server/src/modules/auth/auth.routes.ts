@@ -5,12 +5,7 @@ import { errorResponse } from "../../lib/openapi.js";
 import { sendMail } from "../../lib/mailer.js";
 import { currentUser, requireAuth } from "../../middleware/auth.js";
 import { HttpError } from "../../middleware/errors.js";
-import {
-  resetLimit,
-  sendCodeLimit,
-  signinLimit,
-  signupLimit,
-} from "../../middleware/rate-limit.js";
+import { resetLimit, sendCodeLimit, signinLimit } from "../../middleware/rate-limit.js";
 import { validate } from "../../middleware/validate.js";
 import { User, type UserDoc } from "../users/user.model.js";
 import { publicUser, toPublicUser } from "../users/user.schema.js";
@@ -77,7 +72,7 @@ async function claimUnconfirmed(user: UserDoc) {
   user.telegramId = undefined;
 }
 
-authRouter.post("/signup", validate({ body: signupBody }), signupLimit, async (req, res) => {
+authRouter.post("/signup", validate({ body: signupBody }), async (req, res) => {
   const { name, email, password } = req.body as z.infer<typeof signupBody>;
   try {
     const user = await User.create({ name, email, passwordHash: await hashPassword(password) });

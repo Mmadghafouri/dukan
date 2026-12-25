@@ -68,17 +68,6 @@ describe("rate limits", () => {
     expect((await send(10, "203.0.113.7")).status).toBe(429);
     expect((await send(11, "203.0.113.8")).status).toBe(204);
   });
-
-  it("allows 10 sign-ups an hour per IP", async () => {
-    const signup = (i: number, ip: string) =>
-      request(app)
-        .post("/api/auth/signup")
-        .set("X-Forwarded-For", ip)
-        .send({ name: "Sara", email: `many${i}@example.com`, password: "correct horse battery" });
-    for (let i = 0; i < 10; i++) expect((await signup(i, "203.0.113.9")).status).toBe(201);
-    expect((await signup(10, "203.0.113.9")).status).toBe(429);
-    expect((await signup(11, "203.0.113.10")).status).toBe(201);
-  });
 });
 
 describe("an email nobody confirmed", () => {

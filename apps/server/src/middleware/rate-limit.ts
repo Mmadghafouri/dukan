@@ -53,12 +53,6 @@ export const signinLimit = rateLimit("signin", [
   { by: "email", max: 10, windowMs: 15 * MIN },
 ]);
 
-/** Creating accounts: enough for a household or office, not for a script. */
-export const signupLimit = rateLimit("signup", [{ by: "ip", max: 10, windowMs: 60 * MIN }]);
-
-/** Photo uploads, which fill the Blob store. */
-export const uploadLimit = rateLimit("upload", [{ by: "ip", max: 30, windowMs: 60 * MIN }]);
-
 /** Every route that emails a code. */
 export const sendCodeLimit = rateLimit("send", [
   { by: "ip", max: 10, windowMs: 60 * MIN },
