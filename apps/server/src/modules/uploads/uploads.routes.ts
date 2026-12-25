@@ -5,6 +5,7 @@ import { blobConfigured, putImage, sniffImage } from "../../lib/blob.js";
 import { errorResponse } from "../../lib/openapi.js";
 import { requireAuth } from "../../middleware/auth.js";
 import { HttpError } from "../../middleware/errors.js";
+import { uploadLimit } from "../../middleware/rate-limit.js";
 
 export const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 
@@ -40,7 +41,7 @@ export function checkOwnPhotos(userId: string, photos: string[]) {
 
 export const uploadsRouter = Router();
 
-uploadsRouter.post("/", requireAuth, imageBody, async (req, res) => {
+uploadsRouter.post("/", requireAuth, uploadLimit, imageBody, async (req, res) => {
   res.status(201).json({ url: await storeImage(req, `uploads/${req.user!.id}`) });
 });
 

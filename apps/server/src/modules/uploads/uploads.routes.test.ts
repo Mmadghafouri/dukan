@@ -44,6 +44,16 @@ const webp = Buffer.concat([
 const upload = (path: string, cookie: string, body: Buffer, type = "image/png") =>
   request(app).post(path).set("Cookie", cookie).set("Content-Type", type).send(body);
 
+describe("upload limit", () => {
+  it("allows 30 uploads an hour per IP, avatars included", async () => {
+    const cookie = await signUp();
+    for (let i = 0; i < 29; i++)
+      expect((await upload("/api/uploads", cookie, png)).status).toBe(201);
+    expect((await upload("/api/me/avatar", cookie, png)).status).toBe(200);
+    expect((await upload("/api/uploads", cookie, png)).status).toBe(429);
+  });
+});
+
 describe("POST /api/me/avatar", () => {
   it("uploads the avatar and saves its URL on the user", async () => {
     const cookie = await signUp();

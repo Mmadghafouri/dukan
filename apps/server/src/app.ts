@@ -84,6 +84,15 @@ export function createApp() {
   const app = express();
   // Vercel's proxy sets X-Forwarded-For; trusting one hop makes req.ip the visitor's (rate limits).
   app.set("trust proxy", 1);
+  app.disable("x-powered-by");
+  app.use((_req, res, next) => {
+    res.set({
+      "X-Content-Type-Options": "nosniff",
+      "Referrer-Policy": "strict-origin-when-cross-origin",
+      "X-Frame-Options": "DENY",
+    });
+    next();
+  });
   const spec = buildSpec({
     ...paths,
     ...authPaths,

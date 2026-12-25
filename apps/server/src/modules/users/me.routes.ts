@@ -5,6 +5,7 @@ import { errorResponse } from "../../lib/openapi.js";
 import { requireAuth } from "../../middleware/auth.js";
 import { imageBody, imageErrors, imageRequest, storeImage } from "../uploads/uploads.routes.js";
 import { HttpError } from "../../middleware/errors.js";
+import { uploadLimit } from "../../middleware/rate-limit.js";
 import { validate } from "../../middleware/validate.js";
 import { email, json, newPassword, sendCode } from "../auth/auth.routes.js";
 import { hashPassword, verifyPassword } from "../auth/password.js";
@@ -106,7 +107,7 @@ meRouter.patch("/", validate({ body: patchBody }), async (req, res) => {
   res.json(me(user));
 });
 
-meRouter.post("/avatar", imageBody, async (req, res) => {
+meRouter.post("/avatar", uploadLimit, imageBody, async (req, res) => {
   const url = await storeImage(req, `avatars/${req.user!.id}`);
   const user = await loadMe(req.user!);
   user.avatarUrl = url;
