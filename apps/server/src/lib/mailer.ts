@@ -17,7 +17,19 @@ const transport = smtp
 
 export type Mail = { to: string; subject: string; html: string; text: string };
 
+/**
+ * Domains reserved for examples and tests (RFC 2606 and 6761): nobody can receive mail there, so
+ * sending only bounces back to the store's own inbox (the end-to-end tests sign up such accounts).
+ */
+export function isReserved(email: string) {
+  const domain = email.split("@").pop()?.toLowerCase() ?? "";
+  return (
+    /^example\.(com|net|org)$/.test(domain) || /\.(test|invalid|example|localhost)$/.test(domain)
+  );
+}
+
 export async function sendMail(mail: Mail) {
+  if (isReserved(mail.to)) return;
   await transport.sendMail({
     from: `"Dukan" <${env.SMTP_USER || "hello@dukan.example"}>`,
     ...mail,
