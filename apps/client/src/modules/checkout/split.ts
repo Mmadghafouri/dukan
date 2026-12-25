@@ -3,7 +3,7 @@ import { dollarsToCents } from "@/modules/wallet/dollars";
 export type Method = "split" | "card" | "wallet";
 export type SplitProblem = "amount" | "tooMuch" | "cardMinimum";
 
-// Stripe's smallest card charge in US dollars (the server refuses less: card_minimum)
+// The smallest card charge in US dollars (the server refuses less: card_minimum)
 export const CARD_MINIMUM_CENTS = 50;
 
 /** The way to pay picked first: the wallet alone if it covers the order, else wallet and card. */

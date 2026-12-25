@@ -17,10 +17,7 @@ import { settingsPaths, settingsRouter } from "./modules/settings/settings.route
 import { storesPaths, storesRouter } from "./modules/stores/stores.routes.js";
 import { uploadsPaths, uploadsRouter } from "./modules/uploads/uploads.routes.js";
 import { mePaths, meRouter } from "./modules/users/me.routes.js";
-import {
-  stripeWebhookPaths,
-  stripeWebhookRouter,
-} from "./modules/payments/stripe-webhook.routes.js";
+import { paymentsPaths, paymentsRouter } from "./modules/payments/payments.routes.js";
 import { walletPaths, walletRouter } from "./modules/wallets/wallet.routes.js";
 import { checkoutPaths, checkoutRouter } from "./modules/checkout/checkout.routes.js";
 import { ordersPaths, ordersRouter } from "./modules/orders/orders.routes.js";
@@ -110,7 +107,7 @@ export function createApp() {
     ...addressesPaths,
     ...geocodePaths,
     ...walletPaths,
-    ...stripeWebhookPaths,
+    ...paymentsPaths,
     ...checkoutPaths,
     ...ordersPaths,
     ...packagesPaths,
@@ -143,8 +140,7 @@ export function createApp() {
     ...adminModerationPaths,
     ...adminHomePaths,
   });
-  // Before express.json(): Stripe and QStash sign the raw body.
-  app.use("/api/stripe/webhook", stripeWebhookRouter);
+  // Before express.json(): QStash signs the raw body.
   app.use("/internal/jobs", jobsRouter);
   app.use(express.json());
   app.use(readLocale);
@@ -172,6 +168,7 @@ export function createApp() {
   app.use("/api/geocode", geocodeRouter);
   app.use("/api/wallet", walletRouter);
   app.use("/api/checkout", checkoutRouter);
+  app.use("/api/payments", paymentsRouter);
   app.use("/api/orders", ordersRouter);
   app.use("/api/packages", packagesRouter);
   app.use("/api/notifications", notificationsRouter);

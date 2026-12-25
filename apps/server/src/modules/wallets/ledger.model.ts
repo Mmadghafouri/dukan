@@ -15,7 +15,7 @@ export type LedgerType = (typeof LEDGER_TYPES)[number];
 export const BUCKETS = ["available", "pending"] as const;
 export type Bucket = (typeof BUCKETS)[number];
 
-// "payment" is a Stripe PaymentIntent id, for deposits; "seed" is the demo seed's adjustment.
+// "payment" is a MockGateway payment id, for deposits; "seed" is the demo seed's adjustment.
 export const REF_KINDS = ["order", "package", "request", "payment", "seed"] as const;
 export type RefKind = (typeof REF_KINDS)[number];
 
@@ -40,7 +40,7 @@ const ledgerEntrySchema = new Schema(
 );
 ledgerEntrySchema.index({ wallet: 1, createdAt: 1 });
 ledgerEntrySchema.index({ "ref.kind": 1, "ref.id": 1 });
-// A Stripe webhook can arrive twice: a payment credits a wallet at most once.
+// A payment can be confirmed twice: it credits a wallet at most once.
 ledgerEntrySchema.index(
   { "ref.id": 1 },
   { unique: true, partialFilterExpression: { type: "deposit" }, name: "one_deposit_per_payment" },

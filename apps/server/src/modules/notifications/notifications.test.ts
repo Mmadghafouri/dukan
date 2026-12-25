@@ -219,8 +219,8 @@ describe("events raise notifications", () => {
     expect(mailed.mock.lastCall?.[0].text).toContain("Safari on iPhone");
   });
 
-  it("a wallet deposit raises deposit_added once, even when Stripe resends it", async () => {
-    const intent = { id: "pi_dep", amount_received: 5000, metadata: { userId: String(me) } };
+  it("a wallet deposit raises deposit_added once, even when it is confirmed again", async () => {
+    const intent = { id: "pi_dep", amount: 5000, metadata: { userId: String(me) } };
     await creditDeposit(intent as never);
     await creditDeposit(intent as never);
     const found = await Notification.find({ kind: "deposit_added" });

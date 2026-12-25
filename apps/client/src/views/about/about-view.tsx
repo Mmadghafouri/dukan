@@ -24,7 +24,7 @@ const FEATURES = {
 
 const STACK = {
   client: ["Next.js", "TypeScript", "Tailwind CSS", "shadcn/ui", "TanStack Query", "Motion"],
-  server: ["Express", "MongoDB Atlas", "Mongoose", "Stripe", "Pusher", "Upstash QStash"],
+  server: ["Express", "MongoDB Atlas", "Mongoose", "MockGateway", "Pusher", "Upstash QStash"],
   quality: ["Vitest", "Supertest", "Testing Library", "Playwright", "OpenAPI", "GitHub Actions"],
 };
 

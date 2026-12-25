@@ -2,8 +2,8 @@ import { execSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { expect, type Page, test } from "@playwright/test";
 
-// Needs the API with its Stripe keys and Stripe's webhook forwarded to it (`stripe listen`),
-// since the card part places the order through the webhook.
+// Needs the API with its MockGateway keys (MOCKGATEWAY_SLUG, MOCKGATEWAY_API_KEY): the card part
+// is paid on MockGateway's page, which sends the browser back to the result page.
 const password = process.env.E2E_SARA_PASSWORD || `e2e-${randomBytes(9).toString("hex")}`;
 
 test.beforeAll(() => {
@@ -48,18 +48,15 @@ test("a guest adds three items, signs in as Sara, pays $250 from the wallet and 
 
   await page.getByRole("radio", { name: /Wallet and card/ }).click();
   await page.getByLabel("From your wallet ($)").fill("250");
-  await page.getByRole("button", { name: /Pay \$846\.99 by card/ }).waitFor();
-
-  const card = page.frameLocator('iframe[title*="Secure payment input frame"]').first();
-  await card.getByLabel("Card number").fill("4242 4242 4242 4242");
-  await card.getByLabel(/Expiration/).fill("12 / 34");
-  await card.getByLabel("Security code").fill("123");
-  const zip = card.getByLabel(/ZIP|Postal/);
-  if (await zip.isVisible()) await zip.fill("10001");
   await page.getByRole("button", { name: /Pay \$846\.99 by card/ }).click();
 
-  // The webhook places the order a moment after Stripe accepts the card
-  await expect(page).toHaveURL(/\/checkout\/result/, { timeout: 30_000 });
+  await expect(page).toHaveURL(/mockgateway\.com\/pg\/pay\//, { timeout: 30_000 });
+  // The radio itself is hidden under MockGateway's styled label: click the label's text
+  await page.getByText("Payment Succeeded", { exact: true }).click();
+  await page.getByRole("button", { name: "Pay $846.99" }).click();
+
+  // Back on the result page, which confirms the payment and so places the order
+  await expect(page).toHaveURL(/\/checkout\/result\?payment_intent=/, { timeout: 30_000 });
   await expect(page.getByText("SA-10482").first()).toBeVisible({ timeout: 30_000 });
 
   await page.goto("/account/wallet", { waitUntil: "networkidle" });

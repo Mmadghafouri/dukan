@@ -83,6 +83,8 @@ Subtasks: 3.1, 5.11, 6.16 (new).
 
 Subtasks: 5.7, 5.11, 5.21, 5.22, 5.23.
 
+**Changed 25 Dec 2026 (decided by the owner): MockGateway replaces Stripe.** Card payments and deposits go to MockGateway (mockgateway.com, test only, a gateway made from its Stripe template). Pay sends the buyer to MockGateway's page, where they choose the result; MockGateway sends them back to `/checkout/result` (or `/account/wallet`) with `?payment_intent=`, and `POST /api/payments/confirm` looks the payment up and places the order (or credits the deposit) once, or releases the hold if the card was declined or canceled. No webhook, so nothing extra runs on localhost. The Stripe notes above are kept as history. Subtask: 5.28.
+
 ## 4. Money rules
 
 **Scope.** Commission is taken from item prices only; shipping belongs to the seller; seller money waits for the return window; refunds pay back what the buyer paid.

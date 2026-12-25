@@ -16,7 +16,7 @@ import { useMe } from "@/modules/auth/use-me";
 import { LineImage } from "@/modules/cart/line-parts";
 import { useCart } from "@/modules/cart/use-cart";
 import { chooseAddress } from "@/modules/checkout/use-checkout";
-import { useWallet, waitFor } from "@/modules/wallet/use-wallet";
+import { useWallet } from "@/modules/wallet/use-wallet";
 import { buttonVariants } from "@/ui/button";
 import { Skeleton } from "@/ui/skeleton";
 
@@ -29,39 +29,55 @@ const pair = "grid grid-cols-1 gap-2.5 md:flex md:justify-center md:gap-3";
 
 /**
  * After Pay (A v2 · Result and Result failed, M-Result, M-Result-Failed). `?order=` came from a
- * wallet-only payment; `?pi=` from a card, whose order the Stripe webhook places a moment later,
- * so it is looked up by its PaymentIntent; `?failed=1` when the card was declined.
+ * wallet-only payment; `?payment_intent=` from MockGateway's page, so the server is asked to
+ * confirm the payment first, which places the order.
  */
 export function ResultView() {
   const params = useSearchParams();
-  const number = params.get("order");
-  const pi = params.get("pi");
-  if (params.get("failed")) return <Failed reason={params.get("reason")} />;
-  return <Placed number={number} pi={pi} />;
+  const pi = params.get("payment_intent");
+  return pi ? <Confirm pi={pi} /> : <Placed number={params.get("order")} />;
 }
 
-function Placed({ number, pi }: { number: string | null; pi: string | null }) {
+/** Back from MockGateway: confirm the payment once, then show how it ended. */
+function Confirm({ pi }: { pi: string }) {
+  const t = useTranslations("Result");
+  const { data: me } = useMe();
+  const { data, isPending } = useQuery({
+    queryKey: ["confirm", pi],
+    queryFn: async () => {
+      const { data } = await api.POST("/api/payments/confirm", {
+        body: { paymentIntentId: pi },
+      });
+      return data ?? null;
+    },
+    enabled: !!me,
+    staleTime: Infinity,
+  });
+  if (isPending) return <Placing />;
+  if (data?.status === "failed") return <Failed />;
+  if (data?.status === "succeeded" && data.orderNumber) {
+    return <Placed number={data.orderNumber} />;
+  }
+  return <Paid text={data?.status === "refunded" ? t("refunded") : t("paidSlow")} />;
+}
+
+function Placed({ number }: { number: string | null }) {
   const t = useTranslations("Result");
   const { data: me } = useMe();
   const { data: order, isPending } = useQuery({
-    queryKey: ["placed", number, pi],
+    queryKey: ["placed", number],
     queryFn: async () => {
-      if (number) {
-        const { data } = await api.GET("/api/orders/{number}", { params: { path: { number } } });
-        return data ?? null;
-      }
-      const found = await waitFor(async () => {
-        const { data } = await api.GET("/api/orders");
-        return data?.orders.find((o) => o.paymentIntentId === pi);
+      const { data } = await api.GET("/api/orders/{number}", {
+        params: { path: { number: number! } },
       });
-      return found ?? null;
+      return data ?? null;
     },
-    enabled: !!me && !!(number || pi),
+    enabled: !!me && !!number,
     staleTime: Infinity,
   });
 
-  // The order is in: the cart and the wallet changed (a card order is placed by the webhook,
-  // after Pay already refreshed them), and the next checkout starts from the default address
+  // The order is in: the cart and the wallet changed, and the next checkout starts from the
+  // default address
   const queryClient = useQueryClient();
   useEffect(() => {
     if (!order) return;
@@ -70,38 +86,44 @@ function Placed({ number, pi }: { number: string | null; pi: string | null }) {
     void queryClient.invalidateQueries({ queryKey: ["wallet"] });
   }, [order, queryClient]);
 
-  if (isPending && (number || pi)) {
-    return (
-      <main className={wrap}>
-        <div className={cn(card, "flex flex-col items-center gap-3 py-10 text-center")}>
-          <RefreshCw
-            className="size-8 animate-spin text-text-label motion-reduce:animate-none"
-            strokeWidth={1.8}
-            aria-hidden
-          />
-          <b className="text-lg">{t("placing")}</b>
-          <span className="text-[13.5px] text-text-label">{t("placingText")}</span>
-        </div>
-        <Skeleton className="h-56 rounded-3xl md:rounded-[16px]" />
-      </main>
-    );
-  }
-  if (!order) {
-    // Paid, but the order has not shown up yet (a slow webhook): it will be in Orders
-    return (
-      <main className={wrap}>
-        <div className={cn(card, "flex flex-col items-center gap-3 py-10 text-center")}>
-          <CircleCheck className="size-10 text-success-text" strokeWidth={1.8} aria-hidden />
-          <h1 className="text-2xl font-extrabold">{t("paidTitle")}</h1>
-          <p className="text-sm text-text-support">{t("paidSlow")}</p>
-          <Link href="/" className={buttonVariants({ className: "mt-2" })}>
-            {t("keepShopping")}
-          </Link>
-        </div>
-      </main>
-    );
-  }
+  if (isPending && number) return <Placing />;
+  if (!order) return <Paid text={t("paidSlow")} />;
   return <Success order={order} />;
+}
+
+function Placing() {
+  const t = useTranslations("Result");
+  return (
+    <main className={wrap}>
+      <div className={cn(card, "flex flex-col items-center gap-3 py-10 text-center")}>
+        <RefreshCw
+          className="size-8 animate-spin text-text-label motion-reduce:animate-none"
+          strokeWidth={1.8}
+          aria-hidden
+        />
+        <b className="text-lg">{t("placing")}</b>
+        <span className="text-[13.5px] text-text-label">{t("placingText")}</span>
+      </div>
+      <Skeleton className="h-56 rounded-3xl md:rounded-[16px]" />
+    </main>
+  );
+}
+
+/** Paid, but there is no order to show (still going through, or the money went to the wallet). */
+function Paid({ text }: { text: string }) {
+  const t = useTranslations("Result");
+  return (
+    <main className={wrap}>
+      <div className={cn(card, "flex flex-col items-center gap-3 py-10 text-center")}>
+        <CircleCheck className="size-10 text-success-text" strokeWidth={1.8} aria-hidden />
+        <h1 className="text-2xl font-extrabold">{t("paidTitle")}</h1>
+        <p className="text-sm text-text-support">{text}</p>
+        <Link href="/" className={buttonVariants({ className: "mt-2" })}>
+          {t("keepShopping")}
+        </Link>
+      </div>
+    </main>
+  );
 }
 
 function Success({ order }: { order: Order }) {
@@ -261,7 +283,7 @@ function Success({ order }: { order: Order }) {
   );
 }
 
-function Failed({ reason }: { reason: string | null }) {
+function Failed() {
   const t = useTranslations("Result");
   const locale = useLocale() as Locale;
   const { data: wallet } = useWallet();
@@ -281,7 +303,6 @@ function Failed({ reason }: { reason: string | null }) {
           <span className="max-md:hidden">{t("failed")}</span>
         </h1>
         <p className="max-w-120 text-sm text-text-support md:text-[15px]">
-          {reason && <span className="block font-semibold text-ink">{reason}</span>}
           {wallet
             ? t.rich("failedText", {
                 balance: () => (
@@ -315,15 +336,7 @@ function Failed({ reason }: { reason: string | null }) {
         <h2 className="text-base font-extrabold text-ink">{t("whatNow")}</h2>
         <p className="flex items-start gap-3">
           <CreditCard className="mt-0.5 size-4 flex-none" strokeWidth={1.8} aria-hidden />
-          <span>
-            {t.rich("retryCard", {
-              card: () => (
-                <b dir="ltr" className="whitespace-nowrap tabular-nums">
-                  4242 4242 4242 4242
-                </b>
-              ),
-            })}
-          </span>
+          <span>{t("retryCard")}</span>
         </p>
         <p className="flex items-start gap-3">
           <ShoppingBag className="mt-0.5 size-4 flex-none" strokeWidth={1.8} aria-hidden />

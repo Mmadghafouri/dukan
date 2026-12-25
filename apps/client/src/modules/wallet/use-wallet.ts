@@ -21,16 +21,3 @@ export function useWallet() {
     enabled: !!me,
   });
 }
-
-/**
- * After a card payment the webhook credits the wallet or places the order a moment later:
- * asks `check` again every second, up to `tries` times, until it answers something.
- */
-export async function waitFor<T>(check: () => Promise<T | undefined>, tries = 20) {
-  for (let i = 0; i < tries; i++) {
-    const found = await check();
-    if (found !== undefined) return found;
-    await new Promise((r) => setTimeout(r, 1000));
-  }
-  return undefined;
-}

@@ -55,7 +55,7 @@ const orderSchema = new Schema(
   { timestamps: true },
 );
 orderSchema.index({ user: 1, createdAt: -1 });
-// Stripe can send the same payment twice: it places one order at most.
+// The same payment can be confirmed twice (a reloaded return page): it places one order at most.
 orderSchema.index(
   { paymentIntentId: 1 },
   { unique: true, partialFilterExpression: { paymentIntentId: { $type: "string" } } },

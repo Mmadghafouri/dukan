@@ -2,11 +2,11 @@ import { Types } from "mongoose";
 import request from "supertest";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { createApp } from "../../app.js";
-import { stripe } from "../../lib/stripe.js";
+import { createPayment } from "../../lib/mockgateway.js";
 import { seedAccounts } from "../../seed/accounts.js";
 import { seedCatalog } from "../../seed/catalog.js";
 import { useTestDb } from "../../test/db.js";
-import { sendStripeEvent } from "../../test/stripe.js";
+import { confirm, mockPayment } from "../../test/gateway.js";
 import { Address } from "../addresses/address.model.js";
 import { Cart } from "../cart/cart.model.js";
 import { Product } from "../catalog/product.model.js";
@@ -21,6 +21,7 @@ import { LedgerEntry, type LedgerType } from "../wallets/ledger.model.js";
 import { Wallet } from "../wallets/wallet.model.js";
 import { Order, Package } from "./order.model.js";
 
+vi.mock("../../lib/mockgateway.js");
 useTestDb({ replSet: true });
 const app = createApp();
 
@@ -104,16 +105,12 @@ const pay = (body: object = {}) =>
     .post("/api/checkout/pay")
     .set("Cookie", cookie)
     .send({ addressId, ...body });
-const mockIntent = (id = "pi_order") =>
-  vi
-    .spyOn(stripe!.paymentIntents, "create")
-    .mockResolvedValue({ id, client_secret: `${id}_secret` } as never);
-const succeeded = (id: string, cents: number) =>
-  sendStripeEvent(app, "payment_intent.succeeded", {
+const mockIntent = (id = "pi_order") => mockPayment(id);
+const succeeded = (id: string, cents: number, status = "succeeded") =>
+  confirm(app, cookie, {
     id,
-    object: "payment_intent",
+    status,
     amount: cents,
-    amount_received: cents,
     metadata: { purpose: "order", userId: String(userId) },
   });
 const ledger = async (type: LedgerType) =>
@@ -189,25 +186,35 @@ describe("POST /api/checkout/pay", () => {
     expect(await stockOf(nova)).toBe(stock[nova]);
   });
 
-  it("wallet then card: holds the stock, and the webhook places SA order with $248.50 left", async () => {
-    const create = mockIntent();
+  it("wallet then card: holds the stock, and the return places SA order with $248.50 left", async () => {
+    mockIntent();
     const res = await pay({ walletCents: 25000 });
     expect(res.status).toBe(201);
-    expect(res.body).toEqual({ clientSecret: "pi_order_secret", paymentIntentId: "pi_order" });
-    expect(create).toHaveBeenCalledWith(
-      expect.objectContaining({
-        amount: 84699,
-        metadata: { purpose: "order", userId: String(userId) },
-      }),
+    expect(res.body).toEqual({
+      paymentUrl: "https://mockgateway.com/pg/pay/pi_order",
+      paymentIntentId: "pi_order",
+    });
+    expect(createPayment).toHaveBeenCalledWith(
+      84699,
+      { purpose: "order", userId: String(userId) },
+      "http://localhost:3000/checkout/result",
     );
     expect(await Order.countDocuments()).toBe(0);
     expect(await stockOf(nova)).toBe(stock[nova]! - 1);
     expect(await balance()).toBe(49850);
 
-    expect((await succeeded("pi_order", 84699)).status).toBe(200);
-    // Stripe sends it again: still one order, one debit.
-    expect((await succeeded("pi_order", 84699)).status).toBe(200);
+    const first = await succeeded("pi_order", 84699);
+    expect(first.status).toBe(200);
+    // The return page is reloaded: still one order, one debit.
+    const again = await succeeded("pi_order", 84699);
+    expect(again.body).toEqual(first.body);
     const orders = await Order.find().lean();
+    expect(first.body).toEqual({
+      status: "succeeded",
+      purpose: "order",
+      amountCents: 84699,
+      orderNumber: orders[0]!.number,
+    });
     expect(orders).toHaveLength(1);
     expect(orders[0]).toMatchObject({
       totalCents: 109699,
@@ -233,13 +240,11 @@ describe("POST /api/checkout/pay", () => {
     expect(await ledger("order_payment")).toEqual([]);
   });
 
-  it("a failed card puts the stock back and leaves the wallet as it was", async () => {
+  it("a declined card puts the stock back and leaves the wallet as it was", async () => {
     mockIntent("pi_fail");
     await pay({ walletCents: 25000 });
-    await sendStripeEvent(app, "payment_intent.payment_failed", {
-      id: "pi_fail",
-      object: "payment_intent",
-    });
+    const res = await succeeded("pi_fail", 84699, "requires_payment_method");
+    expect(res.body).toEqual({ status: "failed", purpose: "order", amountCents: 84699 });
     expect(await Order.countDocuments()).toBe(0);
     expect(await stockOf(nova)).toBe(stock[nova]);
     expect(await balance()).toBe(49850);
@@ -263,7 +268,11 @@ describe("POST /api/checkout/pay", () => {
     await release("pi_gone");
     await Offer.updateOne({ _id: nova }, { stock: 0 });
     await succeeded("pi_gone", 84699);
-    await succeeded("pi_gone", 84699);
+    expect((await succeeded("pi_gone", 84699)).body).toEqual({
+      status: "refunded",
+      purpose: "order",
+      amountCents: 84699,
+    });
     expect(await Order.countDocuments()).toBe(0);
     expect(await stockOf(aurel)).toBe(stock[aurel]);
     expect(await balance()).toBe(49850 + 84699);
@@ -272,6 +281,14 @@ describe("POST /api/checkout/pay", () => {
   it("ignores a succeeded order payment it has no hold for", async () => {
     expect((await succeeded("pi_unknown", 500)).status).toBe(200);
     expect(await Order.countDocuments()).toBe(0);
+  });
+
+  it("keeps the hold while the payment is still going through", async () => {
+    mockIntent("pi_slow");
+    await pay({ walletCents: 25000 });
+    const res = await succeeded("pi_slow", 84699, "processing");
+    expect(res.body).toEqual({ status: "pending", purpose: "order", amountCents: 84699 });
+    expect((await Reservation.findOne({ ref: "pi_slow" }).lean())?.status).toBe("held");
   });
 
   it("splits the discount so the shares add up, and the platform pays it", async () => {
@@ -332,7 +349,7 @@ describe("POST /api/checkout/pay", () => {
     await Offer.updateOne({ _id: dukan }, { $inc: { stock: 1 } });
   });
 
-  it("refuses a card part under Stripe's $0.50", async () => {
+  it("refuses a card part under $0.50", async () => {
     await deposit(100000);
     const small = await pay({ walletCents: 109699 - 30 });
     expect(small.status).toBe(422);
@@ -340,51 +357,18 @@ describe("POST /api/checkout/pay", () => {
   });
 });
 
-describe("POST /api/checkout/release", () => {
-  const releaseHold = (paymentIntentId: string, as = cookie) =>
-    request(app).post("/api/checkout/release").set("Cookie", as).send({ paymentIntentId });
-
+describe("POST /api/payments/confirm", () => {
   it("is 401 signed out, 400 for a bad id and 404 for a payment that isn't the buyer's", async () => {
-    expect((await request(app).post("/api/checkout/release").send({})).status).toBe(401);
-    expect((await releaseHold("nope")).status).toBe(400);
-    expect((await releaseHold("pi_unknown")).status).toBe(404);
-  });
-
-  it("cancels the payment and puts the stock back at once", async () => {
-    mockIntent("pi_dropped");
-    await pay({ walletCents: 25000 });
-    expect(await stockOf(nova)).toBe(stock[nova]! - 1);
-    const cancel = vi.spyOn(stripe!.paymentIntents, "cancel").mockResolvedValue({} as never);
-
-    expect((await releaseHold("pi_dropped")).status).toBe(204);
-    expect(cancel).toHaveBeenCalledWith("pi_dropped");
-    expect(await stockOf(nova)).toBe(stock[nova]);
-    expect((await Reservation.findOne({ ref: "pi_dropped" }).lean())?.status).toBe("released");
-    // Again: nothing left to release
-    expect((await releaseHold("pi_dropped")).status).toBe(204);
-    expect(await stockOf(nova)).toBe(stock[nova]);
-  });
-
-  it("keeps the hold when Stripe says the payment already went through", async () => {
-    mockIntent("pi_paid");
-    await pay({ walletCents: 25000 });
-    vi.spyOn(stripe!.paymentIntents, "cancel").mockRejectedValue(
-      Object.assign(new Error("succeeded"), { code: "payment_intent_unexpected_state" }),
-    );
-    const res = await releaseHold("pi_paid");
-    expect(res.status).toBe(409);
-    expect(res.body.error.code).toBe("payment_done");
-    expect(await stockOf(nova)).toBe(stock[nova]! - 1);
-  });
-
-  it("answers 500 and keeps the hold when Stripe can't be reached", async () => {
-    mockIntent("pi_offline");
-    await pay({ walletCents: 25000 });
-    vi.spyOn(stripe!.paymentIntents, "cancel").mockRejectedValue(new Error("connection reset"));
-    vi.spyOn(console, "error").mockImplementation(() => {});
-    const res = await releaseHold("pi_offline");
-    expect(res.status).toBe(500);
-    expect(res.body.error.code).not.toBe("payment_done");
-    expect((await Reservation.findOne({ ref: "pi_offline" }).lean())?.status).toBe("held");
+    expect((await request(app).post("/api/payments/confirm").send({})).status).toBe(401);
+    const bad = await request(app)
+      .post("/api/payments/confirm")
+      .set("Cookie", cookie)
+      .send({ paymentIntentId: "nope" });
+    expect(bad.status).toBe(400);
+    const other = await confirm(app, cookie, {
+      id: "pi_other",
+      metadata: { purpose: "order", userId: String(new Types.ObjectId()) },
+    });
+    expect(other.status).toBe(404);
   });
 });

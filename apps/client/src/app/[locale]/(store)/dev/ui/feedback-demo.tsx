@@ -104,7 +104,7 @@ export function FeedbackDemo() {
             size="44"
             onClick={() =>
               notify.warning("Demo mode", {
-                description: "Card payments run in Stripe test mode.",
+                description: "Card payments run in MockGateway test mode.",
               })
             }
           >

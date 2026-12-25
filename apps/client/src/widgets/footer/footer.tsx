@@ -98,7 +98,7 @@ export function Footer() {
       </div>
       <div className="mx-auto flex max-w-320 flex-wrap items-center gap-4 border-t border-line-control px-4 pt-5 pb-8 md:px-8">
         <div className="flex flex-wrap gap-1.5">
-          {["VISA", "Mastercard", t("wallet"), "Stripe"].map((name) => (
+          {["VISA", "Mastercard", t("wallet"), "MockGateway"].map((name) => (
             <span key={name} className={chip}>
               {name}
             </span>

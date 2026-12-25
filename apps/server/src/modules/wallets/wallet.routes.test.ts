@@ -1,13 +1,13 @@
 import request from "supertest";
-import type Stripe from "stripe";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { createApp } from "../../app.js";
-import { stripe } from "../../lib/stripe.js";
+import { createPayment } from "../../lib/mockgateway.js";
 import { useTestDb } from "../../test/db.js";
-import { sendStripeEvent } from "../../test/stripe.js";
+import { confirm, mockPayment } from "../../test/gateway.js";
 import { LedgerEntry } from "./ledger.model.js";
 import { Wallet } from "./wallet.model.js";
 
+vi.mock("../../lib/mockgateway.js");
 useTestDb({ replSet: true });
 const app = createApp();
 
@@ -31,13 +31,7 @@ beforeEach(async () => {
 
 const wallet = () => request(app).get("/api/wallet").set("Cookie", cookie);
 const succeeded = (id: string, cents: number, metadata: object = { purpose: "deposit", userId }) =>
-  sendStripeEvent(app, "payment_intent.succeeded", {
-    id,
-    object: "payment_intent",
-    amount: cents,
-    amount_received: cents,
-    metadata,
-  });
+  confirm(app, cookie, { id, amount: cents, metadata: metadata as Record<string, string> });
 
 describe("POST /api/wallet/deposits", () => {
   it("is 401 without sign-in", async () => {
@@ -55,41 +49,33 @@ describe("POST /api/wallet/deposits", () => {
     }
   });
 
-  it("starts a card payment with no redirect and returns its client secret", async () => {
-    const create = vi
-      .spyOn(stripe!.paymentIntents, "create")
-      .mockResolvedValue({ id: "pi_1", client_secret: "pi_1_secret_x" } as never);
+  it("starts a card payment and returns MockGateway's page, coming back to the wallet", async () => {
+    mockPayment("pi_1");
     const res = await request(app)
       .post("/api/wallet/deposits")
       .set("Cookie", cookie)
       .send({ amountCents: 500 });
     expect(res.status).toBe(201);
-    expect(res.body).toEqual({ clientSecret: "pi_1_secret_x", paymentIntentId: "pi_1" });
-    expect(create).toHaveBeenCalledWith(
-      expect.objectContaining({
-        amount: 500,
-        currency: "usd",
-        allowed_payment_method_types: ["card"],
-        metadata: { purpose: "deposit", userId },
-      }) satisfies Stripe.PaymentIntentCreateParams,
+    expect(res.body).toEqual({
+      paymentUrl: "https://mockgateway.com/pg/pay/pi_1",
+      paymentIntentId: "pi_1",
+    });
+    expect(createPayment).toHaveBeenCalledWith(
+      500,
+      { purpose: "deposit", userId },
+      "http://localhost:3000/account/wallet",
     );
   });
 });
 
-describe("the Stripe webhook", () => {
-  it("refuses an event without a valid signature", async () => {
-    const res = await request(app)
-      .post("/api/stripe/webhook")
-      .set("Content-Type", "application/json")
-      .set("Stripe-Signature", "t=1,v1=nope")
-      .send(JSON.stringify({ type: "payment_intent.succeeded" }));
-    expect(res.status).toBe(400);
-    expect(res.body.error.code).toBe("bad_signature");
-  });
-
+describe("confirming a deposit on return", () => {
   it("credits a succeeded deposit, which then shows in the balance and history", async () => {
     expect((await wallet()).body).toMatchObject({ availableCents: 0, entries: [] });
-    expect((await succeeded("pi_dep1", 49850)).status).toBe(200);
+    expect((await succeeded("pi_dep1", 49850)).body).toEqual({
+      status: "succeeded",
+      purpose: "deposit",
+      amountCents: 49850,
+    });
     const { body } = await wallet();
     expect(body.availableCents).toBe(49850);
     expect(body.entries).toMatchObject([
@@ -98,7 +84,7 @@ describe("the Stripe webhook", () => {
     expect(body.totals).toMatchObject({ depositedCents: 49850, deposits: 1, spentCents: 0 });
   });
 
-  it("credits a payment once when Stripe sends it again, also at the same time", async () => {
+  it("credits a payment once when it is confirmed again, also at the same time", async () => {
     await succeeded("pi_dep2", 2500);
     await succeeded("pi_dep2", 2500);
     await Promise.all([succeeded("pi_dep3", 1000), succeeded("pi_dep3", 1000)]);
@@ -106,10 +92,15 @@ describe("the Stripe webhook", () => {
     expect(await LedgerEntry.countDocuments()).toBe(2);
   });
 
-  it("ignores payments that are not deposits and other events", async () => {
-    expect((await succeeded("pi_order", 9900, { purpose: "order" })).status).toBe(200);
-    const other = await sendStripeEvent(app, "charge.refunded", { id: "ch_1" });
-    expect(other.status).toBe(200);
+  it("credits nothing for a declined deposit or an order payment", async () => {
+    const declined = await confirm(app, cookie, {
+      id: "pi_dep4",
+      status: "requires_payment_method",
+      amount: 2500,
+      metadata: { purpose: "deposit", userId },
+    });
+    expect(declined.body).toEqual({ status: "failed", purpose: "deposit", amountCents: 2500 });
+    expect((await succeeded("pi_order", 9900, { purpose: "order", userId })).status).toBe(200);
     expect(await LedgerEntry.countDocuments()).toBe(0);
   });
 });

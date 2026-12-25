@@ -3229,7 +3229,7 @@ export interface paths {
         put?: never;
         /**
          * Start a deposit ($5 to $10,000) paid by card
-         * @description Returns a PaymentIntent client secret for Stripe's Payment Element. The wallet is credited when Stripe's payment_intent.succeeded webhook arrives.
+         * @description Returns MockGateway's payment page. The buyer comes back to /account/wallet?payment_intent=…, and /api/payments/confirm credits the wallet.
          */
         post: {
             parameters: {
@@ -3253,8 +3253,8 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
-                            /** @description For Stripe's Payment Element */
-                            clientSecret: string;
+                            /** @description MockGateway's page, where the buyer pays */
+                            paymentUrl: string;
                             paymentIntentId: string;
                         };
                     };
@@ -3277,7 +3277,7 @@ export interface paths {
                         "application/json": components["schemas"]["Error"];
                     };
                 };
-                /** @description Stripe is not set up (payments_off) */
+                /** @description Card payments are not set up (payments_off) */
                 503: {
                     headers: {
                         [name: string]: unknown;
@@ -3294,7 +3294,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/stripe/webhook": {
+    "/api/payments/confirm": {
         parameters: {
             query?: never;
             header?: never;
@@ -3304,38 +3304,34 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Stripe's events (signed); not for the client
-         * @description payment_intent.succeeded credits a deposit or places a card order, once; payment_intent.payment_failed releases the stock held for the payment.
+         * Finish a card payment when the buyer returns from MockGateway
+         * @description Looks the payment up on MockGateway. Succeeded: places the order (or credits the deposit) once. Declined or canceled: releases the held stock at once.
          */
         post: {
             parameters: {
                 query?: never;
-                header: {
-                    "stripe-signature": string;
-                };
+                header?: never;
                 path?: never;
                 cookie?: never;
             };
             requestBody?: {
                 content: {
                     "application/json": {
-                        [key: string]: unknown;
+                        paymentIntentId: string;
                     };
                 };
             };
             responses: {
-                /** @description Received */
+                /** @description How the payment ended */
                 200: {
                     headers: {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": {
-                            received: boolean;
-                        };
+                        "application/json": components["schemas"]["PaymentConfirmation"];
                     };
                 };
-                /** @description The signature does not match (bad_signature) */
+                /** @description Invalid input */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -3344,7 +3340,25 @@ export interface paths {
                         "application/json": components["schemas"]["Error"];
                     };
                 };
-                /** @description Stripe is not set up (payments_off) */
+                /** @description Not signed in */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not the buyer's payment (not_found) */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Card payments are not set up (payments_off) */
                 503: {
                     headers: {
                         [name: string]: unknown;
@@ -3444,94 +3458,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/checkout/release": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Give back the stock held for a card payment that failed in the browser
-         * @description Cancels the PaymentIntent so it can never succeed later, then releases its hold at once instead of after 15 minutes. Nothing to do if the hold was already released.
-         */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": {
-                        paymentIntentId: string;
-                    };
-                };
-            };
-            responses: {
-                /** @description Released, or nothing was held */
-                204: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content?: never;
-                };
-                /** @description Invalid input */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not signed in */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not the buyer's payment (not_found) */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description The payment already went through (payment_done) */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Stripe is not set up (payments_off) */
-                503: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/checkout/pay": {
         parameters: {
             query?: never;
@@ -3543,7 +3469,7 @@ export interface paths {
         put?: never;
         /**
          * Pay for the cart by wallet, card, or wallet then card
-         * @description Holds the stock for 15 minutes. Paid by wallet alone, the order is placed at once. With a card part, it answers a PaymentIntent client secret and Stripe's payment_intent.succeeded webhook places the order; if it can no longer be placed then, the card's money goes to the wallet.
+         * @description Holds the stock for 15 minutes. Paid by wallet alone, the order is placed at once. With a card part, it answers MockGateway's payment page; /api/payments/confirm places the order when the buyer returns, or puts the card's money in the wallet if it can no longer be placed.
          */
         post: {
             parameters: {
@@ -3617,7 +3543,7 @@ export interface paths {
                         "application/json": components["schemas"]["Error"];
                     };
                 };
-                /** @description Stripe is not set up (payments_off) */
+                /** @description Card payments are not set up (payments_off) */
                 503: {
                     headers: {
                         [name: string]: unknown;
@@ -12697,6 +12623,18 @@ export interface components {
                 refunds: number;
             };
         };
+        PaymentConfirmation: {
+            /**
+             * @description refunded: paid, but the order could no longer be placed, so the money went to the wallet
+             * @enum {string}
+             */
+            status: "succeeded" | "failed" | "pending" | "refunded";
+            /** @enum {string} */
+            purpose: "order" | "deposit";
+            /** @description The card payment, in cents */
+            amountCents: number;
+            orderNumber?: string;
+        };
         CheckoutQuote: {
             packages: {
                 store: {
@@ -12759,8 +12697,8 @@ export interface components {
             /** @description Paid by wallet: placed at once */
             orderNumber: string;
         } | {
-            /** @description For Stripe's Payment Element */
-            clientSecret: string;
+            /** @description MockGateway's page, where the buyer pays */
+            paymentUrl: string;
             paymentIntentId: string;
         };
         Order: {

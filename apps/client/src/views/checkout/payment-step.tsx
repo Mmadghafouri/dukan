@@ -10,13 +10,7 @@ import { Link, useRouter } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { api } from "@/lib/api";
 import { cn } from "@/lib/utils";
-import { CardFields, CardPayment, useCardPay } from "@/modules/payments/card-payment";
-import {
-  CARD_MINIMUM_CENTS,
-  defaultMethod,
-  type Method,
-  splitPayment,
-} from "@/modules/checkout/split";
+import { defaultMethod, type Method, splitPayment } from "@/modules/checkout/split";
 import { type Quote, useChosenAddress, useQuote } from "@/modules/checkout/use-checkout";
 import { centsToDollars } from "@/modules/wallet/dollars";
 import { Button } from "@/ui/button";
@@ -150,11 +144,9 @@ function Pay({ quote, code, setCode, addressId }: PayProps) {
     </>
   );
 
-  // Stripe's card fields live inside its provider; under $0.50 Pay is blocked anyway
-  const inCard = usesCard;
-  const body = (
+  return (
     <PayBody
-      {...{ quote, code, addressId, split, usesCard, usesWallet, inCard, problem, setProblem }}
+      {...{ quote, code, addressId, split, usesCard, usesWallet, problem, setProblem }}
       blocked={!!split.problem}
       summaryExtra={summaryExtra}
       codeBox={<CodeBox quote={quote} code={code} setCode={setCode} />}
@@ -243,19 +235,13 @@ function Pay({ quote, code, setCode, addressId }: PayProps) {
           })}
         </div>
         {usesCard && (
-          <p className="flex items-start gap-2.5 rounded-[14px] bg-page px-3.5 py-3 text-[13px] text-text-body md:hidden">
+          <p className="flex items-start gap-2.5 rounded-[14px] bg-page px-3.5 py-3 text-[13px] text-text-body">
             <CreditCard className="mt-0.5 size-4 flex-none" strokeWidth={1.8} aria-hidden />
             {t("cardMobile")}
           </p>
         )}
       </section>
     </PayBody>
-  );
-
-  return inCard ? (
-    <CardPayment amountCents={Math.max(split.cardCents, CARD_MINIMUM_CENTS)}>{body}</CardPayment>
-  ) : (
-    body
   );
 }
 
@@ -347,7 +333,6 @@ type BodyProps = {
   split: { walletCents: number; cardCents: number };
   usesCard: boolean;
   usesWallet: boolean;
-  inCard: boolean;
   blocked: boolean;
   problem: string;
   setProblem: (p: string) => void;
@@ -356,7 +341,7 @@ type BodyProps = {
   children: React.ReactNode;
 };
 
-/** The step's columns and the Pay buttons; inside Stripe's provider when a card pays. */
+/** The step's columns and the Pay buttons. */
 function PayBody(props: BodyProps) {
   const t = useTranslations("CheckoutPage");
   const tl = useTranslations("Addresses");
@@ -420,14 +405,6 @@ function PayBody(props: BodyProps) {
         }
       >
         {children}
-        {usesCard && (
-          <section aria-labelledby="card-title" className={cn(card, "flex flex-col gap-3")}>
-            <h2 id="card-title" className="text-base font-extrabold md:text-lg">
-              {t("cardTitle")}
-            </h2>
-            {props.inCard && <CardFields />}
-          </section>
-        )}
         <div className="md:hidden">
           <Summary quote={quote} extra={summaryExtra} mobileTitle />
         </div>
@@ -460,12 +437,11 @@ function PayBody(props: BodyProps) {
   );
 }
 
-/** Pay: the wallet alone places the order at once; with a card, Stripe confirms it first. */
-function usePay({ code, addressId, split, usesCard, inCard, setProblem }: BodyProps) {
+/** Pay: the wallet alone places the order at once; with a card, the buyer pays on MockGateway. */
+function usePay({ code, addressId, split, setProblem }: BodyProps) {
   const t = useTranslations("CheckoutPage");
   const router = useRouter();
   const queryClient = useQueryClient();
-  const card = useCardPayOrNull(inCard);
   const [busy, setBusy] = useState(false);
   const body = { addressId, code, walletCents: split.walletCents };
 
@@ -480,60 +456,24 @@ function usePay({ code, addressId, split, usesCard, inCard, setProblem }: BodyPr
     const c = err?.error?.code ?? "";
     return known.includes(c) ? t(`errors.${c}`) : (err?.error?.message ?? t("errors.failed"));
   };
-  const done = () => {
-    // The order is placed or failed: the cart, the wallet and the quote change
+
+  async function pay() {
+    if (busy) return;
+    setProblem("");
+    setBusy(true);
+    const { data, error } = await api.POST("/api/checkout/pay", { body });
+    if (data && "paymentUrl" in data) {
+      // MockGateway's page; it sends the buyer back to /checkout/result. Busy until the page goes.
+      return window.location.assign(data.paymentUrl);
+    }
+    setBusy(false);
+    if (!data) return setProblem(problemFor(error));
+    // Paid by wallet: placed. The cart, the wallet and the quote change
     void queryClient.invalidateQueries({ queryKey: ["cart"] });
     void queryClient.invalidateQueries({ queryKey: ["wallet"] });
     void queryClient.invalidateQueries({ queryKey: ["quote"] });
-  };
-
-  async function pay() {
-    if (busy || card?.busy) return;
-    setProblem("");
-    setBusy(true);
-    try {
-      if (!usesCard) {
-        const { data, error } = await api.POST("/api/checkout/pay", { body });
-        if (!data || !("orderNumber" in data)) return setProblem(problemFor(error));
-        done();
-        return router.push(`/checkout/result?order=${data.orderNumber}`);
-      }
-      if (!card) return;
-      const result = await card.pay(async () => {
-        const { data, error } = await api.POST("/api/checkout/pay", { body });
-        if (data && "clientSecret" in data) return data;
-        setProblem(problemFor(error));
-        return null;
-      });
-      if (result.ok) {
-        done();
-        return router.push(`/checkout/result?pi=${result.paymentIntentId}`);
-      }
-      // Give the held stock back now, not after 15 minutes (Stripe sends no event when the
-      // card fails before it is charged); it stays held if the payment went through after all
-      if (result.paymentIntentId) {
-        await api.POST("/api/checkout/release", {
-          body: { paymentIntentId: result.paymentIntentId },
-        });
-      }
-      if (result.declined) {
-        done();
-        const reason = result.message ? `&reason=${encodeURIComponent(result.message)}` : "";
-        return router.push(`/checkout/result?failed=1${reason}`);
-      }
-      if (result.message) setProblem(result.message);
-    } finally {
-      setBusy(false);
-    }
+    router.push(`/checkout/result?order=${data.orderNumber}`);
   }
 
-  return { pay, busy: busy || !!card?.busy };
-}
-
-// useCardPay needs Stripe's provider, which wraps the step only while `inCard`. The flag and the
-// provider change together, and the provider changes the root element, so the step remounts and
-// the hook order stays the same for each mount.
-function useCardPayOrNull(inCard: boolean) {
-  // eslint-disable-next-line react-hooks/rules-of-hooks -- see above
-  return inCard ? useCardPay() : null;
+  return { pay, busy };
 }

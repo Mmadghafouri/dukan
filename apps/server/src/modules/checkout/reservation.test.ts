@@ -1,8 +1,6 @@
 import mongoose, { Types } from "mongoose";
 import { beforeEach, describe, expect, it } from "vitest";
-import { createApp } from "../../app.js";
 import { useTestDb } from "../../test/db.js";
-import { sendStripeEvent } from "../../test/stripe.js";
 import { Offer } from "../stores/offer.model.js";
 import { Reservation } from "./reservation.model.js";
 import { claimHold, release, releaseExpired, reserve } from "./reservation.js";
@@ -76,18 +74,6 @@ describe("stock reservation", () => {
     await Offer.updateOne({ _id: phone }, { stock: 0 });
     await expect(claim("pi_c2")).rejects.toMatchObject({ code: "out_of_stock" });
     expect((await Reservation.findOne({ ref: "pi_c2" }))!.status).toBe("released");
-  });
-
-  it("puts the stock back when Stripe reports the card failed", async () => {
-    await reserve(user, "pi_d", [{ offer: bulb, quantity: 5 }]);
-    const res = await sendStripeEvent(createApp(), "payment_intent.payment_failed", {
-      id: "pi_d",
-      object: "payment_intent",
-      metadata: {},
-    });
-    expect(res.status).toBe(200);
-    expect(await stockOf(bulb)).toBe(5);
-    expect((await Reservation.findOne({ ref: "pi_d" }))!.status).toBe("released");
   });
 
   it("puts the stock back when the 15 minutes run out", async () => {

@@ -2,7 +2,8 @@ import { Router } from "express";
 import { z } from "zod";
 import type { ZodOpenApiPathsObject } from "zod-openapi";
 import { errorResponse } from "../../lib/openapi.js";
-import { requireStripe } from "../../lib/stripe.js";
+import { env } from "../../lib/env.js";
+import { createPayment } from "../../lib/mockgateway.js";
 import { requireAuth } from "../../middleware/auth.js";
 import { validate } from "../../middleware/validate.js";
 import { json } from "../auth/auth.routes.js";
@@ -19,7 +20,7 @@ const depositBody = z.object({
     .max(1_000_000, "The largest deposit is $10,000"),
 });
 const depositResponse = z.object({
-  clientSecret: z.string().meta({ description: "For Stripe's Payment Element" }),
+  paymentUrl: z.string().meta({ description: "MockGateway's page, where the buyer pays" }),
   paymentIntentId: z.string(),
 });
 const walletResponse = z
@@ -118,16 +119,15 @@ walletRouter.get("/", async (req, res) => {
 
 walletRouter.post("/deposits", validate({ body: depositBody }), async (req, res) => {
   const { amountCents } = req.body as z.infer<typeof depositBody>;
-  const intent = await requireStripe().paymentIntents.create({
-    amount: amountCents,
-    currency: "usd",
-    // Cards only, as the inline Payment Element asks: no method that leaves the page.
-    allowed_payment_method_types: ["card"],
-    metadata: { purpose: "deposit", userId: String(req.user!._id) },
-  });
+  const prefix = req.locale === "en" ? "" : `/${req.locale}`;
+  const payment = await createPayment(
+    amountCents,
+    { purpose: "deposit", userId: String(req.user!._id) },
+    `${env.APP_URL}${prefix}/account/wallet`,
+  );
   const body: z.infer<typeof depositResponse> = {
-    clientSecret: intent.client_secret!,
-    paymentIntentId: intent.id,
+    paymentUrl: payment.url,
+    paymentIntentId: payment.id,
   };
   res.status(201).json(body);
 });
@@ -148,13 +148,13 @@ export const walletPaths: ZodOpenApiPathsObject = {
     post: {
       summary: "Start a deposit ($5 to $10,000) paid by card",
       description:
-        "Returns a PaymentIntent client secret for Stripe's Payment Element. The wallet is credited when Stripe's payment_intent.succeeded webhook arrives.",
+        "Returns MockGateway's payment page. The buyer comes back to /account/wallet?payment_intent=…, and /api/payments/confirm credits the wallet.",
       requestBody: { content: json(depositBody) },
       responses: {
         "201": { description: "The payment to confirm", content: json(depositResponse) },
         "400": errorResponse("Invalid input"),
         "401": signIn,
-        "503": errorResponse("Stripe is not set up (payments_off)"),
+        "503": errorResponse("Card payments are not set up (payments_off)"),
       },
     },
   },
