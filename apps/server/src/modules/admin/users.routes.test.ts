@@ -7,6 +7,7 @@ import { seedAccounts } from "../../seed/accounts.js";
 import { useTestDb } from "../../test/db.js";
 import { ACCESS_COOKIE, signAccessToken } from "../auth/session.js";
 import { Session } from "../auth/session.model.js";
+import { Store } from "../stores/store.model.js";
 import { User } from "../users/user.model.js";
 
 vi.mock("../../lib/mailer.js", () => ({ sendMail: vi.fn() }));
@@ -62,6 +63,12 @@ describe("GET /api/admin/users", () => {
 
   it("filters by type", async () => {
     const sellers = await get("/api/admin/users?type=sellers");
+    const store = await Store.create({ owner: sara, name: "Karimi Tech" });
+    const withStore = (await get("/api/admin/users?type=sellers")).body.users.find(
+      (u: { id: string }) => u.id === String(sara),
+    );
+    expect(withStore.store).toMatchObject({ id: String(store._id), name: "Karimi Tech" });
+    await store.deleteOne();
     expect(sellers.body.users.every((u: { roles: string[] }) => u.roles.includes("seller"))).toBe(
       true,
     );

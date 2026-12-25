@@ -127,11 +127,15 @@ export function Gallery({
           )}
         </div>
       </div>
-      {photos.length > 1 && (
+      {/* Kept on desktop for one photo too, so the large picture is the same size for New and Used */}
+      {photos.length > 0 && (
         <div
           role="group"
           aria-label={t("photos")}
-          className="-mx-5 flex snap-x scroll-ps-5 [scrollbar-width:none] gap-2 overflow-x-auto px-5 py-1 md:mx-0 md:flex-none md:flex-col md:gap-2.5 md:overflow-visible md:p-0"
+          className={cn(
+            photos.length === 1 && "max-md:hidden",
+            "-mx-5 flex snap-x scroll-ps-5 [scrollbar-width:none] gap-2 overflow-x-auto px-5 py-1 md:mx-0 md:flex-none md:flex-col md:gap-2.5 md:overflow-visible md:p-0",
+          )}
         >
           {photos.map((photo, i) => (
             <button

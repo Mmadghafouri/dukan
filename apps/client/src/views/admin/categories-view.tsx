@@ -205,16 +205,19 @@ function CategoryTree({ categories }: { categories: AdminCategory[] }) {
   );
 }
 
-function CategoryEditor({
+/** A category's form; with `request`, it adds a seller's requested category through it. */
+export function CategoryEditor({
   category: c,
   categories,
   path,
+  request,
   onCreated,
   onDeleted,
 }: {
   category?: AdminCategory;
   categories: AdminCategory[];
   path: string;
+  request?: { id: string; name: string; locale: string; parent?: string };
   onCreated: (id: string) => void;
   onDeleted: () => void;
 }) {
@@ -223,8 +226,10 @@ function CategoryEditor({
   const n = useN();
   const { data: types } = useAdminTypes();
   const empty: Names = { en: "", fa: "", ar: "", ckb: "" };
-  const [names, setNames] = useState<Names>(c?.name ?? empty);
-  const [parent, setParent] = useState(c?.parent ?? "");
+  const [names, setNames] = useState<Names>(
+    c?.name ?? (request ? { ...empty, [request.locale]: request.name } : empty),
+  );
+  const [parent, setParent] = useState(c?.parent ?? request?.parent ?? "");
   const [type, setType] = useState(c?.productType.id ?? "");
   const [icon, setIcon] = useState(c?.icon ?? "");
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -237,7 +242,12 @@ function CategoryEditor({
   const save = useAdminMutation(() =>
     c
       ? api.PATCH("/api/admin/categories/{id}", { params: { path: { id: c.id } }, body })
-      : api.POST("/api/admin/categories", { body }),
+      : request
+        ? api.POST("/api/admin/requests/category/{id}/add", {
+            params: { path: { id: request.id } },
+            body,
+          })
+        : api.POST("/api/admin/categories", { body }),
   );
   const remove = useAdminMutation(() =>
     api.DELETE("/api/admin/categories/{id}", { params: { path: { id: c!.id } } }),

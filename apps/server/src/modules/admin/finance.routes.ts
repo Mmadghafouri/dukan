@@ -11,6 +11,7 @@ import { Store } from "../stores/store.model.js";
 import { User } from "../users/user.model.js";
 import { LEDGER_TYPES, LedgerEntry, REF_KINDS, BUCKETS } from "../wallets/ledger.model.js";
 import { Wallet, WALLET_KINDS, type WalletKind } from "../wallets/wallet.model.js";
+import { Withdrawal } from "../wallets/withdrawals.js";
 import { adminErrors, PAGE_SIZE, pageQuery, requireAdmin } from "./admin.js";
 
 const listQuery = z.object({
@@ -27,6 +28,8 @@ const financeResponse = z.object({
     commissionCents: z.int().meta({ description: "The platform's commission, net of reversals" }),
     discountCostCents: z.int().meta({ description: "What discount codes cost the platform" }),
     refundsCents: z.int().meta({ description: "Refunds into buyers' wallets" }),
+    paidOutCents: z.int().meta({ description: "Withdrawals paid out to sellers' banks" }),
+    paidOut: z.int().meta({ description: "How many withdrawals were paid out" }),
     platformNetCents: z.int().meta({ description: "The platform wallet's balance" }),
   }),
   commissionBySeller: z
@@ -197,12 +200,16 @@ adminFinanceRouter.use(...requireAdmin);
 adminFinanceRouter.get("/", validate({ query: listQuery }), async (req, res) => {
   const { type, page } = req.query as unknown as z.infer<typeof listQuery>;
   const filter = type === "all" ? {} : { type };
-  const [sum, byPackage, sales, entries, total] = await Promise.all([
+  const [sum, byPackage, sales, paid, entries, total] = await Promise.all([
     sums(),
     platformByPackage(),
     Package.aggregate<{ cents: number }>([
       { $match: { status: SOLD } },
       { $group: { _id: null, cents: { $sum: "$itemsTotalCents" } } },
+    ]),
+    Withdrawal.aggregate<{ cents: number; n: number }>([
+      { $match: { status: "paid_out" } },
+      { $group: { _id: null, cents: { $sum: "$amountCents" }, n: { $sum: 1 } } },
     ]),
     pageOf(filter, page),
     LedgerEntry.countDocuments(filter),
@@ -214,6 +221,8 @@ adminFinanceRouter.get("/", validate({ query: listQuery }), async (req, res) => 
       commissionCents: sum("platform", "commission"),
       discountCostCents: -sum("platform", "discount_cost"),
       refundsCents: sum("user", "refund"),
+      paidOutCents: paid[0]?.cents ?? 0,
+      paidOut: paid[0]?.n ?? 0,
       platformNetCents: sum("platform"),
     },
     commissionBySeller: largestFirst(byPackage.commission, "store"),

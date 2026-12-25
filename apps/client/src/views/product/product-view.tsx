@@ -35,7 +35,7 @@ import { cheapest, offersOf, type Condition, type Product, type Variant } from "
 
 const CONDITIONS = ["new", "used"] as const;
 const top =
-  "grid items-start gap-3 md:grid-cols-2 md:gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_20rem] xl:grid-rows-[auto_1fr]";
+  "grid items-start gap-3 md:grid-cols-2 md:gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_20rem] xl:grid-rows-[auto_auto_1fr] xl:gap-y-0";
 
 /** A product's page (A v2 · Product page, M-Product), with its reviews and questions. */
 export function ProductView({ slug }: { slug: string }) {
@@ -180,7 +180,7 @@ function Loaded({ product }: { product: Product }) {
           )}
         </div>
 
-        <div className={cn(offerColumn, "xl:col-start-3 xl:row-span-2 xl:row-start-1")}>
+        <div className={cn(offerColumn, "xl:col-start-3 xl:row-span-3 xl:row-start-1")}>
           {offer ? (
             <OfferBox
               slug={product.slug}
@@ -209,7 +209,7 @@ function Loaded({ product }: { product: Product }) {
         </div>
 
         {specs.length > 0 && (
-          <Highlights specs={specs} className="min-w-0 xl:col-start-2 xl:row-start-2" />
+          <Highlights specs={specs} className="min-w-0 xl:col-start-2 xl:row-start-2 xl:mt-6" />
         )}
       </div>
 

@@ -8458,6 +8458,7 @@ export interface paths {
                                 hidden: number;
                             };
                             products: {
+                                id: string;
                                 slug: string;
                                 title: string;
                                 image?: string;
@@ -10330,6 +10331,7 @@ export interface paths {
                                 orders: number;
                                 spentCents: number;
                                 store?: {
+                                    id: string;
                                     name: string;
                                     slug: string;
                                     /** Format: date-time */
@@ -10426,6 +10428,7 @@ export interface paths {
                             orders: number;
                             spentCents: number;
                             store?: {
+                                id: string;
                                 name: string;
                                 slug: string;
                                 /** Format: date-time */
@@ -10607,6 +10610,7 @@ export interface paths {
                             orders: number;
                             spentCents: number;
                             store?: {
+                                id: string;
                                 name: string;
                                 slug: string;
                                 /** Format: date-time */
@@ -10717,6 +10721,7 @@ export interface paths {
                             orders: number;
                             spentCents: number;
                             store?: {
+                                id: string;
                                 name: string;
                                 slug: string;
                                 /** Format: date-time */
@@ -10809,6 +10814,7 @@ export interface paths {
                             orders: number;
                             spentCents: number;
                             store?: {
+                                id: string;
                                 name: string;
                                 slug: string;
                                 /** Format: date-time */
@@ -11394,6 +11400,10 @@ export interface paths {
                                 discountCostCents: number;
                                 /** @description Refunds into buyers' wallets */
                                 refundsCents: number;
+                                /** @description Withdrawals paid out to sellers' banks */
+                                paidOutCents: number;
+                                /** @description How many withdrawals were paid out */
+                                paidOut: number;
                                 /** @description The platform wallet's balance */
                                 platformNetCents: number;
                             };

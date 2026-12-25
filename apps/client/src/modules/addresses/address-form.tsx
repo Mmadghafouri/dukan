@@ -56,7 +56,8 @@ export function AddressForm(props: Props) {
   }
   return (
     <Dialog open={props.open} onOpenChange={onOpenChange}>
-      <DialogContent className="top-28 max-w-160 translate-y-0 gap-0 p-0">
+      {/* 7 rem from the top, so the height cap is the rest of the screen less 1 rem */}
+      <DialogContent className="top-28 max-h-[calc(100dvh-8rem)] max-w-160 translate-y-0 gap-0 p-0">
         <div className="border-b border-line-divider px-6 pt-5 pb-4">
           <DialogHeader title={title} />
         </div>
@@ -107,8 +108,11 @@ function Form({ address, saveText, onSaved, onOpenChange, mobile }: Props & { mo
 
   function save(e: React.FormEvent) {
     e.preventDefault();
+    // Only the fields: an edited address also carries its id and isDefault, which the server refuses
     const clean = {
-      ...fields,
+      label: fields.label,
+      lat: fields.lat,
+      lng: fields.lng,
       fullName: fields.fullName.trim(),
       phone: fields.phone.trim(),
       street: fields.street.trim(),
@@ -238,7 +242,8 @@ function Form({ address, saveText, onSaved, onOpenChange, mobile }: Props & { mo
         )}
       </div>
       {!mobile && (
-        <div className="flex justify-end gap-2.5 border-t border-line-divider px-6 pt-4 pb-5">
+        // Stays at the bottom of the modal while the map and fields scroll on a short screen
+        <div className="sticky bottom-0 flex justify-end gap-2.5 border-t border-line-divider bg-surface px-6 pt-4 pb-5">
           <DialogClose render={<Button variant="white" size="44" className="min-w-28" />}>
             {t("cancel")}
           </DialogClose>

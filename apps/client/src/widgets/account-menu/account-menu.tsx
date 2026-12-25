@@ -1,6 +1,5 @@
 "use client";
 
-import { useMutation } from "@tanstack/react-query";
 import {
   Bell,
   ChevronRight,
@@ -20,10 +19,10 @@ import {
 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Avatar } from "@/components/avatar";
-import { getPathname, Link, usePathname } from "@/i18n/navigation";
-import { api } from "@/lib/api";
+import { Link, usePathname } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 import { useMe } from "@/modules/auth/use-me";
+import { useSignOut } from "@/modules/auth/use-sign-out";
 import { useLists } from "@/modules/lists/use-lists";
 import { useNotifications } from "@/modules/notifications/use-notifications";
 import { orderGroup, useOrders } from "@/modules/orders/use-orders";
@@ -34,7 +33,6 @@ import { formatMonth, formatNumber } from "@/i18n/format";
 import type { Locale } from "@/i18n/routing";
 import { Badge } from "@/ui/badge";
 import { buttonVariants } from "@/ui/button";
-import { notify } from "@/ui/toaster";
 import { LanguageSheet } from "./language-sheet";
 
 // Each account page adds its row here when it is built, in the order of A v2 · Account.
@@ -76,15 +74,7 @@ export function AccountMenu() {
   const toWrite = useToReview().data?.length ?? 0;
   const onTheWay = orders?.filter((o) => orderGroup(o.status) === "way") ?? [];
 
-  const signOut = useMutation({
-    mutationFn: async () => {
-      const { response } = await api.POST("/api/auth/signout");
-      if (!response.ok) throw new Error(`POST /api/auth/signout answered ${response.status}`);
-    },
-    // A full page load, so nothing of this account stays in memory for the next one
-    onSuccess: () => window.location.assign(getPathname({ href: "/", locale })),
-    onError: () => notify.error(t("signOutFailed")),
-  });
+  const signOut = useSignOut();
 
   if (!me) return null;
   const seller = me.roles.includes("seller");

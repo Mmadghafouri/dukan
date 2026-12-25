@@ -22,10 +22,12 @@ import type { Locale } from "@/i18n/routing";
 import { api } from "@/lib/api";
 import { cn } from "@/lib/utils";
 import {
-  type AdminDashboard,
   type AdminSettings,
   useAdminDashboard,
+  useAdminDiscounts,
+  useAdminModeration,
   useAdminSettings,
+  useAdminUsers,
   waitingRequests,
 } from "@/modules/admin/use-admin";
 import { Badge } from "@/ui/badge";
@@ -66,23 +68,38 @@ const row =
   "relative flex min-h-10 w-full items-center gap-3 rounded-sm px-3 text-start text-sm text-text-body transition-colors duration-(--duration-fast) hover:bg-page";
 const note = "text-xs font-medium text-text-label tabular-nums";
 
-/** A page's count on the menu: red for what waits for an admin, grey for totals. */
-export function menuCount(page: AdminPage, dash: AdminDashboard) {
-  switch (page) {
-    case "catalog":
-      return { n: dash.waiting.pendingProducts.n, urgent: true };
-    case "orders":
-      return { n: dash.orders, urgent: false };
-    case "requests":
-      return { n: waitingRequests(dash.waiting), urgent: true };
-    default:
-      return undefined;
-  }
+type Count = { n: number; urgent: boolean } | undefined;
+
+/** Each page's count on the menu: red for what waits for an admin, grey for totals. */
+export function useMenuCounts(): (page: AdminPage) => Count {
+  const dash = useAdminDashboard().data;
+  const users = useAdminUsers({ type: "all", page: 1 }).data?.counts.all;
+  const codes = useAdminDiscounts().data?.counts.active;
+  const reports = useAdminModeration().data?.counts.all;
+  const of = (n: number | undefined, urgent: boolean): Count =>
+    n === undefined ? undefined : { n, urgent };
+  return (page) => {
+    switch (page) {
+      case "catalog":
+        return of(dash?.waiting.pendingProducts.n, true);
+      case "orders":
+        return of(dash?.orders, false);
+      case "users":
+        return of(users, false);
+      case "requests":
+        return of(dash && waitingRequests(dash.waiting), true);
+      case "discounts":
+        return of(codes, false);
+      case "moderation":
+        return of(reports, true);
+      default:
+        return undefined;
+    }
+  };
 }
 
-function MenuCount({ page, dash }: { page: AdminPage; dash?: AdminDashboard }) {
+function MenuCount({ count }: { count: Count }) {
   const locale = useLocale() as Locale;
-  const count = dash && menuCount(page, dash);
   if (!count || count.n === 0) return null;
   const n = formatNumber(count.n, locale);
   return count.urgent ? <Badge>{n}</Badge> : <span className={note}>{n}</span>;
@@ -132,7 +149,7 @@ export function useSignOut() {
 export function AdminMenu() {
   const t = useTranslations("Admin");
   const pathname = usePathname();
-  const { data: dash } = useAdminDashboard();
+  const countOf = useMenuCounts();
   const { data: settings } = useAdminSettings();
   const signOut = useSignOut();
   const active = pageOf(pathname);
@@ -170,7 +187,7 @@ export function AdminMenu() {
               {on && <span aria-hidden className="absolute inset-y-0 start-0 w-0.75 bg-ink" />}
               <Icon className="size-4.5" strokeWidth={1.8} aria-hidden />
               <span className="flex-1">{t(`pages.${key}`)}</span>
-              <MenuCount page={key} dash={dash} />
+              <MenuCount count={countOf(key)} />
             </Link>
           );
         })}

@@ -12,6 +12,8 @@ import { User } from "../users/user.model.js";
 import { post } from "../wallets/ledger.js";
 import { LedgerEntry, type LedgerType } from "../wallets/ledger.model.js";
 import { Wallet, type WalletKind } from "../wallets/wallet.model.js";
+import { Withdrawal } from "../wallets/withdrawals.js";
+import { Store } from "../stores/store.model.js";
 
 useTestDb({ replSet: true });
 const app = createApp();
@@ -67,6 +69,17 @@ describe("GET /api/admin/finance", () => {
     const platform = await Wallet.findOne({ kind: "platform" }).orFail();
     expect(figures.platformNetCents).toBe(platform.availableCents);
     expect(figures.platformNetCents).toBe(await ledgerSum("platform"));
+  });
+
+  it("sums only the withdrawals paid out", async () => {
+    const store = (await Store.findOne({ name: "Karimi Tech" }).orFail())._id;
+    await Withdrawal.create([
+      { store, amountCents: 3000, status: "paid_out" },
+      { store, amountCents: 4500, status: "paid_out" },
+      { store, amountCents: 9900, status: "pending" },
+    ]);
+    const { figures } = (await finance()).body;
+    expect(figures).toMatchObject({ paidOutCents: 7500, paidOut: 2 });
   });
 
   it("splits commission by seller and discount cost by code, adding up to the figures", async () => {
