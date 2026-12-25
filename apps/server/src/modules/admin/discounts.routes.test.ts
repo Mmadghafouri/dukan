@@ -136,6 +136,14 @@ describe("PATCH /api/admin/discounts/:id", () => {
     expect((await edit(made.body.id, { active: true })).body.state).toBe("active");
   });
 
+  it("shows a code on Deals only when switched on", async () => {
+    const made = await create(percentCode());
+    expect(made.body.showOnDeals).toBe(false);
+    const shown = await edit(made.body.id, { showOnDeals: true });
+    expect(shown.body).toMatchObject({ showOnDeals: true, state: "active", percent: 10 });
+    expect((await create(percentCode({ showOnDeals: true }))).body.showOnDeals).toBe(true);
+  });
+
   it("applies the form rules to the code as it will be", async () => {
     const made = await create(percentCode());
     // Switching to a fixed amount needs the percent and cap cleared.

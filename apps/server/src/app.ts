@@ -12,6 +12,7 @@ import { cartPaths, cartRouter } from "./modules/cart/cart.routes.js";
 import { catalogPaths, catalogRouter } from "./modules/catalog/catalog.routes.js";
 import { productsPaths, productsRouter } from "./modules/catalog/products.routes.js";
 import { homePaths, homeRouter } from "./modules/home/home.routes.js";
+import { discountsPaths, discountsRouter } from "./modules/discounts/discounts.routes.js";
 import { searchPaths, searchRouter } from "./modules/search/search.routes.js";
 import { settingsPaths, settingsRouter } from "./modules/settings/settings.routes.js";
 import { storesPaths, storesRouter } from "./modules/stores/stores.routes.js";
@@ -102,6 +103,7 @@ export function createApp() {
     ...searchPaths,
     ...storesPaths,
     ...homePaths,
+    ...discountsPaths,
     ...settingsPaths,
     ...cartPaths,
     ...addressesPaths,
@@ -162,6 +164,7 @@ export function createApp() {
   app.use("/api/search", searchRouter);
   app.use("/api/stores", storesRouter);
   app.use("/api/home", homeRouter);
+  app.use("/api/discounts", discountsRouter);
   app.use("/api/settings", settingsRouter);
   app.use("/api/cart", cartRouter);
   app.use("/api/addresses", addressesRouter);

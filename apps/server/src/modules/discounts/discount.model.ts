@@ -37,6 +37,8 @@ const discountSchema = new Schema(
     firstOrderOnly: { type: Boolean, default: false },
     // The admin's on/off switch: off is Paused.
     active: { type: Boolean, default: true },
+    // Listed in the Deals banner while it works (GET /api/discounts/featured).
+    showOnDeals: { type: Boolean, default: false },
     usedCount: { type: Number, default: 0, min: 0, validate: wholeNumber },
   },
   { timestamps: true },

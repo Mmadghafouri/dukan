@@ -6,6 +6,7 @@ const day = (date: string) => new Date(`${date}T00:00:00Z`);
 
 /**
  * The codes on the admin Discount codes frame, put back to their seed state (uses included).
+ * SAVE10 and WELCOME5 are shown on Deals.
  * USED20 ("Used items") is left out: a code's scope is the cart, a category, a product or a store.
  */
 export async function seedDiscounts() {
@@ -22,6 +23,7 @@ export async function seedDiscounts() {
       endsAt: day("2027-01-01"),
       maxUses: 500,
       usedCount: 132,
+      showOnDeals: true,
     },
     {
       code: "WELCOME5",
@@ -30,6 +32,7 @@ export async function seedDiscounts() {
       startsAt: day("2026-11-01"),
       firstOrderOnly: true,
       usedCount: 31,
+      showOnDeals: true,
     },
     {
       code: "AUDIO15",
@@ -74,6 +77,7 @@ export async function seedDiscounts() {
       minTotalCents: 0,
       firstOrderOnly: false,
       active: true,
+      showOnDeals: false,
       ...seed,
     });
     await doc.save();

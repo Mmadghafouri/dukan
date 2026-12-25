@@ -8,6 +8,7 @@ import { Brand } from "./brand.model.js";
 import { Category } from "./category.model.js";
 import { FIELD_KINDS, ProductType, visibleFields } from "./product-type.model.js";
 import { Product } from "./product.model.js";
+import { loadSales, SALES_WINDOWS, type SalesWindow } from "./sales.js";
 import { Variant } from "./variant.model.js";
 
 export const SORTS = [
@@ -21,7 +22,12 @@ export const SORTS = [
 ] as const;
 /** "used" is every grade; a grade is a used offer in that state. */
 export const CONDITION_FILTERS = [...CONDITIONS, ...GRADES] as const;
+/** Deals: at least this many percent off the compare-at price. */
+export const DISCOUNT_STEPS = [20, 30, 50] as const;
+/** New arrivals: created in the last this many days. */
+export const ADDED_WINDOWS = [1, 7, 30] as const;
 const PAGE_SIZE = 12;
+const DAY = 86_400_000;
 
 export type ProductFilters = {
   category?: string;
@@ -35,6 +41,10 @@ export type ProductFilters = {
   rating?: number;
   inStock?: "true";
   discount?: "true";
+  minDiscount?: (typeof DISCOUNT_STEPS)[number];
+  addedWithin?: (typeof ADDED_WINDOWS)[number];
+  /** Only products sold in that window; with best_selling, ranked by its units. */
+  soldWithin?: SalesWindow;
   sort: (typeof SORTS)[number];
   page: number;
 };
@@ -162,6 +172,12 @@ export const byBestOffer = (a: OfferRow, b: OfferRow) =>
   b.store.rating - a.store.rating ||
   a.handlingDays - b.handlingDays;
 
+/** How many whole percent an offer is below its compare-at price; 0 without one. */
+const percentOff = (offer?: OfferRow) =>
+  offer?.compareAtCents && offer.compareAtCents > offer.priceCents
+    ? Math.floor((1 - offer.priceCents / offer.compareAtCents) * 100)
+    : 0;
+
 /** A product's card, from the offers that passed the filters. */
 function toCard(rows: Row[]) {
   const offers = rows.flatMap((row) => row.offer ?? []).sort(byBestOffer);
@@ -218,6 +234,20 @@ export async function listProducts(
 ) {
   const [allRows, categories, brands, types] = await loadCatalog();
 
+  // Units sold, read only for the lists that show them: Best sellers and the deals' claimed bars.
+  const productOf = new Map(
+    allRows.flatMap(({ offer, product }) =>
+      offer ? [[String(offer._id), String(product._id)]] : [],
+    ),
+  );
+  const sales =
+    query.soldWithin || query.discount || query.minDiscount
+      ? await loadSales((offer) => productOf.get(offer))
+      : undefined;
+  const window = query.soldWithin ? sales?.window(query.soldWithin) : undefined;
+  const unitsOf = (card: { product: Row["product"] }) =>
+    window?.units.get(String(card.product._id)) ?? 0;
+
   const rank = ids && new Map(ids.map((id, i) => [String(id), i]));
   const rankOf = ({ product }: { product: Row["product"] }) => rank?.get(String(product._id)) ?? 0;
   const rows = rank ? allRows.filter((row) => rank.has(String(row.product._id))) : allRows;
@@ -238,6 +268,7 @@ export async function listProducts(
     .filter((field) => field.filter && (category || field.key === "colour"));
   const fieldKeys = [...new Set(fields.map((field) => field.key))];
 
+  const now = Date.now();
   const rawValue = (row: Row, key: string): unknown =>
     row.axes[key] ?? (row.product.values as Record<string, unknown>)[key];
   // Text in four languages is one choice, known by its English.
@@ -271,7 +302,24 @@ export async function listProducts(
       picked: query.discount ? ["true"] : [],
       valuesOf: ({ offer }) => [String(offer?.compareAtCents != null)],
     },
+    minDiscount: {
+      picked: query.minDiscount ? [String(query.minDiscount)] : [],
+      valuesOf: ({ offer }) =>
+        DISCOUNT_STEPS.filter((step) => percentOff(offer) >= step).map(String),
+    },
+    addedWithin: {
+      picked: query.addedWithin ? [String(query.addedWithin)] : [],
+      valuesOf: ({ product }) =>
+        ADDED_WINDOWS.filter((days) => product.createdAt.getTime() >= now - days * DAY).map(String),
+    },
   };
+  if (sales) {
+    choices.soldWithin = {
+      picked: query.soldWithin ? [String(query.soldWithin)] : [],
+      valuesOf: ({ product }) =>
+        SALES_WINDOWS.filter((w) => sales.window(w).units.has(String(product._id))).map(String),
+    };
+  }
   const ranges: Record<string, Range> = {
     price: {
       min: query.minPriceCents,
@@ -383,14 +431,14 @@ export async function listProducts(
     newFrom.set(key, Math.min(newFrom.get(key) ?? Infinity, offer.priceCents));
   }
   // Equal products keep the order of their ids, so none shows on two pages.
-  const cards = [...byProduct.values()]
-    .map(toCard)
-    .sort(
-      (a, b) =>
-        (query.sort === "relevance" && rankOf(a) - rankOf(b)) ||
-        ORDER[query.sort](a, b) ||
-        bestSelling(a, b),
-    );
+  const cards = [...byProduct.values()].map(toCard).sort(
+    (a, b) =>
+      (query.sort === "relevance" && rankOf(a) - rankOf(b)) ||
+      // Best sellers of a window rank by the units sold in it
+      (query.sort === "best_selling" && window && unitsOf(b) - unitsOf(a)) ||
+      ORDER[query.sort](a, b) ||
+      bestSelling(a, b),
+  );
 
   return {
     products: cards
@@ -411,10 +459,22 @@ export async function listProducts(
           inStock: best.stock > 0,
           stock: best.stock,
           store: best.store.name,
+          claimedPercent:
+            sales && percentOff(best) > 0
+              ? sales.claimedPercent(String(best._id), best.stock)
+              : undefined,
         },
         usedFromCents,
         newFromCents: newFrom.get(String(product._id)),
         sellerCount,
+        createdAt: product.createdAt.toISOString(),
+        ...(window && {
+          sales: {
+            units: unitsOf({ product }),
+            rank: window.rank.get(String(product._id)),
+            change: window.change(String(product._id)),
+          },
+        }),
       })),
     total: cards.length,
     page: query.page,
@@ -438,6 +498,9 @@ export async function listProducts(
       rating: counts("rating", ["4", "3", "2", "1"]),
       inStock: counter("inStock")("true"),
       discount: counter("discount")("true"),
+      minDiscount: counts("minDiscount", DISCOUNT_STEPS.map(String)),
+      addedWithin: counts("addedWithin", ADDED_WINDOWS.map(String)),
+      soldWithin: sales ? counts("soldWithin", SALES_WINDOWS.map(String)) : undefined,
       price: range("price"),
       fields: fieldFilters,
     },
