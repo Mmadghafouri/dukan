@@ -17,7 +17,7 @@ import { LineImage } from "@/modules/cart/line-parts";
 import { useCart } from "@/modules/cart/use-cart";
 import { chooseAddress } from "@/modules/checkout/use-checkout";
 import { useWallet } from "@/modules/wallet/use-wallet";
-import { buttonVariants } from "@/ui/button";
+import { Button, buttonVariants } from "@/ui/button";
 import { Skeleton } from "@/ui/skeleton";
 
 type Order = components["schemas"]["Order"];
@@ -42,23 +42,48 @@ export function ResultView() {
 function Confirm({ pi }: { pi: string }) {
   const t = useTranslations("Result");
   const { data: me } = useMe();
-  const { data, isPending } = useQuery({
+  const { data, isPending, isError, isFetching, refetch } = useQuery({
     queryKey: ["confirm", pi],
     queryFn: async () => {
       const { data } = await api.POST("/api/payments/confirm", {
         body: { paymentIntentId: pi },
       });
-      return data ?? null;
+      if (!data) throw new Error("The payment could not be checked");
+      return data;
     },
     enabled: !!me,
     staleTime: Infinity,
+    retry: 1,
   });
-  if (isPending) return <Placing />;
-  if (data?.status === "failed") return <Failed />;
-  if (data?.status === "succeeded" && data.orderNumber) {
+  if (isError) return <CheckFailed busy={isFetching} onRetry={() => void refetch()} />;
+  if (isPending) return <Placing checking />;
+  if (data.status === "failed") return <Failed />;
+  if (data.status === "succeeded" && data.orderNumber) {
     return <Placed number={data.orderNumber} />;
   }
-  return <Paid text={data?.status === "refunded" ? t("refunded") : t("paidSlow")} />;
+  return <Paid text={data.status === "refunded" ? t("refunded") : t("paidSlow")} />;
+}
+
+/** Our server couldn't reach MockGateway (or answered an error): say so, and let them retry. */
+function CheckFailed({ busy, onRetry }: { busy: boolean; onRetry: () => void }) {
+  const t = useTranslations("Result");
+  return (
+    <main className={wrap}>
+      <div role="alert" className={cn(card, "flex flex-col items-center gap-3 py-10 text-center")}>
+        <RefreshCw className="size-10 text-text-label" strokeWidth={1.8} aria-hidden />
+        <h1 className="text-2xl font-extrabold">{t("checkTitle")}</h1>
+        <p className="max-w-120 text-sm text-text-support">{t("checkText")}</p>
+        <Button
+          size="48"
+          onClick={onRetry}
+          aria-busy={busy}
+          className="mt-2 min-w-44 aria-busy:opacity-70"
+        >
+          {t("tryAgain")}
+        </Button>
+      </div>
+    </main>
+  );
 }
 
 function Placed({ number }: { number: string | null }) {
@@ -91,7 +116,8 @@ function Placed({ number }: { number: string | null }) {
   return <Success order={order} />;
 }
 
-function Placing() {
+/** The spinner; `checking` while MockGateway is asked, before anything is known to be paid. */
+function Placing({ checking = false }: { checking?: boolean }) {
   const t = useTranslations("Result");
   return (
     <main className={wrap}>
@@ -101,8 +127,8 @@ function Placing() {
           strokeWidth={1.8}
           aria-hidden
         />
-        <b className="text-lg">{t("placing")}</b>
-        <span className="text-[13.5px] text-text-label">{t("placingText")}</span>
+        <b className="text-lg">{checking ? t("checking") : t("placing")}</b>
+        {!checking && <span className="text-[13.5px] text-text-label">{t("placingText")}</span>}
       </div>
       <Skeleton className="h-56 rounded-3xl md:rounded-[16px]" />
     </main>

@@ -426,15 +426,22 @@ function useReturnedDeposit(say: (message: { ok: boolean; text: string }) => voi
   useEffect(() => {
     if (!pi || done.current === pi) return;
     done.current = pi;
-    void api.POST("/api/payments/confirm", { body: { paymentIntentId: pi } }).then(({ data }) => {
-      router.replace("/account/wallet", { scroll: false });
-      if (!data) return say({ ok: false, text: t("failed") });
-      const price = formatPrice(data.amountCents, locale);
-      if (data.status === "failed") say({ ok: false, text: t("failed") });
-      else
-        say({ ok: true, text: t(data.status === "succeeded" ? "added" : "addedSoon", { price }) });
-      void queryClient.invalidateQueries({ queryKey: ["wallet"] });
-    });
+    void api
+      .POST("/api/payments/confirm", { body: { paymentIntentId: pi } })
+      .catch(() => ({ data: undefined }))
+      .then(({ data }) => {
+        router.replace("/account/wallet", { scroll: false });
+        // Not "failed": the payment may well have gone through, and the webhook will credit it
+        if (!data) return say({ ok: false, text: t("checkFailed") });
+        const price = formatPrice(data.amountCents, locale);
+        if (data.status === "failed") say({ ok: false, text: t("failed") });
+        else
+          say({
+            ok: true,
+            text: t(data.status === "succeeded" ? "added" : "addedSoon", { price }),
+          });
+        void queryClient.invalidateQueries({ queryKey: ["wallet"] });
+      });
   }, [pi, router, queryClient, say, t, locale]);
 }
 

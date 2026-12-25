@@ -7,6 +7,8 @@ import { seedAccounts } from "../../seed/accounts.js";
 import { seedCatalog } from "../../seed/catalog.js";
 import { useTestDb } from "../../test/db.js";
 import { confirm, mockPayment } from "../../test/gateway.js";
+import { getPayment } from "../../lib/mockgateway.js";
+import { webhookPaymentId } from "../payments/payments.routes.js";
 import { Address } from "../addresses/address.model.js";
 import { Cart } from "../cart/cart.model.js";
 import { Product } from "../catalog/product.model.js";
@@ -370,5 +372,56 @@ describe("POST /api/payments/confirm", () => {
       metadata: { purpose: "order", userId: String(new Types.ObjectId()) },
     });
     expect(other.status).toBe(404);
+  });
+});
+
+describe("POST /api/payments/webhook", () => {
+  const hook = (body: object) => request(app).post("/api/payments/webhook").send(body);
+  const reports = (id: string, status: string) =>
+    vi.mocked(getPayment).mockResolvedValueOnce({
+      id,
+      status,
+      amount: 84699,
+      metadata: { purpose: "order", userId: String(userId) },
+    });
+
+  it("places the order for a buyer who paid but never came back, once", async () => {
+    mockIntent("pi_gone_away");
+    await pay({ walletCents: 25000 });
+    const event = {
+      type: "payment_intent.succeeded",
+      data: { object: { id: "pi_gone_away", status: "succeeded" } },
+    };
+    reports("pi_gone_away", "succeeded");
+    expect((await hook(event)).body).toEqual({ received: true });
+    reports("pi_gone_away", "succeeded");
+    await hook(event);
+    expect(getPayment).toHaveBeenLastCalledWith("pi_gone_away");
+    expect(await Order.countDocuments({ paymentIntentId: "pi_gone_away" })).toBe(1);
+    expect(await balance()).toBe(24850);
+  });
+
+  it("trusts MockGateway, not the body: a forged success for an unpaid payment does nothing", async () => {
+    mockIntent("pi_forged");
+    await pay({ walletCents: 25000 });
+    reports("pi_forged", "processing");
+    await hook({ type: "payment_intent.succeeded", data: { object: { id: "pi_forged" } } });
+    expect(await Order.countDocuments()).toBe(0);
+    expect((await Reservation.findOne({ ref: "pi_forged" }).lean())?.status).toBe("held");
+  });
+
+  it("answers 200 and does nothing for a body without a payment id", async () => {
+    vi.mocked(getPayment).mockClear();
+    expect((await hook({ hello: "world" })).status).toBe(200);
+    expect(getPayment).not.toHaveBeenCalled();
+  });
+
+  it("finds the payment id in a Stripe-style event or a payment_id", () => {
+    expect(webhookPaymentId({ data: { object: { id: "pi_abc" } } })).toBe("pi_abc");
+    expect(webhookPaymentId({ payment_id: "c22f4670-0709-4015-99d9-d08537763f93" })).toBe(
+      "c22f4670-0709-4015-99d9-d08537763f93",
+    );
+    expect(webhookPaymentId({ payment_id: "x" })).toBeUndefined();
+    expect(webhookPaymentId("pi_abc")).toBeUndefined();
   });
 });
