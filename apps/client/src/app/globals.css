@@ -176,15 +176,15 @@
 }
 
 /* Right to left, a one-line cut ends on the left, where a Latin name ("هدفون Marshall …") starts,
-   so it would drop the brand. Clamping to one line breaks at words first and keeps the start.
-   Table cells keep truncate (a box display breaks the table); left-to-right text is not affected. */
+   so the cut (and an ellipsis) would eat the brand. Instead the text wraps at words and only the
+   first line shows, with no ellipsis (owner's choice). Left to right keeps truncate's ellipsis.
+   Table cells and elements with their own line clamp are left out; display is untouched so hidden stays hidden. */
 @layer utilities {
-  :where([dir="rtl"]) .truncate:not(td, [dir="ltr"]) {
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 1;
+  :where([dir="rtl"]) .truncate:not(td, [dir="ltr"], [class*="line-clamp"]) {
+    max-height: 1lh;
     white-space: normal;
     overflow-wrap: anywhere;
+    text-overflow: clip;
   }
 }
 

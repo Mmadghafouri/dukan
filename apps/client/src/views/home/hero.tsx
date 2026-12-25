@@ -101,11 +101,10 @@ function HeroSlide({ slide, active }: { slide: Slide; active: boolean }) {
       )}
     >
       <div className="relative z-1 flex min-w-0 flex-1 flex-col gap-2.5 md:gap-5.5 md:self-stretch">
-        {/* line-clamp, not truncate: it breaks at words first, so in right-to-left pages a Latin name is not cut from its start */}
-        <span className="line-clamp-1 text-[12.5px] font-semibold text-text-label max-md:hidden">
+        <span className="truncate text-[12.5px] font-semibold text-text-label max-md:hidden">
           {t("pick")} · {product.title}
         </span>
-        <span className="line-clamp-1 text-[11px] font-extrabold tracking-[.06em] text-text-label uppercase md:hidden rtl:tracking-normal">
+        <span className="truncate text-[11px] font-extrabold tracking-[.06em] text-text-label uppercase md:hidden rtl:tracking-normal">
           {product.title}
         </span>
         <h2 className="text-[22px] leading-[1.18] font-extrabold tracking-[-0.02em] max-[359px]:text-[19px] md:flex md:flex-1 md:flex-col md:justify-center md:text-[40px] md:leading-[1.04] md:tracking-[-0.045em] xl:text-[46px] rtl:tracking-normal md:rtl:text-[34px] md:rtl:leading-[1.35] xl:rtl:text-[40px]">
