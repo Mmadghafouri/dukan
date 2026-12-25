@@ -25,6 +25,7 @@ import { seedCatalog } from "../seed/catalog.js";
 import { seedCheckout } from "../seed/checkout.js";
 import { seedEngagement } from "../seed/engagement.js";
 import { seedKarimiSales } from "../seed/karimi.js";
+import { seedActivity } from "../seed/activity.js";
 import { undoOrders } from "../seed/undo-orders.js";
 
 const INACTIVE_MS = 7 * 24 * 60 * 60 * 1000;
@@ -110,7 +111,7 @@ async function deleteVisitor(user: Types.ObjectId, email?: string | null) {
  *    them every night), with their notifications, requests, reviews, questions, votes and lists.
  * 2. Visitors with no activity for 7 days are deleted with everything they own.
  * 3. The demo accounts, the seeded catalog (offers' stock and prices), Sara's wallet, cart and
- *    addresses, the seeded reviews and questions, and Karimi Tech's sales go back to the seed.
+ *    addresses, the seeded reviews and questions, and Karimi Tech's sales and the marketplace's orders, reviews and questions go back to the seed.
  * 4. The platform's revenue is rebuilt from the ledger entries that remain.
  */
 export async function demoReset(now = new Date()) {
@@ -139,6 +140,7 @@ export async function demoReset(now = new Date()) {
   await seedCheckout();
   await seedEngagement();
   await seedKarimiSales();
+  await seedActivity();
 
   const platform = await Wallet.findOne({ kind: "platform" });
   if (platform) await Wallet.updateOne({ _id: platform._id }, await rebuild(platform._id));

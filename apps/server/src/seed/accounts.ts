@@ -13,6 +13,17 @@ const DEMO = [
   { name: "Lena Mansour", email: "lena.mansour@example.com", roles: ["user"] },
   { name: "Ali Hassan", email: "ali.hassan@example.com", roles: ["user"] },
   { name: "Daniel Petros", email: "daniel.petros@example.com", roles: ["user"] },
+  // More buyers behind the marketplace's orders, reviews and questions (seed/activity.ts)
+  { name: "Zahra Ahmed", email: "zahra.ahmed@example.com", roles: ["user"] },
+  { name: "Karzan Mahmoud", email: "karzan.mahmoud@example.com", roles: ["user"] },
+  { name: "Noor Saleh", email: "noor.saleh@example.com", roles: ["user"] },
+  { name: "Hassan Jaber", email: "hassan.jaber@example.com", roles: ["user"] },
+  { name: "Rozhin Kareem", email: "rozhin.kareem@example.com", roles: ["user"] },
+  { name: "Yusuf Kamal", email: "yusuf.kamal@example.com", roles: ["user"] },
+  { name: "Shilan Omer", email: "shilan.omer@example.com", roles: ["user"] },
+  { name: "Mustafa Adel", email: "mustafa.adel@example.com", roles: ["user"] },
+  { name: "Dilan Rashid", email: "dilan.rashid@example.com", roles: ["user"] },
+  { name: "Huda Faris", email: "huda.faris@example.com", roles: ["user"] },
 ];
 
 export type OwnerSeed = { name: string; email: string; password: string };
