@@ -114,9 +114,10 @@ beforeAll(async () => {
 describe("GET /api/products, header-link filters", () => {
   it("lists deals with at least a given discount, with counts for each step", async () => {
     expect(await slugs("minDiscount=20")).toEqual(["deal50", "deal25"]);
-    expect(await slugs("minDiscount=50")).toEqual(["deal50"]);
+    expect(await slugs("minDiscount=10")).toEqual(["deal50", "deal25", "deal10"]);
+    expect(await slugs("minDiscount=25")).toEqual(["deal50", "deal25"]);
     const { filters } = await list("discount=true");
-    expect(countsOf(filters.minDiscount)).toEqual({ "20": 2, "30": 1, "50": 1 });
+    expect(countsOf(filters.minDiscount)).toEqual({ "10": 3, "20": 2, "25": 2 });
   });
 
   it("gives deals a claimed bar: units sold this week ÷ (those + stock)", async () => {
@@ -161,7 +162,7 @@ describe("GET /api/products, header-link filters", () => {
   });
 
   it("refuses values that are not offered", async () => {
-    for (const query of ["minDiscount=25", "addedWithin=3", "soldWithin=14", "soldWithin=x"]) {
+    for (const query of ["minDiscount=30", "addedWithin=3", "soldWithin=14", "soldWithin=x"]) {
       const res = await request(app).get(`/api/products?${query}`);
       expect(res.status, query).toBe(400);
     }

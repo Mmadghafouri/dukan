@@ -23,7 +23,7 @@ export const SORTS = [
 /** "used" is every grade; a grade is a used offer in that state. */
 export const CONDITION_FILTERS = [...CONDITIONS, ...GRADES] as const;
 /** Deals: at least this many percent off the compare-at price. */
-export const DISCOUNT_STEPS = [20, 30, 50] as const;
+export const DISCOUNT_STEPS = [10, 20, 25] as const;
 /** New arrivals: created in the last this many days. */
 export const ADDED_WINDOWS = [1, 7, 30] as const;
 const PAGE_SIZE = 12;
@@ -175,7 +175,7 @@ export const byBestOffer = (a: OfferRow, b: OfferRow) =>
 /** How many whole percent an offer is below its compare-at price; 0 without one. */
 const percentOff = (offer?: OfferRow) =>
   offer?.compareAtCents && offer.compareAtCents > offer.priceCents
-    ? Math.floor((1 - offer.priceCents / offer.compareAtCents) * 100)
+    ? Math.floor(((offer.compareAtCents - offer.priceCents) * 100) / offer.compareAtCents)
     : 0;
 
 /** A product's card, from the offers that passed the filters. */
