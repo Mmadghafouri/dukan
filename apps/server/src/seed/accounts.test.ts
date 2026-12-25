@@ -18,6 +18,16 @@ describe("seedAccounts", () => {
       [
         "Ali Hassan",
         "Daniel Petros",
+        "Dilan Rashid",
+        "Hassan Jaber",
+        "Huda Faris",
+        "Karzan Mahmoud",
+        "Mustafa Adel",
+        "Noor Saleh",
+        "Rozhin Kareem",
+        "Shilan Omer",
+        "Yusuf Kamal",
+        "Zahra Ahmed",
         "Karwan Ali",
         "Lana Aziz",
         "Lena Mansour",
@@ -47,6 +57,6 @@ describe("seedAccounts", () => {
     expect(sara?.blockReason).toBeUndefined();
     expect(await User.countDocuments({ isOwner: true })).toBe(1);
     expect(await User.exists({ email: "new-owner@example.com", isOwner: true })).toBeTruthy();
-    expect(await User.countDocuments()).toBe(9);
+    expect(await User.countDocuments()).toBe(19);
   });
 });
