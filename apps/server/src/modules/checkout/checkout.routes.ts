@@ -231,8 +231,10 @@ checkoutRouter.post("/release", validate({ body: releaseBody }), async (req, res
   if (hold.status === "held") {
     try {
       await requireStripe().paymentIntents.cancel(paymentIntentId);
-    } catch {
-      // Stripe refuses to cancel a payment that succeeded or is going through: keep the hold
+    } catch (err) {
+      // Stripe refuses to cancel a payment that succeeded or is going through: keep the hold.
+      // Anything else (network, keys) is a real error: the handler logs it and the hold stays.
+      if ((err as { code?: string }).code !== "payment_intent_unexpected_state") throw err;
       throw new HttpError(409, "payment_done", "This payment went through; the order is coming");
     }
     await release(paymentIntentId);

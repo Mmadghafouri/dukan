@@ -368,10 +368,23 @@ describe("POST /api/checkout/release", () => {
   it("keeps the hold when Stripe says the payment already went through", async () => {
     mockIntent("pi_paid");
     await pay({ walletCents: 25000 });
-    vi.spyOn(stripe!.paymentIntents, "cancel").mockRejectedValue(new Error("succeeded"));
+    vi.spyOn(stripe!.paymentIntents, "cancel").mockRejectedValue(
+      Object.assign(new Error("succeeded"), { code: "payment_intent_unexpected_state" }),
+    );
     const res = await releaseHold("pi_paid");
     expect(res.status).toBe(409);
     expect(res.body.error.code).toBe("payment_done");
     expect(await stockOf(nova)).toBe(stock[nova]! - 1);
+  });
+
+  it("answers 500 and keeps the hold when Stripe can't be reached", async () => {
+    mockIntent("pi_offline");
+    await pay({ walletCents: 25000 });
+    vi.spyOn(stripe!.paymentIntents, "cancel").mockRejectedValue(new Error("connection reset"));
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const res = await releaseHold("pi_offline");
+    expect(res.status).toBe(500);
+    expect(res.body.error.code).not.toBe("payment_done");
+    expect((await Reservation.findOne({ ref: "pi_offline" }).lean())?.status).toBe("held");
   });
 });

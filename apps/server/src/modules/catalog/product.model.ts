@@ -1,4 +1,5 @@
 import { model, Schema, type HydratedDocument, type InferSchemaType } from "mongoose";
+import { clearsCatalog } from "../../lib/catalog-cache.js";
 import { fillTranslations } from "../../lib/translate.js";
 import { translatedSchema } from "../../lib/translated.js";
 import { LOCALES } from "../users/user.model.js";
@@ -63,5 +64,6 @@ productSchema.pre("save", async function () {
 
 productSchema.index({ createdBy: 1, createdAt: -1 });
 
+productSchema.plugin(clearsCatalog);
 export const Product = model("Product", productSchema);
 export type ProductDoc = HydratedDocument<InferSchemaType<typeof productSchema>>;

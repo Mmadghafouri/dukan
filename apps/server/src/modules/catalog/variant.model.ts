@@ -1,4 +1,5 @@
 import { model, Schema, type HydratedDocument, type InferSchemaType } from "mongoose";
+import { clearsCatalog } from "../../lib/catalog-cache.js";
 
 const variantSchema = new Schema(
   {
@@ -23,5 +24,6 @@ const variantSchema = new Schema(
 
 variantSchema.index({ product: 1, axes: 1 }, { unique: true });
 
+variantSchema.plugin(clearsCatalog);
 export const Variant = model("Variant", variantSchema);
 export type VariantDoc = HydratedDocument<InferSchemaType<typeof variantSchema>>;

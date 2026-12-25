@@ -1,4 +1,5 @@
 import { model, Schema, type HydratedDocument, type InferSchemaType } from "mongoose";
+import { clearsCatalog } from "../../lib/catalog-cache.js";
 import { translatedSchema } from "../../lib/translated.js";
 
 const categorySchema = new Schema(
@@ -14,6 +15,7 @@ const categorySchema = new Schema(
   { timestamps: true },
 );
 
+categorySchema.plugin(clearsCatalog);
 export const Category = model("Category", categorySchema);
 export type CategoryDoc = HydratedDocument<InferSchemaType<typeof categorySchema>>;
 

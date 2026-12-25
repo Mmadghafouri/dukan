@@ -1,4 +1,5 @@
 import { model, Schema, type HydratedDocument, type InferSchemaType } from "mongoose";
+import { clearsCatalog } from "../../lib/catalog-cache.js";
 import { slugify } from "../../lib/slug.js";
 import { translatedSchema } from "../../lib/translated.js";
 
@@ -76,5 +77,6 @@ storeSchema.pre("save", async function () {
   this.slug = slug;
 });
 
+storeSchema.plugin(clearsCatalog);
 export const Store = model("Store", storeSchema);
 export type StoreDoc = HydratedDocument<InferSchemaType<typeof storeSchema>>;

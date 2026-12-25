@@ -80,6 +80,42 @@ describe("recordPrices", () => {
     ]);
   });
 
+  it("records several products in one call, each against its own last point", async () => {
+    const mine = await addOffer(900_00);
+    await recordPrices([mine._id]);
+    const others = await Promise.all(
+      ["x2", "x3"].map(async (slug, i) => {
+        const p = await Product.create({
+          title: { en: slug },
+          slug,
+          brand: new Types.ObjectId(),
+          category: new Types.ObjectId(),
+          status: "live",
+          createdBy: new Types.ObjectId(),
+        });
+        const v = await Variant.create({ product: p._id, sku: slug });
+        const offer = await Offer.create({
+          store: new Types.ObjectId(),
+          variant: v._id,
+          condition: "used",
+          grade: "good",
+          priceCents: (500 + i) * 100,
+          stock: 2,
+          handlingDays: 1,
+        });
+        return { product: p._id, offer };
+      }),
+    );
+
+    // X1's best price is unchanged, so only the two new products get a point.
+    await recordPrices([mine._id, ...others.map((o) => o.offer._id)]);
+    expect(await points()).toEqual([[900_00, null]]);
+    for (const [i, { product: p }] of others.entries()) {
+      const saved = await PricePoint.find({ product: p }).lean();
+      expect(saved.map((s) => [s.newCents, s.usedCents])).toEqual([[null, (500 + i) * 100]]);
+    }
+  });
+
   it("is called when checkout takes the last one and when the hold is released", async () => {
     const last = await addOffer(900_00, { stock: 1 });
     await addOffer(950_00);

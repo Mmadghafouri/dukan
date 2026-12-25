@@ -7,10 +7,8 @@ import { inLocale } from "../../lib/translated.js";
 import { HttpError } from "../../middleware/errors.js";
 import { json } from "../auth/auth.routes.js";
 import { listProducts, loadCatalog, NO_FILTERS } from "../catalog/product-list.js";
-import { Product } from "../catalog/product.model.js";
 import { productCard } from "../catalog/products.routes.js";
-import { Variant } from "../catalog/variant.model.js";
-import { CONDITIONS, GRADES, Offer } from "../stores/offer.model.js";
+import { CONDITIONS, GRADES } from "../stores/offer.model.js";
 import { HomeContent, SECTIONS } from "./home.model.js";
 
 const homeResponse = z.object({
@@ -46,16 +44,18 @@ const homeResponse = z.object({
     .meta({ description: "Null once they have ended" }),
 });
 
-/** What the variant with the cheapest new offer in stock costs in each state it is sold in. */
-async function priceTags(product: Types.ObjectId) {
-  const variants = await Variant.find({ product }).distinct("_id");
-  const offers = await Offer.find({
-    variant: { $in: variants },
-    paused: false,
-    stock: { $gt: 0 },
-  })
-    .sort({ priceCents: 1, _id: 1 })
-    .lean();
+type Rows = Awaited<ReturnType<typeof loadCatalog>>[0];
+
+/**
+ * What the variant with the cheapest new offer in stock costs in each state it is sold in, from
+ * the catalog read (its rows hold every offer that is not paused).
+ */
+function priceTags(rows: Rows, product: Types.ObjectId) {
+  const offers = rows
+    .flatMap(({ product: p, offer }) =>
+      offer && offer.stock > 0 && p._id.equals(product) ? [offer] : [],
+    )
+    .sort((a, b) => a.priceCents - b.priceCents || String(a._id).localeCompare(String(b._id)));
   const variant = (offers.find((offer) => offer.condition === "new") ?? offers[0])?.variant;
   const own = offers.filter((offer) => variant && offer.variant.equals(variant));
   return [undefined, ...GRADES]
@@ -73,31 +73,35 @@ export const homeRouter = Router();
 homeRouter.get("/", async (req, res) => {
   // The catalog read does not need the home content: start it now so the two overlap. Its error,
   // if any, reaches listProducts below; this copy only keeps a 404 from leaving it unhandled.
-  loadCatalog().catch(() => {});
+  const catalog = loadCatalog();
+  catalog.catch(() => {});
   const home = await HomeContent.findById("home").lean();
   if (!home) throw new HttpError(404, "not_found", "The home page has no content yet");
   const deals = home.flashDeals;
   const slides = home.slides.filter((slide) => slide.on !== false);
 
   const slideIds = slides.map((slide) => slide.product);
-  const [slugs, slideList, dealList, tags] = await Promise.all([
-    Product.find({ _id: { $in: slideIds } })
-      .select("slug")
-      .lean(),
+  const [[rows], slideList, dealList] = await Promise.all([
+    catalog,
     listProducts(NO_FILTERS, req.locale, slideIds),
     deals && deals.endsAt > new Date()
       ? listProducts({ ...NO_FILTERS, discount: "true" }, req.locale, deals.products)
       : null,
-    Promise.all(slideIds.map(priceTags)),
   ]);
-  const slugOf = new Map(slugs.map((p) => [String(p._id), p.slug]));
+  const slugOf = new Map(rows.map(({ product }) => [String(product._id), product.slug]));
 
   const body: z.infer<typeof homeResponse> = {
     // A slide whose product is no longer live is left out.
-    slides: slides.flatMap(({ title, product }, i) => {
+    slides: slides.flatMap(({ title, product }) => {
       const card = slideList.products.find((p) => p.slug === slugOf.get(String(product)));
       return card
-        ? [{ title: inLocale(title, req.locale), product: card, priceTags: tags[i]! }]
+        ? [
+            {
+              title: inLocale(title, req.locale),
+              product: card,
+              priceTags: priceTags(rows, product),
+            },
+          ]
         : [];
     }),
     sections: home.sections

@@ -1,4 +1,5 @@
 import { model, Schema, type HydratedDocument, type InferSchemaType } from "mongoose";
+import { clearsCatalog } from "../../lib/catalog-cache.js";
 import { translatedSchema } from "../../lib/translated.js";
 
 export const FIELD_KINDS = ["text", "number", "choice"] as const;
@@ -44,6 +45,7 @@ const productTypeSchema = new Schema(
   { timestamps: true },
 );
 
+productTypeSchema.plugin(clearsCatalog);
 export const ProductType = model("ProductType", productTypeSchema);
 export type ProductTypeDoc = HydratedDocument<InferSchemaType<typeof productTypeSchema>>;
 
