@@ -18,6 +18,7 @@ import {
   type ReviewSort,
   type ReviewSummary,
   type ToReviewLine,
+  useMyReviews,
   useProductReviews,
   useReportReview,
   useToReview,
@@ -216,17 +217,24 @@ export function Stars({ value, className }: { value: number; className?: string 
   );
 }
 
-/** Write a review: a visitor signs in first; only buyers with a delivered, unreviewed item can. */
+/**
+ * Write a review: a visitor signs in first; only buyers with a delivered, unreviewed item can.
+ * A buyer who has reviewed every item they bought gets Edit your review instead.
+ */
 function useWriteAction(slug: string) {
   const t = useTranslations("Engage");
   const signedIn = useSignInFirst();
   const { data: lines } = useToReview(slug);
+  const { data: myReviews } = useMyReviews();
   const [line, setLine] = useState<ToReviewLine | null>(null);
+  const [editing, setEditing] = useState<Review | null>(null);
+  const next = lines?.[0];
+  const mine = next ? undefined : myReviews?.find((r) => r.product.slug === slug);
 
   function open() {
     if (!signedIn()) return;
-    const next = lines?.[0];
     if (next) setLine(next);
+    else if (mine) setEditing(mine);
     else notify.info(t("onlyBuyers"), { description: t("onlyBuyersText") });
   }
 
@@ -239,14 +247,20 @@ function useWriteAction(slug: string) {
         onClick={open}
         className="border-brand font-bold text-brand-text hover:border-brand-deep hover:text-brand-deep max-md:border-transparent max-md:bg-ink max-md:text-surface max-md:hover:text-surface"
       >
-        {t("writeReview")}
+        {t(mine ? "editReview" : "writeReview")}
       </Button>
-      <span className="-mt-0.5 text-xs text-text-label max-md:text-center">
-        {t("verifiedOnly")}
-      </span>
+      {!mine && (
+        <span className="-mt-0.5 text-xs text-text-label max-md:text-center">
+          {t("verifiedOnly")}
+        </span>
+      )}
     </>
   );
-  return { write, form: <ReviewForm line={line} onClose={() => setLine(null)} /> };
+  const close = () => {
+    setLine(null);
+    setEditing(null);
+  };
+  return { write, form: <ReviewForm line={line} review={editing} onClose={close} /> };
 }
 
 function ReviewCard({ review }: { review: Review }) {
