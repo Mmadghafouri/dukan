@@ -98,7 +98,7 @@ export function NotificationsMenu() {
         <Link
           href="/account/notifications"
           onClick={close}
-          className="flex h-12.5 items-center justify-center gap-1.5 border-t border-line-divider text-[13.5px] font-bold text-brand"
+          className="flex h-12.5 items-center justify-center gap-1.5 border-t border-line-divider text-[13.5px] font-bold text-brand-text"
         >
           {t("seeAll")}
           <ArrowRight className="size-4 rtl:-scale-x-100" strokeWidth={2} aria-hidden />

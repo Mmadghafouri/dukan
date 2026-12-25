@@ -75,7 +75,7 @@ function History({
             <button
               type="button"
               onClick={() => forget(undefined)}
-              className="cursor-pointer rounded-sm text-[12.5px] font-semibold text-brand max-md:h-11 max-md:text-[13.5px] max-md:font-bold"
+              className="cursor-pointer rounded-sm text-[12.5px] font-semibold text-brand-text max-md:h-11 max-md:text-[13.5px] max-md:font-bold"
             >
               {t("clearAll")}
             </button>
@@ -151,7 +151,7 @@ function DealsLink({
 }) {
   const t = useTranslations("Search");
   const locale = useLocale() as Locale;
-  const { over, parts } = useCountdown(deals.endsAt);
+  const { over, days, parts, text } = useCountdown(deals.endsAt);
   const most = Math.max(
     ...deals.products.map(({ offer }) =>
       offer?.compareAtCents ? 1 - offer.priceCents / offer.compareAtCents : 0,
@@ -172,8 +172,8 @@ function DealsLink({
         <b>
           {t.rich("dealsEnd", {
             time: () => (
-              <bdi dir="ltr" className="tabular-nums">
-                {parts.slice(0, 2).join(":")}
+              <bdi dir={days ? undefined : "ltr"} className="tabular-nums">
+                {days ? text : parts.slice(0, 2).join(":")}
               </bdi>
             ),
           })}
@@ -208,14 +208,17 @@ function Suggestions({
 }) {
   const t = useTranslations("Search");
   const locale = useLocale() as Locale;
-  const { data, isError } = useSuggestions(words);
+  const { data, isError, stale } = useSuggestions(words);
   const items = (count: number) => t("items", { count, n: formatNumber(count, locale) });
 
   if (isError) return <p className="p-5 text-sm text-text-label">{t("failed")}</p>;
   if (!data) return <SuggestionsSkeleton />;
 
   const { products, total, categories, brands, stores } = data;
-  if (!products.length && !categories.length && !brands.length && !stores.length) {
+  const empty = !products.length && !categories.length && !brands.length && !stores.length;
+  // An empty answer for the last words says nothing about these ones (QA N1)
+  if (empty && stale) return <SuggestionsSkeleton />;
+  if (empty) {
     return (
       <p role="status" className="flex flex-col gap-1 p-5 text-sm">
         <b>{t("none", { q: words })}</b>
@@ -231,7 +234,14 @@ function Suggestions({
 
   return (
     <>
-      <div className="flex flex-col gap-3 md:grid md:gap-4 md:p-3.5 @2xl:grid-cols-[1.4fr_1fr]">
+      {/* The last words' matches stay, dimmed, while these words load (QA N1) */}
+      <div
+        aria-busy={stale}
+        className={cn(
+          "flex flex-col gap-3 transition-opacity duration-(--duration-fast) md:grid md:gap-4 md:p-3.5 @2xl:grid-cols-[1.4fr_1fr]",
+          stale && "opacity-50",
+        )}
+      >
         {products.length > 0 && (
           <section className={card}>
             <h2 className={groupTitle}>{t("products")}</h2>
@@ -267,7 +277,7 @@ function Suggestions({
               data-row
               href={searchPath(words)}
               onClick={() => onSearch(words)}
-              className="mx-2.5 mt-2 flex items-center gap-1 self-start rounded-sm text-[13.5px] font-bold text-brand max-md:mx-0 max-md:h-11 max-md:w-full max-md:justify-center max-md:rounded-lg max-md:bg-soft max-md:text-sm max-md:text-ink"
+              className="mx-2.5 mt-2 flex items-center gap-1 self-start rounded-sm text-[13.5px] font-bold text-brand-text max-md:mx-0 max-md:h-11 max-md:w-full max-md:justify-center max-md:rounded-lg max-md:bg-soft max-md:text-sm max-md:text-ink"
             >
               <span className="line-clamp-1">
                 {t("seeAll", { n: formatNumber(total, locale), q: words })}

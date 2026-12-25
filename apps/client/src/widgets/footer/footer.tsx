@@ -18,11 +18,11 @@ export function Footer() {
     {
       title: t("shop"),
       links: [
-        [t("allCategories"), "/search"],
+        [t("allCategories"), "/categories"],
         [t("flashDeals"), "/search?discount=true"],
         [t("usedDeals"), "/search?condition=used"],
         [t("newArrivals"), "/search?sort=newest"],
-        [t("brands"), "/search"],
+        [t("brands"), "/categories#brands"],
       ],
     },
     {
@@ -61,11 +61,10 @@ export function Footer() {
             ].map(([top, name]) => (
               <span
                 key={name}
-                dir="ltr"
                 className="flex h-10 flex-col justify-center rounded-sm border border-line-control bg-surface px-3.5 leading-tight"
               >
                 <span className="text-[10px]">{top}</span>
-                <b className="text-[13px] text-ink">{name}</b>
+                <bdi className="text-[13px] font-bold text-ink">{name}</bdi>
               </span>
             ))}
           </div>
@@ -98,8 +97,8 @@ export function Footer() {
         </div>
       </div>
       <div className="mx-auto flex max-w-320 flex-wrap items-center gap-4 border-t border-line-control px-4 pt-5 pb-8 md:px-8">
-        <div className="flex flex-wrap gap-1.5" dir="ltr">
-          {["VISA", "Mastercard", "Wallet", "Stripe"].map((name) => (
+        <div className="flex flex-wrap gap-1.5">
+          {["VISA", "Mastercard", t("wallet"), "Stripe"].map((name) => (
             <span key={name} className={chip}>
               {name}
             </span>

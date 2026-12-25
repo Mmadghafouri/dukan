@@ -31,7 +31,9 @@ async function aPackage(status: PackageStatus = "paid") {
     order: order._id,
     user,
     store: new Types.ObjectId(),
-    items: [{ offer: new Types.ObjectId(), title: "Nova X12 Pro", priceCents: 89900, quantity: 1 }],
+    items: [
+      { offer: new Types.ObjectId(), title: "iPhone 16 Pro", priceCents: 89900, quantity: 1 },
+    ],
     itemsTotalCents: 89900,
     shippingCents: 0,
     discountShareCents: 0,

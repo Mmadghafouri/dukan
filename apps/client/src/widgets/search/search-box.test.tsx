@@ -16,7 +16,7 @@ vi.mock("@/i18n/navigation", () => ({
 }));
 
 const answers: Record<string, unknown> = {
-  "/api/me": { user: { id: "1", name: "Sara Karimi" } },
+  "/api/auth/session": { user: { id: "1", name: "Sara Karimi" }, canRefresh: false },
   "/api/search/history": { recent: ["wool coat"], popular: ["nova x12"] },
   "/api/home": { slides: [], sections: [], flashDeals: null },
   "/api/search/suggest": {

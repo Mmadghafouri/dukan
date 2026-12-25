@@ -11,8 +11,8 @@ import { Offer } from "../stores/offer.model.js";
 
 useTestDb();
 const app = createApp();
-const NOVA = "nova-x12-pro";
-const BULB = "lumo-light-bulb-2-pack";
+const NOVA = "iphone-16-pro";
+const BULB = "xiaomi-smart-led-bulb-2-pack";
 
 let sara: Awaited<ReturnType<typeof signUp>>;
 let ali: Awaited<ReturnType<typeof signUp>>;

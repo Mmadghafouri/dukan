@@ -40,8 +40,9 @@ const icons: Record<string, LucideIcon> = {
   blocks: Blocks,
 };
 
-// No frame exists for large screens, which have the header's menu: there it is a centred column
-const page = "mx-auto flex w-full max-w-160 flex-1 flex-col pt-1 md:pt-5 md:pb-10";
+// No frame exists for large screens: from 1024 px the page takes the content width (B4)
+const page =
+  "mx-auto flex w-full max-w-160 flex-1 flex-col pt-1 md:pt-5 md:pb-10 lg:max-w-320 lg:px-3";
 
 /** The Categories tab (M-Categories): pick a department, then a type, a brand or a product in it. */
 export function CategoriesView() {
@@ -100,19 +101,19 @@ export function CategoriesView() {
       </div>
       <Tabs.Root value={open.slug} onValueChange={(slug: string) => void setPicked(slug)}>
         {/* 68 px: under the sticky mobile header */}
-        <div className="sticky top-17 z-20 bg-page pt-3 pb-2 md:top-0">
+        <div className="sticky top-17 z-20 bg-page pt-3 pb-2 md:top-(--header-row)">
           <Tabs.List
             activateOnFocus
             aria-label={tc("departments")}
-            className="flex [scrollbar-width:none] gap-1 overflow-x-auto px-3 py-1"
+            className="flex [scrollbar-width:none] gap-1 overflow-x-auto px-3 py-1 lg:gap-3"
           >
             {tabs.map(({ slug, name, Icon }) => (
               <Tabs.Tab
                 key={slug}
                 value={slug}
-                className="group flex w-19 flex-none cursor-pointer flex-col items-center gap-2 rounded-[20px] text-center text-xs leading-[1.25] font-semibold text-text-support data-active:font-extrabold data-active:text-ink"
+                className="group flex w-19 flex-none cursor-pointer flex-col items-center gap-2 rounded-[20px] text-center text-xs leading-[1.25] font-semibold text-text-support data-active:font-extrabold data-active:text-ink lg:w-24"
               >
-                <span className="flex size-15 items-center justify-center rounded-[20px] bg-surface text-ink transition-colors duration-200 group-data-active:bg-ink group-data-active:text-surface">
+                <span className="flex size-15 items-center justify-center rounded-[20px] bg-surface text-ink transition-colors duration-200 group-hover:bg-soft group-data-active:bg-ink group-data-active:text-surface">
                   <Icon className="size-6" strokeWidth={1.7} aria-hidden />
                 </span>
                 {name}

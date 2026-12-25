@@ -5,7 +5,7 @@ import { Store } from "../stores/store.model.js";
 import type { Locale } from "../users/user.model.js";
 import { Brand } from "./brand.model.js";
 import { Category } from "./category.model.js";
-import { byBestOffer, listProducts, NO_FILTERS } from "./product-list.js";
+import { byBestOffer, listProducts, loadCatalog, NO_FILTERS } from "./product-list.js";
 import { ProductType, visibleFields } from "./product-type.model.js";
 import { Product } from "./product.model.js";
 import { Variant } from "./variant.model.js";
@@ -16,6 +16,8 @@ const SIMILAR = 5;
 async function similarProducts(slug: string, categorySlugs: string[], locale: Locale) {
   type Card = Awaited<ReturnType<typeof listProducts>>["products"][number];
   const found = new Map<string, Card>();
+  // One level at a time: the nearest category usually fills all five, and each level is a
+  // full pass over the catalog. The first level joins the read openProduct started early.
   for (const category of categorySlugs) {
     if (found.size >= SIMILAR) break;
     const { products } = await listProducts(
@@ -31,6 +33,9 @@ async function similarProducts(slug: string, categorySlugs: string[], locale: Lo
 
 /** Everything the product page shows for a live product, or null. Counts one view. */
 export async function openProduct(slug: string, locale: Locale) {
+  // Similar products need the catalog, not this product: start reading it now (errors reach
+  // similarProducts; this copy only keeps a missing product from leaving one unhandled)
+  loadCatalog().catch(() => {});
   const product = await Product.findOneAndUpdate(
     { slug, status: "live" },
     { $inc: { viewCount: 1 } },
@@ -38,10 +43,14 @@ export async function openProduct(slug: string, locale: Locale) {
   ).lean();
   if (!product) return null;
 
-  const [brand, categories, variants] = await Promise.all([
+  // Types and stores are small whole collections, read now rather than one round trip later
+  // shortcut: all stores are read; select by the offers' stores once there are hundreds.
+  const [brand, categories, variants, types, stores] = await Promise.all([
     Brand.findById(product.brand).orFail().lean(),
     Category.find().lean(),
     Variant.find({ product: product._id }).sort({ _id: 1 }).lean(),
+    ProductType.find().lean(),
+    Store.find().lean(),
   ]);
   const categoryById = new Map(categories.map((c) => [String(c._id), c]));
   const pathTo = (id?: Types.ObjectId | null): typeof categories => {
@@ -50,12 +59,13 @@ export async function openProduct(slug: string, locale: Locale) {
   };
   const path = pathTo(product.category);
 
-  const [type, offers, similar] = await Promise.all([
-    ProductType.findById(path.at(-1)?.productType).orFail().lean(),
+  const typeId = String(path.at(-1)?.productType);
+  const type = types.find((t) => String(t._id) === typeId);
+  if (!type) throw new Error(`Product type ${typeId} not found`);
+  const [offers, similar] = await Promise.all([
     Offer.find({ variant: { $in: variants.map((v) => v._id) }, paused: false }).lean(),
     similarProducts(slug, path.map((c) => c.slug).reverse(), locale),
   ]);
-  const stores = await Store.find({ _id: { $in: offers.map((o) => o.store) } }).lean();
   const storeById = new Map(stores.map((s) => [String(s._id), s]));
 
   const offersOf = (variant: Types.ObjectId, condition: "new" | "used") =>

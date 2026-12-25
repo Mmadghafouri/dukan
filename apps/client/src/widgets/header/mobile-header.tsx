@@ -6,6 +6,7 @@ import { Logo } from "@/components/logo";
 import { formatNumber } from "@/i18n/format";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
+import { useHydrated } from "@/lib/use-hydrated";
 import { useShare } from "@/lib/use-share";
 import { SaveToList } from "@/modules/lists/save-to-list";
 import { useNotifications } from "@/modules/notifications/use-notifications";
@@ -88,7 +89,7 @@ function BellLink() {
   const t = useTranslations("Notices");
   const locale = useLocale() as Locale;
   const { data } = useNotifications("all", 5);
-  const unread = data?.pages[0]?.unreadCount ?? 0;
+  const unread = (useHydrated() && data?.pages[0]?.unreadCount) || 0;
   return (
     <Link
       href="/account/notifications"

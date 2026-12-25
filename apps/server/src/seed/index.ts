@@ -34,7 +34,7 @@ try {
   // Created with its defaults once; an admin's changes are kept.
   await loadSettings();
   console.log(
-    "Seeded the Owner admin, 8 demo accounts, 5 stores, the demo catalog, the home page, the discount codes, Sara's wallet, cart and addresses, the Nova X12 Pro's reviews and questions, Karimi Tech's sales, and the settings.",
+    "Seeded the Owner admin, 8 demo accounts, 5 stores, the demo catalog, the home page, the discount codes, Sara's wallet, cart and addresses, the iPhone 16 Pro's reviews and questions, Karimi Tech's sales, and the settings.",
   );
 } finally {
   await mongoose.disconnect();

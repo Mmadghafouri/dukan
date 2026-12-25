@@ -142,7 +142,7 @@ function QuestionCard({ question: q, tab }: { question: MyQuestion; tab: Tab }) 
       )}
       <Link
         href={href}
-        className="self-start text-[13px] font-bold text-brand hover:text-brand-deep"
+        className="self-start text-[13px] font-bold text-brand-text hover:text-brand-deep"
       >
         {tab === "answered"
           ? t("seeOthers")

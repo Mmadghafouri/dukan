@@ -38,9 +38,12 @@ export function BuyBar({ offer, title, image }: { offer: Offer; title: string; i
   const button = useRef<HTMLButtonElement>(null);
   const [flight, setFlight] = useState<Flight>();
   const [added, setAdded] = useState(false);
+  // isPending is still false for the second click of a double click
+  const busy = useRef(false);
 
   function add() {
-    if (act.isPending) return;
+    if (busy.current) return;
+    busy.current = true;
     const dock = document.getElementById("dock-cart");
     // The flight runs while the request does; the sheet waits for both
     if (!still && dock && button.current) {
@@ -48,7 +51,10 @@ export function BuyBar({ offer, title, image }: { offer: Offer; title: string; i
       const to = center(dock);
       setFlight({ x: from.x, y: from.y, dx: to.x - from.x, dy: to.y - from.y });
     }
-    act.mutate({ kind: "add", offer }, { onSuccess: () => setAdded(true) });
+    act.mutate(
+      { kind: "add", offer },
+      { onSuccess: () => setAdded(true), onSettled: () => void (busy.current = false) },
+    );
   }
   const setQuantity = (quantity: number) =>
     line &&

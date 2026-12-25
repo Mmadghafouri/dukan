@@ -29,9 +29,9 @@ test("a guest adds three items, signs in as Sara, pays $250 from the wallet and 
   test.setTimeout(120_000);
   await page.setViewportSize({ width: 1440, height: 1000 });
 
-  await addToCart(page, "/p/nova-x12-pro");
-  await addToCart(page, "/p/aurel-studio-wireless-headphones?condition=used");
-  await addToCart(page, "/p/lumo-light-bulb-2-pack");
+  await addToCart(page, "/p/iphone-16-pro");
+  await addToCart(page, "/p/marshall-monitor-iii-a-n-c?condition=used");
+  await addToCart(page, "/p/xiaomi-smart-led-bulb-2-pack");
 
   await page.goto("/cart", { waitUntil: "networkidle" });
   await page.getByRole("link", { name: "Continue to address" }).click();

@@ -30,47 +30,47 @@ const BUYERS = {
 // Karimi Tech's offers (seed/products-data.ts) by the variant's SKU.
 const ITEMS = {
   novaX12: {
-    sku: "NOVA-X12-128GB-SILVER",
-    title: "Nova X12",
+    sku: "IPHONE-16-128GB-SILVER",
+    title: "iPhone 16",
     options: [
       ["Storage", "128 GB"],
       ["Colour", "Silver"],
     ],
   },
   buds: {
-    sku: "AUREL-BUDS-PRO-EARBUDS-MIDNIGHT",
-    title: "Aurel Buds Pro earbuds",
+    sku: "PIXEL-BUDS-2A-MIDNIGHT",
+    title: "Pixel Buds 2a",
     options: [["Colour", "Midnight"]],
   },
   orra9: {
-    sku: "ORRA-9-256GB-CORAL",
-    title: "Orra 9",
+    sku: "REDMI-NOTE-14-PRO-PLUS-5G-256GB-CORAL",
+    title: "Redmi Note 14 Pro Plus 5G",
     options: [
       ["Storage", "256 GB"],
       ["Colour", "Coral"],
     ],
   },
   halden: {
-    sku: "HALDEN-S-SMARTWATCH-44-MM-MIDNIGHT",
-    title: "Halden S smartwatch, 44 mm",
+    sku: "XIAOMI-WATCH-S4-MIDNIGHT",
+    title: "Xiaomi Watch S4",
     options: [["Colour", "Midnight"]],
   },
   orraLite: {
-    sku: "ORRA-9-LITE-128GB-SAGE",
-    title: "Orra 9 Lite",
+    sku: "REDMI-NOTE-14-128GB-SAGE",
+    title: "Redmi Note 14",
     options: [
       ["Storage", "128 GB"],
       ["Colour", "Sage"],
     ],
   },
   haldenLite: {
-    sku: "HALDEN-S-LITE-40-MM-GOLD",
-    title: "Halden S Lite, 40 mm",
+    sku: "REDMI-WATCH-5-GOLD",
+    title: "Redmi Watch 5",
     options: [["Colour", "Gold"]],
   },
   novaX11: {
-    sku: "NOVA-X11-128GB-BLUE",
-    title: "Nova X11",
+    sku: "IPHONE-15-128GB-BLUE",
+    title: "iPhone 15",
     options: [
       ["Storage", "128 GB"],
       ["Colour", "Blue"],
@@ -145,19 +145,19 @@ const QUESTIONS: {
   {
     by: "lena",
     item: "novaX12",
-    text: "Does the Nova X12 come with a charger in the box?",
+    text: "Does the iPhone 16 come with a charger in the box?",
     daysAgo: 1,
   },
   {
     by: "omar",
     item: "novaX11",
-    text: "Has the battery of the used Nova X11 been replaced?",
+    text: "Has the battery of the used iPhone 15 been replaced?",
     daysAgo: 2,
   },
   {
     by: "ali",
     item: "buds",
-    text: "Can the Aurel Buds Pro connect to two devices at once?",
+    text: "Can the Pixel Buds 2a connect to two devices at once?",
     daysAgo: 9,
     answer: "Yes. They pair with two devices and switch automatically when a call comes in.",
     likes: 9,
@@ -165,7 +165,7 @@ const QUESTIONS: {
   {
     by: "lena",
     item: "orra9",
-    text: "Is the Orra 9 dual SIM?",
+    text: "Is the Redmi Note 14 Pro Plus 5G dual SIM?",
     daysAgo: 16,
     answer: "Yes: one physical SIM and one eSIM.",
     likes: 5,
@@ -173,7 +173,7 @@ const QUESTIONS: {
 ];
 
 // Sara's submissions that are not live (A v2 · My products), by slug.
-const SUBMITTED = ["nova-x12-pro-clear-case", "orra-9-256gb-coral-color"];
+const SUBMITTED = ["iphone-16-pro-clear-case", "redmi-note-14-pro-plus-5g-256gb-coral-color"];
 
 // Fixed numbers below SA-10482 (seed/checkout.ts), so the order counter never hands them out.
 const numberOf = (i: number) => `SA-${10460 - i}`;
@@ -350,25 +350,25 @@ export async function seedKarimiSales() {
     }
   }
 
-  // Sara's submissions: the earbuds went live, a case was rejected, a copy of Orra 9 was merged.
+  // Sara's submissions: the earbuds went live, a case was rejected, a copy of Redmi Note 14 Pro Plus 5G was merged.
   const sara = store.owner!;
-  await Product.updateOne({ slug: "aurel-buds-pro-earbuds" }, { createdBy: sara });
+  await Product.updateOne({ slug: "pixel-buds-2a" }, { createdBy: sara });
   const oldProducts = await Product.find({ slug: { $in: SUBMITTED } }).distinct("_id");
   await Variant.deleteMany({ product: { $in: oldProducts } });
   await Product.deleteMany({ _id: { $in: oldProducts } });
   const [nova, orra, accessories] = await Promise.all([
-    Product.findOne({ slug: "nova-x12-pro" }).orFail(),
-    Product.findOne({ slug: "orra-9" }).orFail(),
+    Product.findOne({ slug: "iphone-16-pro" }).orFail(),
+    Product.findOne({ slug: "redmi-note-14-pro-plus-5g" }).orFail(),
     Category.findOne({ slug: "accessories" }).orFail(),
   ]);
   await Product.create([
     {
       slug: SUBMITTED[0],
       title: {
-        en: "Nova X12 Pro clear case",
-        fa: "قاب شفاف نوا X12 پرو",
-        ar: "غطاء شفاف لنوفا X12 برو",
-        ckb: "کەیسی ڕوونی نۆڤا X12 پرۆ",
+        en: "iPhone 16 Pro clear case",
+        fa: "قاب شفاف iPhone 16 Pro",
+        ar: "غطاء شفاف لهاتف iPhone 16 Pro",
+        ckb: "کەیسی ڕوونی iPhone 16 Pro",
         source: "en",
       },
       images: nova.images.slice(0, 1),
@@ -382,10 +382,10 @@ export async function seedKarimiSales() {
     {
       slug: SUBMITTED[1],
       title: {
-        en: "Orra 9 256GB coral color",
-        fa: "اورا ۹ ۲۵۶ گیگ رنگ مرجانی",
-        ar: "أورا 9 سعة 256 غيغابايت لون مرجاني",
-        ckb: "ئۆرا ٩ ٢٥٦ گیگ ڕەنگی مەرجانی",
+        en: "Redmi Note 14 Pro Plus 5G 256GB coral color",
+        fa: "Redmi Note 14 Pro Plus 5G ۲۵۶ گیگ رنگ مرجانی",
+        ar: "Redmi Note 14 Pro Plus 5G سعة 256 غيغابايت لون مرجاني",
+        ckb: "Redmi Note 14 Pro Plus 5G ٢٥٦ گیگ ڕەنگی مەرجانی",
         source: "en",
       },
       images: orra.images.slice(0, 1),

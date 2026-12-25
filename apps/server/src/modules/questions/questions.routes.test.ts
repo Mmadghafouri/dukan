@@ -12,7 +12,7 @@ import { Answer, Question } from "./question.model.js";
 
 useTestDb();
 const app = createApp();
-const NOVA = "nova-x12-pro";
+const NOVA = "iphone-16-pro";
 
 type Account = Awaited<ReturnType<typeof signUp>>;
 let sara: Account, buyer: Account, seller: Account, admin: Account;
@@ -154,7 +154,7 @@ describe("GET /api/questions/mine", () => {
     expect(mine.status).toBe(200);
     expect(mine.body.questions[0]).toMatchObject({
       id: asked,
-      product: { slug: NOVA, title: "Nova X12 Pro" },
+      product: { slug: NOVA, title: "iPhone 16 Pro" },
       featured: { text: "No, only a USB-C cable.", badge: "seller" },
     });
     expect(mine.body.askedCount).toBe(mine.body.questions.length);

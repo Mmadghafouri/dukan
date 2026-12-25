@@ -56,19 +56,31 @@ export async function setQuantity(line: CartDoc["items"][number], quantity: numb
   line.seenPriceCents = offer.priceCents;
 }
 
+/** Runs the query, or answers no documents without a round trip when there is nothing to ask. */
+const unless = <T>(skip: boolean, query: () => PromiseLike<T[]>): PromiseLike<T[]> | T[] =>
+  skip ? [] : query();
+
 /** The cart as the Cart page shows it: lines by store with shipping, and Saved for later. */
 export async function cartView(cart: CartDoc, locale: Locale) {
-  const settings = await loadSettings();
-  const offers = await Offer.find({ _id: { $in: cart.items.map((i) => i.offer) } }).lean();
-  const variants = await Variant.find({ _id: { $in: offers.map((o) => o.variant) } }).lean();
-  const [products, stores] = await Promise.all([
-    Product.find({ _id: { $in: variants.map((v) => v.product) } }).lean(),
-    Store.find({ _id: { $in: offers.map((o) => o.store) } }).lean(),
+  // Each await is a round trip to the database, so only what depends on an answer waits for
+  // it: settings and the small whole collections load beside the offers, and an empty cart
+  // (every visitor's first page) asks for nothing but the settings.
+  const empty = cart.items.length === 0;
+  const [settings, offers, categories, types] = await Promise.all([
+    loadSettings(),
+    unless(empty, () => Offer.find({ _id: { $in: cart.items.map((i) => i.offer) } }).lean()),
+    unless(empty, () => Category.find().lean()),
+    unless(empty, () => ProductType.find().lean()),
   ]);
-  const categories = await Category.find({ _id: { $in: products.map((p) => p.category) } }).lean();
-  const types = await ProductType.find({
-    _id: { $in: categories.map((c) => c.productType) },
-  }).lean();
+  const [variants, stores] = await Promise.all([
+    unless(!offers.length, () =>
+      Variant.find({ _id: { $in: offers.map((o) => o.variant) } }).lean(),
+    ),
+    unless(!offers.length, () => Store.find({ _id: { $in: offers.map((o) => o.store) } }).lean()),
+  ]);
+  const products = await unless(!variants.length, () =>
+    Product.find({ _id: { $in: variants.map((v) => v.product) } }).lean(),
+  );
   const byId = <T extends { _id: unknown }>(docs: T[]) =>
     new Map(docs.map((doc) => [String(doc._id), doc]));
   const [offerById, variantById, productById, storeById, categoryById, typeById] = [
@@ -158,7 +170,8 @@ export async function cartView(cart: CartDoc, locale: Locale) {
   return {
     packages: shaped,
     saved: lines.filter((l) => l.savedForLater).map((l) => l.line),
-    count: inCart.reduce((n, l) => n + l.line.quantity, 0),
+    // Sold-out lines stay listed but leave the badge, like they leave the totals
+    count: inCart.reduce((n, l) => n + (l.line.available ? l.line.quantity : 0), 0),
     itemsTotalCents: sum("itemsTotalCents"),
     shippingCents: sum("shippingCents"),
     totalCents: sum("totalCents"),

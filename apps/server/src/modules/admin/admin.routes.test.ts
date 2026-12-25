@@ -48,9 +48,9 @@ const userWallet = async (owner: Types.ObjectId) =>
 async function buyThree() {
   const cookie = as(buyer);
   for (const [slug, store] of [
-    ["nova-x12-pro", "techhaus"],
-    ["aurel-studio-wireless-headphones", "secondlife"],
-    ["lumo-light-bulb-2-pack", "mobile-hub"],
+    ["iphone-16-pro", "techhaus"],
+    ["marshall-monitor-iii-a-n-c", "secondlife"],
+    ["xiaomi-smart-led-bulb-2-pack", "mobile-hub"],
   ] as const) {
     const product = await Product.findOne({ slug }).orFail();
     const storeId = (await Store.findOne({ slug: store }).orFail())._id;
@@ -222,66 +222,78 @@ describe("/api/admin/products (9.3)", () => {
     const { counts } = all.body;
     expect(counts.all).toBe(counts.live + counts.no_offers + counts.hidden);
     expect(all.body.total).toBe(counts.all);
-    const nova = await get("/api/admin/products?q=nova x12 pro");
+    const nova = await get("/api/admin/products?q=iphone 16 pro");
     expect(nova.body.products[0]).toMatchObject({
       id: expect.stringMatching(/^[0-9a-f]{24}$/),
-      slug: "nova-x12-pro",
-      brand: "Nova",
+      slug: "iphone-16-pro",
+      brand: "Apple",
       type: "Phone",
       status: "live",
       sellers: expect.any(Number),
     });
     expect(nova.body.products[0].sellers).toBeGreaterThan(1);
-    const byBrand = await get("/api/admin/products?q=aurel");
-    expect(byBrand.body.products.every((p: { brand: string }) => p.brand === "Aurel")).toBe(true);
+    const byBrand = await get("/api/admin/products?q=marshall");
+    expect(byBrand.body.products.every((p: { brand: string }) => p.brand === "Marshall")).toBe(
+      true,
+    );
     const live = await get("/api/admin/products?status=live");
     expect(live.body.products.every((p: { status: string }) => p.status === "live")).toBe(true);
     expect((await get("/api/admin/products?status=nope")).status).toBe(400);
   });
 
   it("edits the title in the source language, and keeps a fix in another as a hand fix", async () => {
-    const res = await send("patch", "/api/admin/products/orra-9", { title: "Orra 9 phone" });
+    const res = await send("patch", "/api/admin/products/redmi-note-14-pro-plus-5g", {
+      title: "Redmi Note 14 Pro Plus 5G phone",
+    });
     expect(res.status).toBe(200);
-    let orra = await Product.findOne({ slug: "orra-9" }).orFail();
-    expect(orra.title.en).toBe("Orra 9 phone");
+    let orra = await Product.findOne({ slug: "redmi-note-14-pro-plus-5g" }).orFail();
+    expect(orra.title.en).toBe("Redmi Note 14 Pro Plus 5G phone");
     await request(app)
-      .patch("/api/admin/products/orra-9")
+      .patch("/api/admin/products/redmi-note-14-pro-plus-5g")
       .set("Cookie", as(owner))
       .set("Accept-Language", "fa")
-      .send({ title: "گوشی اورا ۹" });
-    orra = await Product.findOne({ slug: "orra-9" }).orFail();
-    expect(orra.title.fa).toBe("گوشی اورا ۹");
+      .send({ title: "گوشی ردمی نوت ۱۴ پرو پلاس" });
+    orra = await Product.findOne({ slug: "redmi-note-14-pro-plus-5g" }).orFail();
+    expect(orra.title.fa).toBe("گوشی ردمی نوت ۱۴ پرو پلاس");
     expect(orra.title.edited).toContain("fa");
-    expect(orra.title.en).toBe("Orra 9 phone");
+    expect(orra.title.en).toBe("Redmi Note 14 Pro Plus 5G phone");
   });
 
   it("moves a product only within its type, and checks the brand", async () => {
-    const res = await send("patch", "/api/admin/products/orra-9", {
+    const res = await send("patch", "/api/admin/products/redmi-note-14-pro-plus-5g", {
       category: "laptops",
       brand: "nope",
     });
     expect(res.status).toBe(400);
     expect(Object.keys(res.body.error.fields).sort()).toEqual(["brand", "category"]);
     expect(
-      (await send("patch", "/api/admin/products/orra-9", { category: "foldables" })).status,
+      (
+        await send("patch", "/api/admin/products/redmi-note-14-pro-plus-5g", {
+          category: "foldables",
+        })
+      ).status,
     ).toBe(200);
-    await send("patch", "/api/admin/products/orra-9", { category: "smartphones" });
+    await send("patch", "/api/admin/products/redmi-note-14-pro-plus-5g", {
+      category: "smartphones",
+    });
   });
 
   it("hides a product from the store and shows it again", async () => {
-    await send("patch", "/api/admin/products/orra-9", { hidden: true });
-    expect((await request(app).get("/api/products/orra-9")).status).toBe(404);
+    await send("patch", "/api/admin/products/redmi-note-14-pro-plus-5g", { hidden: true });
+    expect((await request(app).get("/api/products/redmi-note-14-pro-plus-5g")).status).toBe(404);
     const hidden = await get("/api/admin/products?status=hidden");
-    expect(hidden.body.products.map((p: { slug: string }) => p.slug)).toContain("orra-9");
-    await send("patch", "/api/admin/products/orra-9", { hidden: false });
-    expect((await request(app).get("/api/products/orra-9")).status).toBe(200);
+    expect(hidden.body.products.map((p: { slug: string }) => p.slug)).toContain(
+      "redmi-note-14-pro-plus-5g",
+    );
+    await send("patch", "/api/admin/products/redmi-note-14-pro-plus-5g", { hidden: false });
+    expect((await request(app).get("/api/products/redmi-note-14-pro-plus-5g")).status).toBe(200);
     expect((await send("patch", "/api/admin/products/nope", { hidden: true })).status).toBe(404);
   });
 });
 
 describe("/api/admin/products/pending (9.4)", () => {
   const submit = async (title: string) => {
-    const nova = await Product.findOne({ slug: "nova-x12-pro" }).orFail();
+    const nova = await Product.findOne({ slug: "iphone-16-pro" }).orFail();
     const product = await Product.create({
       title: { en: title, source: "en" },
       slug: title.toLowerCase().replace(/\W+/g, "-"),
@@ -312,14 +324,14 @@ describe("/api/admin/products/pending (9.4)", () => {
   };
 
   it("lists pending products with their duplicates and the differences", async () => {
-    await submit("Nova X12 Pro 256GB Graphite");
+    await submit("iPhone 16 Pro 256GB Graphite");
     const res = await get("/api/admin/products/pending");
     const item = res.body.products.find(
-      (p: { slug: string }) => p.slug === "nova-x12-pro-256gb-graphite",
+      (p: { slug: string }) => p.slug === "iphone-16-pro-256gb-graphite",
     );
-    expect(item).toMatchObject({ seller: "Karimi Tech", brand: "Nova" });
+    expect(item).toMatchObject({ seller: "Karimi Tech", brand: "Apple" });
     const [dupe] = item.duplicates;
-    expect(dupe.slug).toBe("nova-x12-pro");
+    expect(dupe.slug).toBe("iphone-16-pro");
     const row = (label: string) =>
       dupe.comparison.find((r: { label: string }) => r.label === label);
     expect(row("Title").differs).toBe(true);
@@ -332,9 +344,9 @@ describe("/api/admin/products/pending (9.4)", () => {
   });
 
   it("merges: the seller's offer moves onto the existing product", async () => {
-    const { product, offer, target } = await submit("Nova X12 Pro duplicate");
+    const { product, offer, target } = await submit("iPhone 16 Pro duplicate");
     const res = await send("post", `/api/admin/products/pending/${product.slug}/merge`, {
-      into: "nova-x12-pro",
+      into: "iphone-16-pro",
     });
     expect(res.status, JSON.stringify(res.body)).toBe(200);
     expect((await Offer.findById(offer._id).orFail()).variant.equals(target._id)).toBe(true);
@@ -343,10 +355,10 @@ describe("/api/admin/products/pending (9.4)", () => {
     expect(String(merged.mergedInto)).toBe(String(target.product));
     // Not pending any more.
     const again = await send("post", `/api/admin/products/pending/${product.slug}/merge`, {
-      into: "nova-x12-pro",
+      into: "iphone-16-pro",
     });
     expect(again.status).toBe(404);
-    const { product: other } = await submit("Nova X12 Pro third");
+    const { product: other } = await submit("iPhone 16 Pro third");
     const bad = await send("post", `/api/admin/products/pending/${other.slug}/merge`, {
       into: "nope",
     });
@@ -354,7 +366,7 @@ describe("/api/admin/products/pending (9.4)", () => {
   });
 
   it("approves, telling the seller, and rejects with a reason", async () => {
-    const { product } = await submit("Nova X12 Pro approve me");
+    const { product } = await submit("iPhone 16 Pro approve me");
     expect(
       (await send("post", `/api/admin/products/pending/${product.slug}/approve`)).body,
     ).toEqual({
@@ -368,7 +380,7 @@ describe("/api/admin/products/pending (9.4)", () => {
       404,
     );
 
-    const { product: bad } = await submit("Nova X12 Pro reject me");
+    const { product: bad } = await submit("iPhone 16 Pro reject me");
     const short = await send("post", `/api/admin/products/pending/${bad.slug}/reject`, {
       reason: "no",
     });
@@ -506,25 +518,25 @@ describe("/api/admin/categories and /api/admin/brands (9.5)", () => {
       categories: [String(new Types.ObjectId())],
     });
     expect(bad.body.error.fields.categories).toBeDefined();
-    const nova = await Brand.findOne({ slug: "nova" }).orFail();
-    expect((await send("patch", `/api/admin/brands/${res.body.id}`, { name: "NOVA" })).status).toBe(
-      409,
-    );
+    const nova = await Brand.findOne({ slug: "apple" }).orFail();
+    expect(
+      (await send("patch", `/api/admin/brands/${res.body.id}`, { name: "APPLE" })).status,
+    ).toBe(409);
     // Its own name in other letters is fine.
-    expect((await send("patch", `/api/admin/brands/${nova._id}`, { name: "NOVA" })).status).toBe(
+    expect((await send("patch", `/api/admin/brands/${nova._id}`, { name: "APPLE" })).status).toBe(
       200,
     );
-    await send("patch", `/api/admin/brands/${nova._id}`, { name: "Nova", hidden: true });
+    await send("patch", `/api/admin/brands/${nova._id}`, { name: "Apple", hidden: true });
     const shown = async () =>
       (await request(app).get("/api/brands")).body.brands.map((b: { slug: string }) => b.slug);
-    expect(await shown()).not.toContain("nova");
+    expect(await shown()).not.toContain("apple");
     const admin = await get("/api/admin/brands");
-    expect(admin.body.brands.find((b: { slug: string }) => b.slug === "nova")).toMatchObject({
+    expect(admin.body.brands.find((b: { slug: string }) => b.slug === "apple")).toMatchObject({
       hidden: true,
       products: expect.any(Number),
     });
     await send("patch", `/api/admin/brands/${nova._id}`, { hidden: false });
-    expect(await shown()).toContain("nova");
+    expect(await shown()).toContain("apple");
   });
 });
 

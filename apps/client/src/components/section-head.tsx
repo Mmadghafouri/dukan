@@ -31,7 +31,7 @@ export function SectionHead({
       </div>
       <Link
         href={href}
-        className="flex-none rounded-sm text-sm font-semibold text-brand hover:text-brand-deep max-md:text-[13.5px] max-md:font-bold"
+        className="flex-none rounded-sm text-sm font-semibold text-brand-text hover:text-brand-deep max-md:text-[13.5px] max-md:font-bold"
       >
         {link}
       </Link>

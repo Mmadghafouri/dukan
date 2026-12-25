@@ -55,7 +55,7 @@ async function sa10482(user = new Types.ObjectId(), discount?: { code: string; c
   const packages = await Package.create([
     pkg(
       "TechHaus",
-      "Nova X12 Pro",
+      "iPhone 16 Pro",
       89900,
       {
         condition: "new",
@@ -67,12 +67,12 @@ async function sa10482(user = new Types.ObjectId(), discount?: { code: string; c
       },
       499,
     ),
-    pkg("SecondLife", "Aurel Studio wireless headphones", 15400, {
+    pkg("SecondLife", "Marshall Monitor III A.N.C.", 15400, {
       condition: "used",
       grade: "good",
       image: "data:image/svg+xml,<svg/>",
     }),
-    pkg("Mobile Hub", "Lumo Light bulb, 2-pack", 3900, { condition: "new" }),
+    pkg("Mobile Hub", "Xiaomi Smart LED Bulb, 2-pack", 3900, { condition: "new" }),
   ]);
   return { order, packages };
 }
@@ -87,7 +87,7 @@ describe("orderEmail", () => {
     expect(mail.html).toContain("Thanks, Sara. Your order is in.");
     expect(mail.text).toContain("Order SA-10482 · placed 12 Dec 2026, 10:42 UTC. It ships as 3");
     for (const part of [
-      "Nova X12 Pro, 256 GB, Graphite",
+      "iPhone 16 Pro, 256 GB, Graphite",
       "TechHaus · New",
       "$899.00",
       "SecondLife · Used, Good",

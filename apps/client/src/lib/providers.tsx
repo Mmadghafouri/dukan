@@ -4,8 +4,10 @@ import { DirectionProvider } from "@base-ui/react/direction-provider";
 import { isServer, QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MotionConfig } from "motion/react";
 import { NuqsAdapter } from "nuqs/adapters/next/app";
+import { Suspense } from "react";
 import { LiveUpdates } from "@/modules/notifications/live-updates";
 import { Toaster } from "@/ui/toaster";
+import { NavProgress } from "@/widgets/nav-progress/nav-progress";
 
 // A minute of freshness so data rendered on the server is not fetched again at once (TanStack SSR guide)
 function makeQueryClient() {
@@ -31,6 +33,10 @@ export function Providers({ dir, children }: { dir: "ltr" | "rtl"; children: Rea
         <MotionConfig reducedMotion="user">
           <NuqsAdapter>{children}</NuqsAdapter>
           <Toaster />
+          {/* Suspense: it reads the search params */}
+          <Suspense>
+            <NavProgress />
+          </Suspense>
           <LiveUpdates />
         </MotionConfig>
       </DirectionProvider>

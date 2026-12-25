@@ -150,7 +150,7 @@ export function FinanceView() {
       sub: t("finance.requests", { count: payouts?.n ?? 0, n: n(payouts?.n ?? 0) }),
       short: t("finance.requests", { count: payouts?.n ?? 0, n: n(payouts?.n ?? 0) }),
       action: (
-        <Link href="/admin/requests" className="font-bold text-brand">
+        <Link href="/admin/requests" className="font-bold text-brand-text">
           {t("requests.payOut")}
         </Link>
       ),
@@ -162,7 +162,7 @@ export function FinanceView() {
       sub: uses === undefined ? "" : t("finance.uses", { count: uses, n: n(uses) }),
       short: uses === undefined ? "" : t("finance.usesShort", { count: uses, n: n(uses) }),
       action: (
-        <Link href="/admin/discounts" className="font-bold text-brand">
+        <Link href="/admin/discounts" className="font-bold text-brand-text">
           {t("finance.codes")}
         </Link>
       ),
@@ -401,8 +401,12 @@ function LedgerRow({ entry: e }: { entry: Entry }) {
       <td className="px-4 py-3.5">
         <TypePill type={e.type} />
       </td>
-      <td className="truncate px-4 py-3.5">{x.about}</td>
-      <td className="truncate px-4 py-3.5 text-text-support">{x.wallet}</td>
+      <td className="px-4 py-3.5">
+        <span className="block truncate">{x.about}</span>
+      </td>
+      <td className="px-4 py-3.5 text-text-support">
+        <span className="block truncate">{x.wallet}</span>
+      </td>
       <td
         className={cn(
           "px-4 py-3.5 text-end font-bold tabular-nums",

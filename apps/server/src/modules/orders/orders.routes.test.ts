@@ -59,7 +59,7 @@ async function makeOrder(user: Types.ObjectId, number: string, statuses: Package
       store: new Types.ObjectId(),
       storeSnapshot: { name: `Store ${i}`, slug: `store-${i}`, isPlatform: false },
       items: [
-        { offer: new Types.ObjectId(), title: "Nova X12 Pro", priceCents: 10000, quantity: 1 },
+        { offer: new Types.ObjectId(), title: "iPhone 16 Pro", priceCents: 10000, quantity: 1 },
       ],
       itemsTotalCents: 10000,
       shippingCents: i === 0 ? 500 : 0,
@@ -131,7 +131,7 @@ describe("GET /api/orders/:number", () => {
       store: { name: "Store 0" },
       status: "delivered",
       totalCents: 10000,
-      items: [{ title: "Nova X12 Pro", priceCents: 10000, quantity: 1 }],
+      items: [{ title: "iPhone 16 Pro", priceCents: 10000, quantity: 1 }],
     });
     expect(res.body.packages[0].history.map((h: { status: string }) => h.status)).toEqual([
       "paid",

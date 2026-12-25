@@ -46,7 +46,7 @@ async function aReview() {
 }
 
 async function aQuestion() {
-  const product = await Product.findOne({ slug: "nova-x12-pro" }).orFail();
+  const product = await Product.findOne({ slug: "iphone-16-pro" }).orFail();
   const user = (await User.create({ name: "Hamid R.", email: `hamid${Date.now()}@example.com` }))
     ._id;
   return Question.create({
@@ -146,7 +146,7 @@ describe("moderation actions", () => {
     expect((await act("question", question._id, "hide_warn")).status).toBe(204);
     expect((await Question.findById(question._id).orFail()).hidden).toBe(true);
     const [notice] = await Notification.find({ user: question.user, kind: "post_warned" }).lean();
-    expect(notice?.data).toMatchObject({ post: "question", product: "nova-x12-pro" });
+    expect(notice?.data).toMatchObject({ post: "question", product: "iphone-16-pro" });
     expect(notice?.link).toBe("/account/questions");
   });
 

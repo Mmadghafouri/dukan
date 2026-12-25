@@ -137,7 +137,7 @@ describe("/api/seller/offers (8.4, 8.5)", () => {
     expect(res.status).toBe(200);
     expect(res.body.offers).toHaveLength(8);
     const speaker = res.body.offers.find(
-      (o: { product: { title: string } }) => o.product.title === "Lumo Home smart speaker",
+      (o: { product: { title: string } }) => o.product.title === "Sonos Era 100",
     );
     expect(speaker).toMatchObject({ state: "out_of_stock", variant: { name: "Sage" } });
     // Seeded a little above each product's best price: another store has the buy box.
@@ -149,24 +149,29 @@ describe("/api/seller/offers (8.4, 8.5)", () => {
   });
 
   it("searches the catalog by name, brand or barcode, marking what the store already sells", async () => {
-    const byName = await get("/api/seller/offers/catalog?q=orra 9");
-    const orra = byName.body.products.find((p: { slug: string }) => p.slug === "orra-9");
+    const byName = await get("/api/seller/offers/catalog?q=redmi note 14 pro plus");
+    const orra = byName.body.products.find(
+      (p: { slug: string }) => p.slug === "redmi-note-14-pro-plus-5g",
+    );
     const coral = orra.variants.find((v: { name: string }) => v.name === "256 GB, Coral");
     expect(coral.mine).toEqual([{ condition: "new" }]);
     expect(coral.sellers).toBeGreaterThan(1);
     expect(coral.bestCents).toBeGreaterThan(0);
 
-    const byBrand = await get("/api/seller/offers/catalog?q=halden");
-    expect(byBrand.body.products.every((p: { brand: string }) => p.brand === "Halden")).toBe(true);
+    const byBrand = await get("/api/seller/offers/catalog?q=marshall");
+    expect(byBrand.body.products.length).toBeGreaterThan(0);
+    expect(byBrand.body.products.every((p: { brand: string }) => p.brand === "Marshall")).toBe(
+      true,
+    );
 
-    await Variant.updateOne({ sku: "ORRA-8-128GB-BLACK" }, { barcode: "0123456789012" });
+    await Variant.updateOne({ sku: "REDMI-15C-128GB-BLACK" }, { barcode: "0123456789012" });
     const byCode = await get("/api/seller/offers/catalog?q=0123456789012");
-    expect(byCode.body.products.map((p: { slug: string }) => p.slug)).toEqual(["orra-8"]);
+    expect(byCode.body.products.map((p: { slug: string }) => p.slug)).toEqual(["redmi-15c"]);
     expect((await get("/api/seller/offers/catalog?q=a")).status).toBe(400);
   });
 
   it("adds an offer once per version and condition; a used one needs a grade", async () => {
-    const variant = (await Variant.findOne({ sku: "ORRA-8-128GB-BLACK" }).orFail())._id;
+    const variant = (await Variant.findOne({ sku: "REDMI-15C-128GB-BLACK" }).orFail())._id;
     const add = (body: object) =>
       send("post", "/api/seller/offers", {
         variant,
@@ -218,7 +223,7 @@ describe("/api/seller/offers (8.4, 8.5)", () => {
   });
 
   it("alerts people who saved the product when its best price drops (8.5)", async () => {
-    const halden = await Product.findOne({ slug: "halden-s-smartwatch-44-mm" }).orFail();
+    const halden = await Product.findOne({ slug: "xiaomi-watch-s4" }).orFail();
     await List.create({
       user: ali,
       name: "Favorites",
@@ -239,9 +244,9 @@ describe("/api/seller/offers (8.4, 8.5)", () => {
     const [drop] = await drops();
     expect(drop).toMatchObject({
       category: "price_drops",
-      link: "/p/halden-s-smartwatch-44-mm",
+      link: "/p/xiaomi-watch-s4",
       data: {
-        item: "Halden S smartwatch, 44 mm",
+        item: "Xiaomi Watch S4",
         condition: "new",
         fromCents: 19900,
         toCents: 18900,
@@ -267,8 +272,8 @@ describe("/api/seller/products (8.6)", () => {
     }
     body = {
       category: "smartphones",
-      brand: "nova",
-      title: "Nova X12 Pro Mini",
+      brand: "apple",
+      title: "iPhone 16 Pro Mini",
       photos: [blobUrl(String(sara))],
       values,
       versions,
@@ -293,7 +298,7 @@ describe("/api/seller/products (8.6)", () => {
     expect(res.status, JSON.stringify(res.body)).toBe(201);
     expect(res.body.status).toBe("pending");
     expect(res.body.versions).toBeGreaterThanOrEqual(2);
-    expect(res.body.duplicates).toBeGreaterThan(0); // the Nova X12 Pro, same brand
+    expect(res.body.duplicates).toBeGreaterThan(0); // the iPhone 16 Pro, same brand
     const product = await Product.findOne({ slug: res.body.slug }).orFail();
     expect(await Variant.countDocuments({ product: product._id })).toBe(res.body.versions);
 
@@ -311,13 +316,13 @@ describe("/api/seller/products (8.6)", () => {
     const list = await get("/api/seller/products");
     const bySlug = (slug: string) =>
       list.body.products.find((p: { slug: string }) => p.slug === slug);
-    expect(bySlug("nova-x12-pro-clear-case")).toMatchObject({
+    expect(bySlug("iphone-16-pro-clear-case")).toMatchObject({
       status: "rejected",
       rejectReason: expect.stringContaining("photos"),
     });
-    expect(bySlug("orra-9-256gb-coral-color").mergedInto).toEqual({
-      slug: "orra-9",
-      title: "Orra 9",
+    expect(bySlug("redmi-note-14-pro-plus-5g-256gb-coral-color").mergedInto).toEqual({
+      slug: "redmi-note-14-pro-plus-5g",
+      title: "Redmi Note 14 Pro Plus 5G",
     });
   });
 
@@ -330,21 +335,21 @@ describe("/api/seller/products (8.6)", () => {
   });
 
   it("finds likely duplicates while the seller types (8.14)", async () => {
-    const res = await get("/api/seller/products/duplicates?brand=nova&title=Nova X12 Pro 256");
-    expect(res.body.products.map((p: { slug: string }) => p.slug)).toContain("nova-x12-pro");
-    const none = await get("/api/seller/products/duplicates?brand=nova&title=Garden hose");
+    const res = await get("/api/seller/products/duplicates?brand=apple&title=iPhone 16 Pro 256");
+    expect(res.body.products.map((p: { slug: string }) => p.slug)).toContain("iphone-16-pro");
+    const none = await get("/api/seller/products/duplicates?brand=apple&title=Garden hose");
     expect(none.body.products).toEqual([]);
   });
 
   it("sends a rejected product back for review with new photos (8.14)", async () => {
-    const path = "/api/seller/products/nova-x12-pro-clear-case/resubmit";
+    const path = "/api/seller/products/iphone-16-pro-clear-case/resubmit";
     const photos = [blobUrl(String(sara), "case")];
     expect((await send("post", path, { photos: [] })).status).toBe(400);
     const theirs = [blobUrl(String(omarHaddad), "case")];
     expect((await send("post", path, { photos: theirs }, omarHaddad)).status).toBe(404);
     const res = await send("post", path, { photos });
-    expect(res.body).toEqual({ slug: "nova-x12-pro-clear-case", status: "pending" });
-    const saved = await Product.findOne({ slug: "nova-x12-pro-clear-case" }).orFail();
+    expect(res.body).toEqual({ slug: "iphone-16-pro-clear-case", status: "pending" });
+    const saved = await Product.findOne({ slug: "iphone-16-pro-clear-case" }).orFail();
     expect(saved.rejectReason).toBeUndefined();
     expect(saved.images).toEqual(photos);
     // Only a rejected product can be resubmitted.
@@ -421,7 +426,7 @@ describe("/api/seller/questions (8.10)", () => {
     expect(waiting.status).toBe(200);
     expect(waiting.body.counts).toEqual({ waiting: 2, answered: 2 });
     expect(waiting.body.questions[0]).toMatchObject({
-      text: "Does the Nova X12 come with a charger in the box?",
+      text: "Does the iPhone 16 come with a charger in the box?",
       author: "Lena M.",
       product: { slug: expect.any(String), title: expect.any(String) },
     });

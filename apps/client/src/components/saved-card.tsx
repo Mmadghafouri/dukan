@@ -3,6 +3,7 @@ import { motion } from "motion/react";
 import { Link } from "@/i18n/navigation";
 import type { components } from "@/lib/api-types";
 import { Price } from "./price";
+import { keepLatinEnd } from "@/lib/utils";
 
 /**
  * A product in a favorite list or the Recently viewed page (A v2 · Favorite lists, Recently
@@ -66,7 +67,7 @@ export function SavedCard({
           href={`/p/${slug}`}
           className="line-clamp-2 min-h-[2lh] text-[13.5px] leading-[1.4] text-ink max-md:text-[13px]"
         >
-          {title}
+          {keepLatinEnd(title)}
         </Link>
         <div className="flex flex-wrap items-center justify-between gap-2">
           {offer && (

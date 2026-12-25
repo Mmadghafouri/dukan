@@ -67,7 +67,7 @@ export function Columns({
   return (
     <div className="flex flex-col gap-3 md:flex-row md:items-start md:gap-6">
       <div className="flex min-w-0 flex-1 flex-col gap-3 md:gap-4">{children}</div>
-      <aside className="flex flex-col gap-3 max-md:hidden md:sticky md:top-4 md:w-80 md:flex-none">
+      <aside className="flex flex-col gap-3 max-md:hidden md:sticky md:top-(--sticky-top) md:w-80 md:flex-none">
         {aside}
       </aside>
     </div>

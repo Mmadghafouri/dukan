@@ -148,7 +148,7 @@ function AddressCard({ address: a, onEdit }: { address: Address; onEdit: () => v
             onClick={() => act.mutate({ kind: "default", id: a.id })}
             className={cn(
               link,
-              "text-brand hover:text-brand-deep md:order-last md:text-text-support",
+              "text-brand-text hover:text-brand-deep md:order-last md:text-text-support",
             )}
           >
             {t("setDefault")}

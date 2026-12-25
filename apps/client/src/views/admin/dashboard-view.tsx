@@ -174,7 +174,7 @@ function Desktop({ dash, settings }: { dash: AdminDashboard; settings?: AdminSet
           value={n(dash.orders)}
           sub={t("sendingChecking", { sending: n(p.sending), checking: n(p.checking) })}
           action={
-            <Link href="/admin/orders" className="font-bold text-brand">
+            <Link href="/admin/orders" className="font-bold text-brand-text">
               {t("open")}
             </Link>
           }
@@ -188,7 +188,7 @@ function Desktop({ dash, settings }: { dash: AdminDashboard; settings?: AdminSet
             waiting: n(dash.waiting.sellerRequests.n),
           })}
           action={
-            <Link href="/admin/requests" className="font-bold text-brand">
+            <Link href="/admin/requests" className="font-bold text-brand-text">
               {t("review")}
             </Link>
           }

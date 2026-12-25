@@ -3,7 +3,12 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocale } from "next-intl";
 import { api } from "@/lib/api";
+import { useMe } from "@/modules/auth/use-me";
 import type { paths } from "@/lib/api-types";
+
+/** Panel data waits until the account is known to have the role: a guest or another account is
+ * sent away by the layout, and must not fire requests that only answer 401 or 403 (QA N4). */
+const useIsAdmin = () => !!useMe().data?.roles.includes("superadmin");
 
 type Json<P extends keyof paths, M extends "get"> = paths[P][M] extends {
   responses: { 200: { content: { "application/json": infer T } } };
@@ -47,6 +52,7 @@ const get = async <T>(call: Promise<{ data?: T; response: Response }>, what: str
 /** Figures, waiting counts and usage; also the side menu's counts. */
 export function useAdminDashboard() {
   return useQuery({
+    enabled: useIsAdmin(),
     queryKey: ["admin", "dashboard"],
     queryFn: () => get(api.GET("/api/admin/dashboard"), "/api/admin/dashboard"),
     // Auto-processing moves packages and requests on every few seconds
@@ -56,6 +62,7 @@ export function useAdminDashboard() {
 
 export function useAdminSettings() {
   return useQuery({
+    enabled: useIsAdmin(),
     queryKey: ["admin", "settings"],
     queryFn: () => get(api.GET("/api/admin/settings"), "/api/admin/settings"),
   });
@@ -67,6 +74,7 @@ export function useAdminProducts(query: {
   page: number;
 }) {
   return useQuery({
+    enabled: useIsAdmin(),
     queryKey: ["admin", "products", useLocale(), query],
     queryFn: () =>
       get(api.GET("/api/admin/products", { params: { query } }), "/api/admin/products"),
@@ -76,6 +84,7 @@ export function useAdminProducts(query: {
 
 export function useAdminPending() {
   return useQuery({
+    enabled: useIsAdmin(),
     queryKey: ["admin", "pending", useLocale()],
     queryFn: async () =>
       (await get(api.GET("/api/admin/products/pending"), "/api/admin/products/pending")).products,
@@ -84,6 +93,7 @@ export function useAdminPending() {
 
 export function useAdminCategories() {
   return useQuery({
+    enabled: useIsAdmin(),
     queryKey: ["admin", "categories"],
     queryFn: async () =>
       (await get(api.GET("/api/admin/categories"), "/api/admin/categories")).categories,
@@ -92,6 +102,7 @@ export function useAdminCategories() {
 
 export function useAdminBrands() {
   return useQuery({
+    enabled: useIsAdmin(),
     queryKey: ["admin", "brands", useLocale()],
     queryFn: async () => (await get(api.GET("/api/admin/brands"), "/api/admin/brands")).brands,
   });
@@ -99,6 +110,7 @@ export function useAdminBrands() {
 
 export function useAdminTypes() {
   return useQuery({
+    enabled: useIsAdmin(),
     queryKey: ["admin", "types", useLocale()],
     queryFn: async () => (await get(api.GET("/api/admin/types"), "/api/admin/types")).types,
   });
@@ -106,6 +118,7 @@ export function useAdminTypes() {
 
 export function useAdminOrders(query: { q?: string; status: OrderState | "all"; page: number }) {
   return useQuery({
+    enabled: useIsAdmin(),
     queryKey: ["admin", "orders", query],
     queryFn: () => get(api.GET("/api/admin/orders", { params: { query } }), "/api/admin/orders"),
     placeholderData: (last) => last,
@@ -115,6 +128,7 @@ export function useAdminOrders(query: { q?: string; status: OrderState | "all"; 
 
 export function useAdminOrder(number: string) {
   return useQuery({
+    enabled: useIsAdmin(),
     queryKey: ["admin", "order", number],
     queryFn: async () => {
       const { data, response } = await api.GET("/api/admin/orders/{number}", {
@@ -130,6 +144,7 @@ export function useAdminOrder(number: string) {
 
 export function useAdminUsers(query: { q?: string; type: UserType; page: number }) {
   return useQuery({
+    enabled: useIsAdmin(),
     queryKey: ["admin", "users", query],
     queryFn: () => get(api.GET("/api/admin/users", { params: { query } }), "/api/admin/users"),
     placeholderData: (last) => last,
@@ -142,6 +157,7 @@ export function useAdminRequests(query: {
   page: number;
 }) {
   return useQuery({
+    enabled: useIsAdmin(),
     queryKey: ["admin", "requests", useLocale(), query],
     queryFn: () =>
       get(api.GET("/api/admin/requests", { params: { query } }), "/api/admin/requests"),
@@ -153,6 +169,7 @@ export function useAdminRequests(query: {
 
 export function useAdminFinance(query: { type: LedgerType | "all"; page: number }) {
   return useQuery({
+    enabled: useIsAdmin(),
     queryKey: ["admin", "finance", query],
     queryFn: () => get(api.GET("/api/admin/finance", { params: { query } }), "/api/admin/finance"),
     placeholderData: (last) => last,
@@ -161,6 +178,7 @@ export function useAdminFinance(query: { type: LedgerType | "all"; page: number 
 
 export function useAdminDiscounts() {
   return useQuery({
+    enabled: useIsAdmin(),
     queryKey: ["admin", "discounts", useLocale()],
     queryFn: () => get(api.GET("/api/admin/discounts"), "/api/admin/discounts"),
   });
@@ -168,6 +186,7 @@ export function useAdminDiscounts() {
 
 export function useAdminModeration() {
   return useQuery({
+    enabled: useIsAdmin(),
     queryKey: ["admin", "moderation", useLocale()],
     queryFn: () => get(api.GET("/api/admin/moderation"), "/api/admin/moderation"),
   });
@@ -175,6 +194,7 @@ export function useAdminModeration() {
 
 export function useAdminHome() {
   return useQuery({
+    enabled: useIsAdmin(),
     queryKey: ["admin", "home", useLocale()],
     queryFn: () => get(api.GET("/api/admin/home"), "/api/admin/home"),
   });

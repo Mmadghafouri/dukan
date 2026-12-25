@@ -19,7 +19,11 @@ import {
   type StoreSeed,
 } from "./catalog-data.js";
 import { drawing } from "./drawing.js";
+import { photoOf } from "./photos.js";
 import { PRODUCTS, type ProductSeed } from "./products-data.js";
+import { REAL_PRODUCTS } from "./products-real.js";
+
+const ALL_PRODUCTS = [...PRODUCTS, ...REAL_PRODUCTS];
 
 /**
  * `count` ratings spread over one to five stars so they average `rating` (4.1 to 4.9 in the seed):
@@ -101,9 +105,9 @@ async function seedCategories() {
 
 async function seedBrands(categories: Map<string, Types.ObjectId>) {
   const ids = new Map<string, Types.ObjectId>();
-  for (const name of new Set(PRODUCTS.map((p) => p.brand))) {
+  for (const name of new Set(ALL_PRODUCTS.map((p) => p.brand))) {
     const slug = slugify(name);
-    const own = new Set(PRODUCTS.filter((p) => p.brand === name).map((p) => p.category));
+    const own = new Set(ALL_PRODUCTS.filter((p) => p.brand === name).map((p) => p.category));
     const brand = (await Brand.findOne({ slug })) ?? new Brand({ slug });
     brand.set({ name, categories: [...own].map((category) => categories.get(category)) });
     ids.set(name, (await brand.save())._id);
@@ -118,8 +122,11 @@ async function seedProduct(
   stores: Record<StoreKey, Types.ObjectId>,
 ) {
   const slug = slugify(seed.title.en);
-  const picture = (colour = seed.offers[0]!.axes.colour) =>
-    drawing(seed.shape, COLOURS[colour ?? seed.colour ?? "graphite"].hex);
+  const picture = (colour = seed.offers[0]!.axes.colour) => {
+    const c = colour ?? seed.colour ?? "graphite";
+    const photo = seed.photo && `/products/${seed.photo}.webp`;
+    return photo ?? photoOf(slug) ?? drawing(seed.shape, COLOURS[c].hex);
+  };
   const [rating, ratingCount, soldCount = ratingCount * 5] = seed.rating;
   const stars = starCounts(rating, ratingCount);
 
@@ -134,7 +141,7 @@ async function seedProduct(
     rating,
     ratingCount,
     stars,
-    // Five-star raters recommend it, and about two in three four-star raters (89% for the Nova).
+    // Five-star raters recommend it, and about two in three four-star raters (89% for the iPhone 16 Pro).
     recommendYes: Math.round(stars[4]! + 0.65 * stars[3]!),
     recommendCount: ratingCount,
     soldCount,
@@ -183,12 +190,17 @@ export async function seedCatalog() {
   const brands = await seedBrands(categories);
   // At the same time, because one by one takes minutes against Atlas. The creation dates are fixed
   // and one hour apart, so "newest" has one order.
+  // The real products are older, so the New arrivals of the Home frame stay the newest.
+  const dated = [
+    ...REAL_PRODUCTS.map((seed, i) => [seed, new Date(Date.UTC(2026, 9, 1, i))] as const),
+    ...PRODUCTS.map((seed, i) => [seed, new Date(Date.UTC(2026, 11, 10, i))] as const),
+  ];
   await Promise.all(
-    PRODUCTS.map((seed, i) =>
+    dated.map(([seed, createdAt]) =>
       seedProduct(
         seed,
         { brand: brands.get(seed.brand), category: categories.get(seed.category), createdBy },
-        new Date(Date.UTC(2026, 11, 10, i)),
+        createdAt,
         stores,
       ),
     ),

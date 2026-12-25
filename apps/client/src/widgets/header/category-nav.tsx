@@ -33,7 +33,7 @@ export function CategoryNav() {
       ))}
       <Link
         href="/search?condition=used"
-        className="rounded-sm font-semibold text-brand transition-colors duration-(--duration-fast) hover:text-brand-deep"
+        className="rounded-sm font-semibold text-brand-text transition-colors duration-(--duration-fast) hover:text-brand-deep"
       >
         {t("used")}
       </Link>

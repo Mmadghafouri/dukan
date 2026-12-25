@@ -13,7 +13,7 @@ import { Review } from "./review.model.js";
 
 useTestDb();
 const app = createApp();
-const NOVA = "nova-x12-pro";
+const NOVA = "iphone-16-pro";
 
 let sara: Awaited<ReturnType<typeof signUp>>;
 let ali: Awaited<ReturnType<typeof signUp>>;
@@ -82,7 +82,7 @@ describe("POST /api/reviews", () => {
       author: "Sara K.",
       stars: 5,
       pros: ["Camera", "Battery"],
-      product: { slug: NOVA, title: "Nova X12 Pro" },
+      product: { slug: NOVA, title: "iPhone 16 Pro" },
       options: [{ label: "Storage", value: "256 GB" }],
       condition: "new",
       store: { name: "TechHaus", slug: "techhaus" },
@@ -253,7 +253,7 @@ describe("GET /api/stores/:slug/reviews", () => {
       84, 11, 3, 1, 1,
     ]);
     expect(res.body.reviews.map((r: { stars: number }) => r.stars)).toEqual([5, 3]);
-    expect(res.body.reviews[0].product).toMatchObject({ slug: NOVA, title: "Nova X12 Pro" });
+    expect(res.body.reviews[0].product).toMatchObject({ slug: NOVA, title: "iPhone 16 Pro" });
     const store = await Store.findOne({ slug: "techhaus" }).orFail();
     expect([store.rating, store.ratingCount, store.happyPercent]).toEqual([4.8, 2318, 96]);
   });

@@ -18,7 +18,7 @@ export function FlashDeals({ deals }: { deals: NonNullable<HomeContent["flashDea
   const t = useTranslations("Home");
   const client = useQueryClient();
   const row = useRef<HTMLUListElement>(null);
-  const { over, parts } = useCountdown(deals.endsAt);
+  const { over, days, parts, text } = useCountdown(deals.endsAt);
 
   // The server leaves the deals out once they have ended
   useEffect(() => {
@@ -50,13 +50,13 @@ export function FlashDeals({ deals }: { deals: NonNullable<HomeContent["flashDea
         </h2>
         <div
           role="timer"
-          aria-label={`${t("endsIn")} ${parts.join(":")}`}
-          dir="ltr"
+          aria-label={`${t("endsIn")} ${text}`}
+          dir={days ? undefined : "ltr"}
           className="flex items-center gap-1 text-[13px] font-extrabold tabular-nums max-md:ms-auto md:text-sm"
         >
           {parts.map((part, i) => (
             <Fragment key={i}>
-              {i > 0 && <span aria-hidden>:</span>}
+              {i > 0 && !days && <span aria-hidden>:</span>}
               <span
                 aria-hidden
                 className="flex h-7 min-w-7.5 items-center justify-center rounded-[8px] bg-surface px-1.5 text-brand"

@@ -74,3 +74,12 @@ test("moves back to its seller's package, and waits for the server when there is
   const stranger = { ...cart.saved[0]!, storeName: "SecondLife" };
   expect(applyAction(cart, { kind: "save", line: stranger, savedForLater: false })).toBe(cart);
 });
+
+test("leaves a sold-out line out of the count, as the server does", () => {
+  const soldOut = { ...line("nova", "TechHaus", 2), available: false };
+  const shown = applyAction(
+    { ...cart, packages: [pkg("TechHaus", [soldOut, line("case", "TechHaus")])] },
+    { kind: "quantity", line: line("case", "TechHaus"), quantity: 3 },
+  );
+  expect(shown.count).toBe(3);
+});

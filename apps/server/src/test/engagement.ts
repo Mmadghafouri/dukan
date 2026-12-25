@@ -55,7 +55,7 @@ export async function makePackage(
     items: offers.map((offer) => ({
       offer: offer._id,
       productSlug,
-      title: "Nova X12 Pro",
+      title: "iPhone 16 Pro",
       options: [{ label: "Storage", value: "256 GB" }],
       condition: offer.condition,
       grade: offer.grade,

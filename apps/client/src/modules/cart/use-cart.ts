@@ -139,7 +139,10 @@ export function applyAction(cart: CartView, action: CartAction): CartView {
     }
   }
   packages = packages.filter((p) => p.items.length);
-  const count = packages.reduce((n, p) => n + p.items.reduce((m, l) => m + l.quantity, 0), 0);
+  const count = packages.reduce(
+    (n, p) => n + p.items.reduce((m, l) => m + (l.available ? l.quantity : 0), 0),
+    0,
+  );
   return { ...cart, packages, saved, count };
 }
 

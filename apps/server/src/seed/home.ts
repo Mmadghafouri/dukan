@@ -10,7 +10,7 @@ const DAY = 24 * 60 * 60 * 1000;
 
 const SLIDES = [
   {
-    product: "nova-x12-pro",
+    product: "iphone-16-pro",
     title: t(
       "Same phone. Four sellers. You choose.",
       "یک گوشی. چهار فروشنده. انتخاب با شما.",
@@ -19,7 +19,7 @@ const SLIDES = [
     ),
   },
   {
-    product: "aurel-studio-wireless-headphones",
+    product: "marshall-monitor-iii-a-n-c",
     title: t(
       "Same headphones. Three sellers. You choose.",
       "یک هدفون. سه فروشنده. انتخاب با شما.",
@@ -28,7 +28,7 @@ const SLIDES = [
     ),
   },
   {
-    product: "kite-air-14-laptop",
+    product: "asus-zenbook-a14",
     title: t(
       "Same laptop. Three sellers. You choose.",
       "یک لپ‌تاپ. سه فروشنده. انتخاب با شما.",
@@ -56,12 +56,12 @@ const SECTIONS = [
 
 // Those of the Home frame.
 const FLASH_DEALS = [
-  "nova-x12-pro",
-  "linen-relaxed-shirt",
-  "aurel-studio-wireless-headphones",
-  "halden-s-smartwatch-44-mm",
-  "midi-wrap-dress",
-  "pique-one-espresso-machine",
+  "iphone-16-pro",
+  "forclaz-women-s-mt100-hooded-down-jacket",
+  "marshall-monitor-iii-a-n-c",
+  "xiaomi-watch-s4",
+  "kiprun-900-trail-running-bag-20-l",
+  "zwilling-pro-7-pc-knife-block-set",
 ];
 
 /** Puts the home page back to its seed state. Run seedCatalog first. */
@@ -82,7 +82,8 @@ export async function seedHome() {
   await home.save();
 }
 
-const NOVA_X12 = t("nova x12", "نوا x12", "نوفا x12", "نۆڤا x12");
+// Titles keep the model name in Latin letters in every language, so the search term does too.
+const IPHONE_16 = t("iphone 16", "iphone 16", "iphone 16", "iphone 16");
 const POPULAR_CATEGORIES = [
   "headphones",
   "laptops",
@@ -98,7 +99,7 @@ export async function seedPopularSearches() {
   const names = await Promise.all(
     POPULAR_CATEGORIES.map(async (slug) => (await Category.findOne({ slug }).orFail()).name),
   );
-  const popular = [NOVA_X12, ...names];
+  const popular = [IPHONE_16, ...names];
   for (const locale of LOCALES) {
     for (const [i, name] of popular.entries()) {
       await PopularSearch.updateOne(

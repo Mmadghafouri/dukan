@@ -1,69 +1,29 @@
-import type { GRADES } from "../modules/stores/offer.model.js";
-import { digits, same, t, type Colour, type StoreKey, type Text } from "./catalog-data.js";
-import type { Shape } from "./drawing.js";
+import {
+  aluminium,
+  audio,
+  cotton,
+  fabric,
+  fresh,
+  glass,
+  item,
+  K,
+  laptop,
+  mesh,
+  named,
+  nylon,
+  phone,
+  plastic,
+  polyester,
+  silicone,
+  spec,
+  steel,
+  used,
+  type Axes,
+  type ProductSeed,
+} from "./builders.js";
+import { same, t } from "./catalog-data.js";
 
-type Axes = { colour?: Colour; storage?: string; memory?: string };
-type Extra = { was?: number; stock?: number; note?: Text };
-type OfferSeed = Extra & {
-  store: StoreKey;
-  axes: Axes;
-  /** In whole dollars, like the design. */
-  price: number;
-  grade?: (typeof GRADES)[number];
-};
-
-export type ProductSeed = {
-  title: Text;
-  description: Text;
-  brand: string;
-  category: string;
-  shape: Shape;
-  /** The picture's colour when the buyer has no colour to pick. */
-  colour?: Colour;
-  /** Average, number of ratings, number sold (five per rating when left out). */
-  rating: [number, number, number?];
-  values: Record<string, string | number | Text>;
-  /** False for things sold without a seller warranty, such as clothes and books. */
-  warranty?: false;
-  offers: OfferSeed[];
-};
-
-const fresh = (store: StoreKey, price: number, axes: Axes = {}, extra: Extra = {}): OfferSeed => ({
-  store,
-  price,
-  axes,
-  ...extra,
-});
-const used = (
-  store: StoreKey,
-  grade: OfferSeed["grade"],
-  price: number,
-  axes: Axes = {},
-  extra: Extra = {},
-): OfferSeed => ({ store, grade, price, axes, ...extra });
-
-const oled = (hz: string) =>
-  t(
-    `OLED, ${hz} Hz`,
-    `OLED، ${digits(hz, "۰")} هرتز`,
-    `OLED، ${digits(hz, "٠")} هرتز`,
-    `OLED، ${digits(hz, "٠")} هێرتز`,
-  );
-const usbC = (n: number) =>
-  t(
-    `${n} USB-C, headphone jack`,
-    `${digits(n, "۰")} درگاه USB-C، جک هدفون`,
-    `${digits(n, "٠")} منافذ USB-C، منفذ سماعة`,
-    `${digits(n, "٠")} دەرچەی USB-C، دەرچەی هێدفۆن`,
-  );
-const cotton = t("Cotton", "پنبه", "قطن", "لۆکە");
-const fabric = t("Fabric", "پارچه", "قماش", "قوماش");
-const leather = t("Leather", "چرم", "جلد", "چەرم");
-const mesh = t("Mesh", "پارچه توری", "قماش شبكي", "قوماشی تۆڕی");
-const paper = t("Paperback", "جلد نرم", "غلاف ورقي", "بەرگی نەرم");
-const plastic = t("Plastic", "پلاستیک", "بلاستيك", "پلاستیک");
-const silicone = t("Silicone strap", "بند سیلیکونی", "سوار سيليكون", "قایشی سیلیکۆن");
-const steel = t("Stainless steel", "استیل ضدزنگ", "فولاذ مقاوم للصدأ", "ستیلی دژەژەنگ");
+export type { Axes, ProductSeed };
 
 const x12: Axes = { storage: "256gb", colour: "graphite" };
 const kite14: Axes = { memory: "16gb", storage: "512gb", colour: "space_grey" };
@@ -71,27 +31,20 @@ const kite14: Axes = { memory: "16gb", storage: "512gb", colour: "space_grey" };
 export const PRODUCTS: ProductSeed[] = [
   // Phones and tablets
   {
-    title: t("Nova X12 Pro", "نوا X12 پرو", "نوفا X12 برو", "نۆڤا X12 پرۆ"),
-    description: t(
-      "Nova X12 Pro pairs a 6.3 inch OLED screen that refreshes up to 120 Hz with the 3 nm Nova N4 chip and 12 GB of memory. The 50 MP main camera has optical stabilisation, and the telephoto lens gives 5x optical zoom.\n\nA 4,700 mAh battery charges at 45 W by cable or 15 W wirelessly, in a body that weighs 199 g.",
-      "نوا X12 پرو یک نمایشگر OLED ۶٫۳ اینچی با نرخ نوسازی تا ۱۲۰ هرتز را با تراشه ۳ نانومتری Nova N4 و ۱۲ گیگابایت رم همراه کرده است. دوربین اصلی ۵۰ مگاپیکسلی لرزشگیر اپتیکال دارد و لنز تله زوم اپتیکال ۵ برابری می‌دهد.\n\nباتری ۴۷۰۰ میلی‌آمپرساعتی با کابل ۴۵ وات و بی‌سیم ۱۵ وات شارژ می‌شود و وزن گوشی ۱۹۹ گرم است.",
-      "يجمع نوفا X12 برو بين شاشة OLED قياس 6.3 بوصة بمعدل تحديث يصل إلى 120 هرتز ومعالج Nova N4 بدقة 3 نانومتر وذاكرة 12 غيغابايت. الكاميرا الرئيسية بدقة 50 ميغابكسل مزودة بتثبيت بصري، والعدسة المقربة تمنح تقريبًا بصريًا 5 مرات.\n\nبطارية 4700 مللي أمبير تُشحن بقوة 45 واط بالكابل أو 15 واط لاسلكيًا، في هيكل يزن 199 غرامًا.",
-      "نۆڤا X12 پرۆ شاشەیەکی OLED ی ٦.٣ ئینجی بە نوێبوونەوەی تا ١٢٠ هێرتز لەگەڵ چیپی ٣ نانۆمەتری Nova N4 و ١٢ گیگابایت ڕام کۆدەکاتەوە. کامێرای سەرەکی ٥٠ مێگاپیکسڵ جێگیرکەری ئۆپتیکی هەیە و هاوێنەی دوور زوومی ئۆپتیکی ٥ هێندە دەدات.\n\nباتری ٤٧٠٠ میلی ئەمپێر بە کێبڵ ٤٥ وات و بێ وایەر ١٥ وات بارگاوی دەبێتەوە و کێشی ١٩٩ گرامە.",
+    ...spec(
+      phone({
+        brand: "Apple",
+        name: "iPhone 16 Pro",
+        screen: 6.3,
+        hz: "1–120",
+        chip: "A18 Pro",
+        cam: 48,
+        sim: "esim",
+        weight: 199,
+        photo: "iphone-16-pro",
+      }),
     ),
-    brand: "Nova",
-    category: "smartphones",
-    shape: "phone",
     rating: [4.7, 2148, 12000],
-    values: {
-      screenSize: 6.3,
-      display: oled("1–120"),
-      chip: "Nova N4, 3 nm",
-      mainCamera: 50,
-      battery: 4700,
-      charging: 45,
-      sim: "dual",
-      weight: 199,
-    },
     offers: [
       // The Product page frame.
       fresh("techhaus", 899, x12, { was: 999, stock: 4 }),
@@ -117,27 +70,19 @@ export const PRODUCTS: ProductSeed[] = [
     ],
   },
   {
-    title: t("Nova X12", "نوا X12", "نوفا X12", "نۆڤا X12"),
-    description: t(
-      "The everyday Nova: a bright 6.1 inch screen, a 48 MP camera and a full day of battery.",
-      "نوای هرروزه: نمایشگر روشن ۶٫۱ اینچی، دوربین ۴۸ مگاپیکسلی و باتری یک‌روزه.",
-      "نوفا لكل يوم: شاشة ساطعة 6.1 بوصة وكاميرا 48 ميغابكسل وبطارية تدوم يومًا كاملًا.",
-      "نۆڤای ڕۆژانە: شاشەی ڕووناکی ٦.١ ئینج، کامێرای ٤٨ مێگاپیکسڵ و باتری بۆ ڕۆژێکی تەواو.",
+    ...spec(
+      phone({
+        brand: "Apple",
+        name: "iPhone 16",
+        screen: 6.1,
+        chip: "A18",
+        cam: 48,
+        sim: "esim",
+        weight: 170,
+        photo: "iphone-16",
+      }),
     ),
-    brand: "Nova",
-    category: "smartphones",
-    shape: "phone",
     rating: [4.6, 1530],
-    values: {
-      screenSize: 6.1,
-      display: oled("60"),
-      chip: "Nova N3",
-      mainCamera: 48,
-      battery: 4200,
-      charging: 30,
-      sim: "dual",
-      weight: 176,
-    },
     offers: [
       fresh("mobilehub", 699, { storage: "128gb", colour: "silver" }, { stock: 12 }),
       fresh("dukan", 709, { storage: "128gb", colour: "silver" }),
@@ -148,27 +93,20 @@ export const PRODUCTS: ProductSeed[] = [
     ],
   },
   {
-    title: t("Nova X12 Pro Max", "نوا X12 پرو مکس", "نوفا X12 برو ماكس", "نۆڤا X12 پرۆ ماکس"),
-    description: t(
-      "The largest Nova, with a 6.9 inch screen and a 5,200 mAh battery that lasts two days.",
-      "بزرگ‌ترین نوا با نمایشگر ۶٫۹ اینچی و باتری ۵۲۰۰ میلی‌آمپرساعتی که دو روز دوام دارد.",
-      "أكبر هواتف نوفا بشاشة 6.9 بوصة وبطارية 5200 مللي أمبير تدوم يومين.",
-      "گەورەترین نۆڤا بە شاشەی ٦.٩ ئینج و باتری ٥٢٠٠ میلی ئەمپێر کە دوو ڕۆژ بەردەوام دەبێت.",
+    ...spec(
+      phone({
+        brand: "Apple",
+        name: "iPhone 16 Pro Max",
+        screen: 6.9,
+        hz: "1–120",
+        chip: "A18 Pro",
+        cam: 48,
+        sim: "esim",
+        weight: 227,
+        photo: "iphone-16-pro-max",
+      }),
     ),
-    brand: "Nova",
-    category: "smartphones",
-    shape: "phone",
     rating: [4.8, 1207],
-    values: {
-      screenSize: 6.9,
-      display: oled("1–120"),
-      chip: "Nova N4, 3 nm",
-      mainCamera: 50,
-      battery: 5200,
-      charging: 45,
-      sim: "dual",
-      weight: 228,
-    },
     offers: [
       fresh("techhaus", 1099, x12, { was: 1199, stock: 9 }),
       fresh("mobilehub", 1119, x12),
@@ -176,27 +114,19 @@ export const PRODUCTS: ProductSeed[] = [
     ],
   },
   {
-    title: t("Nova X11", "نوا X11", "نوفا X11", "نۆڤا X11"),
-    description: t(
-      "Last year's favourite at a lower price, still fast and still getting updates.",
-      "محبوب سال گذشته با قیمت کمتر؛ هنوز سریع و همچنان به‌روز.",
-      "مفضل العام الماضي بسعر أقل، ما زال سريعًا ويتلقى التحديثات.",
-      "دڵخوازی ساڵی پار بە نرخێکی کەمتر، هێشتا خێرایە و نوێکاری وەردەگرێت.",
+    ...spec(
+      phone({
+        brand: "Apple",
+        name: "iPhone 15",
+        screen: 6.1,
+        chip: "A16 Bionic",
+        cam: 48,
+        sim: "esim",
+        weight: 171,
+        photo: "iphone-15",
+      }),
     ),
-    brand: "Nova",
-    category: "smartphones",
-    shape: "phone",
     rating: [4.6, 3021],
-    values: {
-      screenSize: 6.1,
-      display: oled("60"),
-      chip: "Nova N2",
-      mainCamera: 48,
-      battery: 4000,
-      charging: 25,
-      sim: "dual",
-      weight: 174,
-    },
     offers: [
       fresh("dukan", 549, { storage: "128gb", colour: "blue" }),
       used("secondlife", "like_new", 380, { storage: "128gb", colour: "blue" }),
@@ -204,27 +134,22 @@ export const PRODUCTS: ProductSeed[] = [
     ],
   },
   {
-    title: t("Orra 9", "اورا ۹", "أورا 9", "ئۆرا ٩"),
-    description: t(
-      "A colourful phone with a smooth 120 Hz screen and a camera that is quick in low light.",
-      "گوشی خوش‌رنگ با نمایشگر روان ۱۲۰ هرتزی و دوربینی که در نور کم سریع است.",
-      "هاتف بألوان زاهية وشاشة سلسة 120 هرتز وكاميرا سريعة في الإضاءة الخافتة.",
-      "مۆبایلێکی ڕەنگاوڕەنگ بە شاشەی نەرمی ١٢٠ هێرتز و کامێرایەک کە لە ڕووناکی کەمدا خێرایە.",
+    ...spec(
+      phone({
+        brand: "Xiaomi",
+        name: "Redmi Note 14 Pro Plus 5G",
+        screen: 6.67,
+        hz: "120",
+        chip: "Snapdragon 7s Gen 3",
+        cam: 200,
+        battery: 5110,
+        watts: 120,
+        sim: "dual",
+        weight: 205,
+        photo: "redmi-note-14-pro-plus-5g",
+      }),
     ),
-    brand: "Orra",
-    category: "smartphones",
-    shape: "phone",
     rating: [4.4, 655],
-    values: {
-      screenSize: 6.4,
-      display: oled("120"),
-      chip: "Orra C9",
-      mainCamera: 50,
-      battery: 4600,
-      charging: 45,
-      sim: "dual",
-      weight: 187,
-    },
     offers: [
       fresh("techhaus", 449, { storage: "256gb", colour: "coral" }, { was: 499, stock: 6 }),
       fresh("mobilehub", 455, { storage: "256gb", colour: "coral" }),
@@ -233,27 +158,22 @@ export const PRODUCTS: ProductSeed[] = [
     ],
   },
   {
-    title: t("Orra 9 Lite", "اورا ۹ لایت", "أورا 9 لايت", "ئۆرا ٩ لایت"),
-    description: t(
-      "The light version of the Orra 9: the same look, a smaller price and a two-day battery.",
-      "نسخه سبک اورا ۹: همان ظاهر، قیمت کمتر و باتری دوروزه.",
-      "النسخة الخفيفة من أورا 9: الشكل نفسه بسعر أقل وبطارية تدوم يومين.",
-      "وەشانی سووکی ئۆرا ٩: هەمان شێوە، نرخی کەمتر و باتری دوو ڕۆژە.",
+    ...spec(
+      phone({
+        brand: "Xiaomi",
+        name: "Redmi Note 14",
+        screen: 6.67,
+        hz: "120",
+        chip: "Helio G99-Ultra",
+        cam: 108,
+        battery: 5500,
+        watts: 33,
+        sim: "dual",
+        weight: 196,
+        photo: "redmi-note-14",
+      }),
     ),
-    brand: "Orra",
-    category: "smartphones",
-    shape: "phone",
     rating: [4.3, 412],
-    values: {
-      screenSize: 6.4,
-      display: oled("90"),
-      chip: "Orra C7",
-      mainCamera: 50,
-      battery: 5000,
-      charging: 25,
-      sim: "dual",
-      weight: 190,
-    },
     offers: [
       fresh("techhaus", 329, { storage: "128gb", colour: "sage" }, { was: 379, stock: 11 }),
       fresh("mobilehub", 339, { storage: "128gb", colour: "sage" }),
@@ -263,27 +183,21 @@ export const PRODUCTS: ProductSeed[] = [
     ],
   },
   {
-    title: t("Orra 8", "اورا ۸", "أورا 8", "ئۆرا ٨"),
-    description: t(
-      "A simple, reliable phone for calls, messages and photos.",
-      "گوشی ساده و مطمئن برای تماس، پیام و عکس.",
-      "هاتف بسيط وموثوق للمكالمات والرسائل والصور.",
-      "مۆبایلێکی سادە و جێی متمانە بۆ پەیوەندی و نامە و وێنە.",
+    ...spec(
+      phone({
+        brand: "Xiaomi",
+        name: "Redmi 15C",
+        screen: 6.9,
+        chip: "Helio G81-Ultra",
+        cam: 50,
+        battery: 6000,
+        watts: 33,
+        sim: "dual",
+        weight: 205,
+        photo: "redmi-15c",
+      }),
     ),
-    brand: "Orra",
-    category: "smartphones",
-    shape: "phone",
     rating: [4.1, 903],
-    values: {
-      screenSize: 6.2,
-      display: oled("60"),
-      chip: "Orra C6",
-      mainCamera: 12,
-      battery: 4300,
-      charging: 18,
-      sim: "single",
-      weight: 182,
-    },
     offers: [
       fresh("mobilehub", 259, { storage: "128gb", colour: "black" }),
       fresh("dukan", 269, { storage: "128gb", colour: "black" }),
@@ -291,54 +205,45 @@ export const PRODUCTS: ProductSeed[] = [
     ],
   },
   {
-    title: t("Vell 7 Pro", "وِل ۷ پرو", "فيل 7 برو", "ڤێڵ ٧ پرۆ"),
-    description: t(
-      "A slim metal phone with a 6.7 inch screen and fast 65 W charging.",
-      "گوشی فلزی باریک با نمایشگر ۶٫۷ اینچی و شارژ سریع ۶۵ وات.",
-      "هاتف معدني نحيف بشاشة 6.7 بوصة وشحن سريع 65 واط.",
-      "مۆبایلێکی کانزایی تەنک بە شاشەی ٦.٧ ئینج و بارگاویکردنەوەی خێرای ٦٥ وات.",
+    ...spec(
+      phone({
+        brand: "Xiaomi",
+        name: "POCO F7 Pro",
+        screen: 6.67,
+        hz: "120",
+        chip: "Snapdragon 8 Gen 3",
+        cam: 50,
+        battery: 6000,
+        watts: 90,
+        sim: "dual",
+        weight: 206,
+        photo: "poco-f7-pro",
+      }),
     ),
-    brand: "Vell",
-    category: "smartphones",
-    shape: "phone",
     rating: [4.2, 198],
-    values: {
-      screenSize: 6.7,
-      display: oled("120"),
-      chip: "Vell V7",
-      mainCamera: 64,
-      battery: 4800,
-      charging: 65,
-      sim: "dual",
-      weight: 196,
-    },
     offers: [
       fresh("mobilehub", 619, { storage: "256gb", colour: "gold" }, { was: 689 }),
       fresh("dukan", 639, { storage: "256gb", colour: "gold" }),
     ],
   },
   {
-    title: t("Vell Fold 2", "وِل فولد ۲", "فيل فولد 2", "ڤێڵ فۆڵد ٢"),
-    description: t(
-      "Opens from a phone into a 7.6 inch tablet, with a hinge tested for 200,000 folds.",
-      "از گوشی به تبلت ۷٫۶ اینچی باز می‌شود و لولای آن برای ۲۰۰ هزار بار تا شدن آزمایش شده است.",
-      "يتحول من هاتف إلى جهاز لوحي 7.6 بوصة بمفصل اختُبر لـ 200 ألف طية.",
-      "لە مۆبایلەوە دەبێتە تابلێتی ٧.٦ ئینج، بە جومگەیەک کە بۆ ٢٠٠ هەزار چەمانەوە تاقیکراوەتەوە.",
+    ...spec(
+      phone({
+        brand: "Xiaomi",
+        name: "Xiaomi MIX Flip",
+        category: "foldables",
+        screen: 6.86,
+        hz: "1–120",
+        chip: "Snapdragon 8 Gen 3",
+        cam: 50,
+        battery: 4780,
+        watts: 67,
+        sim: "dual",
+        weight: 192,
+        photo: "xiaomi-mix-flip",
+      }),
     ),
-    brand: "Vell",
-    category: "foldables",
-    shape: "fold",
     rating: [4.5, 286],
-    values: {
-      screenSize: 7.6,
-      display: oled("120"),
-      chip: "Vell V7",
-      mainCamera: 50,
-      battery: 4500,
-      charging: 45,
-      sim: "esim",
-      weight: 253,
-    },
     offers: [
       fresh("techhaus", 899, { storage: "512gb", colour: "black" }, { stock: 3 }),
       fresh("dukan", 919, { storage: "512gb", colour: "black" }),
@@ -347,26 +252,22 @@ export const PRODUCTS: ProductSeed[] = [
     ],
   },
   {
-    title: t("Nova Tab 11", "نوا تب ۱۱", "نوفا تاب 11", "نۆڤا تاب ١١"),
-    description: t(
-      "An 11 inch Wi-Fi tablet for films, drawing and notes.",
-      "تبلت ۱۱ اینچی وای‌فای برای فیلم، طراحی و یادداشت.",
-      "جهاز لوحي 11 بوصة بالواي فاي للأفلام والرسم والملاحظات.",
-      "تابلێتی ١١ ئینجی وای‌فای بۆ فیلم و وێنەکێشان و تێبینی.",
+    ...spec(
+      phone({
+        brand: "Xiaomi",
+        name: "Xiaomi Pad 7",
+        category: "tablets",
+        screen: 11.2,
+        hz: "144",
+        chip: "Snapdragon 7+ Gen 3",
+        cam: 13,
+        battery: 8850,
+        watts: 45,
+        weight: 500,
+        photo: "xiaomi-pad-7",
+      }),
     ),
-    brand: "Nova",
-    category: "tablets",
-    shape: "tablet",
     rating: [4.6, 733],
-    values: {
-      screenSize: 11,
-      display: oled("120"),
-      chip: "Nova N3",
-      mainCamera: 12,
-      battery: 8600,
-      charging: 30,
-      weight: 460,
-    },
     offers: [
       fresh("mobilehub", 529, { storage: "128gb", colour: "graphite" }),
       fresh("dukan", 539, { storage: "128gb", colour: "graphite" }),
@@ -375,23 +276,19 @@ export const PRODUCTS: ProductSeed[] = [
   },
   // Laptops
   {
-    title: t(
-      "Kite Air 14 laptop",
-      "لپ‌تاپ کایت ایر ۱۴",
-      "حاسوب كايت إير 14",
-      "لاپتۆپی کایت ئێر ١٤",
+    ...spec(
+      laptop({
+        brand: "ASUS",
+        name: "ASUS Zenbook A14",
+        screen: 14,
+        chip: "Snapdragon X Elite",
+        hours: 29,
+        ports: 2,
+        kg: 0.98,
+        photo: "asus-zenbook-a14",
+      }),
     ),
-    description: t(
-      "A 1.2 kg laptop with a 14 inch screen and 18 hours of battery for work on the move.",
-      "لپ‌تاپ ۱٫۲ کیلوگرمی با نمایشگر ۱۴ اینچی و ۱۸ ساعت باتری برای کار در سفر.",
-      "حاسوب يزن 1.2 كغ بشاشة 14 بوصة وبطارية تدوم 18 ساعة للعمل أثناء التنقل.",
-      "لاپتۆپێکی ١.٢ کیلۆگرامی بە شاشەی ١٤ ئینج و ١٨ کاتژمێر باتری بۆ کارکردن لە گەشتدا.",
-    ),
-    brand: "Kite",
-    category: "laptops",
-    shape: "laptop",
     rating: [4.8, 1312],
-    values: { screenSize: 14, chip: "Kite M3", batteryLife: 18, ports: usbC(2), weight: 1.2 },
     offers: [
       fresh("techhaus", 1149, kite14, { stock: 8 }),
       fresh("dukan", 1179, kite14),
@@ -400,36 +297,36 @@ export const PRODUCTS: ProductSeed[] = [
     ],
   },
   {
-    title: t("Vell Book 15 Pro", "وِل بوک ۱۵ پرو", "فيل بوك 15 برو", "ڤێڵ بووک ١٥ پرۆ"),
-    description: t(
-      "A 15 inch laptop with 32 GB of memory for video, code and large files.",
-      "لپ‌تاپ ۱۵ اینچی با ۳۲ گیگابایت رم برای ویدیو، کدنویسی و فایل‌های بزرگ.",
-      "حاسوب 15 بوصة بذاكرة 32 غيغابايت للفيديو والبرمجة والملفات الكبيرة.",
-      "لاپتۆپی ١٥ ئینج بە ٣٢ گیگابایت ڕام بۆ ڤیدیۆ و کۆد و فایلی گەورە.",
+    ...spec(
+      laptop({
+        brand: "ASUS",
+        name: "ASUS ProArt P16",
+        screen: 16,
+        chip: "AMD Ryzen AI 9 HX 370",
+        ports: 2,
+        kg: 1.85,
+        photo: "asus-proart-p16",
+      }),
     ),
-    brand: "Vell",
-    category: "laptops",
-    shape: "laptop",
     rating: [4.5, 174],
-    values: { screenSize: 15.6, chip: "Vell V9 Pro", batteryLife: 14, ports: usbC(3), weight: 1.8 },
     offers: [
       fresh("dukan", 1399, { memory: "32gb", storage: "1tb", colour: "black" }, { was: 1499 }),
       fresh("techhaus", 1429, { memory: "32gb", storage: "1tb", colour: "black" }),
     ],
   },
   {
-    title: t("Orra Note 14", "اورا نوت ۱۴", "أورا نوت 14", "ئۆرا نۆت ١٤"),
-    description: t(
-      "A good first laptop for study, with a 14 inch screen and a quiet keyboard.",
-      "لپ‌تاپی مناسب برای شروع تحصیل با نمایشگر ۱۴ اینچی و صفحه‌کلید بی‌صدا.",
-      "حاسوب مناسب للدراسة بشاشة 14 بوصة ولوحة مفاتيح هادئة.",
-      "لاپتۆپێکی باش بۆ خوێندن، بە شاشەی ١٤ ئینج و تەختەکلیلی بێدەنگ.",
+    ...spec(
+      laptop({
+        brand: "ASUS",
+        name: "ASUS Zenbook S 14",
+        screen: 14,
+        chip: "Intel Core Ultra 7 258V",
+        ports: 2,
+        kg: 1.2,
+        photo: "asus-zenbook-s14",
+      }),
     ),
-    brand: "Orra",
-    category: "laptops",
-    shape: "laptop",
     rating: [4.2, 231],
-    values: { screenSize: 14, chip: "Orra C9", batteryLife: 11, ports: usbC(2), weight: 1.4 },
     offers: [
       fresh("mobilehub", 749, { memory: "8gb", storage: "256gb", colour: "silver" }, { was: 829 }),
       fresh("dukan", 769, { memory: "8gb", storage: "256gb", colour: "silver" }),
@@ -437,29 +334,19 @@ export const PRODUCTS: ProductSeed[] = [
   },
   // Audio
   {
-    title: t(
-      "Aurel Studio wireless headphones",
-      "هدفون بی‌سیم آئورل استودیو",
-      "سماعات أوريل ستوديو اللاسلكية",
-      "هێدفۆنی بێ وایەری ئۆرێل ستۆدیۆ",
+    ...spec(
+      audio({
+        brand: "Marshall",
+        name: "Marshall Monitor III A.N.C.",
+        type: "over_ear",
+        nc: true,
+        hours: 70,
+        connection: "both",
+        weight: 275,
+        photo: "marshall-monitor-iii",
+      }),
     ),
-    description: t(
-      "Over-ear headphones with studio sound, noise cancelling and 40 hours of battery.",
-      "هدفون دورگوشی با صدای استودیویی، حذف نویز و ۴۰ ساعت باتری.",
-      "سماعات فوق الأذن بصوت استوديو وإلغاء للضوضاء وبطارية 40 ساعة.",
-      "هێدفۆنی سەر گوێ بە دەنگی ستۆدیۆ، لابردنی دەنگەدەنگ و ٤٠ کاتژمێر باتری.",
-    ),
-    brand: "Aurel",
-    category: "headphones",
-    shape: "headphones",
     rating: [4.6, 964],
-    values: {
-      type: "over_ear",
-      noiseCancelling: "yes",
-      batteryLife: 40,
-      connection: "both",
-      weight: 254,
-    },
     offers: [
       fresh("techhaus", 249, { colour: "sand" }, { was: 299, stock: 20 }),
       fresh("dukan", 259, { colour: "sand" }),
@@ -469,102 +356,71 @@ export const PRODUCTS: ProductSeed[] = [
     ],
   },
   {
-    title: t(
-      "Aurel Pro monitor",
-      "هدفون مانیتورینگ آئورل پرو",
-      "سماعات أوريل برو للمراقبة",
-      "هێدفۆنی چاودێری ئۆرێل پرۆ",
+    ...spec(
+      audio({
+        brand: "Sonos",
+        name: "Sonos Ace",
+        type: "over_ear",
+        nc: true,
+        hours: 30,
+        connection: "both",
+        weight: 312,
+        photo: "sonos-ace",
+      }),
     ),
-    description: t(
-      "Wired monitor headphones with a flat, honest sound for recording and mixing.",
-      "هدفون مانیتورینگ سیمی با صدای خنثی و دقیق برای ضبط و میکس.",
-      "سماعات مراقبة سلكية بصوت محايد ودقيق للتسجيل والمزج.",
-      "هێدفۆنی چاودێری وایەردار بە دەنگێکی ڕاست و ورد بۆ تۆمارکردن و تێکەڵکردن.",
-    ),
-    brand: "Aurel",
-    category: "headphones",
-    shape: "headphones",
     rating: [4.8, 143],
-    values: { type: "over_ear", noiseCancelling: "no", connection: "wired", weight: 290 },
     offers: [fresh("dukan", 289, { colour: "sage" })],
   },
   {
-    title: t(
-      "Aurel Go, kids edition",
-      "آئورل گو، نسخه کودک",
-      "أوريل غو، نسخة الأطفال",
-      "ئۆرێل گۆ، وەشانی منداڵان",
+    ...spec(
+      audio({
+        brand: "Beats",
+        name: "Beats Solo 4",
+        type: "on_ear",
+        nc: false,
+        hours: 50,
+        connection: "both",
+        weight: 217,
+        photo: "beats-solo-4",
+      }),
     ),
-    description: t(
-      "Light on-ear headphones for children, with the volume limited to a safe level.",
-      "هدفون سبک روگوشی برای کودکان با محدودیت صدای ایمن.",
-      "سماعات خفيفة للأطفال بمستوى صوت آمن.",
-      "هێدفۆنی سووک بۆ منداڵان، بە دەنگێکی سنووردار و سەلامەت.",
-    ),
-    brand: "Aurel",
-    category: "headphones",
-    shape: "headphones",
     rating: [4.4, 118],
-    values: {
-      type: "on_ear",
-      noiseCancelling: "no",
-      batteryLife: 30,
-      connection: "bluetooth",
-      weight: 160,
-    },
     offers: [
       fresh("dukan", 99, { colour: "yellow" }),
       fresh("mobilehub", 105, { colour: "yellow" }),
     ],
   },
   {
-    title: t("Kite Over-Ear 3", "کایت اور-ایر ۳", "كايت أوفر إير 3", "کایت ئۆڤەر ئیر ٣"),
-    description: t(
-      "Comfortable headphones that fold flat and play for 35 hours.",
-      "هدفون راحتی که تخت تا می‌شود و ۳۵ ساعت پخش می‌کند.",
-      "سماعات مريحة تُطوى بشكل مسطح وتعمل 35 ساعة.",
-      "هێدفۆنێکی ئاسوودە کە تەخت دەچەمێتەوە و ٣٥ کاتژمێر کار دەکات.",
+    ...spec(
+      audio({
+        brand: "Marshall",
+        name: "Marshall Motif II A.N.C.",
+        type: "in_ear",
+        nc: true,
+        hours: 6,
+        connection: "bluetooth",
+        photo: "marshall-motif-ii",
+      }),
     ),
-    brand: "Kite",
-    category: "headphones",
-    shape: "headphones",
     rating: [4.5, 377],
-    values: {
-      type: "over_ear",
-      noiseCancelling: "yes",
-      batteryLife: 35,
-      connection: "bluetooth",
-      weight: 240,
-    },
     offers: [
       fresh("mobilehub", 199, { colour: "graphite" }),
       fresh("dukan", 209, { colour: "graphite" }),
     ],
   },
   {
-    title: t(
-      "Kite Buds 2 noise cancelling earbuds",
-      "هندزفری کایت باد ۲ با حذف نویز",
-      "سماعات كايت بدز 2 مع إلغاء الضوضاء",
-      "ئێربەدزی کایت بەدز ٢ بە لابردنی دەنگەدەنگ",
+    ...spec(
+      audio({
+        brand: "Beats",
+        name: "Beats Solo Buds",
+        type: "in_ear",
+        nc: false,
+        hours: 18,
+        connection: "bluetooth",
+        photo: "beats-solo-buds",
+      }),
     ),
-    description: t(
-      "Small earbuds that quiet the street and last 28 hours with the case.",
-      "هندزفری کوچکی که صدای خیابان را کم می‌کند و با کیس ۲۸ ساعت دوام دارد.",
-      "سماعات صغيرة تخفف ضجيج الشارع وتدوم 28 ساعة مع العلبة.",
-      "ئێربەدزی بچووک کە دەنگی شەقام کەم دەکاتەوە و لەگەڵ قوتووەکەی ٢٨ کاتژمێر بەردەوام دەبێت.",
-    ),
-    brand: "Kite",
-    category: "earbuds",
-    shape: "earbuds",
     rating: [4.2, 1045],
-    values: {
-      type: "in_ear",
-      noiseCancelling: "yes",
-      batteryLife: 28,
-      connection: "bluetooth",
-      weight: 48,
-    },
     offers: [
       fresh("dukan", 89, { colour: "white" }, { was: 119, stock: 20 }),
       fresh("mobilehub", 95, { colour: "white" }),
@@ -572,29 +428,18 @@ export const PRODUCTS: ProductSeed[] = [
     ],
   },
   {
-    title: t(
-      "Aurel Buds Pro earbuds",
-      "هندزفری آئورل بادز پرو",
-      "سماعات أوريل بدز برو",
-      "ئێربەدزی ئۆرێل بەدز پرۆ",
+    ...spec(
+      audio({
+        brand: "Google",
+        name: "Pixel Buds 2a",
+        type: "in_ear",
+        nc: true,
+        hours: 7,
+        connection: "bluetooth",
+        photo: "pixel-buds-2a",
+      }),
     ),
-    description: t(
-      "Aurel sound in a pocket size, with clear calls in the wind.",
-      "صدای آئورل در اندازه جیبی، با تماس واضح در باد.",
-      "صوت أوريل بحجم الجيب مع مكالمات واضحة في الريح.",
-      "دەنگی ئۆرێل بە قەبارەی گیرفان، بە پەیوەندی ڕوون لە بادا.",
-    ),
-    brand: "Aurel",
-    category: "earbuds",
-    shape: "earbuds",
     rating: [4.4, 517],
-    values: {
-      type: "in_ear",
-      noiseCancelling: "yes",
-      batteryLife: 32,
-      connection: "bluetooth",
-      weight: 52,
-    },
     offers: [
       fresh("techhaus", 119, { colour: "midnight" }, { was: 139, stock: 25 }),
       fresh("karimi", 125, { colour: "midnight" }, { stock: 9 }),
@@ -602,23 +447,28 @@ export const PRODUCTS: ProductSeed[] = [
   },
   // Wearables and accessories
   {
-    title: t(
-      "Halden S smartwatch, 44 mm",
-      "ساعت هوشمند هالدن اس، ۴۴ میلی‌متر",
-      "ساعة هالدن S الذكية، 44 مم",
-      "کاتژمێری زیرەکی هاڵدن S، ٤٤ ملم",
+    ...spec(
+      item({
+        brand: "Xiaomi",
+        title: named(K.watch, "Xiaomi Watch S4"),
+        description: t(
+          "A round smartwatch with a 1.43 inch AMOLED screen, over 150 sport modes and up to 15 days of battery.",
+          "ساعت هوشمند گرد با صفحه AMOLED ۱٫۴۳ اینچی، بیش از ۱۵۰ حالت ورزشی و تا ۱۵ روز باتری.",
+          "ساعة ذكية دائرية بشاشة AMOLED مقاس 1.43 بوصة وأكثر من 150 وضعًا رياضيًا وبطارية تدوم حتى 15 يومًا.",
+          "کاتژمێرێکی زیرەکی خڕ بە شاشەی AMOLED ی ١.٤٣ ئینجی، زیاتر لە ١٥٠ دۆخی وەرزشی و تا ١٥ ڕۆژ باتری.",
+        ),
+        category: "smartwatches",
+        shape: "watch",
+        values: {
+          material: aluminium,
+          compatibleWith: "Android, iPhone",
+          size: same("47 mm"),
+          weight: 44,
+        },
+        photo: "xiaomi-watch-s4",
+      }),
     ),
-    description: t(
-      "A smartwatch that lasts five days and tracks sleep, heart rate and workouts.",
-      "ساعت هوشمندی که پنج روز شارژ نگه می‌دارد و خواب، ضربان قلب و ورزش را ثبت می‌کند.",
-      "ساعة ذكية تدوم خمسة أيام وتتابع النوم ونبض القلب والتمارين.",
-      "کاتژمێرێکی زیرەک کە پێنج ڕۆژ بەردەوام دەبێت و خەو و لێدانی دڵ و وەرزش تۆمار دەکات.",
-    ),
-    brand: "Halden",
-    category: "smartwatches",
-    shape: "watch",
     rating: [4.4, 587],
-    values: { material: silicone, compatibleWith: "iOS, Android", size: same("44 mm"), weight: 38 },
     offers: [
       fresh("techhaus", 199, { colour: "midnight" }, { was: 239, stock: 15 }),
       fresh("dukan", 205, { colour: "midnight" }),
@@ -629,23 +479,28 @@ export const PRODUCTS: ProductSeed[] = [
     ],
   },
   {
-    title: t(
-      "Halden S Lite, 40 mm",
-      "هالدن اس لایت، ۴۰ میلی‌متر",
-      "هالدن S لايت، 40 مم",
-      "هاڵدن S لایت، ٤٠ ملم",
+    ...spec(
+      item({
+        brand: "Xiaomi",
+        title: named(K.watch, "Redmi Watch 5"),
+        description: t(
+          "A square watch with a 2.07 inch AMOLED screen, GPS and up to 24 days of battery.",
+          "ساعت مربعی با صفحه AMOLED ۲٫۰۷ اینچی، GPS و تا ۲۴ روز باتری.",
+          "ساعة مربعة بشاشة AMOLED مقاس 2.07 بوصة وGPS وبطارية تدوم حتى 24 يومًا.",
+          "کاتژمێرێکی چوارگۆشە بە شاشەی AMOLED ی ٢.٠٧ ئینجی، GPS و تا ٢٤ ڕۆژ باتری.",
+        ),
+        category: "smartwatches",
+        shape: "watch",
+        values: {
+          material: aluminium,
+          compatibleWith: "Android, iPhone",
+          size: same("2.07 in"),
+          weight: 34,
+        },
+        photo: "redmi-watch-5",
+      }),
     ),
-    description: t(
-      "A smaller, lighter Halden with the same five-day battery.",
-      "هالدن کوچک‌تر و سبک‌تر با همان باتری پنج‌روزه.",
-      "هالدن أصغر وأخف ببطارية الأيام الخمسة نفسها.",
-      "هاڵدنێکی بچووکتر و سووکتر بە هەمان باتری پێنج ڕۆژە.",
-    ),
-    brand: "Halden",
-    category: "smartwatches",
-    shape: "watch",
     rating: [4.2, 164],
-    values: { material: silicone, compatibleWith: "iOS, Android", size: same("40 mm"), weight: 29 },
     offers: [
       fresh("dukan", 129, { colour: "gold" }),
       fresh("mobilehub", 135, { colour: "gold" }),
@@ -653,132 +508,151 @@ export const PRODUCTS: ProductSeed[] = [
     ],
   },
   {
-    title: t(
-      "Kite Run GPS watch",
-      "ساعت جی‌پی‌اس کایت ران",
-      "ساعة كايت ران GPS",
-      "کاتژمێری GPS ی کایت ڕەن",
+    ...spec(
+      item({
+        brand: "Fitbit",
+        title: named(K.watch, "Fitbit Versa 4"),
+        description: t(
+          "A light fitness watch with built-in GPS, 40 exercise modes and 6 days of battery.",
+          "ساعت تناسب اندام سبک با GPS داخلی، ۴۰ حالت تمرین و ۶ روز باتری.",
+          "ساعة لياقة خفيفة مع GPS مدمج و40 وضعًا للتمارين وبطارية 6 أيام.",
+          "کاتژمێرێکی سووکی لەشجوانی بە GPS ی ناوخۆیی، ٤٠ دۆخی ڕاهێنان و ٦ ڕۆژ باتری.",
+        ),
+        category: "smartwatches",
+        shape: "watch",
+        values: { material: aluminium, compatibleWith: "Android, iPhone", weight: 38 },
+        photo: "fitbit-versa-4",
+      }),
     ),
-    description: t(
-      "A running watch with its own GPS, so the phone can stay at home.",
-      "ساعت دویدن با جی‌پی‌اس مستقل؛ گوشی می‌تواند در خانه بماند.",
-      "ساعة للجري بنظام GPS مدمج، فيمكن ترك الهاتف في المنزل.",
-      "کاتژمێری ڕاکردن بە GPS ی خۆی، بۆیە مۆبایل دەتوانێت لە ماڵ بمێنێتەوە.",
-    ),
-    brand: "Kite",
-    category: "smartwatches",
-    shape: "watch",
     rating: [4.3, 129],
-    values: { material: silicone, compatibleWith: "iOS, Android", size: same("42 mm"), weight: 41 },
     offers: [fresh("mobilehub", 149, { colour: "sage" })],
   },
   {
-    title: t(
-      "Halden Band 3 fitness tracker",
-      "دستبند سلامتی هالدن بند ۳",
-      "سوار اللياقة هالدن باند 3",
-      "دەستبەندی وەرزشی هاڵدن باند ٣",
+    ...spec(
+      item({
+        brand: "Xiaomi",
+        title: named(K.band, "Xiaomi Smart Band 9"),
+        description: t(
+          "A slim band with an AMOLED screen, sleep and heart rate tracking and up to 21 days of battery.",
+          "دستبند باریک با صفحه AMOLED، پایش خواب و ضربان قلب و تا ۲۱ روز باتری.",
+          "سوار رفيع بشاشة AMOLED وتتبع للنوم ونبض القلب وبطارية تدوم حتى 21 يومًا.",
+          "دەستبەندێکی باریک بە شاشەی AMOLED، چاودێری خەو و لێدانی دڵ و تا ٢١ ڕۆژ باتری.",
+        ),
+        category: "fitness-trackers",
+        shape: "band",
+        values: { material: silicone, compatibleWith: "Android, iPhone", weight: 16 },
+        photo: "xiaomi-smart-band-9",
+      }),
     ),
-    description: t(
-      "A slim band that counts steps and sleep for two weeks on one charge.",
-      "دستبند باریکی که با یک بار شارژ دو هفته قدم‌ها و خواب را ثبت می‌کند.",
-      "سوار نحيف يحسب الخطوات والنوم أسبوعين بشحنة واحدة.",
-      "دەستبەندێکی تەنک کە بە یەک بارگاوی دوو هەفتە هەنگاو و خەو دەژمێرێت.",
-    ),
-    brand: "Halden",
-    category: "fitness-trackers",
-    shape: "band",
     rating: [4.2, 204],
-    values: { material: silicone, compatibleWith: "iOS, Android", weight: 18 },
     offers: [fresh("techhaus", 59, { colour: "sage" }, { stock: 30 })],
   },
   {
-    title: t(
-      "Kite 14 inch laptop sleeve",
-      "کاور لپ‌تاپ ۱۴ اینچی کایت",
-      "غلاف حاسوب كايت 14 بوصة",
-      "بەرگی لاپتۆپی ١٤ ئینجی کایت",
+    ...spec(
+      item({
+        brand: "Apple",
+        title: t(
+          "Apple Watch Sport Loop, 46 mm",
+          "بند Sport Loop اپل واچ، ۴۶ میلی‌متر",
+          "سوار Sport Loop لساعة Apple Watch، 46 مم",
+          "قایشی Sport Loop ی Apple Watch، ٤٦ ملم",
+        ),
+        description: t(
+          "A soft, breathable nylon weave band that fastens with a hook-and-loop strap.",
+          "بند نرم و تنفس‌پذیر از بافت نایلون که با چسب بسته می‌شود.",
+          "سوار ناعم يسمح بالتهوية من النايلون المنسوج يُغلق بشريط لاصق.",
+          "قایشێکی نەرم و هەوادار لە نایلۆنی چنراو کە بە چەسپ دادەخرێت.",
+        ),
+        category: "accessories",
+        shape: "band",
+        values: { material: nylon, compatibleWith: "Apple Watch", size: same("46 mm"), weight: 18 },
+        photo: "apple-watch-sport-loop",
+      }),
     ),
-    description: t(
-      "A padded sleeve that keeps a 14 inch laptop safe in any bag.",
-      "کاور ضربه‌گیری که لپ‌تاپ ۱۴ اینچی را در هر کیفی امن نگه می‌دارد.",
-      "غلاف مبطن يحمي حاسوب 14 بوصة في أي حقيبة.",
-      "بەرگێکی نەرم کە لاپتۆپی ١٤ ئینج لە هەر جانتایەکدا دەپارێزێت.",
-    ),
-    brand: "Kite",
-    category: "accessories",
-    shape: "sleeve",
     rating: [4.3, 92],
-    values: {
-      material: t("Felt", "نمد", "لباد", "لباد"),
-      compatibleWith: "Kite Air 14",
-      size: same("14 in"),
-      weight: 180,
-    },
     offers: [
       fresh("techhaus", 30, { colour: "space_grey" }, { stock: 40 }),
       fresh("dukan", 32, { colour: "space_grey" }),
     ],
   },
   {
-    title: t(
-      "Nova 45 W fast charger",
-      "شارژر سریع ۴۵ وات نوا",
-      "شاحن نوفا السريع 45 واط",
-      "بارگاویکەری خێرای ٤٥ واتی نۆڤا",
+    ...spec(
+      item({
+        brand: "Apple",
+        title: t(
+          "Apple 240W USB-C Charge Cable (2 m)",
+          "کابل شارژ USB-C اپل ۲۴۰ وات (۲ متر)",
+          "كابل شحن USB-C من Apple بقوة 240 واط (2 م)",
+          "کێبڵی بارگاویکردنی USB-C ی Apple ٢٤٠ وات (٢ م)",
+        ),
+        description: t(
+          "A woven USB-C cable that charges at up to 240 W and syncs data.",
+          "کابل بافته USB-C که تا ۲۴۰ وات شارژ می‌کند و داده منتقل می‌کند.",
+          "كابل USB-C مضفور يشحن بقوة تصل إلى 240 واط ويزامن البيانات.",
+          "کێبڵێکی چنراوی USB-C کە تا ٢٤٠ وات بارگاوی دەکاتەوە و داتا دەگوازێتەوە.",
+        ),
+        category: "accessories",
+        shape: "charger",
+        values: { material: fabric, compatibleWith: "USB-C", size: same("2 m"), weight: 60 },
+        photo: "apple-240w-cable",
+      }),
     ),
-    description: t(
-      "Charges a Nova X12 Pro to half in about 25 minutes. USB-C cable included.",
-      "نوا X12 پرو را در حدود ۲۵ دقیقه تا نیمه شارژ می‌کند. همراه کابل USB-C.",
-      "يشحن نوفا X12 برو إلى النصف في نحو 25 دقيقة. كابل USB-C مرفق.",
-      "نۆڤا X12 پرۆ لە نزیکەی ٢٥ خولەکدا تا نیوە بارگاوی دەکات. کێبڵی USB-C ی لەگەڵە.",
-    ),
-    brand: "Nova",
-    category: "accessories",
-    shape: "charger",
     rating: [4.6, 1880],
-    values: { material: plastic, compatibleWith: "USB-C", weight: 95 },
     offers: [fresh("techhaus", 29, { colour: "black" }, { stock: 60 })],
   },
   {
-    title: t(
-      "Nova X12 Pro leather case",
-      "قاب چرمی نوا X12 پرو",
-      "غطاء جلدي لنوفا X12 برو",
-      "بەرگی چەرمی نۆڤا X12 پرۆ",
+    ...spec(
+      item({
+        brand: "Apple",
+        title: t(
+          "iPhone 16 Pro Silicone Case with MagSafe",
+          "قاب سیلیکونی آیفون 16 پرو با MagSafe",
+          "غطاء سيليكون لهاتف iPhone 16 Pro مع MagSafe",
+          "بەرگی سیلیکۆنی iPhone 16 Pro لەگەڵ MagSafe",
+        ),
+        description: t(
+          "A soft-touch silicone case with a microfibre lining and built-in MagSafe magnets.",
+          "قاب سیلیکونی نرم با آستر میکروفایبر و آهنرباهای MagSafe داخلی.",
+          "غطاء سيليكون ناعم ببطانة من الألياف الدقيقة ومغناطيس MagSafe مدمج.",
+          "بەرگێکی سیلیکۆنی نەرم بە ناوپۆشی مایکرۆفایبەر و موگناتیسی MagSafe.",
+        ),
+        category: "accessories",
+        shape: "phone",
+        values: {
+          material: t("Silicone", "سیلیکون", "سيليكون", "سیلیکۆن"),
+          compatibleWith: "iPhone 16 Pro",
+          weight: 30,
+        },
+        photo: "iphone-16-pro-silicone-case",
+      }),
     ),
-    description: t(
-      "A soft leather case that ages well and works with wireless charging.",
-      "قاب چرمی نرمی که با گذر زمان زیباتر می‌شود و با شارژ بی‌سیم سازگار است.",
-      "غطاء من الجلد الناعم يزداد جمالًا مع الوقت ويدعم الشحن اللاسلكي.",
-      "بەرگێکی چەرمی نەرم کە بە تێپەڕبوونی کات جوانتر دەبێت و لەگەڵ بارگاوی بێ وایەر کار دەکات.",
-    ),
-    brand: "Nova",
-    category: "accessories",
-    shape: "phone",
     rating: [4.4, 312],
-    values: { material: leather, compatibleWith: "Nova X12 Pro", weight: 32 },
     offers: [fresh("mobilehub", 29, { colour: "brown" })],
   },
   // Home and kitchen
   {
-    title: t(
-      "Pique One espresso machine",
-      "دستگاه اسپرسو پیک وان",
-      "آلة إسبريسو بيك ون",
-      "ئامێری ئێسپرێسۆی پیک وان",
+    ...spec(
+      item({
+        brand: "Zwilling",
+        title: t(
+          "Zwilling Pro 7-pc Knife Block Set",
+          "سرویس چاقو ۷ تکه زولینگ پرو با جای چاقو",
+          "طقم سكاكين Zwilling Pro من 7 قطع مع حامل",
+          "سێتی چەقۆی ٧ پارچەی Zwilling Pro لەگەڵ دانەر",
+        ),
+        description: t(
+          "German steel knives, shears and a honing steel in an acacia block.",
+          "چاقوهای استیل آلمانی، قیچی و مسن در جای چاقوی چوب اقاقیا.",
+          "سكاكين من الفولاذ الألماني ومقص ومسن في حامل من خشب الأكاسيا.",
+          "چەقۆی ستیلی ئەڵمانی، مقەست و تیژکەرەوە لە دانەرێکی داری ئەکاسیا.",
+        ),
+        category: "kitchen",
+        shape: "box",
+        values: { material: steel, weight: 3600 },
+        photo: "zwilling-pro-7-pc-block",
+      }),
     ),
-    description: t(
-      "Espresso and steamed milk at home, ready in under a minute.",
-      "اسپرسو و شیر بخاردیده در خانه، آماده در کمتر از یک دقیقه.",
-      "إسبريسو وحليب مبخر في المنزل خلال أقل من دقيقة.",
-      "ئێسپرێسۆ و شیری هەڵماوی لە ماڵەوە، لە کەمتر لە خولەکێکدا.",
-    ),
-    brand: "Pique",
-    category: "kitchen",
-    shape: "box",
     rating: [4.3, 209],
-    values: { material: steel, size: same("28 × 32 × 30 cm"), weight: 6800 },
     offers: [
       fresh("dukan", 349, { colour: "camel" }, { was: 419 }),
       fresh("mobilehub", 359, { colour: "camel" }),
@@ -786,93 +660,116 @@ export const PRODUCTS: ProductSeed[] = [
     ],
   },
   {
-    title: t("Pique Grinder", "آسیاب قهوه پیک", "مطحنة بيك", "هاڕەری قاوەی پیک"),
-    description: t(
-      "A quiet coffee grinder with 30 settings, from espresso to French press.",
-      "آسیاب قهوه بی‌صدا با ۳۰ درجه، از اسپرسو تا فرنچ‌پرس.",
-      "مطحنة قهوة هادئة بـ 30 درجة، من الإسبريسو إلى الفرنش برس.",
-      "هاڕەرێکی بێدەنگ بە ٣٠ پلە، لە ئێسپرێسۆوە تا فرێنچ پرێس.",
+    ...spec(
+      item({
+        brand: "Miyabi",
+        title: t(
+          "Miyabi Kaizen II 8-inch Chef's Knife",
+          "چاقوی سرآشپز ۸ اینچی میابی کایزن II",
+          "سكين الطاهي Miyabi Kaizen II مقاس 8 بوصات",
+          "چەقۆی چێشتلێنەری Miyabi Kaizen II ی ٨ ئینجی",
+        ),
+        description: t(
+          "A Japanese chef's knife with a 65-layer Damascus blade and a very sharp edge.",
+          "چاقوی سرآشپز ژاپنی با تیغه دمشقی ۶۵ لایه و لبه بسیار تیز.",
+          "سكين طاهٍ ياباني بنصل دمشقي من 65 طبقة وحافة حادة جدًا.",
+          "چەقۆی چێشتلێنەری ژاپۆنی بە دەمێکی دیمەشقی ٦٥ چین و لێوارێکی زۆر تیژ.",
+        ),
+        category: "kitchen",
+        shape: "sleeve",
+        values: { material: steel, size: same("20 cm"), weight: 210 },
+        photo: "miyabi-kaizen-ii-chef",
+      }),
     ),
-    brand: "Pique",
-    category: "kitchen",
-    shape: "speaker",
     rating: [4.5, 96],
-    values: { material: steel, weight: 2100 },
     offers: [fresh("dukan", 149, { colour: "brown" })],
   },
   {
-    title: t("Homa cookware set", "سرویس قابلمه هما", "طقم أواني هوما", "سێتی قاپ و مەنجەڵی هۆما"),
-    description: t(
-      "Five pots and pans that heat evenly and go from the stove to the oven.",
-      "پنج تکه قابلمه و تابه با پخش گرمای یکنواخت، مناسب اجاق و فر.",
-      "خمس قطع من القدور والمقالي بحرارة متساوية للموقد والفرن.",
-      "پێنج پارچە مەنجەڵ و تاوە کە بە یەکسانی گەرم دەبن، بۆ سەر ئاگر و فڕن.",
+    ...spec(
+      item({
+        brand: "Zwilling",
+        title: t(
+          "Zwilling Four Star Eco 7-pc Knife Block Set",
+          "سرویس چاقو ۷ تکه زولینگ فوراستار اکو",
+          "طقم سكاكين Zwilling Four Star Eco من 7 قطع",
+          "سێتی چەقۆی ٧ پارچەی Zwilling Four Star Eco",
+        ),
+        description: t(
+          "Classic Four Star knives with handles made from recycled plastic, in a natural wood block.",
+          "چاقوهای کلاسیک فوراستار با دسته از پلاستیک بازیافتی، در جای چاقوی چوبی.",
+          "سكاكين Four Star الكلاسيكية بمقابض من البلاستيك المعاد تدويره في حامل خشبي طبيعي.",
+          "چەقۆی کلاسیکی Four Star بە دەسکی پلاستیکی دووبارە بەکارهاتوو، لە دانەرێکی داری سروشتی.",
+        ),
+        category: "kitchen",
+        shape: "box",
+        values: { material: steel, weight: 3200 },
+        photo: "zwilling-four-star-eco-block",
+      }),
     ),
-    brand: "Homa",
-    category: "kitchen",
-    shape: "sleeve",
-    colour: "space_grey",
     rating: [4.5, 141],
-    values: { material: steel, weight: 5400 },
     offers: [fresh("dukan", 119)],
   },
   {
-    title: t(
-      "Lumo Light bulb, 2-pack",
-      "لامپ هوشمند لومو، بسته دوتایی",
-      "مصباح لومو، عبوة من قطعتين",
-      "گڵۆپی لومۆ، پاکێتی دووانە",
+    ...spec(
+      item({
+        brand: "Xiaomi",
+        title: named(K.bulb, "Xiaomi Smart LED Bulb, 2-pack"),
+        description: t(
+          "Two dimmable Wi-Fi bulbs with warm to cool white, controlled by app or voice.",
+          "دو لامپ وای‌فای قابل تنظیم با نور سفید گرم تا سرد، با برنامه یا صدا.",
+          "مصباحان بشبكة Wi-Fi قابلان للتعتيم بضوء أبيض من الدافئ إلى البارد، بالتطبيق أو بالصوت.",
+          "دوو گڵۆپی Wi-Fi ی کەم و زیادکراو بە سپی گەرم تا فێنک، بە بەرنامە یان دەنگ.",
+        ),
+        category: "lighting",
+        shape: "bulb",
+        values: { compatibleWith: "E27, Wi-Fi", weight: 160 },
+        photo: "xiaomi-smart-led-bulb",
+      }),
     ),
-    description: t(
-      "Two warm white smart bulbs you can dim from your phone.",
-      "دو لامپ هوشمند با نور سفید گرم که از گوشی کم‌نور می‌شوند.",
-      "مصباحان ذكيان بضوء أبيض دافئ يمكن خفضه من الهاتف.",
-      "دوو گڵۆپی زیرەکی سپی گەرم کە لە مۆبایلەوە کەم و زیاد دەکرێن.",
-    ),
-    brand: "Lumo",
-    category: "lighting",
-    shape: "bulb",
-    colour: "yellow",
     rating: [4.1, 318],
-    values: { compatibleWith: "E27, Wi-Fi", weight: 140 },
     offers: [fresh("mobilehub", 39, {}, { stock: 12 }), fresh("dukan", 42)],
   },
   {
-    title: t(
-      "Lumo Home smart speaker",
-      "اسپیکر هوشمند لومو هوم",
-      "مكبر لومو هوم الذكي",
-      "بڵندگۆی زیرەکی لومۆ هۆم",
+    ...spec(
+      item({
+        brand: "Sonos",
+        title: named(K.speaker, "Sonos Era 100"),
+        description: t(
+          "A compact smart speaker with stereo sound, Bluetooth and voice control.",
+          "اسپیکر هوشمند جمع‌وجور با صدای استریو، بلوتوث و کنترل صوتی.",
+          "مكبر صوت ذكي صغير بصوت ستيريو وبلوتوث وتحكم صوتي.",
+          "بڵندگۆیەکی زیرەکی بچووک بە دەنگی ستیریۆ، بلوتوس و کۆنترۆڵی دەنگی.",
+        ),
+        category: "smart-home",
+        shape: "speaker",
+        values: { material: plastic, compatibleWith: "Wi-Fi, Bluetooth", weight: 2000 },
+        photo: "sonos-era-100",
+      }),
     ),
-    description: t(
-      "Room-filling sound that also controls your lights and plugs.",
-      "صدایی که اتاق را پر می‌کند و چراغ‌ها و پریزها را هم کنترل می‌کند.",
-      "صوت يملأ الغرفة ويتحكم أيضًا في الأضواء والمقابس.",
-      "دەنگێک کە ژوورەکە پڕ دەکات و ڕووناکی و پلاکەکانیش کۆنترۆڵ دەکات.",
-    ),
-    brand: "Lumo",
-    category: "smart-home",
-    shape: "speaker",
     rating: [4.5, 421],
-    values: { material: fabric, compatibleWith: "Wi-Fi, Bluetooth", weight: 980 },
     offers: [
       fresh("dukan", 129, { colour: "sage" }),
       fresh("karimi", 135, { colour: "sage" }, { stock: 0 }),
     ],
   },
   {
-    title: t("Lumo Mini speaker", "اسپیکر لومو مینی", "مكبر لومو ميني", "بڵندگۆی لومۆ مینی"),
-    description: t(
-      "The small Lumo for a desk, a kitchen or a bedside table.",
-      "لوموی کوچک برای میز کار، آشپزخانه یا کنار تخت.",
-      "لومو الصغير للمكتب أو المطبخ أو بجانب السرير.",
-      "لومۆی بچووک بۆ سەر مێز، چێشتخانە یان تەنیشت جێگا.",
+    ...spec(
+      item({
+        brand: "Xiaomi",
+        title: named(K.speaker, "Xiaomi Sound Pocket"),
+        description: t(
+          "A small waterproof Bluetooth speaker with a strap and 10 hours of play.",
+          "اسپیکر بلوتوثی کوچک و ضدآب با بند و ۱۰ ساعت پخش.",
+          "مكبر صوت بلوتوث صغير مقاوم للماء مع حزام و10 ساعات تشغيل.",
+          "بڵندگۆیەکی بلوتوسی بچووک و دژەئاو بە قایش و ١٠ کاتژمێر لێدان.",
+        ),
+        category: "smart-home",
+        shape: "speaker",
+        values: { material: fabric, compatibleWith: "Bluetooth", weight: 280 },
+        photo: "xiaomi-sound-pocket",
+      }),
     ),
-    brand: "Lumo",
-    category: "smart-home",
-    shape: "speaker",
     rating: [4.3, 187],
-    values: { material: fabric, compatibleWith: "Wi-Fi, Bluetooth", weight: 320 },
     offers: [
       fresh("dukan", 59, { colour: "silver" }),
       fresh("mobilehub", 62, { colour: "silver" }),
@@ -880,19 +777,29 @@ export const PRODUCTS: ProductSeed[] = [
   },
   // Fashion
   {
-    title: t("Linen relaxed shirt", "پیراهن کتان راحتی", "قميص كتان مريح", "کراسی کەتانی ئاسوودە"),
-    description: t(
-      "A loose linen shirt that stays cool in summer.",
-      "پیراهن کتان آزاد که در تابستان خنک می‌ماند.",
-      "قميص كتان واسع يبقى باردًا في الصيف.",
-      "کراسێکی کەتانی فراوان کە لە هاویندا فێنک دەمێنێتەوە.",
+    ...spec(
+      item({
+        brand: "Decathlon",
+        title: t(
+          "Forclaz Women's MT100 Hooded Down Jacket",
+          "کاپشن پر کلاه‌دار زنانه Forclaz MT100",
+          "جاكيت ريش نسائي بغطاء رأس Forclaz MT100",
+          "چاکەتی پەڕی کڵاوداری ژنانەی Forclaz MT100",
+        ),
+        description: t(
+          "A light, packable down jacket for hiking, warm down to −3 °C.",
+          "کاپشن پر سبک و جمع‌شو برای کوهنوردی، گرم تا ۳− درجه.",
+          "جاكيت ريش خفيف قابل للطي للمشي الجبلي، دافئ حتى −3 درجات.",
+          "چاکەتێکی سووکی پەڕ کە دەپێچرێتەوە بۆ شاخەوانی، گەرم تا −٣ پلە.",
+        ),
+        category: "women",
+        shape: "coat",
+        values: { material: polyester, size: same("XS–XXL") },
+        photo: "forclaz-women-down-jacket",
+      }),
     ),
-    brand: "Orra",
-    category: "women",
-    shape: "shirt",
     rating: [4.4, 176],
     warranty: false,
-    values: { material: t("Linen", "کتان", "كتان", "کەتان"), size: same("XS – XL"), weight: 210 },
     offers: [
       fresh("dukan", 39, { colour: "cream" }, { was: 49, stock: 19 }),
       fresh("dukan", 39, { colour: "midnight" }, { was: 49 }),
@@ -900,95 +807,131 @@ export const PRODUCTS: ProductSeed[] = [
     ],
   },
   {
-    title: t("Midi wrap dress", "پیراهن میدی", "فستان ميدي ملفوف", "کراسی میدی"),
-    description: t(
-      "A soft wrap dress that works for the office and the evening.",
-      "پیراهن لطیف مناسب محل کار و شب.",
-      "فستان ناعم ملفوف يناسب العمل والمساء.",
-      "کراسێکی نەرم کە بۆ کار و ئێوارە دەگونجێت.",
+    ...spec(
+      item({
+        brand: "Decathlon",
+        title: t(
+          "Kiprun 900 Trail Running Bag, 20 L",
+          "کوله دویدن کوهستان Kiprun 900، ۲۰ لیتر",
+          "حقيبة جري Kiprun 900 للمسارات، 20 لتر",
+          "جانتای ڕاکردنی Kiprun 900 بۆ سروشت، ٢٠ لیتر",
+        ),
+        description: t(
+          "A trail running vest pack with a 2 litre water bladder and pockets you reach on the run.",
+          "کوله دویدن با کیسه آب ۲ لیتری و جیب‌هایی که در حال دویدن در دسترس است.",
+          "حقيبة جري مع قربة ماء سعة 2 لتر وجيوب تصل إليها أثناء الجري.",
+          "جانتای ڕاکردن بە کیسەی ئاوی ٢ لیتری و گیرفانێک کە لە کاتی ڕاکردندا دەستت پێی دەگات.",
+        ),
+        category: "running",
+        shape: "bag",
+        values: { material: polyester, size: same("20 L") },
+        photo: "kiprun-900-trail-bag",
+      }),
     ),
-    brand: "Orra",
-    category: "women",
-    shape: "dress",
     rating: [4.5, 203],
     warranty: false,
-    values: {
-      material: t("Viscose", "ویسکوز", "فسكوز", "ڤیسکۆز"),
-      size: same("XS – L"),
-      weight: 280,
-    },
     offers: [
       fresh("dukan", 69, { colour: "coral" }, { was: 89, stock: 6 }),
       fresh("dukan", 69, { colour: "black" }, { was: 89 }),
     ],
   },
   {
-    title: t("Linea wool coat", "پالتو پشمی لینیا", "معطف لينيا الصوفي", "پاڵتۆی خوری لینیا"),
-    description: t(
-      "A warm wool coat with a clean cut and deep pockets.",
-      "پالتوی پشمی گرم با برش ساده و جیب‌های عمیق.",
-      "معطف صوفي دافئ بقصة أنيقة وجيوب عميقة.",
-      "پاڵتۆیەکی خوری گەرم بە بڕینێکی سادە و گیرفانی قووڵ.",
+    ...spec(
+      item({
+        brand: "Reebok",
+        title: t(
+          "Reebok Darius Acuff T-shirt",
+          "تی‌شرت ریباک داریوس اکاف",
+          "تيشيرت Reebok داريوس أكوف",
+          "تیشێرتی Reebok داریۆس ئەکوف",
+        ),
+        description: t(
+          "A soft cotton T-shirt with a bold chest logo.",
+          "تی‌شرت پنبه‌ای نرم با لوگوی بزرگ روی سینه.",
+          "تيشيرت قطني ناعم بشعار بارز على الصدر.",
+          "تیشێرتێکی نەرمی لۆکە بە لۆگۆیەکی گەورە لەسەر سنگ.",
+        ),
+        category: "men",
+        shape: "shirt",
+        values: { material: cotton, size: same("S–XXL") },
+        photo: "reebok-darius-acuff-tee",
+      }),
     ),
-    brand: "Linea",
-    category: "women",
-    shape: "coat",
     rating: [4.8, 265],
     warranty: false,
-    values: { material: t("Wool", "پشم", "صوف", "خوری"), size: same("S – XL"), weight: 1100 },
     offers: [fresh("dukan", 129, { colour: "camel" }, { was: 149 })],
   },
   {
-    title: t("Arda knit dress", "پیراهن بافت آردا", "فستان أردا المحبوك", "کراسی چنراوی ئاردا"),
-    description: t(
-      "A ribbed knit dress for cold days.",
-      "پیراهن بافت کبریتی برای روزهای سرد.",
-      "فستان محبوك مضلع للأيام الباردة.",
-      "کراسێکی چنراو بۆ ڕۆژە ساردەکان.",
+    ...spec(
+      item({
+        brand: "JanSport",
+        title: t(
+          "JanSport Mini Break Backpack",
+          "کوله‌پشتی کوچک جان‌اسپرت Mini Break",
+          "حقيبة ظهر صغيرة JanSport Mini Break",
+          "جانتای پشتی بچووکی JanSport Mini Break",
+        ),
+        description: t(
+          "A small everyday backpack with a front pocket and padded straps.",
+          "کوله‌پشتی کوچک روزانه با جیب جلو و بندهای نرم.",
+          "حقيبة ظهر يومية صغيرة بجيب أمامي وأحزمة مبطنة.",
+          "جانتای پشتی بچووکی ڕۆژانە بە گیرفانی پێشەوە و قایشی نەرم.",
+        ),
+        category: "bags",
+        shape: "bag",
+        values: { material: polyester, size: same("10 L") },
+        photo: "jansport-mini-break",
+      }),
     ),
-    brand: "Arda",
-    category: "women",
-    shape: "dress",
     rating: [4.4, 98],
     warranty: false,
-    values: { material: cotton, size: same("S – L"), weight: 420 },
     offers: [fresh("dukan", 59, { colour: "coral" })],
   },
   {
-    title: t("Straight fit jeans", "شلوار جین راسته", "جينز بقصة مستقيمة", "جینزی ڕاست"),
-    description: t(
-      "Classic straight jeans in strong denim with a little stretch.",
-      "جین راسته کلاسیک از دنیم محکم با کمی کشسانی.",
-      "جينز مستقيم كلاسيكي من الدنيم المتين مع قليل من المرونة.",
-      "جینزێکی ڕاستی کلاسیک لە دێنیمی بەهێز بە کەمێک کشان.",
+    ...spec(
+      item({
+        brand: "Decathlon",
+        title: t(
+          "Forclaz Men's MT100 Hooded Down Jacket",
+          "کاپشن پر کلاه‌دار مردانه Forclaz MT100",
+          "جاكيت ريش رجالي بغطاء رأس Forclaz MT100",
+          "چاکەتی پەڕی کڵاوداری پیاوانەی Forclaz MT100",
+        ),
+        description: t(
+          "A light down jacket for hiking that packs small, warm down to −3 °C.",
+          "کاپشن پر سبک برای کوهنوردی که کوچک جمع می‌شود، گرم تا ۳− درجه.",
+          "جاكيت ريش خفيف للمشي الجبلي ينطوي صغيرًا، دافئ حتى −3 درجات.",
+          "چاکەتێکی سووکی پەڕ بۆ شاخەوانی کە بچووک دەپێچرێتەوە، گەرم تا −٣ پلە.",
+        ),
+        category: "men",
+        shape: "coat",
+        values: { material: polyester, size: same("S–3XL") },
+        photo: "forclaz-men-down-jacket",
+      }),
     ),
-    brand: "Kite",
-    category: "men",
-    shape: "jeans",
     rating: [4.3, 342],
     warranty: false,
-    values: { material: cotton, size: same("28 – 38"), weight: 620 },
     offers: [fresh("dukan", 55, { colour: "blue" }), fresh("dukan", 55, { colour: "black" })],
   },
   {
-    title: t(
-      "Everyday running sneakers",
-      "کتانی دویدن روزمره",
-      "حذاء جري يومي",
-      "پێڵاوی ڕاکردنی ڕۆژانە",
+    ...spec(
+      item({
+        brand: "Skechers",
+        title: named(K.shoes, "Skechers Slip-ins GO WALK Workout Walker"),
+        description: t(
+          "A hands-free walking shoe you step into, with soft Ultra Go cushioning.",
+          "کفش پیاده‌روی که بدون دست پوشیده می‌شود، با بالشتک نرم Ultra Go.",
+          "حذاء مشي تلبسه من دون يدين، بتبطين Ultra Go الناعم.",
+          "پێڵاوی ڕۆیشتن کە بێ دەست لەپێ دەکرێت، بە کوشنی نەرمی Ultra Go.",
+        ),
+        category: "shoes",
+        shape: "shoe",
+        values: { material: mesh, size: same("EU 39–47") },
+        photo: "skechers-go-walk-workout-walker",
+      }),
     ),
-    description: t(
-      "Light sneakers with a soft sole for the street and short runs.",
-      "کتانی سبک با کفی نرم برای خیابان و دویدن کوتاه.",
-      "حذاء خفيف بنعل ناعم للشارع والجري القصير.",
-      "پێڵاوێکی سووک بە بنێکی نەرم بۆ شەقام و ڕاکردنی کورت.",
-    ),
-    brand: "Kite",
-    category: "shoes",
-    shape: "shoe",
     rating: [4.5, 431],
     warranty: false,
-    values: { material: mesh, size: same("EU 36 – 46"), weight: 540 },
     offers: [
       fresh("dukan", 79, { colour: "red" }, { was: 99 }),
       fresh("dukan", 79, { colour: "black" }, { was: 99 }),
@@ -996,268 +939,152 @@ export const PRODUCTS: ProductSeed[] = [
     ],
   },
   {
-    title: t("Moro leather tote", "کیف دوشی چرمی مورو", "حقيبة مورو الجلدية", "جانتای چەرمی مۆرۆ"),
-    description: t(
-      "A leather tote that fits a 14 inch laptop and a full day.",
-      "کیف دوشی چرمی با جای لپ‌تاپ ۱۴ اینچی و وسایل یک روز کامل.",
-      "حقيبة جلدية تتسع لحاسوب 14 بوصة وأغراض يوم كامل.",
-      "جانتایەکی چەرمی کە جێی لاپتۆپی ١٤ ئینج و پێداویستی ڕۆژێکی تێدایە.",
+    ...spec(
+      item({
+        brand: "Decathlon",
+        title: t(
+          "Quechua Escape 500 Rolltop Backpack, 23 L",
+          "کوله‌پشتی رول‌تاپ Quechua Escape 500، ۲۳ لیتر",
+          "حقيبة ظهر Quechua Escape 500 بإغلاق ملفوف، 23 لتر",
+          "جانتای پشتی Quechua Escape 500 ی سەرپێچراو، ٢٣ لیتر",
+        ),
+        description: t(
+          "A roll-top backpack for city and trail with a laptop sleeve and side bottle pocket.",
+          "کوله‌پشتی رول‌تاپ برای شهر و طبیعت با جای لپ‌تاپ و جیب کناری بطری.",
+          "حقيبة ظهر بإغلاق ملفوف للمدينة والطبيعة مع جيب للحاسوب وجيب جانبي للقارورة.",
+          "جانتای پشتی سەرپێچراو بۆ شار و سروشت بە شوێنی لاپتۆپ و گیرفانی لاتەنیشتی بوتڵ.",
+        ),
+        category: "bags",
+        shape: "bag",
+        values: { material: polyester, size: same("23 L") },
+        photo: "quechua-escape-500-rolltop",
+      }),
     ),
-    brand: "Moro",
-    category: "bags",
-    shape: "bag",
     rating: [4.6, 154],
     warranty: false,
-    values: { material: leather, size: same("38 × 30 cm"), weight: 760 },
     offers: [fresh("dukan", 89, { colour: "sand" }, { was: 99 })],
   },
   // Beauty
   {
-    title: t(
-      "Rosa night cream, 50 ml",
-      "کرم شب رزا، ۵۰ میلی‌لیتر",
-      "كريم روزا الليلي، 50 مل",
-      "کرێمی شەوی ڕۆزا، ٥٠ مل",
+    ...spec(
+      item({
+        brand: "The Ordinary",
+        title: named(K.serum, "The Ordinary Hyaluronic Acid 2% + B5 with Ceramides"),
+        description: t(
+          "A water-light serum that hydrates and plumps the skin.",
+          "سرمی سبک که پوست را آبرسان و پر می‌کند.",
+          "سيروم خفيف كالماء يرطب البشرة ويمنحها امتلاءً.",
+          "سیرەمێکی سووک وەک ئاو کە پێست شێدار و پڕ دەکات.",
+        ),
+        category: "skincare",
+        shape: "bottle",
+        values: { material: glass, size: same("30 ml"), weight: 90 },
+        photo: "the-ordinary-hyaluronic-acid",
+      }),
     ),
-    description: t(
-      "A rich cream that repairs dry skin overnight.",
-      "کرم مغذی که پوست خشک را در طول شب ترمیم می‌کند.",
-      "كريم غني يرمم البشرة الجافة خلال الليل.",
-      "کرێمێکی چڕ کە پێستی وشک بە شەو چاک دەکاتەوە.",
-    ),
-    brand: "Rosa",
-    category: "skincare",
-    shape: "jar",
-    colour: "cream",
     rating: [4.7, 388],
     warranty: false,
-    values: { size: same("50 ml"), weight: 120 },
     offers: [fresh("dukan", 24)],
   },
   {
-    title: t(
-      "Nima vitamin C serum",
-      "سرم ویتامین سی نیما",
-      "سيروم نيما بفيتامين سي",
-      "سیرۆمی ڤیتامین C ی نیما",
+    ...spec(
+      item({
+        brand: "The Ordinary",
+        title: named(K.serum, "The Ordinary Multi-Peptide + Copper Peptides 1% Serum"),
+        description: t(
+          "A peptide serum that targets the visible signs of ageing.",
+          "سرم پپتیدی برای نشانه‌های پیری پوست.",
+          "سيروم بالببتيدات يستهدف علامات التقدم في السن الظاهرة.",
+          "سیرەمێکی پێپتید بۆ نیشانەکانی پیربوونی پێست.",
+        ),
+        category: "skincare",
+        shape: "bottle",
+        values: { material: glass, size: same("30 ml"), weight: 90 },
+        photo: "the-ordinary-copper-peptides",
+      }),
     ),
-    description: t(
-      "A light serum for brighter skin, used in the morning.",
-      "سرم سبک برای پوستی روشن‌تر، مناسب صبح.",
-      "سيروم خفيف لبشرة أكثر إشراقًا، يُستخدم صباحًا.",
-      "سیرۆمێکی سووک بۆ پێستێکی گەشتر، بۆ بەیانیان.",
-    ),
-    brand: "Nima",
-    category: "skincare",
-    shape: "bottle",
-    colour: "sand",
     rating: [4.6, 271],
     warranty: false,
-    values: { size: same("30 ml"), weight: 80 },
     offers: [fresh("dukan", 32)],
   },
   {
-    title: t(
-      "Veda fragrance gift set",
-      "ست هدیه عطر ودا",
-      "طقم هدايا عطور فيدا",
-      "سێتی دیاری بۆنی ڤێدا",
+    ...spec(
+      item({
+        brand: "Diptyque",
+        title: named(K.perfume, "Diptyque Discovery Set, 5 × 7.5 ml"),
+        description: t(
+          "Five eaux de toilette in travel sizes, to find your favourite Diptyque scent.",
+          "پنج ادوتویلت در اندازه سفری، برای پیدا کردن عطر دلخواه دیپتیک.",
+          "خمسة عطور أو دو تواليت بأحجام السفر لاكتشاف عطر Diptyque المفضل لديك.",
+          "پێنج ئۆ دو تواڵێت بە قەبارەی گەشت، بۆ دۆزینەوەی بۆنی دڵخوازت لە Diptyque.",
+        ),
+        category: "fragrance",
+        shape: "box",
+        values: { material: glass, size: same("5 × 7.5 ml") },
+        photo: "diptyque-discovery-set",
+      }),
     ),
-    description: t(
-      "Three small perfumes in a box that is ready to give.",
-      "سه عطر کوچک در جعبه‌ای آماده هدیه.",
-      "ثلاثة عطور صغيرة في علبة جاهزة للإهداء.",
-      "سێ بۆنی بچووک لە سندوقێکی ئامادە بۆ دیاری.",
-    ),
-    brand: "Veda",
-    category: "fragrance",
-    shape: "box",
-    colour: "camel",
     rating: [4.5, 133],
     warranty: false,
-    values: { size: same("3 × 10 ml"), weight: 260 },
     offers: [fresh("dukan", 45)],
   },
   // Sports
   {
-    title: t(
-      "Stride road runner",
-      "کفش دویدن استراید",
-      "حذاء سترايد للجري",
-      "پێڵاوی ڕاکردنی سترایدی",
+    ...spec(
+      item({
+        brand: "Skechers",
+        title: named(K.shoes, "Skechers Aero Burst"),
+        description: t(
+          "A light running shoe with responsive Hyper Burst foam.",
+          "کفش دویدن سبک با فوم واکنش‌گرای Hyper Burst.",
+          "حذاء جري خفيف برغوة Hyper Burst المتجاوبة.",
+          "پێڵاوێکی سووکی ڕاکردن بە فۆمی کاردانەوەداری Hyper Burst.",
+        ),
+        category: "running",
+        shape: "shoe",
+        values: { material: mesh, size: same("EU 39–47") },
+        photo: "skechers-aero-burst",
+      }),
     ),
-    description: t(
-      "A cushioned road shoe for daily runs up to a half marathon.",
-      "کفش جاده با ضربه‌گیر برای دویدن روزانه تا نیمه‌ماراتن.",
-      "حذاء طرق مبطن للجري اليومي حتى نصف الماراثون.",
-      "پێڵاوێکی نەرمی شەقام بۆ ڕاکردنی ڕۆژانە تا نیوە ماراتۆن.",
-    ),
-    brand: "Stride",
-    category: "running",
-    shape: "shoe",
     rating: [4.8, 296],
     warranty: false,
-    values: { material: mesh, size: same("EU 38 – 46"), weight: 510 },
     offers: [fresh("dukan", 89, { colour: "red" })],
   },
   {
-    title: t(
-      "Peak yoga mat, 6 mm",
-      "مت یوگای پیک، ۶ میلی‌متر",
-      "سجادة يوغا بيك، 6 مم",
-      "فەرشی یۆگای پیک، ٦ ملم",
+    ...spec(
+      item({
+        brand: "Xiaomi",
+        title: named(K.massager, "Xiaomi Massage Gun Mini"),
+        description: t(
+          "A pocket massage gun with three speeds and three heads, for sore muscles.",
+          "ماساژور جیبی با سه سرعت و سه سر، برای عضلات خسته.",
+          "جهاز تدليك بحجم الجيب بثلاث سرعات وثلاثة رؤوس للعضلات المتعبة.",
+          "ماساژکەرێکی گیرفانی بە سێ خێرایی و سێ سەر، بۆ ماسولکەی ماندوو.",
+        ),
+        category: "fitness",
+        shape: "charger",
+        values: { material: aluminium, weight: 365 },
+        photo: "xiaomi-massage-gun-mini",
+      }),
     ),
-    description: t(
-      "A non-slip mat that rolls up small and is easy to clean.",
-      "مت ضدلغزش که کوچک جمع می‌شود و راحت تمیز می‌شود.",
-      "سجادة مانعة للانزلاق تُلف بحجم صغير وسهلة التنظيف.",
-      "فەرشێکی دژەخلیسکان کە بە بچووکی دەپێچرێتەوە و بە ئاسانی پاک دەکرێتەوە.",
-    ),
-    brand: "Peak",
-    category: "fitness",
-    shape: "mat",
     rating: [4.6, 224],
     warranty: false,
-    values: {
-      material: t("Natural rubber", "لاستیک طبیعی", "مطاط طبيعي", "لاستیکی سروشتی"),
-      size: same("183 × 61 cm"),
-      weight: 1200,
-    },
     offers: [fresh("dukan", 29, { colour: "sage" })],
-  },
-  // Books
-  {
-    title: t("The Quiet Shore", "ساحل آرام", "الشاطئ الهادئ", "کەناری ئارام"),
-    description: t(
-      "A novel about two sisters who reopen their father's hotel by the sea.",
-      "رمانی درباره دو خواهر که هتل ساحلی پدرشان را دوباره باز می‌کنند.",
-      "رواية عن شقيقتين تعيدان افتتاح فندق والدهما على البحر.",
-      "ڕۆمانێک دەربارەی دوو خوشک کە هۆتێلەکەی باوکیان لەسەر دەریا دەکەنەوە.",
-    ),
-    brand: "Nashr",
-    category: "fiction",
-    shape: "book",
-    colour: "camel",
-    rating: [4.8, 512],
-    warranty: false,
-    values: { material: paper, weight: 310 },
-    offers: [fresh("dukan", 14)],
-  },
-  {
-    title: t("Kurdish in 30 days", "کردی در ۳۰ روز", "الكردية في 30 يومًا", "کوردی لە ٣٠ ڕۆژدا"),
-    description: t(
-      "Short daily lessons in Sorani Kurdish, with audio.",
-      "درس‌های کوتاه روزانه کردی سورانی، همراه فایل صوتی.",
-      "دروس يومية قصيرة في الكردية السورانية مع ملفات صوتية.",
-      "وانەی کورتی ڕۆژانە بە کوردی سۆرانی، لەگەڵ دەنگ.",
-    ),
-    brand: "Qalam",
-    category: "learning",
-    shape: "book",
-    colour: "sage",
-    rating: [4.7, 347],
-    warranty: false,
-    values: { material: paper, weight: 280 },
-    offers: [fresh("dukan", 19)],
-  },
-  {
-    title: t("Small Bets", "شرط‌های کوچک", "رهانات صغيرة", "گرەوی بچووک"),
-    description: t(
-      "How to test a business idea with little money and little time.",
-      "چطور یک ایده کسب‌وکار را با پول و زمان کم آزمایش کنیم.",
-      "كيف تختبر فكرة مشروع بمال قليل ووقت قليل.",
-      "چۆن بیرۆکەیەکی بازرگانی بە پارە و کاتێکی کەم تاقی بکەیتەوە.",
-    ),
-    brand: "Pages",
-    category: "learning",
-    shape: "book",
-    colour: "graphite",
-    rating: [4.5, 189],
-    warranty: false,
-    values: { material: paper, weight: 340 },
-    offers: [fresh("dukan", 22)],
-  },
-  // Toys and kids
-  {
-    title: t(
-      "Bloko city build set",
-      "ست ساخت شهر بلوکو",
-      "طقم بناء المدينة بلوكو",
-      "سێتی دروستکردنی شاری بلۆکۆ",
-    ),
-    description: t(
-      "620 blocks to build a street, a station and a park. From 6 years.",
-      "۶۲۰ قطعه برای ساخت خیابان، ایستگاه و پارک. از ۶ سال.",
-      "620 قطعة لبناء شارع ومحطة وحديقة. من 6 سنوات.",
-      "٦٢٠ پارچە بۆ دروستکردنی شەقام و وێستگە و پارک. لە ٦ ساڵەوە.",
-    ),
-    brand: "Bloko",
-    category: "toys",
-    shape: "sleeve",
-    colour: "red",
-    rating: [4.9, 458],
-    warranty: false,
-    values: { material: plastic, weight: 980 },
-    offers: [fresh("dukan", 49)],
-  },
-  {
-    title: t(
-      "Tiny 500-piece puzzle",
-      "پازل ۵۰۰ تکه تاینی",
-      "أحجية تايني من 500 قطعة",
-      "پازڵی ٥٠٠ پارچەیی تاینی",
-    ),
-    description: t(
-      "A 500-piece map of the world for a rainy weekend.",
-      "نقشه جهان در ۵۰۰ تکه برای یک آخر هفته بارانی.",
-      "خريطة العالم في 500 قطعة لعطلة ممطرة.",
-      "نەخشەی جیهان بە ٥٠٠ پارچە بۆ کۆتایی هەفتەیەکی باراناوی.",
-    ),
-    brand: "Tiny",
-    category: "toys",
-    shape: "sleeve",
-    colour: "yellow",
-    rating: [4.6, 167],
-    warranty: false,
-    values: { material: t("Cardboard", "مقوا", "كرتون", "کارتۆن"), weight: 520 },
-    offers: [fresh("dukan", 15)],
-  },
-  {
-    title: t("Lulu soft doll", "عروسک نرم لولو", "دمية لولو الناعمة", "بووکەڵەی نەرمی لولو"),
-    description: t(
-      "A washable soft doll that is safe from birth.",
-      "عروسک نرم قابل شست‌وشو و ایمن از بدو تولد.",
-      "دمية ناعمة قابلة للغسل وآمنة منذ الولادة.",
-      "بووکەڵەیەکی نەرم کە دەشۆردرێت و لە لەدایکبوونەوە سەلامەتە.",
-    ),
-    brand: "Lulu",
-    category: "baby",
-    shape: "bottle",
-    colour: "coral",
-    rating: [4.5, 121],
-    warranty: false,
-    values: { material: cotton, weight: 150 },
-    offers: [fresh("dukan", 27)],
   },
   // The New arrivals of the Home frame, newest last.
   {
-    title: t(
-      "Kite Air 13 laptop, M2",
-      "لپ‌تاپ کایت ایر ۱۳، M2",
-      "حاسوب كايت إير 13، M2",
-      "لاپتۆپی کایت ئێر ١٣، M2",
+    ...spec(
+      laptop({
+        brand: "ASUS",
+        name: "ASUS Zenbook Duo (2024)",
+        screen: 14,
+        chip: "Intel Core Ultra 7 155H",
+        ports: 2,
+        kg: 1.65,
+        photo: "asus-zenbook-duo",
+      }),
     ),
-    description: t(
-      "The smallest Kite: 13 inches, 1.1 kg and no fan noise.",
-      "کوچک‌ترین کایت: ۱۳ اینچ، ۱٫۱ کیلوگرم و بدون صدای فن.",
-      "أصغر أجهزة كايت: 13 بوصة و1.1 كغ وبلا صوت مروحة.",
-      "بچووکترین کایت: ١٣ ئینج، ١.١ کیلۆگرام و بێ دەنگی پانکە.",
-    ),
-    brand: "Kite",
-    category: "laptops",
-    shape: "laptop",
     rating: [4.7, 408],
-    values: { screenSize: 13.3, chip: "Kite M2", batteryLife: 16, ports: usbC(2), weight: 1.1 },
     offers: [
       fresh("dukan", 999, { memory: "8gb", storage: "256gb", colour: "blue" }),
       fresh("techhaus", 1009, { memory: "8gb", storage: "256gb", colour: "blue" }),
@@ -1265,27 +1092,22 @@ export const PRODUCTS: ProductSeed[] = [
     ],
   },
   {
-    title: t("Nova X13 Pro", "نوا X13 پرو", "نوفا X13 برو", "نۆڤا X13 پرۆ"),
-    description: t(
-      "The new Nova flagship: a brighter screen, a faster N5 chip and a 5,000 mAh battery.",
-      "پرچم‌دار جدید نوا: نمایشگر روشن‌تر، تراشه سریع‌تر N5 و باتری ۵۰۰۰ میلی‌آمپرساعتی.",
-      "هاتف نوفا الرائد الجديد: شاشة أكثر سطوعًا ومعالج N5 أسرع وبطارية 5000 مللي أمبير.",
-      "نوێترین سەرکردەی نۆڤا: شاشەی ڕووناکتر، چیپی خێراتری N5 و باتری ٥٠٠٠ میلی ئەمپێر.",
+    ...spec(
+      phone({
+        brand: "Xiaomi",
+        name: "Xiaomi 15 Ultra",
+        screen: 6.73,
+        hz: "1–120",
+        chip: "Snapdragon 8 Elite",
+        cam: 50,
+        battery: 5410,
+        watts: 90,
+        sim: "dual",
+        weight: 226,
+        photo: "xiaomi-15-ultra",
+      }),
     ),
-    brand: "Nova",
-    category: "smartphones",
-    shape: "phone",
     rating: [4.9, 64],
-    values: {
-      screenSize: 6.3,
-      display: oled("1–120"),
-      chip: "Nova N5, 3 nm",
-      mainCamera: 50,
-      battery: 5000,
-      charging: 65,
-      sim: "esim",
-      weight: 201,
-    },
     offers: [
       fresh("dukan", 999, { storage: "256gb", colour: "plum" }),
       fresh("mobilehub", 1019, { storage: "256gb", colour: "plum" }),
@@ -1293,49 +1115,44 @@ export const PRODUCTS: ProductSeed[] = [
     ],
   },
   {
-    title: t(
-      "Aurel Studio 2 headphones",
-      "هدفون آئورل استودیو ۲",
-      "سماعات أوريل ستوديو 2",
-      "هێدفۆنی ئۆرێل ستۆدیۆ ٢",
+    ...spec(
+      audio({
+        brand: "Beats",
+        name: "Beats Studio Buds +",
+        type: "in_ear",
+        nc: true,
+        hours: 9,
+        connection: "bluetooth",
+        photo: "beats-studio-buds-plus",
+      }),
     ),
-    description: t(
-      "The second Aurel Studio: lighter, with stronger noise cancelling and 50 hours of battery.",
-      "نسل دوم آئورل استودیو: سبک‌تر، با حذف نویز قوی‌تر و ۵۰ ساعت باتری.",
-      "الجيل الثاني من أوريل ستوديو: أخف مع إلغاء أقوى للضوضاء وبطارية 50 ساعة.",
-      "نەوەی دووەمی ئۆرێل ستۆدیۆ: سووکتر، بە لابردنی دەنگەدەنگی بەهێزتر و ٥٠ کاتژمێر باتری.",
-    ),
-    brand: "Aurel",
-    category: "headphones",
-    shape: "headphones",
     rating: [4.8, 51],
-    values: {
-      type: "over_ear",
-      noiseCancelling: "yes",
-      batteryLife: 50,
-      connection: "both",
-      weight: 231,
-    },
     offers: [fresh("dukan", 299, { colour: "midnight" })],
   },
   {
-    title: t("Wool blend overcoat", "پالتو پشمی", "معطف من مزيج الصوف", "پاڵتۆی خوری تێکەڵ"),
-    description: t(
-      "A long overcoat in a soft wool blend, lined for winter.",
-      "پالتوی بلند از ترکیب پشم نرم با آستر زمستانی.",
-      "معطف طويل من مزيج صوف ناعم ومبطن للشتاء.",
-      "پاڵتۆیەکی درێژ لە تێکەڵەی خوری نەرم، بە ئاستەری زستانە.",
+    ...spec(
+      item({
+        brand: "Decathlon",
+        title: t(
+          "Forclaz Men's MT500 Hooded Down Puffer Jacket",
+          "کاپشن پفی پر کلاه‌دار مردانه Forclaz MT500",
+          "جاكيت منفوخ بالريش رجالي بغطاء رأس Forclaz MT500",
+          "چاکەتی پفی پەڕی کڵاوداری پیاوانەی Forclaz MT500",
+        ),
+        description: t(
+          "A warm hooded down jacket for cold hikes, warm down to −10 °C.",
+          "کاپشن پر کلاه‌دار گرم برای کوهنوردی در سرما، گرم تا ۱۰− درجه.",
+          "جاكيت ريش دافئ بغطاء رأس للمشي في البرد، دافئ حتى −10 درجات.",
+          "چاکەتێکی گەرمی پەڕی کڵاودار بۆ شاخەوانی لە سەرمادا، گەرم تا −١٠ پلە.",
+        ),
+        category: "men",
+        shape: "coat",
+        values: { material: polyester, size: same("S–3XL") },
+        photo: "forclaz-mt500-down-jacket",
+      }),
     ),
-    brand: "Vell",
-    category: "men",
-    shape: "coat",
     rating: [4.6, 87],
     warranty: false,
-    values: {
-      material: t("Wool blend", "ترکیب پشم", "مزيج صوف", "تێکەڵەی خوری"),
-      size: same("S – XXL"),
-      weight: 1300,
-    },
     offers: [
       fresh("dukan", 149, { colour: "midnight" }),
       fresh("dukan", 149, { colour: "gold" }),
@@ -1344,23 +1161,23 @@ export const PRODUCTS: ProductSeed[] = [
     ],
   },
   {
-    title: t(
-      "Lumo Max smart speaker",
-      "اسپیکر هوشمند لومو مکس",
-      "مكبر لومو ماكس الذكي",
-      "بڵندگۆی زیرەکی لومۆ ماکس",
+    ...spec(
+      item({
+        brand: "Marshall",
+        title: named(K.speaker, "Marshall Acton III"),
+        description: t(
+          "A home Bluetooth speaker with Marshall's classic look and room-filling sound.",
+          "اسپیکر بلوتوثی خانگی با ظاهر کلاسیک مارشال و صدایی که اتاق را پر می‌کند.",
+          "مكبر صوت بلوتوث منزلي بمظهر Marshall الكلاسيكي وصوت يملأ الغرفة.",
+          "بڵندگۆیەکی بلوتوسی ماڵەوە بە شێوەی کلاسیکی Marshall و دەنگێک کە ژوورەکە پڕ دەکات.",
+        ),
+        category: "smart-home",
+        shape: "speaker",
+        values: { material: fabric, compatibleWith: "Bluetooth", weight: 2850 },
+        photo: "marshall-acton-iii",
+      }),
     ),
-    description: t(
-      "The largest Lumo, with deep bass for a living room.",
-      "بزرگ‌ترین لومو با بیس عمیق برای اتاق نشیمن.",
-      "أكبر أجهزة لومو بصوت جهير عميق لغرفة المعيشة.",
-      "گەورەترین لومۆ بە باسێکی قووڵ بۆ ژووری دانیشتن.",
-    ),
-    brand: "Lumo",
-    category: "smart-home",
-    shape: "speaker",
     rating: [4.6, 73],
-    values: { material: fabric, compatibleWith: "Wi-Fi, Bluetooth", weight: 2400 },
     offers: [
       fresh("dukan", 249, { colour: "graphite" }),
       fresh("mobilehub", 255, { colour: "graphite" }),

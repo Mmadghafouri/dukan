@@ -281,6 +281,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/auth/session": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The signed-in user, or null for a visitor; never 401 */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The session */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            user: components["schemas"]["User"] | null;
+                            /** @description No valid access cookie, but a refresh cookie to try: refresh, then ask again */
+                            canRefresh: boolean;
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/auth/me": {
         parameters: {
             query?: never;
@@ -12600,7 +12640,7 @@ export interface components {
                 /** @description Fewer in stock now than the quantity */
                 stockShort: boolean;
             }[];
-            /** @description Items in the cart, for the badge */
+            /** @description Available items in the cart, for the badge */
             count: number;
             itemsTotalCents: number;
             shippingCents: number;

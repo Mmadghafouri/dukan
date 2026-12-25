@@ -86,8 +86,9 @@ function Section({
 }
 
 function HomeSkeleton() {
+  // At least a screen tall, so the footer does not show and then jump down when content arrives
   return (
-    <>
+    <div className="flex min-h-svh flex-col gap-5 md:gap-8">
       <div className="grid gap-4 lg:grid-cols-3">
         <Skeleton className="h-49 rounded-3xl md:h-95 lg:col-span-2" />
         <div className="grid gap-4 max-md:hidden md:max-lg:grid-cols-2">
@@ -97,6 +98,6 @@ function HomeSkeleton() {
       </div>
       <Skeleton className="h-20 rounded-[20px] md:h-56" />
       <Skeleton className="h-72 rounded-3xl md:h-100 md:rounded-[20px]" />
-    </>
+    </div>
   );
 }

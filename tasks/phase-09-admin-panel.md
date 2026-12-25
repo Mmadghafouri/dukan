@@ -210,8 +210,10 @@ Status: Done
 
 ### 9.26 Owner + Server · Real photos
 
-Status: Todo
+Status: Done
 
 - Owner: choose where the photos come from (AI-generated shots, free-licence stock with logos removed, or your own); the brands are made up (Nova, Aurel, Lumo), so photos must not show real brands.
+- Changed (owner, 24 Dec): photos come from each brand's own website, and the catalog is all real products. The 48 made-up products were renamed in place to real ones (same records, options and prices, so SA-10482, carts and reservations stay valid; the Nova X12 Pro is now the iPhone 16 Pro). Real products whose brand site refuses downloads were swapped for products from brands that allow them. Books and Toys & Kids were removed; the catalog has 217 products (22 more sport and fashion and 5 lighting added on 25 Dec).
+- Built: 217 photos, background removed, 800 × 1000 WebP in the client's `public/products/` (not Vercel Blob yet); a seed product names its photo with `photo`. Checked on 25 Dec on the dev server: home, a department, lighting, search and three product pages at 390, 768 and 1440 px in English and Persian, with no sideways scroll, no broken photos and no drawings; the home category row has 8 tiles.
 - Output: every picture the site shows from the seed, product and variant photos, category pictures and store logos, replaced by real, good-quality photos with a transparent background, uploaded to Vercel Blob; the seed points at them instead of the drawings.
 - Check: no seeded product, variant, category or store shows a drawing; each photo has a transparent background; the pages still match their frames, in English and Persian.

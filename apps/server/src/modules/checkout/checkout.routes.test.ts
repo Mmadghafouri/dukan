@@ -36,9 +36,9 @@ async function offerOf(product: string, store: string, priceCents: number) {
 beforeAll(async () => {
   await seedAccounts({ name: "Owner", email: "owner@example.com", password: "a-long-owner-pass" });
   await seedCatalog();
-  nova = await offerOf("nova-x12-pro", "techhaus", 89900);
-  aurel = await offerOf("aurel-studio-wireless-headphones", "secondlife", 15400);
-  bulb = await offerOf("lumo-light-bulb-2-pack", "mobile-hub", 3900);
+  nova = await offerOf("iphone-16-pro", "techhaus", 89900);
+  aurel = await offerOf("marshall-monitor-iii-a-n-c", "secondlife", 15400);
+  bulb = await offerOf("xiaomi-smart-led-bulb-2-pack", "mobile-hub", 3900);
   const res = await request(app)
     .post("/api/auth/signup")
     .send({ name: "Sara", email: "sara@example.com", password: "correct horse battery" });

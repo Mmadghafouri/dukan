@@ -58,7 +58,7 @@ function Box({ searched, className }: { searched: string; className?: string }) 
                 aria-label={t("label")}
                 placeholder={t("placeholder")}
                 onChange={(e) => setText(e.target.value)}
-                className="min-w-0 flex-1 bg-transparent text-base text-ellipsis text-ink outline-none placeholder:text-text-label"
+                className="min-w-0 flex-1 bg-transparent text-base text-ellipsis text-ink outline-none placeholder:text-sm placeholder:text-text-label"
               />
               {text && (
                 <button

@@ -63,7 +63,7 @@ export async function recordPrices(
   }
 }
 
-// The Nova X12 Pro's six months on the design (new $999 to $899, used $780 to $640), as a share of
+// The iPhone 16 Pro's six months on the design (new $999 to $899, used $780 to $640), as a share of
 // today's price, oldest first.
 const NEW_SHAPE = [999, 999, 979, 949, 929, 899].map((d) => d / 899);
 const USED_SHAPE = [780, 760, 720, 690, 665, 640].map((d) => d / 640);

@@ -36,11 +36,21 @@ export function ForgotPasswordView() {
   const [code, setCode] = useState("");
   const [password, setPassword] = useState("");
   const [repeat, setRepeat] = useState("");
+  // The field the last check found wrong: red, and pointing at the problems box (as on Sign in)
+  type FieldName = "email" | "password" | "repeat";
+  const [bad, setBad] = useState<FieldName | null>(null);
+  const flag = (field: FieldName, problem: string) => {
+    setBad(field);
+    setProblems([problem]);
+  };
+  const mark = (field: FieldName) =>
+    bad === field ? { "aria-invalid": true, "aria-describedby": "fp-problems" } : {};
   const stepNumber = steps.indexOf(step) + 1;
 
   function goTo(to: Step) {
     setStep(to);
     setProblems([]);
+    setBad(null);
   }
 
   function back() {
@@ -80,14 +90,14 @@ export function ForgotPasswordView() {
   function submit(e: React.FormEvent) {
     e.preventDefault();
     if (step === "email") {
-      if (!isEmail(email)) return setProblems([ts("errors.badEmail")]);
+      if (!isEmail(email)) return flag("email", ts("errors.badEmail"));
       run(sendCode);
     } else if (step === "code") {
       if (code.length < 6) return setProblems([ts("errors.enterCode")]);
       goTo("password");
     } else {
-      if (password.length < 8) return setProblems([ts("errors.shortPassword")]);
-      if (password !== repeat) return setProblems([t("mismatch")]);
+      if (password.length < 8) return flag("password", ts("errors.shortPassword"));
+      if (password !== repeat) return flag("repeat", t("mismatch"));
       run(save);
     }
   }
@@ -99,7 +109,7 @@ export function ForgotPasswordView() {
       <button
         type="button"
         onClick={() => run(sendCode)}
-        className="min-h-11 cursor-pointer font-bold text-brand md:min-h-0 md:text-ink md:underline"
+        className="min-h-11 cursor-pointer font-bold text-brand-text md:min-h-0 md:text-ink md:underline"
       >
         {ts("resend")}
       </button>
@@ -221,7 +231,11 @@ export function ForgotPasswordView() {
                     id="fp-email"
                     type="email"
                     value={email}
-                    onChange={(e) => setEmail(e.target.value)}
+                    onChange={(e) => {
+                      setEmail(e.target.value);
+                      if (bad === "email") setBad(null);
+                    }}
+                    {...mark("email")}
                     autoComplete="email"
                     inputMode="email"
                     placeholder="you@example.com"
@@ -251,10 +265,16 @@ export function ForgotPasswordView() {
                       id="fp-password"
                       autoFocus
                       value={password}
-                      onChange={(e) => setPassword(e.target.value)}
+                      onChange={(e) => {
+                        setPassword(e.target.value);
+                        if (bad === "password") setBad(null);
+                      }}
                       autoComplete="new-password"
                       placeholder={ts("newPasswordPlaceholder")}
-                      aria-describedby="fp-strength"
+                      aria-invalid={bad === "password" || undefined}
+                      aria-describedby={
+                        bad === "password" ? "fp-problems fp-strength" : "fp-strength"
+                      }
                     />
                     <PasswordStrength id="fp-strength" password={password} />
                   </Field>
@@ -263,7 +283,11 @@ export function ForgotPasswordView() {
                     <PasswordInput
                       id="fp-repeat"
                       value={repeat}
-                      onChange={(e) => setRepeat(e.target.value)}
+                      onChange={(e) => {
+                        setRepeat(e.target.value);
+                        if (bad === "repeat") setBad(null);
+                      }}
+                      {...mark("repeat")}
                       autoComplete="new-password"
                     />
                   </Field>
@@ -275,7 +299,7 @@ export function ForgotPasswordView() {
               )}
             </motion.div>
 
-            <ProblemsBox problems={problems} />
+            <ProblemsBox id="fp-problems" problems={problems} />
             <Button
               type="submit"
               size="52"

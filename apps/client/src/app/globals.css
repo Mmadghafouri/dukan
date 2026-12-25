@@ -6,6 +6,8 @@
   /* Brand and surfaces */
   --color-brand: #e5243b;
   --color-brand-deep: #b4142a;
+  /* Small red text and links: the brand red is 4.2:1 on the page grey, under the 4.5:1 minimum (B16) */
+  --color-brand-text: #d41f35;
   --color-brand-tint: #fff1f2; /* open header button, delivery chip */
   --color-ink: #0f1115;
   --color-page: #f6f7f9;
@@ -61,7 +63,7 @@
   /* Secondary text */
   --color-text-body: #374151;
   --color-text-support: #4b5563;
-  --color-text-label: #6b7280;
+  --color-text-label: #636a77; /* #6b7280 fell under 4.5:1 on the soft and hero greys (B16) */
 
   /* Amber: stars, used grades, demo notes, waiting statuses */
   --color-amber: #ffb800;
@@ -144,6 +146,19 @@
     @apply bg-page font-sans text-ink;
   }
 
+  /* The desktop header's sticky row: in-page links and scrollIntoView stop below it, and sticky
+     parts of a page sit under it (top-(--sticky-top)) */
+  :root {
+    --sticky-top: 0px;
+  }
+  @media (width >= 48rem) {
+    :root {
+      --header-row: 4.5rem;
+      --sticky-top: calc(var(--header-row) + 1rem);
+      scroll-padding-top: var(--header-row);
+    }
+  }
+
   /* Right-to-left locales use Vazirmatn until the Yekan Bakh files arrive */
   :root[dir="rtl"] body {
     @apply font-fa;
@@ -157,6 +172,19 @@
     box-shadow:
       0 0 0 2px var(--color-surface),
       0 0 0 4px var(--color-ink);
+  }
+}
+
+/* Right to left, a one-line cut ends on the left, where a Latin name ("هدفون Marshall …") starts,
+   so the cut (and an ellipsis) would eat the brand. Instead the text wraps at words and only the
+   first line shows, with no ellipsis (owner's choice). Left to right keeps truncate's ellipsis.
+   Table cells and elements with their own line clamp are left out; display is untouched so hidden stays hidden. */
+@layer utilities {
+  :where([dir="rtl"]) .truncate:not(td, [dir="ltr"], [class*="line-clamp"]) {
+    max-height: 1lh;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-overflow: clip;
   }
 }
 

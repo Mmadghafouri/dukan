@@ -149,7 +149,7 @@ function Desktop({ store, dash }: { store: SellerStore; dash: Dashboard }) {
           })}
           action={
             handle > 0 && (
-              <Link href="/seller/packages" className="font-bold text-brand">
+              <Link href="/seller/packages" className="font-bold text-brand-text">
                 {t("handle")}
               </Link>
             )
@@ -372,7 +372,7 @@ function PackagesToHandle() {
     <section className={cn(card, "min-w-0 flex-[999_1_480px] overflow-hidden")}>
       <div className="flex items-center justify-between px-5 py-4.5">
         <h2 className="text-lg font-bold">{t("packagesToHandle")}</h2>
-        <Link href="/seller/packages" className="text-[13.5px] font-bold text-brand">
+        <Link href="/seller/packages" className="text-[13.5px] font-bold text-brand-text">
           {t("allPackages")}
         </Link>
       </div>
@@ -479,7 +479,7 @@ function LowStock() {
     <section className={cn(card, "flex flex-col gap-3 px-5 py-4.5")}>
       <div className="flex items-center justify-between">
         <h2 className="text-lg font-bold">{t("lowStock")}</h2>
-        <Link href="/seller/offers" className="text-[13px] font-bold text-brand">
+        <Link href="/seller/offers" className="text-[13px] font-bold text-brand-text">
           {t("pages.offers")}
         </Link>
       </div>

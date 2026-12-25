@@ -79,7 +79,7 @@ const cartResponse = z
   .object({
     packages: z.array(cartPackage),
     saved: z.array(line).meta({ description: "Saved for later, outside the totals" }),
-    count: z.int().meta({ description: "Items in the cart, for the badge" }),
+    count: z.int().meta({ description: "Available items in the cart, for the badge" }),
     itemsTotalCents: z.int(),
     shippingCents: z.int(),
     totalCents: z.int(),

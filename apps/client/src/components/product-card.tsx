@@ -4,7 +4,7 @@ import { formatNumber } from "@/i18n/format";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import type { components } from "@/lib/api-types";
-import { cn } from "@/lib/utils";
+import { cn, keepLatinEnd } from "@/lib/utils";
 import { setOpenedCard } from "@/modules/catalog/opened-card";
 import { FavoriteHeart } from "@/modules/lists/save-to-list";
 import { Skeleton } from "@/ui/skeleton";
@@ -131,7 +131,7 @@ export function ProductCard({
           }
           className="line-clamp-2 min-h-[2lh] text-[13.5px] leading-[1.4] text-ink after:absolute after:inset-0 focus-visible:shadow-none max-md:text-[13px] rtl:leading-normal"
         >
-          {product.title}
+          {keepLatinEnd(product.title)}
         </Link>
         <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
           {offer && (

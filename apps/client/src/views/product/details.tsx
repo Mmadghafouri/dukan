@@ -112,7 +112,7 @@ export function Description({ text }: { text: string }) {
           type="button"
           aria-expanded={open}
           onClick={() => setOpen(!open)}
-          className="mt-1 h-11 cursor-pointer rounded-sm text-[13.5px] font-bold text-brand md:hidden"
+          className="mt-1 h-11 cursor-pointer rounded-sm text-[13.5px] font-bold text-brand-text md:hidden"
         >
           {open ? t("less") : t("more")}
         </button>

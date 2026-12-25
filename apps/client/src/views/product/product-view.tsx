@@ -3,8 +3,8 @@
 import { WifiOff } from "lucide-react";
 import { notFound } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import { parseAsStringLiteral, useQueryState } from "nuqs";
-import { useEffect, useState, ViewTransition } from "react";
+import { parseAsString, parseAsStringLiteral, useQueryState, useQueryStates } from "nuqs";
+import { ViewTransition, useEffect, useMemo, useState } from "react";
 import { Crumbs } from "@/components/crumbs";
 import { Price } from "@/components/price";
 import { ProductCard } from "@/components/product-card";
@@ -13,7 +13,7 @@ import { SectionHead } from "@/components/section-head";
 import { formatNumber } from "@/i18n/format";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
-import { cn } from "@/lib/utils";
+import { cn, keepLatinEnd } from "@/lib/utils";
 import { openedCard, setOpenedCard } from "@/modules/catalog/opened-card";
 import { useProduct } from "@/modules/catalog/use-catalog";
 import { useRecordVisit } from "@/modules/visits/use-visits";
@@ -76,8 +76,17 @@ function Loaded({ product }: { product: Product }) {
 
   // In the URL, so a used deal opens on its used offers
   const [asked, setCondition] = useQueryState("condition", parseAsStringLiteral(CONDITIONS));
-  // Nothing is picked at first: the page then opens on the best price, like the product's card
-  const [variantId, setVariantId] = useState<string>();
+  // The picked options are in the URL too (?storage=256gb&colour=silver), so a refreshed or shared
+  // link opens on them. Nothing is picked at first: the page then opens on the best price, like
+  // the product's card.
+  const parsers = useMemo(
+    () => Object.fromEntries(axes.map(({ key }) => [key, parseAsString])),
+    [axes],
+  );
+  const [picked, setPicked] = useQueryStates(parsers);
+  const pickedVariant = Object.values(picked).some(Boolean)
+    ? variants.find((v) => axes.every(({ key }) => !picked[key] || v.axes[key] === picked[key]))
+    : undefined;
   const [offerId, setOfferId] = useState<string>();
   const [photo, setPhoto] = useState<string>();
 
@@ -86,7 +95,7 @@ function Loaded({ product }: { product: Product }) {
   useEffect(() => setOpenedCard(undefined), []);
 
   const variantFor = (condition: Condition) =>
-    variants.find(({ id }) => id === variantId) ?? cheapest(variants, condition) ?? variants[0];
+    pickedVariant ?? cheapest(variants, condition) ?? variants[0];
   const condition: Condition =
     asked ?? (!cheapest(variants, "new") && cheapest(variants, "used") ? "used" : "new");
   const variant = variantFor(condition);
@@ -107,7 +116,7 @@ function Loaded({ product }: { product: Product }) {
     [photo, variant?.image].find((src) => src !== undefined && photos.includes(src)) ?? photos[0];
 
   function pick(next: Variant) {
-    setVariantId(next.id);
+    void setPicked(Object.fromEntries(axes.map(({ key }) => [key, next.axes[key] ?? null])));
     setPhoto(undefined);
   }
 
@@ -140,12 +149,12 @@ function Loaded({ product }: { product: Product }) {
           <div className="flex flex-col gap-2">
             <Link
               href={`/b/${brand.slug}`}
-              className="self-start rounded-sm text-[13px] font-bold text-brand hover:text-brand-deep"
+              className="self-start rounded-sm text-[13px] font-bold text-brand-text hover:text-brand-deep"
             >
               {brand.name}
             </Link>
             <h1 className="text-xl leading-6.5 font-extrabold tracking-[-0.02em] wrap-anywhere md:text-[28px] md:leading-[1.2] rtl:tracking-normal">
-              {name}
+              {keepLatinEnd(name)}
             </h1>
             <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1 text-[13px] text-text-support tabular-nums">
               <Rating value={product.rating} className="text-[13px] [&_svg]:size-4" />
