@@ -1,20 +1,20 @@
 import { Types } from "mongoose";
-import type Stripe from "stripe";
+import type { GatewayPayment } from "../../lib/mockgateway.js";
 import { post } from "./ledger.js";
 import { notify } from "../notifications/notify.js";
 
 /**
- * Credits a succeeded deposit PaymentIntent to its user's wallet. A repeat of the same payment
- * (Stripe retries webhooks) hits the one-deposit-per-payment index and changes nothing.
+ * Credits a succeeded deposit payment to its user's wallet. A repeat of the same payment (the
+ * buyer reloads the return page) hits the one-deposit-per-payment index and changes nothing.
  */
-export async function creditDeposit(intent: Stripe.PaymentIntent) {
+export async function creditDeposit(intent: GatewayPayment) {
   const owner = new Types.ObjectId(intent.metadata.userId);
   try {
     await post([
       {
         wallet: { kind: "user", owner },
         type: "deposit",
-        amountCents: intent.amount_received,
+        amountCents: intent.amount,
         ref: { kind: "payment", id: intent.id },
       },
     ]);
@@ -22,5 +22,5 @@ export async function creditDeposit(intent: Stripe.PaymentIntent) {
     if ((err as { code?: number }).code !== 11000) throw err;
     return; // already credited
   }
-  await notify(owner, "deposit_added", { amountCents: intent.amount_received });
+  await notify(owner, "deposit_added", { amountCents: intent.amount });
 }

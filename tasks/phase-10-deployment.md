@@ -33,6 +33,7 @@ Status: Todo
 - Owner: create a second Vercel project with root `apps/client`.
 - Output: env values for the server URL, Pusher key and cluster, Stripe publishable key; the `/api/*` rewrite to the production server; preview links commented on each pull request.
 - Check: the production site loads and signs in with first-party cookies.
+- Check: rate limits see each visitor's own IP through the rewrite. From two different networks (for example phone data and home Wi-Fi), make wrong sign-ins and read the `RateHit` ids in Atlas (`signin:ip:<ip>:...`): each network must show its own IP, not a shared Vercel one. If they share one, every visitor shares one sign-in limit; fix `trust proxy` in `apps/server/src/app.ts` before launch.
 
 ### 10.4 Owner · Sign-in providers
 

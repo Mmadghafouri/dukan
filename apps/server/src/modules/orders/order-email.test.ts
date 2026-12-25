@@ -1,7 +1,6 @@
 import { Types } from "mongoose";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { sendMail } from "../../lib/mailer.js";
-import { stripe } from "../../lib/stripe.js";
 import { useTestDb } from "../../test/db.js";
 import { User } from "../users/user.model.js";
 import { Order, Package } from "./order.model.js";
@@ -157,23 +156,11 @@ describe("the order_placed email copy", () => {
     vi.restoreAllMocks();
   });
 
-  it("sends it with the card's brand and last 4 digits from Stripe", async () => {
+  it("sends it once, saying the order was paid by card", async () => {
     const user = await User.create(sara);
-    const retrieve = vi
-      .spyOn(stripe!.paymentMethods, "retrieve")
-      .mockResolvedValue({ card: { brand: "visa", last4: "4242" } } as never);
-    const { order } = await sa10482(user._id);
-    await notify(user._id, "order_placed", { order: order.number }, { paymentMethodId: "pm_card" });
-    expect(retrieve).toHaveBeenCalledWith("pm_card");
-    expect(mailed).toHaveBeenCalledOnce();
-    expect(mailed.mock.calls[0]![0].html).toContain("Paid by Visa •• 4242");
-  });
-
-  it("says card when Stripe can't answer", async () => {
-    const user = await User.create(sara);
-    vi.spyOn(stripe!.paymentMethods, "retrieve").mockRejectedValue(new Error("down"));
     await sa10482(user._id);
-    await notify(user._id, "order_placed", { order: "SA-10482" }, { paymentMethodId: "pm_card" });
+    await notify(user._id, "order_placed", { order: "SA-10482" });
+    expect(mailed).toHaveBeenCalledOnce();
     expect(mailed.mock.calls[0]![0].html).toContain("Paid by card");
   });
 

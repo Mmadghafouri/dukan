@@ -1,7 +1,8 @@
 import { MongoMemoryReplSet, MongoMemoryServer } from "mongodb-memory-server";
 import mongoose from "mongoose";
-import { afterAll, beforeAll } from "vitest";
+import { afterAll, afterEach, beforeAll } from "vitest";
 import { connectDb } from "../lib/db.js";
+import { noticesSettled } from "../modules/notifications/notify.js";
 
 /**
  * Gives the calling test file its own in-memory MongoDB, with every model's indexes built.
@@ -16,7 +17,12 @@ export function useTestDb({ replSet = false } = {}) {
     await connectDb(mongo.getUri());
     await mongoose.syncIndexes();
   });
+  // A notice sent after its answer must not land in the next test
+  afterEach(async () => {
+    await noticesSettled();
+  });
   afterAll(async () => {
+    await noticesSettled();
     await mongoose.disconnect();
     await mongo.stop();
   });

@@ -4,13 +4,13 @@ The API behind the client: catalog, offers, cart, checkout, orders, wallets, req
 
 ## Stack
 
-Express 5, TypeScript (ESM, NodeNext), Mongoose on MongoDB Atlas, zod validation, Nodemailer (Gmail SMTP), Stripe SDK (test mode), Pusher, Upstash QStash, a translation client, Vercel Blob for images.
+Express 5, TypeScript (ESM, NodeNext), Mongoose on MongoDB Atlas, zod validation, Nodemailer (Gmail SMTP), MockGateway (test payments, plain fetch), Pusher, Upstash QStash, a translation client, Vercel Blob for images.
 
 ## Folders (`src/`)
 
 - `modules/` one folder per domain: routes, controller, service, model, schema, tests
 - `jobs/` auto-processing handlers (QStash callbacks)
-- `lib/` db, mailer, stripe, pusher, qstash, translate, blob
+- `lib/` db, mailer, mockgateway, pusher, qstash, translate, blob
 - `middleware/` auth, roles, rate limit, errors, i18n
 - `seed/` demo data
 - `app.ts` builds the Express app (tests import it); `index.ts` only starts listening

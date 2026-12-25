@@ -13,7 +13,7 @@ const copy: Record<Locale, Strings> = {
     works: "Works for 10 minutes",
     footer: [
       "Security emails like this one are always sent and cannot be turned off.",
-      "Dukan · Erbil, Iraq · Demo store: payments run in Stripe test mode, no real money moves.",
+      "Dukan · Erbil, Iraq · Demo store: payments run in MockGateway test mode, no real money moves.",
     ],
     verify: {
       subject: "{code} is your Dukan code",
@@ -44,7 +44,7 @@ const copy: Record<Locale, Strings> = {
     works: "۱۰ دقیقه اعتبار دارد",
     footer: [
       "ایمیل‌های امنیتی مانند این همیشه فرستاده می‌شوند و نمی‌توان آن‌ها را خاموش کرد.",
-      "Dukan · اربیل، عراق · فروشگاه نمایشی: پرداخت‌ها در حالت آزمایشی Stripe انجام می‌شوند و هیچ پول واقعی جابه‌جا نمی‌شود.",
+      "Dukan · اربیل، عراق · فروشگاه نمایشی: پرداخت‌ها در حالت آزمایشی MockGateway انجام می‌شوند و هیچ پول واقعی جابه‌جا نمی‌شود.",
     ],
     verify: {
       subject: "کد Dukan شما: {code}",
@@ -75,7 +75,7 @@ const copy: Record<Locale, Strings> = {
     works: "صالح لمدة 10 دقائق",
     footer: [
       "تُرسل رسائل الأمان مثل هذه دائمًا ولا يمكن إيقافها.",
-      "Dukan · أربيل، العراق · متجر تجريبي: تتم المدفوعات في وضع الاختبار في Stripe، ولا تنتقل أموال حقيقية.",
+      "Dukan · أربيل، العراق · متجر تجريبي: تتم المدفوعات في وضع الاختبار في MockGateway، ولا تنتقل أموال حقيقية.",
     ],
     verify: {
       subject: "رمز Dukan الخاص بك: {code}",
@@ -105,7 +105,7 @@ const copy: Record<Locale, Strings> = {
     works: "بۆ 10 خولەک کار دەکات",
     footer: [
       "ئیمەیڵە ئاسایشییەکانی وەک ئەمە هەمیشە دەنێردرێن و ناتوانرێت بکوژێنرێنەوە.",
-      "Dukan · هەولێر، عێراق · فرۆشگای نموونەیی: پارەدان لە دۆخی تاقیکردنەوەی Stripe دایە، هیچ پارەیەکی ڕاستەقینە ناگوازرێتەوە.",
+      "Dukan · هەولێر، عێراق · فرۆشگای نموونەیی: پارەدان لە دۆخی تاقیکردنەوەی MockGateway دایە، هیچ پارەیەکی ڕاستەقینە ناگوازرێتەوە.",
     ],
     verify: {
       subject: "کۆدی Dukan: {code}",

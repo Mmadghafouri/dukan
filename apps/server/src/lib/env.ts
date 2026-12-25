@@ -18,9 +18,9 @@ const schema = z.object({
   TELEGRAM_BOT_TOKEN: z.string().optional(),
   // Vercel Blob for images. Without it, uploads answer 503.
   BLOB_READ_WRITE_TOKEN: z.string().optional(),
-  // Stripe in test mode. Without them, deposits and card payments answer 503.
-  STRIPE_SECRET_KEY: z.string().optional(),
-  STRIPE_WEBHOOK_SECRET: z.string().optional(),
+  // MockGateway (test payments). Without them, deposits and card payments answer 503.
+  MOCKGATEWAY_SLUG: z.string().optional(),
+  MOCKGATEWAY_API_KEY: z.string().optional(),
   // Pusher Channels. Without them, nothing is pushed live and /api/realtime/auth answers 503.
   PUSHER_APP_ID: z.string().optional(),
   PUSHER_KEY: z.string().optional(),

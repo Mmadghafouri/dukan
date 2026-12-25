@@ -1,6 +1,5 @@
 import { env } from "../../lib/env.js";
 import type { Mail } from "../../lib/mailer.js";
-import { stripe } from "../../lib/stripe.js";
 import type { Locale, UserDoc } from "../users/user.model.js";
 import { Package, type Order } from "./order.model.js";
 
@@ -52,7 +51,7 @@ const copy: Record<Locale, Strings> = {
     footer: [
       "You get this email because you have a Dukan account.",
       "Choose which emails you get",
-      "Dukan · Erbil, Iraq · Demo store: payments run in Stripe test mode, no real money moves.",
+      "Dukan · Erbil, Iraq · Demo store: payments run in MockGateway test mode, no real money moves.",
     ],
   },
   fa: {
@@ -74,7 +73,7 @@ const copy: Record<Locale, Strings> = {
     footer: [
       "این ایمیل را می‌گیرید چون در Dukan حساب دارید.",
       "انتخاب ایمیل‌هایی که می‌گیرید",
-      "Dukan · اربیل، عراق · فروشگاه نمایشی: پرداخت‌ها در حالت آزمایشی Stripe انجام می‌شوند و هیچ پول واقعی جابه‌جا نمی‌شود.",
+      "Dukan · اربیل، عراق · فروشگاه نمایشی: پرداخت‌ها در حالت آزمایشی MockGateway انجام می‌شوند و هیچ پول واقعی جابه‌جا نمی‌شود.",
     ],
   },
   ar: {
@@ -96,7 +95,7 @@ const copy: Record<Locale, Strings> = {
     footer: [
       "تصلك هذه الرسالة لأن لديك حسابًا في Dukan.",
       "اختر الرسائل التي تصلك",
-      "Dukan · أربيل، العراق · متجر تجريبي: تتم المدفوعات في وضع الاختبار في Stripe، ولا تنتقل أموال حقيقية.",
+      "Dukan · أربيل، العراق · متجر تجريبي: تتم المدفوعات في وضع الاختبار في MockGateway، ولا تنتقل أموال حقيقية.",
     ],
   },
   ckb: {
@@ -124,7 +123,7 @@ const copy: Record<Locale, Strings> = {
     footer: [
       "ئەم ئیمەیڵەت پێدەگات چونکە هەژمارت لە Dukan هەیە.",
       "ئەو ئیمەیڵانە هەڵبژێرە کە پێت دەگەن",
-      "Dukan · هەولێر، عێراق · فرۆشگای نموونەیی: پارەدان لە دۆخی تاقیکردنەوەی Stripe دایە، هیچ پارەیەکی ڕاستەقینە ناگوازرێتەوە.",
+      "Dukan · هەولێر، عێراق · فرۆشگای نموونەیی: پارەدان لە دۆخی تاقیکردنەوەی MockGateway دایە، هیچ پارەیەکی ڕاستەقینە ناگوازرێتەوە.",
     ],
   },
 };
@@ -281,33 +280,15 @@ ${totalRows}
   return { to: to.email, subject: fill(t.subject), html, text };
 }
 
-/** "Visa •• 4242" from Stripe, or undefined if Stripe can't say. */
-async function cardLabel(paymentMethodId: string) {
-  try {
-    const { card } = await stripe!.paymentMethods.retrieve(paymentMethodId);
-    if (!card) return undefined;
-    return `${card.brand.charAt(0).toUpperCase()}${card.brand.slice(1)} •• ${card.last4}`;
-  } catch {
-    return undefined;
-  }
-}
-
 /**
  * The order confirmation (E-Order) for `user`: the Orders email copy of an `order_placed`
- * notification. `paymentMethodId` is the card's, for the "Paid by Visa •• 4242" line.
+ * notification.
  */
 export async function orderPlacedMail(
   order: OrderDoc,
   user: Pick<UserDoc, "name" | "email" | "locale">,
-  paymentMethodId?: string,
 ) {
   if (!user.email) return undefined;
   const packages = await Package.find({ order: order._id }).sort({ _id: 1 });
-  const card = paymentMethodId && stripe ? await cardLabel(paymentMethodId) : undefined;
-  return orderEmail(
-    order,
-    packages,
-    { name: user.name, email: user.email, locale: user.locale },
-    card,
-  );
+  return orderEmail(order, packages, { name: user.name, email: user.email, locale: user.locale });
 }

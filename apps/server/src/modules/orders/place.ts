@@ -1,5 +1,5 @@
 import mongoose, { Types } from "mongoose";
-import type Stripe from "stripe";
+import type { GatewayPayment } from "../../lib/mockgateway.js";
 import { HttpError } from "../../middleware/errors.js";
 import { Cart } from "../cart/cart.model.js";
 import { claimHold, release } from "../checkout/reservation.js";
@@ -147,25 +147,17 @@ export async function placeOrder(draft: Draft, holdRef: string, paymentIntentId?
 }
 
 /**
- * The webhook's side of a card payment: places its order once, even after the hold ran out if
- * the stock is still there. If it can't be placed (stock gone, wallet or code used meanwhile),
+ * A card payment that succeeded: places its order once, even after the hold ran out if the stock
+ * is still there. If it can't be placed (stock gone, wallet or code used meanwhile),
  * the stock goes back and the card's money goes to the buyer's wallet, so nothing paid is lost.
  */
-export async function placeCardOrder(intent: Stripe.PaymentIntent) {
+export async function placeCardOrder(intent: GatewayPayment) {
   if (await Order.exists({ paymentIntentId: intent.id })) return;
   const hold = await Reservation.findOne({ ref: intent.id }).lean();
   if (!hold?.draft) return;
   try {
     const order = await placeOrder(hold.draft as Draft, intent.id, intent.id);
-    const method = intent.payment_method;
-    if (order) {
-      await notify(
-        order.user,
-        "order_placed",
-        { order: order.number },
-        { paymentMethodId: typeof method === "string" ? method : method?.id },
-      );
-    }
+    if (order) await notify(order.user, "order_placed", { order: order.number });
   } catch (err) {
     if (!(err instanceof HttpError)) throw err;
     await release(intent.id);

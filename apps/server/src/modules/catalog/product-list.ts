@@ -1,4 +1,5 @@
 import type { Types } from "mongoose";
+import { catalogVersion } from "../../lib/catalog-cache.js";
 import { inLocale } from "../../lib/translated.js";
 import { CONDITIONS, GRADES, Offer } from "../stores/offer.model.js";
 import { Store } from "../stores/store.model.js";
@@ -50,6 +51,7 @@ export const NO_FILTERS: ProductFilters = {
 
 type OfferRow = {
   _id: Types.ObjectId;
+  variant: Types.ObjectId;
   condition: (typeof CONDITIONS)[number];
   grade?: (typeof GRADES)[number] | null;
   priceCents: number;
@@ -62,8 +64,10 @@ type OfferRow = {
 const ONE_BATCH = 10_000;
 const pick = (fields: string) => Object.fromEntries(fields.split(" ").map((f) => [f, 1]));
 
+const readStores = () => Store.find().lean().exec();
+
 /** Every live product, once per offer that is not paused, or once without an offer. */
-async function loadRows() {
+async function loadRows(storesRead: ReturnType<typeof readStores>) {
   // shortcut: filters in memory, good for a few thousand products; then move to aggregation.
   // One batch each: the default first batch is 101 documents, and every further batch is
   // another round trip to the database (about 150 ms from the dev machine to Atlas)
@@ -84,7 +88,7 @@ async function loadRows() {
       .select("variant store condition grade priceCents compareAtCents stock handlingDays")
       .batchSize(ONE_BATCH)
       .lean(),
-    Store.find().lean(),
+    storesRead,
   ]);
   const variantById = new Map(variants.map((v) => [String(v._id), v]));
   const storeById = new Map(stores.map((s) => [String(s._id), s]));
@@ -104,24 +108,50 @@ async function loadRows() {
 }
 type Row = Awaited<ReturnType<typeof loadRows>>[number];
 
-const readCatalog = () =>
-  Promise.all([
-    loadRows(),
+const readCatalog = () => {
+  // Read once, used by the rows and by the product page
+  const stores = readStores();
+  return Promise.all([
+    loadRows(stores),
     Category.find().sort({ _id: 1 }).lean(),
     Brand.find().sort({ name: 1 }).lean(),
     ProductType.find().lean(),
+    stores,
   ]);
-let loading: ReturnType<typeof readCatalog> | null = null;
+};
+type Catalog = Awaited<ReturnType<typeof readCatalog>>;
+
+// How long one read serves every request on this instance. Writes on this instance through any
+// catalog model end it at once (lib/catalog-cache.ts); another instance's copy can lag this long.
+const FRESH_MS = 30_000;
+let kept: { version: number; at: number; catalog: Catalog } | null = null;
+let loading: { version: number; read: Promise<Catalog> } | null = null;
 
 /**
- * The whole catalog, read fresh. Calls made while a read is on its way share it instead of
- * starting another: the home page lists its slides and its flash deals at once, and visitors'
- * requests overlap. Nothing is kept after the read ends, so no answer is older than one read.
+ * The whole catalog: one read is kept for 30 s, until any catalog write, and calls made while a
+ * read is on its way share it. The answer is read-only: callers filter and copy, never change it.
  * Start it early (`void loadCatalog()`) to overlap it with other reads.
  */
-export function loadCatalog() {
-  loading ??= readCatalog().finally(() => (loading = null));
-  return loading;
+export function loadCatalog(): Promise<Catalog> {
+  const version = catalogVersion();
+  if (kept?.version === version && Date.now() - kept.at < FRESH_MS) {
+    return Promise.resolve(kept.catalog);
+  }
+  if (loading?.version !== version) {
+    const at = Date.now();
+    const read = readCatalog().then((catalog) => {
+      // A write during the read may not be in it: serve it to its callers, but don't keep it
+      if (catalogVersion() === version) kept = { version, at, catalog };
+      return catalog;
+    });
+    loading = { version, read };
+    read
+      .finally(() => {
+        if (loading?.read === read) loading = null;
+      })
+      .catch(() => {});
+  }
+  return loading.read;
 }
 
 /** Best offer first: in stock, new, lowest price, higher store rating, shorter handling time. */

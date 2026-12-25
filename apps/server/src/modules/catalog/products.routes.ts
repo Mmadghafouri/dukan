@@ -232,16 +232,13 @@ productsRouter.get("/", validate({ query: listQuery }), async (req, res) => {
 });
 
 productsRouter.get("/:slug", validate({ params: slugParams }), async (req, res) => {
-  const body: z.infer<typeof detailResponse> | null = await openProduct(
-    req.params.slug as string,
-    req.locale,
-  );
-  if (!body) throw new HttpError(404, "not_found", "No such product");
-  const viewer = await currentUser(req);
-  if (viewer) {
-    const product = await Product.findOne({ slug: body.slug }, { _id: 1 }).orFail().lean();
-    await recordVisit(viewer.user._id, product._id);
-  }
+  const [opened, viewer] = await Promise.all([
+    openProduct(req.params.slug as string, req.locale),
+    currentUser(req),
+  ]);
+  if (!opened) throw new HttpError(404, "not_found", "No such product");
+  if (viewer) await recordVisit(viewer.user._id, opened.id);
+  const body: z.infer<typeof detailResponse> = opened.page;
   res.json(body);
 });
 

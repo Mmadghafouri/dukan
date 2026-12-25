@@ -1,12 +1,10 @@
 import type { Types } from "mongoose";
 import { inLocale } from "../../lib/translated.js";
 import { Offer } from "../stores/offer.model.js";
-import { Store } from "../stores/store.model.js";
 import type { Locale } from "../users/user.model.js";
 import { Brand } from "./brand.model.js";
-import { Category } from "./category.model.js";
 import { byBestOffer, listProducts, loadCatalog, NO_FILTERS } from "./product-list.js";
-import { ProductType, visibleFields } from "./product-type.model.js";
+import { visibleFields } from "./product-type.model.js";
 import { Product } from "./product.model.js";
 import { Variant } from "./variant.model.js";
 
@@ -31,11 +29,15 @@ async function similarProducts(slug: string, categorySlugs: string[], locale: Lo
   return [...found.values()].slice(0, SIMILAR);
 }
 
-/** Everything the product page shows for a live product, or null. Counts one view. */
+/**
+ * Everything the product page shows for a live product, and the product's id, or null. Counts
+ * one view.
+ */
 export async function openProduct(slug: string, locale: Locale) {
-  // Similar products need the catalog, not this product: start reading it now (errors reach
-  // similarProducts; this copy only keeps a missing product from leaving one unhandled)
-  loadCatalog().catch(() => {});
+  // Categories, types, stores and similar products come from the catalog: start reading it now
+  // (errors reach the awaits below; this copy only keeps a missing product from leaving one unhandled)
+  const catalog = loadCatalog();
+  catalog.catch(() => {});
   const product = await Product.findOneAndUpdate(
     { slug, status: "live" },
     { $inc: { viewCount: 1 } },
@@ -43,14 +45,10 @@ export async function openProduct(slug: string, locale: Locale) {
   ).lean();
   if (!product) return null;
 
-  // Types and stores are small whole collections, read now rather than one round trip later
-  // shortcut: all stores are read; select by the offers' stores once there are hundreds.
-  const [brand, categories, variants, types, stores] = await Promise.all([
+  const [brand, variants, [, categories, , types, stores]] = await Promise.all([
     Brand.findById(product.brand).orFail().lean(),
-    Category.find().lean(),
     Variant.find({ product: product._id }).sort({ _id: 1 }).lean(),
-    ProductType.find().lean(),
-    Store.find().lean(),
+    catalog,
   ]);
   const categoryById = new Map(categories.map((c) => [String(c._id), c]));
   const pathTo = (id?: Types.ObjectId | null): typeof categories => {
@@ -101,7 +99,7 @@ export async function openProduct(slug: string, locale: Locale) {
   const isPicked = (key: string) => variants.some((v) => axesOf(v)[key] !== undefined);
   const values = product.values as Record<string, unknown>;
 
-  return {
+  const page = {
     slug,
     title: inLocale(product.title, locale),
     description: product.description ? inLocale(product.description, locale) : undefined,
@@ -146,4 +144,5 @@ export async function openProduct(slug: string, locale: Locale) {
     }),
     similar,
   };
+  return { id: product._id, page };
 }

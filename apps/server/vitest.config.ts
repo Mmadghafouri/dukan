@@ -14,8 +14,8 @@ export default defineConfig({
       GOOGLE_CLIENT_SECRET: "test-secret",
       TELEGRAM_BOT_TOKEN: "123456:test-bot-token",
       BLOB_READ_WRITE_TOKEN: "vercel_blob_rw_test",
-      STRIPE_SECRET_KEY: "sk_test_unused",
-      STRIPE_WEBHOOK_SECRET: "whsec_test_secret",
+      MOCKGATEWAY_SLUG: "stripe-test",
+      MOCKGATEWAY_API_KEY: "sk_test_unused",
       // Fake keys: authorizeChannel signs locally, and src/test/setup.ts stubs trigger.
       PUSHER_APP_ID: "1",
       PUSHER_KEY: "test-key",

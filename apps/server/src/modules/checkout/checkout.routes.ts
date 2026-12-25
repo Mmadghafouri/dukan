@@ -16,9 +16,9 @@ import { Order } from "../orders/order.model.js";
 import { placeOrder, type Draft } from "../orders/place.js";
 import { loadSettings } from "../settings/settings.model.js";
 import { Store } from "../stores/store.model.js";
-import { requireStripe } from "../../lib/stripe.js";
+import { createPayment } from "../../lib/mockgateway.js";
+import { env } from "../../lib/env.js";
 import { release, reserve } from "./reservation.js";
-import { Reservation } from "./reservation.model.js";
 import { Wallet } from "../wallets/wallet.model.js";
 import { notify } from "../notifications/notify.js";
 
@@ -105,13 +105,13 @@ const payResponse = z
   .union([
     z.object({ orderNumber: z.string().meta({ description: "Paid by wallet: placed at once" }) }),
     z.object({
-      clientSecret: z.string().meta({ description: "For Stripe's Payment Element" }),
+      paymentUrl: z.string().meta({ description: "MockGateway's page, where the buyer pays" }),
       paymentIntentId: z.string(),
     }),
   ])
   .meta({ id: "CheckoutPayment" });
 
-// Stripe's smallest card charge in US dollars.
+// The smallest card charge in US dollars (Stripe's, kept with MockGateway's Stripe template).
 const CARD_MINIMUM_CENTS = 50;
 
 /** The order as it will be placed: the quote with the address and the commission snapshot. */
@@ -202,42 +202,17 @@ checkoutRouter.post("/pay", validate({ body: payBody }), async (req, res) => {
     body = { orderNumber: order.number };
     await notify(order.user, "order_placed", { order: order.number });
   } else {
-    const intent = await requireStripe().paymentIntents.create({
-      amount: draft.cardCents,
-      currency: "usd",
-      // Cards only, like the inline Payment Element; 3D Secure is Stripe's own pop-up.
-      allowed_payment_method_types: ["card"],
-      metadata: { purpose: "order", userId: String(user) },
-    });
-    // The webhook places the order from this draft once the card succeeds.
-    await reserve(user, intent.id, items, draft);
-    body = { clientSecret: intent.client_secret!, paymentIntentId: intent.id };
+    const prefix = req.locale === "en" ? "" : `/${req.locale}`;
+    const payment = await createPayment(
+      draft.cardCents,
+      { purpose: "order", userId: String(user) },
+      `${env.APP_URL}${prefix}/checkout/result`,
+    );
+    // /api/payments/confirm places the order from this draft once the card succeeds.
+    await reserve(user, payment.id, items, draft);
+    body = { paymentUrl: payment.url, paymentIntentId: payment.id };
   }
   res.status(201).json(body);
-});
-
-const releaseBody = z.object({
-  paymentIntentId: z.string().regex(/^pi_\w+$/, "Not a PaymentIntent id"),
-});
-
-/**
- * The card failed in the browser before Stripe charged it (so no payment_failed event comes):
- * cancel the payment so it can never succeed later, then put the held stock back at once.
- */
-checkoutRouter.post("/release", validate({ body: releaseBody }), async (req, res) => {
-  const { paymentIntentId } = req.body as z.infer<typeof releaseBody>;
-  const hold = await Reservation.findOne({ ref: paymentIntentId, user: req.user!._id }).lean();
-  if (!hold) throw new HttpError(404, "not_found", "No such payment");
-  if (hold.status === "held") {
-    try {
-      await requireStripe().paymentIntents.cancel(paymentIntentId);
-    } catch {
-      // Stripe refuses to cancel a payment that succeeded or is going through: keep the hold
-      throw new HttpError(409, "payment_done", "This payment went through; the order is coming");
-    }
-    await release(paymentIntentId);
-  }
-  res.status(204).end();
 });
 
 export const checkoutPaths: ZodOpenApiPathsObject = {
@@ -256,27 +231,11 @@ export const checkoutPaths: ZodOpenApiPathsObject = {
       },
     },
   },
-  "/api/checkout/release": {
-    post: {
-      summary: "Give back the stock held for a card payment that failed in the browser",
-      description:
-        "Cancels the PaymentIntent so it can never succeed later, then releases its hold at once instead of after 15 minutes. Nothing to do if the hold was already released.",
-      requestBody: { content: json(releaseBody) },
-      responses: {
-        "204": { description: "Released, or nothing was held" },
-        "400": errorResponse("Invalid input"),
-        "401": errorResponse("Not signed in"),
-        "404": errorResponse("Not the buyer's payment (not_found)"),
-        "409": errorResponse("The payment already went through (payment_done)"),
-        "503": errorResponse("Stripe is not set up (payments_off)"),
-      },
-    },
-  },
   "/api/checkout/pay": {
     post: {
       summary: "Pay for the cart by wallet, card, or wallet then card",
       description:
-        "Holds the stock for 15 minutes. Paid by wallet alone, the order is placed at once. With a card part, it answers a PaymentIntent client secret and Stripe's payment_intent.succeeded webhook places the order; if it can no longer be placed then, the card's money goes to the wallet.",
+        "Holds the stock for 15 minutes. Paid by wallet alone, the order is placed at once. With a card part, it answers MockGateway's payment page; /api/payments/confirm places the order when the buyer returns, or puts the card's money in the wallet if it can no longer be placed.",
       requestBody: { content: json(payBody) },
       responses: {
         "201": { description: "Placed, or waiting for the card", content: json(payResponse) },
@@ -289,7 +248,7 @@ export const checkoutPaths: ZodOpenApiPathsObject = {
         "422": errorResponse(
           "The code can't be used (invalid_code), or the card part is under $0.50 (card_minimum)",
         ),
-        "503": errorResponse("Stripe is not set up (payments_off)"),
+        "503": errorResponse("Card payments are not set up (payments_off)"),
       },
     },
   },

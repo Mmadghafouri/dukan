@@ -32,14 +32,25 @@ export function wantsEmail(prefs: Prefs | undefined, category: Category) {
 /**
  * Tells a user something happened: a notification in the app and, for Orders, Requests and
  * Security, an email copy, each as the user's switches allow. Never throws: what happened
- * already happened. `paymentMethodId` is only for the order confirmation's card line.
+ * already happened.
  */
-export async function notify(
-  userId: Types.ObjectId,
-  kind: Kind,
-  data: NotificationData,
-  { paymentMethodId }: { paymentMethodId?: string } = {},
-) {
+const later = new Set<Promise<void>>();
+
+/**
+ * Raises a notice without holding up the answer: its email can take seconds over Gmail (a
+ * sign-in waited about 4 s for "New sign-in"). notify logs its own errors, so nothing is thrown.
+ * shortcut: a notice still on its way is lost if the server stops that second; move it to a QStash
+ * job if that matters.
+ */
+export function notifyLater(...args: Parameters<typeof notify>) {
+  const job: Promise<void> = notify(...args).finally(() => later.delete(job));
+  later.add(job);
+}
+
+/** Resolves once every notice raised with notifyLater has finished (tests wait for it). */
+export const noticesSettled = () => Promise.all(later);
+
+export async function notify(userId: Types.ObjectId, kind: Kind, data: NotificationData) {
   try {
     const user = await User.findById(userId);
     if (!user) return;
@@ -61,9 +72,7 @@ export async function notify(
     if (!user.email || !wantsEmail(prefs, category)) return;
     const order =
       kind === "order_placed" ? await Order.findOne({ number: String(data.order) }) : null;
-    const mail = order
-      ? await orderPlacedMail(order, user, paymentMethodId)
-      : await noticeMail(kind, user, data);
+    const mail = order ? await orderPlacedMail(order, user) : await noticeMail(kind, user, data);
     // shortcut: sent while the user waits (about a second over Gmail); move to a QStash job if
     // it feels slow.
     if (mail) await sendMail(mail);

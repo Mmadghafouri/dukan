@@ -20,7 +20,7 @@ import {
   rotateSession,
   startSession,
 } from "./session.js";
-import { notify } from "../notifications/notify.js";
+import { notify, notifyLater } from "../notifications/notify.js";
 
 export const email = z.email().max(254).toLowerCase();
 
@@ -53,6 +53,25 @@ export const json = (schema: z.ZodType) => ({ "application/json": { schema } });
 
 export const authRouter = Router();
 
+// Checked when the email is unknown, so a wrong email takes as long as a wrong password.
+const dummyHash = hashPassword("dummy password for timing");
+
+/**
+ * The first proof that someone owns an email nobody had confirmed: whoever signed up with it
+ * before (and the Telegram account and sessions they added) may not be its owner, so they lose it.
+ */
+async function claimUnconfirmed(user: UserDoc) {
+  if (user.emailVerified) return;
+  await User.updateOne(
+    { _id: user._id },
+    { $set: { emailVerified: true }, $unset: { passwordHash: 1, telegramId: 1 } },
+  );
+  await endAllSessions(user._id);
+  user.emailVerified = true;
+  user.passwordHash = undefined;
+  user.telegramId = undefined;
+}
+
 authRouter.post("/signup", validate({ body: signupBody }), async (req, res) => {
   const { name, email, password } = req.body as z.infer<typeof signupBody>;
   try {
@@ -72,13 +91,14 @@ authRouter.post("/signup", validate({ body: signupBody }), async (req, res) => {
 authRouter.post("/signin", validate({ body: signinBody }), signinLimit, async (req, res) => {
   const { email, password } = req.body as z.infer<typeof signinBody>;
   const user = await User.findOne({ email }).select("+passwordHash");
-  // One answer for an unknown email and a wrong password, so emails can't be probed.
-  if (!user?.passwordHash || !(await verifyPassword(password, user.passwordHash))) {
+  // Same answer, same time, for an unknown email and a wrong password: emails cannot be probed.
+  const ok = await verifyPassword(password, user?.passwordHash ?? (await dummyHash));
+  if (!user?.passwordHash || !ok) {
     throw new HttpError(401, "wrong_credentials", "The email or password is wrong");
   }
   if (user.blocked) throw new HttpError(403, "blocked", "This account is blocked");
   await startSession(req, res, user._id);
-  await notify(user._id, "new_sign_in", { device: req.get("user-agent") ?? "" });
+  notifyLater(user._id, "new_sign_in", { device: req.get("user-agent") ?? "" });
   res.json({ user: toPublicUser(user) });
 });
 
@@ -147,17 +167,14 @@ authRouter.post(
   async (req, res) => {
     const { email, code } = req.body as z.infer<typeof emailCodeBody>;
     await checkCode(email, "signin", code);
-    const user = await User.findOneAndUpdate(
-      { email },
-      { emailVerified: true },
-      { returnDocument: "after" },
-    );
+    const user = await User.findOne({ email });
     // Only reachable by guessing a code nobody was sent.
     if (!user)
       throw new HttpError(400, "wrong_code", "The code is wrong", { code: "The code is wrong" });
     refuseBlocked(user);
+    await claimUnconfirmed(user);
     await startSession(req, res, user._id);
-    await notify(user._id, "new_sign_in", { device: req.get("user-agent") ?? "" });
+    notifyLater(user._id, "new_sign_in", { device: req.get("user-agent") ?? "" });
     res.json({ user: toPublicUser(user) });
   },
 );
@@ -180,8 +197,8 @@ authRouter.post("/password/reset", validate({ body: resetBody }), resetLimit, as
   if (!user)
     throw new HttpError(400, "wrong_code", "The code is wrong", { code: "The code is wrong" });
   refuseBlocked(user);
+  await claimUnconfirmed(user);
   user.passwordHash = await hashPassword(password);
-  user.emailVerified = true;
   await user.save();
   await endAllSessions(user._id);
   await startSession(req, res, user._id);

@@ -9,7 +9,7 @@ import { validate } from "../../middleware/validate.js";
 import { User } from "../users/user.model.js";
 import { publicUser, toPublicUser } from "../users/user.schema.js";
 import { startSession } from "./session.js";
-import { notify } from "../notifications/notify.js";
+import { notifyLater } from "../notifications/notify.js";
 
 const MAX_AGE_S = 24 * 60 * 60;
 
@@ -66,7 +66,7 @@ telegramRouter.post("/", validate({ body: telegramBody }), async (req, res) => {
     }));
   if (user.blocked) throw new HttpError(403, "blocked", "This account is blocked");
   await startSession(req, res, user._id);
-  if (known) await notify(user._id, "new_sign_in", { device: req.get("user-agent") ?? "" });
+  if (known) notifyLater(user._id, "new_sign_in", { device: req.get("user-agent") ?? "" });
   res.json({ user: toPublicUser(user) });
 });
 

@@ -1,4 +1,5 @@
 import { model, Schema, type HydratedDocument, type InferSchemaType } from "mongoose";
+import { clearsCatalog } from "../../lib/catalog-cache.js";
 
 const brandSchema = new Schema(
   {
@@ -13,5 +14,6 @@ const brandSchema = new Schema(
   { timestamps: true },
 );
 
+brandSchema.plugin(clearsCatalog);
 export const Brand = model("Brand", brandSchema);
 export type BrandDoc = HydratedDocument<InferSchemaType<typeof brandSchema>>;

@@ -55,7 +55,7 @@ const orderSchema = new Schema(
   { timestamps: true },
 );
 orderSchema.index({ user: 1, createdAt: -1 });
-// Stripe can send the same payment twice: it places one order at most.
+// The same payment can be confirmed twice (a reloaded return page): it places one order at most.
 orderSchema.index(
   { paymentIntentId: 1 },
   { unique: true, partialFilterExpression: { paymentIntentId: { $type: "string" } } },
@@ -66,7 +66,7 @@ const packageSchema = new Schema(
   {
     order: { type: Schema.Types.ObjectId, ref: "Order", required: true, index: true },
     user: { type: Schema.Types.ObjectId, ref: "User", required: true },
-    store: { type: Schema.Types.ObjectId, ref: "Store", required: true, index: true },
+    store: { type: Schema.Types.ObjectId, ref: "Store", required: true },
     storeSnapshot: { name: String, slug: String, logo: String, isPlatform: Boolean },
     items: [
       new Schema(
@@ -137,6 +137,18 @@ const packageSchema = new Schema(
     earningReleasedAt: Date,
   },
   { timestamps: true },
+);
+
+// The buyer's delivered items (reviews to write, "bought it" answer badges)
+packageSchema.index({ user: 1, deliveredAt: -1 });
+// A store's packages, newest first (seller pages and dashboard); also serves `store` alone
+packageSchema.index({ store: 1, createdAt: -1 });
+// The hourly earnings release: delivered packages whose wait has passed
+packageSchema.index({ status: 1, earningAvailableAt: 1 });
+// Return requests for the admin's Requests page
+packageSchema.index(
+  { "returnRequest.status": 1 },
+  { partialFilterExpression: { returnRequest: { $exists: true } } },
 );
 
 export const Order = model("Order", orderSchema);

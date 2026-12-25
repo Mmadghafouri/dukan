@@ -20,6 +20,12 @@ export const PricePoint = model("PricePoint", pricePointSchema);
 
 type Best = { newCents: number | null; usedCents: number | null };
 
+/** The lowest price among these offers of one condition, or null. */
+const lowest = (offers: { condition?: string | null; priceCents: number }[], condition: string) =>
+  offers
+    .filter((o) => o.condition === condition)
+    .reduce<number | null>((low, o) => Math.min(low ?? Infinity, o.priceCents), null);
+
 /** The product's best new and used price now. */
 export async function bestPrices(product: Types.ObjectId, session?: ClientSession) {
   const variants = await Variant.find({ product })
@@ -29,38 +35,66 @@ export async function bestPrices(product: Types.ObjectId, session?: ClientSessio
     .select("condition priceCents")
     .session(session ?? null)
     .lean();
-  const lowest = (condition: string) =>
-    offers
-      .filter((o) => o.condition === condition)
-      .reduce<number | null>((low, o) => Math.min(low ?? Infinity, o.priceCents), null);
-  return { newCents: lowest("new"), usedCents: lowest("used") } satisfies Best;
+  return { newCents: lowest(offers, "new"), usedCents: lowest(offers, "used") } satisfies Best;
 }
 
 /**
  * Adds a price point to each product of these offers whose best new or used price is not the one
  * its last point has. Call it after any change to an offer's price, stock or pause, inside the
- * same transaction; a deleted offer must be passed before it is deleted.
+ * same transaction; a deleted offer must be passed before it is deleted. A fixed number of
+ * queries however many products, because checkout runs it inside its transaction.
  */
 export async function recordPrices(
   offers: (Types.ObjectId | string)[],
   session?: ClientSession,
   at = new Date(),
 ) {
+  const s = session ?? null;
   const variants = await Offer.find({ _id: { $in: offers } })
-    .session(session ?? null)
+    .session(s)
     .distinct("variant");
   const products: Types.ObjectId[] = await Variant.find({ _id: { $in: variants } })
-    .session(session ?? null)
+    .session(s)
     .distinct("product");
-  for (const product of products) {
-    const best = await bestPrices(product, session);
-    const last = await PricePoint.findOne({ product })
-      .sort({ at: -1 })
-      .session(session ?? null)
-      .lean();
-    if (last && last.newCents === best.newCents && last.usedCents === best.usedCents) continue;
-    await PricePoint.create([{ product, at, ...best }], { session });
-  }
+  if (!products.length) return;
+
+  // One after another: a transaction's session can't run queries in parallel.
+  const allVariants = await Variant.find({ product: { $in: products } }, { product: 1 })
+    .session(s)
+    .lean();
+  const inStock = await Offer.find({
+    variant: { $in: allVariants.map((v) => v._id) },
+    paused: false,
+    stock: { $gt: 0 },
+  })
+    .select("variant condition priceCents")
+    .session(s)
+    .lean();
+  const lastPoints = await PricePoint.aggregate<Best & { _id: Types.ObjectId }>([
+    { $match: { product: { $in: products } } },
+    { $sort: { product: 1, at: -1 } },
+    {
+      $group: {
+        _id: "$product",
+        newCents: { $first: "$newCents" },
+        usedCents: { $first: "$usedCents" },
+      },
+    },
+  ]).session(s);
+
+  const productOf = new Map(allVariants.map((v) => [String(v._id), String(v.product)]));
+  const last = new Map(lastPoints.map((p) => [String(p._id), p]));
+  const points = products.flatMap((product) => {
+    const mine = inStock.filter((o) => productOf.get(String(o.variant)) === String(product));
+    const best = { newCents: lowest(mine, "new"), usedCents: lowest(mine, "used") };
+    const before = last.get(String(product));
+    const same =
+      before &&
+      (before.newCents ?? null) === best.newCents &&
+      (before.usedCents ?? null) === best.usedCents;
+    return same ? [] : [{ product, at, ...best }];
+  });
+  if (points.length) await PricePoint.insertMany(points, { session });
 }
 
 // The iPhone 16 Pro's six months on the design (new $999 to $899, used $780 to $640), as a share of

@@ -12,16 +12,16 @@ import {
 } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useLocale, useTranslations } from "next-intl";
-import { useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
 import { Price } from "@/components/price";
 import { formatDate, formatNumber, formatPrice } from "@/i18n/format";
-import { Link } from "@/i18n/navigation";
+import { Link, useRouter } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { api } from "@/lib/api";
 import { cn } from "@/lib/utils";
-import { CardFields, CardPayment, useCardPay } from "@/modules/payments/card-payment";
 import { dollarsToCents } from "@/modules/wallet/dollars";
-import { type WalletEntry, useWallet, waitFor } from "@/modules/wallet/use-wallet";
+import { type WalletEntry, useWallet } from "@/modules/wallet/use-wallet";
 import { Button } from "@/ui/button";
 import { Chip } from "@/ui/chip";
 import { Skeleton } from "@/ui/skeleton";
@@ -294,6 +294,7 @@ function Deposit() {
   const [paying, setPaying] = useState<number | null>(null);
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
   const cents = dollarsToCents(amount);
+  useReturnedDeposit(setMessage);
 
   function next() {
     if (cents === null) return setMessage({ ok: false, text: t("enterAmount") });
@@ -394,71 +395,88 @@ function Deposit() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0 }}
           >
-            <CardPayment amountCents={paying}>
-              <DepositPay
-                cents={paying}
-                onCancel={() => setPaying(null)}
-                onDone={(m) => {
-                  setMessage(m);
-                  if (m.ok) setPaying(null);
-                }}
-              />
-            </CardPayment>
+            <DepositPay
+              cents={paying}
+              onCancel={() => setPaying(null)}
+              onFail={(text) => setMessage({ ok: false, text })}
+            />
           </motion.div>
         )}
       </AnimatePresence>
       <div className="flex items-center gap-2 border-t border-line-divider pt-3 text-xs text-text-label max-md:hidden">
         <LockKeyhole className="size-3.5" strokeWidth={1.8} aria-hidden />
-        {t("stripeNote")}
+        {t("gatewayNote")}
       </div>
     </section>
   );
 }
 
+/**
+ * Back from MockGateway with `?payment_intent=`: confirm the deposit once (the server credits
+ * the wallet), say how it went, and drop the id from the address.
+ */
+function useReturnedDeposit(say: (message: { ok: boolean; text: string }) => void) {
+  const t = useTranslations("Wallet");
+  const locale = useLocale() as Locale;
+  const pi = useSearchParams().get("payment_intent");
+  const router = useRouter();
+  const queryClient = useQueryClient();
+  const done = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (!pi || done.current === pi) return;
+    done.current = pi;
+    void api
+      .POST("/api/payments/confirm", { body: { paymentIntentId: pi } })
+      .catch(() => ({ data: undefined }))
+      .then(({ data }) => {
+        router.replace("/account/wallet", { scroll: false });
+        // Not "failed": the payment may well have gone through, and the webhook will credit it
+        if (!data) return say({ ok: false, text: t("checkFailed") });
+        const price = formatPrice(data.amountCents, locale);
+        if (data.status === "failed") say({ ok: false, text: t("failed") });
+        else
+          say({
+            ok: true,
+            text: t(data.status === "succeeded" ? "added" : "addedSoon", { price }),
+          });
+        void queryClient.invalidateQueries({ queryKey: ["wallet"] });
+      });
+  }, [pi, router, queryClient, say, t, locale]);
+}
+
+/** The amount is set: Pay sends the buyer to MockGateway, which brings them back here. */
 function DepositPay({
   cents,
   onCancel,
-  onDone,
+  onFail,
 }: {
   cents: number;
   onCancel: () => void;
-  onDone: (message: { ok: boolean; text: string }) => void;
+  onFail: (text: string) => void;
 }) {
   const t = useTranslations("Wallet");
+  const tc = useTranslations("CheckoutPage");
   const locale = useLocale() as Locale;
-  const queryClient = useQueryClient();
-  const { pay, ready } = useCardPay();
   const [busy, setBusy] = useState(false);
   const price = formatPrice(cents, locale);
 
   async function submit() {
     if (busy) return;
     setBusy(true);
-    try {
-      await deposit();
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  async function deposit() {
-    const result = await pay(async () => {
-      const { data } = await api.POST("/api/wallet/deposits", { body: { amountCents: cents } });
-      return data ?? null;
-    });
-    if (!result.ok) return onDone({ ok: false, text: result.message ?? t("failed") });
-    // The webhook credits the wallet a moment after Stripe says yes
-    const credited = await waitFor(async () => {
-      const { data } = await api.GET("/api/wallet");
-      return data?.entries.some((e) => e.ref.id === result.paymentIntentId) ? data : undefined;
-    });
-    await queryClient.invalidateQueries({ queryKey: ["wallet"] });
-    onDone({ ok: true, text: credited ? t("added", { price }) : t("addedSoon", { price }) });
+    const { data } = await api.POST("/api/wallet/deposits", { body: { amountCents: cents } });
+    // Busy until MockGateway's page opens
+    if (data) return window.location.assign(data.paymentUrl);
+    setBusy(false);
+    onFail(t("failed"));
   }
 
   return (
     <div className="flex flex-col gap-3">
-      <CardFields />
+      <p className="flex items-start gap-2.5 rounded-md bg-page px-3.5 py-3 text-[13px] text-text-body">
+        <CreditCard className="mt-0.5 size-4 flex-none" strokeWidth={1.8} aria-hidden />
+        <span>{tc("cardMobile")}</span>
+      </p>
       <div className="grid grid-cols-2 gap-2">
         <Button
           variant="white"
@@ -472,7 +490,6 @@ function DepositPay({
         <Button
           size="48"
           onClick={submit}
-          disabled={!ready}
           aria-busy={busy}
           className="aria-busy:opacity-70 max-md:h-13 max-md:rounded-[16px]"
         >

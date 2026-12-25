@@ -35,6 +35,18 @@ describe("health", () => {
   });
 });
 
+describe("headers", () => {
+  it("sends the security headers and hides the framework", async () => {
+    const res = await request(app).get("/api/health");
+    expect(res.headers).toMatchObject({
+      "x-content-type-options": "nosniff",
+      "referrer-policy": "strict-origin-when-cross-origin",
+      "x-frame-options": "DENY",
+    });
+    expect(res.headers).not.toHaveProperty("x-powered-by");
+  });
+});
+
 describe("openapi", () => {
   it("serves a valid OpenAPI 3.1 spec that describes /api/health", async () => {
     const res = await request(app).get("/api/openapi.json");

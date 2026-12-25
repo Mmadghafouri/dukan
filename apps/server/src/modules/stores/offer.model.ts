@@ -1,4 +1,5 @@
 import { model, Schema, type HydratedDocument, type InferSchemaType } from "mongoose";
+import { clearsCatalog } from "../../lib/catalog-cache.js";
 import { translatedSchema } from "../../lib/translated.js";
 
 export const CONDITIONS = ["new", "used"] as const;
@@ -41,5 +42,6 @@ offerSchema.pre("validate", function () {
   }
 });
 
+offerSchema.plugin(clearsCatalog);
 export const Offer = model("Offer", offerSchema);
 export type OfferDoc = HydratedDocument<InferSchemaType<typeof offerSchema>>;

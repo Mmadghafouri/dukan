@@ -4,6 +4,7 @@ import { createApp } from "../../app.js";
 import { sendMail, type Mail } from "../../lib/mailer.js";
 import { RateHit } from "../../middleware/rate-limit.js";
 import { useTestDb } from "../../test/db.js";
+import { noticesSettled } from "../notifications/notify.js";
 import { User } from "../users/user.model.js";
 import { codeEmail } from "./code-email.js";
 import { EmailCode } from "./email-code.model.js";
@@ -70,6 +71,70 @@ describe("rate limits", () => {
   });
 });
 
+describe("an email nobody confirmed", () => {
+  /** Someone signs up with an email they don't own and links their own Telegram to it. */
+  async function squat() {
+    const squatter = await signUp();
+    await User.updateOne({ email: squatter.email }, { telegramId: "777" });
+    return squatter;
+  }
+
+  async function expectLockedOut({ email, password, cookie }: Awaited<ReturnType<typeof squat>>) {
+    expect((await request(app).get("/api/auth/me").set("Cookie", cookie)).status).toBe(401);
+    expect((await request(app).post("/api/auth/refresh").set("Cookie", cookie)).status).toBe(401);
+    expect((await request(app).post("/api/auth/signin").send({ email, password })).status).toBe(
+      401,
+    );
+    const user = await User.findOne({ email }).select("+passwordHash").orFail();
+    expect(user.telegramId).toBeUndefined();
+  }
+
+  it("goes to whoever signs in with its code, and the one who signed up loses it", async () => {
+    const squatter = await squat();
+    await request(app).post("/api/auth/code/send").send({ email: squatter.email });
+    const res = await request(app)
+      .post("/api/auth/code/verify")
+      .send({ email: squatter.email, code: lastCode() });
+    expect(res.status).toBe(200);
+    expect(res.body.user.emailVerified).toBe(true);
+    expect((await request(app).get("/api/auth/me").set("Cookie", cookies(res))).status).toBe(200);
+
+    await expectLockedOut(squatter);
+    const user = await User.findOne({ email: squatter.email }).select("+passwordHash").orFail();
+    expect(user.passwordHash).toBeUndefined();
+  });
+
+  it("goes to whoever resets its password with a code", async () => {
+    const squatter = await squat();
+    await request(app).post("/api/auth/password/forgot").send({ email: squatter.email });
+    const res = await request(app)
+      .post("/api/auth/password/reset")
+      .send({ email: squatter.email, code: lastCode(), password: "the real owner's secret" });
+    expect(res.status).toBe(200);
+    expect(res.body.user.emailVerified).toBe(true);
+
+    await expectLockedOut(squatter);
+    const signin = await request(app)
+      .post("/api/auth/signin")
+      .send({ email: squatter.email, password: "the real owner's secret" });
+    expect(signin.status).toBe(200);
+  });
+
+  it("leaves a confirmed account's password, Telegram and sessions alone on code sign-in", async () => {
+    const owner = await squat();
+    await User.updateOne({ email: owner.email }, { emailVerified: true });
+    await request(app).post("/api/auth/code/send").send({ email: owner.email });
+    await request(app).post("/api/auth/code/verify").send({ email: owner.email, code: lastCode() });
+
+    expect((await request(app).get("/api/auth/me").set("Cookie", owner.cookie)).status).toBe(200);
+    const signin = await request(app)
+      .post("/api/auth/signin")
+      .send({ email: owner.email, password: owner.password });
+    expect(signin.status).toBe(200);
+    expect((await User.findOne({ email: owner.email }).orFail()).telegramId).toBe("777");
+  });
+});
+
 describe("code sign-in", () => {
   it("emails a code that signs in and confirms the email", async () => {
     const { email } = await signUp();
@@ -83,6 +148,7 @@ describe("code sign-in", () => {
     expect(res.body.user.emailVerified).toBe(true);
     expect(cookies(res)).toContain("access_token=");
     // The sign-in itself is a Security notice, emailed too
+    await noticesSettled(); // emailed after the answer
     expect(mailed.mock.lastCall?.[0].subject).toBe("New sign-in to your Dukan account");
 
     // A code works once.

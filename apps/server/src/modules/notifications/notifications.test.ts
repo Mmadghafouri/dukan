@@ -11,7 +11,7 @@ import { creditDeposit } from "../wallets/deposits.js";
 import { Wallet } from "../wallets/wallet.model.js";
 import { deviceName, noticeCopy, noticeMail } from "./notice-email.js";
 import { Notification } from "./notification.model.js";
-import { notify, packageData } from "./notify.js";
+import { noticesSettled, notify, packageData } from "./notify.js";
 
 vi.mock("../../lib/mailer.js", () => ({ sendMail: vi.fn() }));
 const mailed = vi.mocked(sendMail);
@@ -212,14 +212,15 @@ describe("events raise notifications", () => {
       .set("User-Agent", "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0) Safari/605.1")
       .send({ email: "sara@example.com", password: "correct horse battery" })
       .expect(200);
+    await noticesSettled(); // raised after the answer, so the email does not hold up sign-in
     const n = await Notification.findOne({ kind: "new_sign_in" });
     expect(n?.category).toBe("security");
     expect(String(n?.data.device)).toContain("iPhone");
     expect(mailed.mock.lastCall?.[0].text).toContain("Safari on iPhone");
   });
 
-  it("a wallet deposit raises deposit_added once, even when Stripe resends it", async () => {
-    const intent = { id: "pi_dep", amount_received: 5000, metadata: { userId: String(me) } };
+  it("a wallet deposit raises deposit_added once, even when it is confirmed again", async () => {
+    const intent = { id: "pi_dep", amount: 5000, metadata: { userId: String(me) } };
     await creditDeposit(intent as never);
     await creditDeposit(intent as never);
     const found = await Notification.find({ kind: "deposit_added" });

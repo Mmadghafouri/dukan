@@ -19,7 +19,7 @@
     "products": "Product pieces"
   },
   "Header": {
-    "demo": "Demo store · payments run in Stripe test mode · orders update every 10 s",
+    "demo": "Demo store · payments run in MockGateway test mode · orders update every 10 s",
     "home": "Dukan home",
     "signIn": "Sign in",
     "account": "Your account, {name}",
@@ -587,7 +587,7 @@
         "text": "Used offers carry a grade (like new, good, fair) and seller photos, next to the new price."
       },
       "wallet": {
-        "title": "Wallet and Stripe",
+        "title": "Wallet and MockGateway",
         "text": "Top up a wallet, then pay with it, a card, or both. Refunds go to the wallet."
       },
       "panels": {
@@ -632,7 +632,7 @@
       },
       "wallet": {
         "title": "Wallet and payments",
-        "text": "Pay with your wallet, a card or both. Cards run in Stripe test mode: use 4242 4242 4242 4242, never a real card."
+        "text": "Pay with your wallet, a card or both. Cards are paid on MockGateway's test page, where you choose whether the payment goes through. No real money moves."
       },
       "used": {
         "title": "Used products",
@@ -661,7 +661,7 @@
       },
       "orders": {
         "title": "Orders and payments",
-        "text": "Payments run in Stripe test mode. Never enter a real card number. Wallet money exists only inside the demo."
+        "text": "Payments run in MockGateway test mode. Never enter a real card number. Wallet money exists only inside the demo."
       },
       "returns": {
         "title": "Cancelling and returning",
@@ -690,7 +690,7 @@
       },
       "payments": {
         "title": "Card details",
-        "text": "Test card details go straight to Stripe. They never reach our server."
+        "text": "Card payments happen on MockGateway's test page. No card details reach our server."
       },
       "sharing": {
         "title": "Who sees it",
@@ -846,14 +846,10 @@
     "dragHint": "Drag the map to place the pin",
     "locateFailed": "Your location is not available."
   },
-  "Payment": {
-    "cardsOff": "Card payments are not set up on this site yet.",
-    "testCard": "Test card <card></card>, any future date and any CVC. No real money moves."
-  },
   "Wallet": {
     "title": "Wallet",
     "sub": "Pay for orders and receive refunds. Wallet money can be spent but not withdrawn.",
-    "testMode": "Stripe test mode",
+    "testMode": "MockGateway test mode",
     "balance": "Balance",
     "addMoney": "Add money",
     "useIt": "Use it at checkout, alone or with a card.",
@@ -868,7 +864,7 @@
     "refundCancel": "Refund, order cancelled",
     "deposit": "Deposit",
     "adjustment": "Balance added",
-    "cardTest": "Card · Stripe test mode",
+    "cardTest": "Card · MockGateway test mode",
     "demoCredit": "Demo credit",
     "transactions": "Transactions",
     "history": "History",
@@ -891,8 +887,9 @@
     "quick": "Quick amounts",
     "limits": "Minimum $5, maximum $10,000 per deposit.",
     "continue": "Continue to payment",
-    "stripeNote": "Card payments run through Stripe in test mode.",
     "failed": "The payment did not go through. Try again.",
+    "checkFailed": "We couldn't check your payment yet. If you paid, the money will reach your wallet shortly.",
+    "gatewayNote": "Card payments run on MockGateway's test page.",
     "added": "{price} added to your wallet.",
     "addedSoon": "Paid. {price} shows in your wallet in a moment.",
     "back": "Back",
@@ -935,7 +932,7 @@
     "methods": {
       "split": "Wallet and card",
       "splitSub": "Part from your {balance} balance, the rest by card.",
-      "card": "Stripe test card",
+      "card": "MockGateway test card",
       "cardSub": "Pay the whole order by card.",
       "wallet": "Wallet only",
       "walletSub": "Pay it all from your {balance} balance.",
@@ -948,8 +945,7 @@
       "tooMuch": "You can take up to {balance}.",
       "cardMinimum": "The card part must be at least $0.50: take a little more or less from your wallet."
     },
-    "cardMobile": "Card payments run in Stripe test mode. Use 4242 4242 4242 4242, any future date and any CVC.",
-    "cardTitle": "Card details",
+    "cardMobile": "You pay on MockGateway's test page, then come back here. No real money moves.",
     "discount": "Discount code",
     "codePlaceholder": "Try SAVE10",
     "apply": "Apply",
@@ -978,8 +974,12 @@
     "title": "Order result",
     "placing": "Placing your order…",
     "placingText": "Your card was accepted. This takes a few seconds.",
+    "checking": "Checking your payment…",
     "paidTitle": "Payment received",
     "paidSlow": "Your order is being placed and will show in Orders in a moment.",
+    "checkTitle": "We couldn't check your payment",
+    "checkText": "If you paid, your order will still be placed and show in Orders. Try again in a moment.",
+    "refunded": "Your payment went through, but an item sold out before the order could be placed. The card amount was added to your wallet.",
     "keepShopping": "Continue shopping",
     "success": "Payment successful",
     "placedShort": "Order placed",
@@ -1008,7 +1008,7 @@
     "tryAgain": "Try again",
     "backToCart": "Back to cart",
     "whatNow": "What you can do",
-    "retryCard": "Try again with the test card <card></card>. Cards ending in 0002 are always declined in test mode.",
+    "retryCard": "Try again, and choose Payment Succeeded on MockGateway's page.",
     "stillHeld": "{count, plural, one {Your item is} other {Your {n} items are}} still in your cart. They're held again for 15 minutes when you retry.",
     "stillInCart": "Still in your cart"
   },
@@ -1151,10 +1151,10 @@
       "qty": "Qty",
       "price": "Price"
     },
-    "note": "Prices are in US dollars. This is a demo store: payments run in Stripe test mode and no real money moved. Questions about an item go to its seller from the order page.",
+    "note": "Prices are in US dollars. This is a demo store: payments run in MockGateway test mode and no real money moved. Questions about an item go to its seller from the order page.",
     "itemsSold": "Items, sold through Dukan",
     "qty": "Qty {n}",
-    "noteShort": "Prices in US dollars. Demo store: Stripe test mode, no real money moved."
+    "noteShort": "Prices in US dollars. Demo store: MockGateway test mode, no real money moved."
   },
   "Notices": {
     "title": "Notifications",
@@ -1257,7 +1257,7 @@
       },
       "deposit_added": {
         "title": "{amount} was added to your wallet",
-        "text": "Deposit in Stripe test mode."
+        "text": "Deposit in MockGateway test mode."
       },
       "new_sign_in": {
         "title": "New sign-in to your account",
@@ -2506,7 +2506,7 @@
       "discount": "Code {code}",
       "total": "Total",
       "fromWallet": "From wallet",
-      "byCard": "Card (Stripe test)",
+      "byCard": "Card (MockGateway test)",
       "refundedTotal": "Refunded",
       "activity": "Activity",
       "auto": "Auto",

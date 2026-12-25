@@ -164,7 +164,7 @@ const copy: Record<Locale, Strings> = {
       why: "You get this email because you have a Dukan account.",
       choose: "Choose which emails you get",
       security: "Security emails like this one are always sent and cannot be turned off.",
-      demo: "Dukan · Erbil, Iraq · Demo store: payments run in Stripe test mode, no real money moves.",
+      demo: "Dukan · Erbil, Iraq · Demo store: payments run in MockGateway test mode, no real money moves.",
     },
   },
   fa: {
@@ -289,7 +289,7 @@ const copy: Record<Locale, Strings> = {
       why: "این ایمیل را دریافت می‌کنید چون حساب Dukan دارید.",
       choose: "انتخاب ایمیل‌هایی که دریافت می‌کنید",
       security: "ایمیل‌های امنیتی مانند این همیشه فرستاده می‌شوند و نمی‌توان آن‌ها را خاموش کرد.",
-      demo: "Dukan · اربیل، عراق · فروشگاه نمایشی: پرداخت‌ها در حالت آزمایشی Stripe انجام می‌شوند و هیچ پول واقعی جابه‌جا نمی‌شود.",
+      demo: "Dukan · اربیل، عراق · فروشگاه نمایشی: پرداخت‌ها در حالت آزمایشی MockGateway انجام می‌شوند و هیچ پول واقعی جابه‌جا نمی‌شود.",
     },
   },
   ar: {
@@ -408,7 +408,7 @@ const copy: Record<Locale, Strings> = {
       why: "تصلك هذه الرسالة لأن لديك حسابًا في Dukan.",
       choose: "اختر الرسائل التي تصلك",
       security: "تُرسل رسائل الأمان مثل هذه دائمًا ولا يمكن إيقافها.",
-      demo: "Dukan · أربيل، العراق · متجر تجريبي: تتم المدفوعات في وضع الاختبار في Stripe ولا تُنقل أي أموال حقيقية.",
+      demo: "Dukan · أربيل، العراق · متجر تجريبي: تتم المدفوعات في وضع الاختبار في MockGateway ولا تُنقل أي أموال حقيقية.",
     },
   },
   ckb: {
@@ -533,7 +533,7 @@ const copy: Record<Locale, Strings> = {
       why: "ئەم ئیمەیڵەت پێدەگات چونکە هەژماری Dukanت هەیە.",
       choose: "هەڵبژاردنی ئەو ئیمەیڵانەی پێت دەگات",
       security: "ئیمەیڵە ئاسایشییەکانی وەک ئەمە هەمیشە دەنێردرێن و ناکوژێنەوە.",
-      demo: "Dukan · هەولێر، عێراق · فرۆشگای نمایشی: پارەدانەکان لە دۆخی تاقیکردنەوەی Stripe دان و هیچ پارەیەکی ڕاستەقینە ناجوڵێت.",
+      demo: "Dukan · هەولێر، عێراق · فرۆشگای نمایشی: پارەدانەکان لە دۆخی تاقیکردنەوەی MockGateway دان و هیچ پارەیەکی ڕاستەقینە ناجوڵێت.",
     },
   },
 };
