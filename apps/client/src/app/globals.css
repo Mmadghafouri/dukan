@@ -133,6 +133,14 @@
       background-position: 0 0;
     }
   }
+
+  /* Content that swaps in place (the categories menu's departments) fades in */
+  --animate-fade-in: fade-in var(--duration-base) var(--ease-out);
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
 }
 
 /* Fonts come from next/font variables set on <html> in layout.tsx */

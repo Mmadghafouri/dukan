@@ -33,12 +33,12 @@ export function CategoryMenu() {
   return (
     <Popover open={open} onOpenChange={setOpen}>
       {/* The pill reaches 14 px past the row's start, so its label lines up with the logo. Opens
-          on hover too; the short close delay lets the pointer cross the gap to the menu */}
+          on hover too; the close delay forgives a pointer that slips off on its way to the menu */}
       <PopoverTrigger
         openOnHover
         delay={150}
-        closeDelay={150}
-        className="-ms-3.5 flex cursor-pointer items-center gap-2 rounded-full px-3.5 py-1.75 font-bold text-ink transition-colors duration-(--duration-fast) hover:bg-soft data-popup-open:bg-ink data-popup-open:text-surface"
+        closeDelay={250}
+        className="-ms-3.5 flex cursor-pointer items-center gap-2 rounded-full px-3.5 py-1.75 font-bold text-ink transition-colors duration-(--duration-base) ease-(--ease-out) hover:bg-soft data-popup-open:bg-ink data-popup-open:text-surface"
       >
         <TextAlignStart className="size-4.5 rtl:-scale-x-100" strokeWidth={2} aria-hidden />
         {t("all")}
@@ -49,7 +49,8 @@ export function CategoryMenu() {
         alignOffset={14}
         sideOffset={13}
         aria-label={t("all")}
-        className="max-h-(--available-height) w-304 max-w-[calc(100vw-4rem)] overflow-y-auto rounded-xl p-0"
+        // A slower, longer glide than other popovers: it is a large panel opened by hover
+        className="max-h-(--available-height) w-304 max-w-[calc(100vw-4rem)] overflow-y-auto rounded-xl p-0 duration-(--duration-page) ease-(--ease-out) data-ending-style:-translate-y-2 data-starting-style:-translate-y-2"
       >
         <Departments onNavigate={() => setOpen(false)} />
       </PopoverContent>
@@ -123,7 +124,7 @@ function Departments({ onNavigate }: { onNavigate: () => void }) {
             key={department.slug}
             value={department.slug}
             tabIndex={-1}
-            className="flex flex-col gap-6 px-7 py-6"
+            className="flex animate-fade-in flex-col gap-6 px-7 py-6"
           >
             <MenuLink href={`/c/${department.slug}`} onClick={onNavigate} className="font-bold">
               {t("seeAll", { name: department.name })}
