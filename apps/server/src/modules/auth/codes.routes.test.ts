@@ -4,6 +4,7 @@ import { createApp } from "../../app.js";
 import { sendMail, type Mail } from "../../lib/mailer.js";
 import { RateHit } from "../../middleware/rate-limit.js";
 import { useTestDb } from "../../test/db.js";
+import { noticesSettled } from "../notifications/notify.js";
 import { User } from "../users/user.model.js";
 import { codeEmail } from "./code-email.js";
 import { EmailCode } from "./email-code.model.js";
@@ -147,6 +148,7 @@ describe("code sign-in", () => {
     expect(res.body.user.emailVerified).toBe(true);
     expect(cookies(res)).toContain("access_token=");
     // The sign-in itself is a Security notice, emailed too
+    await noticesSettled(); // emailed after the answer
     expect(mailed.mock.lastCall?.[0].subject).toBe("New sign-in to your Dukan account");
 
     // A code works once.

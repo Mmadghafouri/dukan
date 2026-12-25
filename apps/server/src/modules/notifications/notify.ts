@@ -34,6 +34,22 @@ export function wantsEmail(prefs: Prefs | undefined, category: Category) {
  * Security, an email copy, each as the user's switches allow. Never throws: what happened
  * already happened. `paymentMethodId` is only for the order confirmation's card line.
  */
+const later = new Set<Promise<void>>();
+
+/**
+ * Raises a notice without holding up the answer: its email can take seconds over Gmail (a
+ * sign-in waited about 4 s for "New sign-in"). notify logs its own errors, so nothing is thrown.
+ * shortcut: a notice still on its way is lost if the server stops that second; move it to a QStash
+ * job if that matters.
+ */
+export function notifyLater(...args: Parameters<typeof notify>) {
+  const job: Promise<void> = notify(...args).finally(() => later.delete(job));
+  later.add(job);
+}
+
+/** Resolves once every notice raised with notifyLater has finished (tests wait for it). */
+export const noticesSettled = () => Promise.all(later);
+
 export async function notify(
   userId: Types.ObjectId,
   kind: Kind,

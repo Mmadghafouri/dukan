@@ -20,7 +20,7 @@ import {
   rotateSession,
   startSession,
 } from "./session.js";
-import { notify } from "../notifications/notify.js";
+import { notify, notifyLater } from "../notifications/notify.js";
 
 export const email = z.email().max(254).toLowerCase();
 
@@ -98,7 +98,7 @@ authRouter.post("/signin", validate({ body: signinBody }), signinLimit, async (r
   }
   if (user.blocked) throw new HttpError(403, "blocked", "This account is blocked");
   await startSession(req, res, user._id);
-  await notify(user._id, "new_sign_in", { device: req.get("user-agent") ?? "" });
+  notifyLater(user._id, "new_sign_in", { device: req.get("user-agent") ?? "" });
   res.json({ user: toPublicUser(user) });
 });
 
@@ -174,7 +174,7 @@ authRouter.post(
     refuseBlocked(user);
     await claimUnconfirmed(user);
     await startSession(req, res, user._id);
-    await notify(user._id, "new_sign_in", { device: req.get("user-agent") ?? "" });
+    notifyLater(user._id, "new_sign_in", { device: req.get("user-agent") ?? "" });
     res.json({ user: toPublicUser(user) });
   },
 );
