@@ -52,7 +52,7 @@ export function PageHead({
         </h1>
         {sub && <p className="mt-1.5 text-sm text-text-label max-md:hidden">{sub}</p>}
       </div>
-      {note && <span className="truncate text-[12.5px] text-text-label md:hidden">{note}</span>}
+      {note && <span className="truncate text-[12.5px] text-text-label md:hidden!">{note}</span>}
       {action && <div className="flex-none">{action}</div>}
     </div>
   );

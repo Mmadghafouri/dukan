@@ -251,7 +251,7 @@ function Slides({ home, onChange }: { home: AdminHome; onChange: (h: AdminHome) 
               />
             ) : (
               <>
-                <b className="block truncate text-sm max-md:line-clamp-2 max-md:text-[13.5px] max-md:whitespace-normal">
+                <b className="block truncate text-sm max-md:line-clamp-2! max-md:text-[13.5px] max-md:whitespace-normal">
                   {s.title}
                 </b>
                 <span className="block truncate text-[12.5px] text-text-label max-md:text-xs">
