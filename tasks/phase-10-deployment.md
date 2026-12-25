@@ -16,15 +16,15 @@ Status: Done (server https://dukan-server-pied.vercel.app, client https://dukan-
 
 - Changed: reuses the dev Atlas cluster and Blob store (production and dev share data); `apps/server/index.ts` is Vercel's entry, since Vercel would otherwise pick `src/app.ts`.
 - Owner: create a Vercel project with root `apps/server`; add MongoDB Atlas and Vercel Blob from the Storage page.
-- Output: the Express app runs as a Vercel function; production env values set (SMTP, Google, Telegram, Pusher, QStash, Stripe, DeepL, client URL, secrets).
+- Output: the Express app runs as a Vercel function; production env values set (SMTP, Google, Telegram, Pusher, QStash, MockGateway (`MOCKGATEWAY_SLUG`, `MOCKGATEWAY_API_KEY`, set 25 Dec 2026), DeepL, client URL, secrets).
 - Check: production `/api/health` shows `db: "up"`.
 
 ### 10.2 Server · Webhooks and callbacks
 
 Status: Todo
 
-- Owner: point the Stripe webhook and QStash callbacks at the production server URL.
-- Output: production signing secrets in the env values; the nightly demo reset (03:00 UTC) and the hourly earnings release scheduled with `pnpm --filter server jobs:schedule`, run with the production `QSTASH_TOKEN`, no `QSTASH_DEV`, and `SERVER_URL` set to the public server address (it refuses otherwise).
+- Owner: point the MockGateway webhook (`/api/payments/webhook`, POST, no authentication, attached to the gateway) and the QStash callbacks at the production server URL. Stripe was replaced by MockGateway on 25 Dec 2026 (5.28), so there is no Stripe webhook or signing secret.
+- Output: the QStash signing keys in the env values; the nightly demo reset (03:00 UTC) and the hourly earnings release scheduled with `pnpm --filter server jobs:schedule`, run with the production `QSTASH_TOKEN`, no `QSTASH_DEV`, and `SERVER_URL` set to the public server address (it refuses otherwise).
 - Check: a test deposit and one auto-processing step work in production; both schedules show in the Upstash console.
 
 ### 10.3 Client · Vercel project
@@ -32,7 +32,7 @@ Status: Todo
 Status: Todo
 
 - Owner: create a second Vercel project with root `apps/client`.
-- Output: env values for the server URL, Pusher key and cluster, Stripe publishable key; the `/api/*` rewrite to the production server; preview links commented on each pull request.
+- Output: env values for the server URL, Pusher key and cluster (no payment key: MockGateway needs none in the client); the `/api/*` rewrite to the production server; preview links commented on each pull request.
 - Check: the production site loads and signs in with first-party cookies.
 - Check: rate limits see each visitor's own IP through the rewrite. From two different networks (for example phone data and home Wi-Fi), make wrong sign-ins and read the `RateHit` ids in Atlas (`signin:ip:<ip>:...`): each network must show its own IP, not a shared Vercel one. If they share one, every visitor shares one sign-in limit; fix `trust proxy` in `apps/server/src/app.ts` before launch.
 
