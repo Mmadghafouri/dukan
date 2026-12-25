@@ -261,10 +261,6 @@
     "playTop": "Get it on",
     "shop": "Shop",
     "allCategories": "All categories",
-    "flashDeals": "Flash deals",
-    "usedDeals": "Used deals",
-    "newArrivals": "New arrivals",
-    "brands": "Brands",
     "sell": "Sell",
     "becomeSeller": "Become a seller",
     "sellerPanel": "Seller panel",
@@ -2814,7 +2810,12 @@
         "perUser": "Uses per person",
         "noLimit": "No limit",
         "firstOnly": "First order only"
-      }
+      },
+      "onDeals": "On Deals",
+      "showOnDeals": "Show on Deals",
+      "dealsLabel": "Show {code} on Deals",
+      "dealsOn": "{code} shows on Deals",
+      "dealsOff": "{code} no longer shows on Deals"
     },
     "moderation": {
       "sub": "Reviews and questions people reported. Hidden posts leave the store; Hide and warn also tells the author why.",
@@ -2914,5 +2915,33 @@
       "addDeal": "Add a deal",
       "removeDeal": "Remove {name} from flash deals"
     }
+  },
+  "Presets": {
+    "label": "Shop",
+    "deals": "Deals",
+    "best": "Best sellers",
+    "used": "Used & refurbished",
+    "new": "New arrivals",
+    "sell": "Sell on Dukan"
+  },
+  "Preset": {
+    "opensAll": "(opens all products)",
+    "newest": "Newest first",
+    "discountBox": "Discount",
+    "anyDiscount": "Any discount",
+    "percentUp": "{n}% or more",
+    "soldBox": "Best selling in",
+    "thisWeek": "This week",
+    "thisMonth": "This month",
+    "last7": "Last 7 days",
+    "last30": "Last 30 days",
+    "soldMonth": "Sold this month",
+    "addedBox": "Added",
+    "today": "Today",
+    "addedToday": "Added today",
+    "addedWeek": "Added this week",
+    "allGrades": "All grades",
+    "thisPage": "this page",
+    "dealsNote": "Deals always have a discount. Remove the Has a discount chip to see every product."
   }
 }

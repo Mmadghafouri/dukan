@@ -11,6 +11,7 @@ import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { useSmallScreen } from "@/lib/use-small-screen";
 import { cn } from "@/lib/utils";
+import type { Preset } from "@/modules/catalog/presets";
 import { useBrands, useCategories, useProductList } from "@/modules/catalog/use-catalog";
 import { SORTS, useListFilters, type ListFilters } from "@/modules/catalog/use-list-filters";
 import { Button, buttonVariants } from "@/ui/button";
@@ -19,6 +20,7 @@ import { EmptyState } from "@/ui/empty-state";
 import { Skeleton } from "@/ui/skeleton";
 import { pathTo } from "@/widgets/filters/category-links";
 import { FilterPanel } from "@/widgets/filters/filter-panel";
+import { PresetChips } from "@/widgets/filters/preset-filter";
 import { AppliedChips, useApplied } from "./applied-chips";
 import { NoResults } from "./no-results";
 import { Pages } from "./pages";
@@ -30,15 +32,32 @@ export const listPage =
 const columns = "grid items-start gap-6 lg:grid-cols-[17rem_minmax(0,1fr)]";
 const cards = "grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-3.5 xl:grid-cols-4";
 
-/** The products of a search, a category or a brand (A v2 · Product list, M-Products). */
-export function ProductListView({ category, brand }: { category?: string; brand?: string }) {
-  const list = useListFilters({ category, brand });
+/**
+ * The products of a search, a category, a brand (A v2 · Product list, M-Products) or one of the
+ * header's four lists (A v3 · Deals, Best sellers, Used and refurbished, New arrivals).
+ */
+export function ProductListView({
+  category,
+  brand,
+  preset,
+}: {
+  category?: string;
+  brand?: string;
+  preset?: Preset;
+}) {
+  const list = useListFilters({ category, brand, preset });
   return (
     <main className={listPage}>
       <ProductResults
         list={list}
         heading={({ status, sorts }) => (
-          <Heading category={list.query.category} brand={brand} q={list.query.q} sorts={sorts}>
+          <Heading
+            category={list.query.category}
+            brand={brand}
+            preset={preset}
+            q={list.query.q}
+            sorts={sorts}
+          >
             {status}
           </Heading>
         )}
@@ -68,15 +87,27 @@ export function ProductResults({
   const tc = useTranslations("Categories");
   const tp = useTranslations("Product");
   const ts = useTranslations("Search");
+  const tl = useTranslations("Preset");
   const locale = useLocale() as Locale;
   const small = useSmallScreen();
 
-  const { query, state, set, clear, setPage } = list;
+  const { query, state, fixed, set, clear, setPage } = list;
   const { data, products, lastPage, isError, isPlaceholderData, refetch } = useProductList(
     query,
     small,
   );
   const applied = useApplied(list, data?.filters);
+  // The page's own filter comes first; taking it off opens all products
+  const presetLabel = {
+    deals: t("discount"),
+    best: t("sorts.best_selling"),
+    used: t("used"),
+    new: tl("newest"),
+  };
+  const chips =
+    fixed.preset && data
+      ? [{ key: "preset", label: presetLabel[fixed.preset], href: list.exitHref() }, ...applied]
+      : applied;
 
   // A page past the end, from an old link, becomes the last one
   const tooFar = data !== undefined && !isPlaceholderData && query.page > lastPage;
@@ -88,7 +119,7 @@ export function ProductResults({
   const n = (value: number) => formatNumber(value, locale);
   const items = data && ts("items", { count: data.total, n: n(data.total) });
   // Those cards show the grade and what it saves, as on Home
-  const onlyUsed = state.condition.length > 0 && !state.condition.includes("new");
+  const onlyUsed = query.condition.length > 0 && !query.condition.includes("new");
   const sellers = state.store.length || (data?.filters.store.length ?? 0);
   const shown = data ? Math.min(query.page * data.pageSize, data.total) : 0;
 
@@ -125,8 +156,9 @@ export function ProductResults({
           </p>
         ),
       })}
-      <SortFilterSheets list={list} data={data} applied={applied.length} categories={categories} />
-      <AppliedChips applied={applied} onClear={clear} />
+      <SortFilterSheets list={list} data={data} applied={chips.length} categories={categories} />
+      <AppliedChips applied={chips} onClear={clear} />
+      <PresetChips list={list} data={data} />
 
       {isError && !data ? (
         <EmptyState
@@ -143,7 +175,7 @@ export function ProductResults({
         <div className={columns}>
           <aside aria-label={t("filters")} className="max-lg:hidden">
             {data ? (
-              <FilterPanel list={list} choices={data.filters} categories={categories} />
+              <FilterPanel list={list} data={data} categories={categories} />
             ) : (
               <FiltersSkeleton />
             )}
@@ -256,12 +288,14 @@ export function ProductResults({
 function Heading({
   category,
   brand,
+  preset,
   q,
   sorts,
   children,
 }: {
   category?: string;
   brand?: string;
+  preset?: Preset;
   q?: string;
   sorts: React.ReactNode;
   children: React.ReactNode;
@@ -269,6 +303,7 @@ function Heading({
   const t = useTranslations("ProductList");
   const tm = useTranslations("Mobile");
   const ts = useTranslations("Search");
+  const tp = useTranslations("Presets");
   const { data: tree } = useCategories();
   const { data: brands } = useBrands();
   const path = q || brand ? [] : pathTo(tree ?? [], category);
@@ -276,13 +311,15 @@ function Heading({
   if (brand && brands && !brandName) notFound();
   if (category && !q && !brand && tree && !path.length) notFound();
 
-  const title = brand
-    ? brandName
-    : q
-      ? t("results", { q })
-      : category
-        ? path.at(-1)?.name
-        : t("allProducts");
+  const title = preset
+    ? tp(preset)
+    : brand
+      ? brandName
+      : q
+        ? t("results", { q })
+        : category
+          ? path.at(-1)?.name
+          : t("allProducts");
   return (
     <>
       <p className="text-[13px] text-text-label max-lg:hidden">
@@ -298,7 +335,7 @@ function Heading({
           </span>
         ))}
         {" / "}
-        <b className="text-ink">{brand || path.length ? title : ts("label")}</b>
+        <b className="text-ink">{preset || brand || path.length ? title : ts("label")}</b>
       </p>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="flex min-w-0 items-baseline justify-between gap-3 max-lg:w-full lg:flex-col lg:items-start lg:gap-1.5">

@@ -1680,6 +1680,12 @@ export interface paths {
                     rating?: number;
                     inStock?: "true";
                     discount?: "true";
+                    /** @description At least this many percent off the compare-at price (Deals) */
+                    minDiscount?: number;
+                    /** @description Products added in the last this many days (New arrivals) */
+                    addedWithin?: number;
+                    /** @description Only products sold in the last this many days, from placed orders without cancelled or returned packages; with sort=best_selling they rank by those units (Best sellers). Cards then carry `sales` */
+                    soldWithin?: number;
                     sort?: "relevance" | "newest" | "best_selling" | "most_viewed" | "price_asc" | "price_desc" | "top_rated";
                     page?: number;
                 };
@@ -1734,6 +1740,22 @@ export interface paths {
                                 inStock: number;
                                 /** @description Products it would show with the other filters on */
                                 discount: number;
+                                minDiscount: {
+                                    value: string;
+                                    /** @description Products it would show with the other filters on */
+                                    count: number;
+                                }[];
+                                addedWithin: {
+                                    value: string;
+                                    /** @description Products it would show with the other filters on */
+                                    count: number;
+                                }[];
+                                /** @description Only on lists that read sales: soldWithin, discount or minDiscount */
+                                soldWithin?: {
+                                    value: string;
+                                    /** @description Products it would show with the other filters on */
+                                    count: number;
+                                }[];
                                 /** @description In cents */
                                 price?: {
                                     min: number;
@@ -2340,6 +2362,44 @@ export interface paths {
                     };
                     content: {
                         "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/discounts/featured": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Up to 5 codes an admin chose to show on Deals that work now, ending soonest first */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The codes */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            codes: components["schemas"]["FeaturedCode"][];
+                        };
                     };
                 };
             };
@@ -11555,6 +11615,7 @@ export interface paths {
                                 maxUsesPerUser?: number;
                                 firstOrderOnly: boolean;
                                 active: boolean;
+                                showOnDeals: boolean;
                                 usedCount: number;
                                 /** @description What it has cost the platform, from the ledger */
                                 costCents: number;
@@ -11641,6 +11702,11 @@ export interface paths {
                          * @default true
                          */
                         active?: boolean;
+                        /**
+                         * @description Listed in the Deals banner while it works
+                         * @default false
+                         */
+                        showOnDeals?: boolean;
                     };
                 };
             };
@@ -11675,6 +11741,7 @@ export interface paths {
                             maxUsesPerUser?: number;
                             firstOrderOnly: boolean;
                             active: boolean;
+                            showOnDeals: boolean;
                             usedCount: number;
                             /** @description What it has cost the platform, from the ledger */
                             costCents: number;
@@ -11769,6 +11836,8 @@ export interface paths {
                         firstOrderOnly?: boolean;
                         /** @description Off is Paused */
                         active?: boolean;
+                        /** @description Listed in the Deals banner while it works */
+                        showOnDeals?: boolean;
                     };
                 };
             };
@@ -11803,6 +11872,7 @@ export interface paths {
                             maxUsesPerUser?: number;
                             firstOrderOnly: boolean;
                             active: boolean;
+                            showOnDeals: boolean;
                             usedCount: number;
                             /** @description What it has cost the platform, from the ledger */
                             costCents: number;
@@ -12382,12 +12452,28 @@ export interface components {
                 inStock: boolean;
                 stock: number;
                 store: string;
+                /** @description Deals lists (discount or minDiscount) only, for a discounted offer: units sold in the last 7 days ÷ (those + its stock), in whole percent */
+                claimedPercent?: number;
             };
             usedFromCents?: number;
             /** @description Lowest new price in stock, whatever the filters */
             newFromCents?: number;
             /** @description Stores with a matching offer in stock */
             sellerCount: number;
+            /**
+             * Format: date-time
+             * @description When it was added to the catalog
+             */
+            createdAt: string;
+            /** @description Only with soldWithin */
+            sales?: {
+                /** @description Units sold in the soldWithin window */
+                units: number;
+                /** @description Its place among every product sold in the window; 1 sells most */
+                rank?: number;
+                /** @description Places up (positive) or down since the window before; null when new to it */
+                change: number | null;
+            };
         };
         Product: {
             slug: string;
@@ -12542,6 +12628,27 @@ export interface components {
             myVote?: "like" | "dislike";
             /** Format: date-time */
             createdAt: string;
+        };
+        FeaturedCode: {
+            code: string;
+            /** @enum {string} */
+            kind: "percent" | "fixed";
+            percent?: number;
+            /** @description Percent codes: the most it takes off */
+            maxCents?: number;
+            /** @description Fixed codes: the amount off */
+            amountCents?: number;
+            /** @description The item total it needs; 0 for none */
+            minTotalCents: number;
+            firstOrderOnly: boolean;
+            /** Format: date-time */
+            endsAt?: string;
+            scope: {
+                /** @enum {string} */
+                kind: "cart" | "category" | "product" | "store";
+                /** @description The category, product or store */
+                name?: string;
+            };
         };
         Cart: {
             packages: {

@@ -2,6 +2,7 @@ import { useTranslations } from "next-intl";
 import { Suspense } from "react";
 import { Logo } from "@/components/logo";
 import { Link } from "@/i18n/navigation";
+import { type Preset, PRESETS } from "@/modules/catalog/presets";
 import { LanguageSelect } from "./language-select";
 
 type Column = { title: string; links: [label: string, href: string][] };
@@ -13,16 +14,17 @@ const chip =
 // Columns stack under 768 px (PRD, responsive rules).
 export function Footer() {
   const t = useTranslations("Footer");
+  const tp = useTranslations("Presets");
 
   const columns: Column[] = [
     {
       title: t("shop"),
       links: [
         [t("allCategories"), "/categories"],
-        [t("flashDeals"), "/search?discount=true"],
-        [t("usedDeals"), "/search?condition=used"],
-        [t("newArrivals"), "/search?sort=newest"],
-        [t("brands"), "/categories#brands"],
+        ...(Object.keys(PRESETS) as Preset[]).map((preset): Column["links"][number] => [
+          tp(preset),
+          PRESETS[preset].path,
+        ]),
       ],
     },
     {

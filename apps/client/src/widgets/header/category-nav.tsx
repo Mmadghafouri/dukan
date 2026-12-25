@@ -1,43 +1,45 @@
+import { Zap } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { Link } from "@/i18n/navigation";
+import { PRESETS } from "@/modules/catalog/presets";
 import { AddressChip } from "./address-chip";
 import { CategoryMenu } from "./category-menu";
+import { NavLink } from "./nav-link";
 
-const links = [
+const categories = [
   ["phones", "/c/phones"],
   ["laptops", "/c/laptops"],
-  ["audio", "/c/audio"],
-  ["home", "/c/home-and-kitchen"],
-  ["fashion", "/c/fashion"],
-  ["beauty", "/c/beauty"],
 ] as const;
 
-// The header's second row (A v2 · Home): All categories, the category links and Used deals
+const divider = <span aria-hidden className="h-4 w-px bg-line-control" />;
+
+// The header's second row (A v3 · Deals): All categories, the four lists, two categories, then
+// Sell on Dukan and the delivery address
 export function CategoryNav() {
   const t = useTranslations("Categories");
+  const tp = useTranslations("Presets");
   return (
     <nav
-      aria-label={t("all")}
+      aria-label={tp("label")}
       className="mx-auto flex max-w-320 flex-wrap items-center gap-x-5.5 gap-y-1 px-4 pb-3 text-[13.5px] font-medium text-text-body md:px-8"
     >
       <CategoryMenu />
       <span aria-hidden className="-ms-3.5 h-4 w-px bg-line-control" />
-      {links.map(([key, href]) => (
-        <Link
-          key={key}
-          href={href}
-          className="rounded-sm transition-colors duration-(--duration-fast) hover:text-brand"
-        >
-          {t(key)}
-        </Link>
+      {(Object.keys(PRESETS) as (keyof typeof PRESETS)[]).map((preset) => (
+        <NavLink key={preset} href={PRESETS[preset].path}>
+          {preset === "deals" && <Zap className="size-3.5 fill-current" aria-hidden />}
+          {tp(preset)}
+        </NavLink>
       ))}
-      <Link
-        href="/search?condition=used"
-        className="rounded-sm font-semibold text-brand-text transition-colors duration-(--duration-fast) hover:text-brand-deep"
-      >
-        {t("used")}
-      </Link>
-      <AddressChip />
+      {divider}
+      {categories.map(([key, href]) => (
+        <NavLink key={key} href={href}>
+          {t(key)}
+        </NavLink>
+      ))}
+      <div className="ms-auto flex items-center gap-x-5.5">
+        <NavLink href="/account/sell">{tp("sell")}</NavLink>
+        <AddressChip />
+      </div>
     </nav>
   );
 }
