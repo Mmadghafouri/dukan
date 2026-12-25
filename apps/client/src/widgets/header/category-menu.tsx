@@ -124,7 +124,9 @@ function Departments({ onNavigate }: { onNavigate: () => void }) {
             key={department.slug}
             value={department.slug}
             tabIndex={-1}
-            className="flex animate-fade-in flex-col gap-6 px-7 py-6"
+            // All panels share one cell, so a leaving panel never pushes the new one down while
+            // the pointer sweeps the rail; the new one fades in, the old one goes at once
+            className="col-start-2 row-start-1 flex flex-col gap-6 px-7 py-6 transition-opacity duration-(--duration-base) ease-(--ease-out) data-ending-style:opacity-0 data-ending-style:duration-0 data-starting-style:opacity-0"
           >
             <MenuLink href={`/c/${department.slug}`} onClick={onNavigate} className="font-bold">
               {t("seeAll", { name: department.name })}
@@ -175,7 +177,7 @@ function Departments({ onNavigate }: { onNavigate: () => void }) {
         );
       })}
 
-      <div className="p-4 max-lg:hidden">
+      <div className="col-start-3 row-start-1 p-4 max-lg:hidden">
         <Link
           href="/search?discount=true"
           onClick={onNavigate}
