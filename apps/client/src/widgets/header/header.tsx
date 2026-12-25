@@ -37,7 +37,7 @@ export function Header() {
         </div>
       </StickyBar>
       {/* Above the dimmed page (z-40) while the categories menu is open */}
-      <div className="relative z-50 border-b border-line-card bg-surface">
+      <div className="relative z-49 border-b border-line-card bg-surface">
         <CategoryNav />
       </div>
     </>
