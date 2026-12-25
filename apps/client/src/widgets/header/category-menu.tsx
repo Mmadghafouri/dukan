@@ -33,12 +33,12 @@ export function CategoryMenu() {
   return (
     <Popover open={open} onOpenChange={setOpen}>
       {/* The pill reaches 14 px past the row's start, so its label lines up with the logo. Opens
-          on hover too; the short close delay lets the pointer cross the gap to the menu */}
+          on hover too; the close delay forgives a pointer that slips off on its way to the menu */}
       <PopoverTrigger
         openOnHover
         delay={150}
-        closeDelay={150}
-        className="-ms-3.5 flex cursor-pointer items-center gap-2 rounded-full px-3.5 py-1.75 font-bold text-ink transition-colors duration-(--duration-fast) hover:bg-soft data-popup-open:bg-ink data-popup-open:text-surface"
+        closeDelay={250}
+        className="-ms-3.5 flex cursor-pointer items-center gap-2 rounded-full px-3.5 py-1.75 font-bold text-ink transition-colors duration-(--duration-base) ease-(--ease-out) hover:bg-soft data-popup-open:bg-ink data-popup-open:text-surface"
       >
         <TextAlignStart className="size-4.5 rtl:-scale-x-100" strokeWidth={2} aria-hidden />
         {t("all")}
@@ -49,7 +49,8 @@ export function CategoryMenu() {
         alignOffset={14}
         sideOffset={13}
         aria-label={t("all")}
-        className="max-h-(--available-height) w-304 max-w-[calc(100vw-4rem)] overflow-y-auto rounded-xl p-0"
+        // A slower, longer glide than other popovers: it is a large panel opened by hover
+        className="max-h-(--available-height) w-304 max-w-[calc(100vw-4rem)] overflow-y-auto rounded-xl p-0 duration-(--duration-page) ease-(--ease-out) data-ending-style:-translate-y-2 data-starting-style:-translate-y-2"
       >
         <Departments onNavigate={() => setOpen(false)} />
       </PopoverContent>
@@ -88,17 +89,20 @@ function Departments({ onNavigate }: { onNavigate: () => void }) {
       className="grid min-h-105 grid-cols-[200px_minmax(0,1fr)] lg:grid-cols-[240px_minmax(0,1fr)_260px]"
     >
       <div className="flex flex-col gap-0.5 border-e border-line-divider bg-page p-3">
-        <Tabs.List activateOnFocus aria-label={t("departments")} className="flex flex-col gap-0.5">
+        <Tabs.List
+          activateOnFocus
+          aria-label={t("departments")}
+          className="relative isolate flex flex-col gap-0.5"
+        >
+          {/* One pink highlight that glides to the department under the pointer */}
+          <Tabs.Indicator className="absolute inset-x-0 top-0 -z-1 h-(--active-tab-height) translate-y-(--active-tab-top) rounded-sm bg-brand-tint transition-[translate,height] duration-(--duration-base) ease-(--ease-out)" />
           {departments.map(({ slug, name }) => (
             <Tabs.Tab
               key={slug}
               value={slug}
               // Touch has no hover: there a tap picks the department
               onPointerEnter={(e) => e.pointerType === "mouse" && setPicked(slug)}
-              className={cn(
-                railItem,
-                "data-active:bg-brand-tint data-active:font-bold data-active:text-brand-deep",
-              )}
+              className={cn(railItem, "data-active:font-bold data-active:text-brand-deep")}
             >
               {name}
               <ChevronRight className={chevron} aria-hidden />
@@ -123,7 +127,9 @@ function Departments({ onNavigate }: { onNavigate: () => void }) {
             key={department.slug}
             value={department.slug}
             tabIndex={-1}
-            className="flex flex-col gap-6 px-7 py-6"
+            // All panels share one cell, so a leaving panel never pushes the new one down while
+            // the pointer sweeps the rail; the new one fades in, the old one goes at once
+            className="col-start-2 row-start-1 flex flex-col gap-6 px-7 py-6 transition-opacity duration-(--duration-base) ease-(--ease-out) data-ending-style:opacity-0 data-ending-style:duration-0 data-starting-style:opacity-0"
           >
             <MenuLink href={`/c/${department.slug}`} onClick={onNavigate} className="font-bold">
               {t("seeAll", { name: department.name })}
@@ -174,7 +180,7 @@ function Departments({ onNavigate }: { onNavigate: () => void }) {
         );
       })}
 
-      <div className="p-4 max-lg:hidden">
+      <div className="col-start-3 row-start-1 p-4 max-lg:hidden">
         <Link
           href="/search?discount=true"
           onClick={onNavigate}
