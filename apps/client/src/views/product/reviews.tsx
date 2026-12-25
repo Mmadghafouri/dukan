@@ -52,9 +52,10 @@ export function Reviews({ slug }: { slug: string }) {
     <section
       id="reviews"
       aria-labelledby="reviews-title"
-      className="grid scroll-mt-20 items-start gap-6 max-md:gap-3 max-md:rounded-3xl max-md:bg-surface max-md:p-4 md:scroll-mt-5 md:grid-cols-[18.75rem_minmax(0,1fr)]"
+      className="grid scroll-mt-20 items-start gap-6 max-md:gap-3 max-md:rounded-3xl max-md:bg-surface max-md:p-4 md:scroll-mt-16 md:grid-cols-[18.75rem_minmax(0,1fr)]"
     >
-      <div className={cn(card, "flex flex-col gap-3.5 max-md:p-0")}>
+      {/* Stays in view under the section links while a long list of reviews scrolls */}
+      <div className={cn(card, "flex flex-col gap-3.5 max-md:p-0 md:sticky md:top-16")}>
         <div className="flex items-center justify-between gap-3">
           <h2 id="reviews-title" className="text-base font-extrabold md:text-lg">
             {t("reviews")}

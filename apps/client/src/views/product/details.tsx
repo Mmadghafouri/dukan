@@ -2,7 +2,7 @@
 
 import { motion } from "motion/react";
 import { useLocale, useTranslations } from "next-intl";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { formatNumber } from "@/i18n/format";
 import type { Locale } from "@/i18n/routing";
 import { useUnit } from "@/i18n/use-unit";
@@ -13,7 +13,7 @@ import type { Product } from "./pick";
 type Specs = Product["specs"];
 
 const card =
-  "scroll-mt-20 rounded-3xl bg-surface p-4 md:scroll-mt-5 md:rounded-[16px] md:border md:border-line-card md:p-6";
+  "scroll-mt-20 rounded-3xl bg-surface p-4 md:scroll-mt-16 md:rounded-[16px] md:border md:border-line-card md:p-6";
 const heading = "text-base font-extrabold md:text-lg";
 const slide = { duration: 0.22, ease: "easeOut" } as const;
 // What mobile shows before Read more and Show all: four lines, five specs
@@ -58,14 +58,35 @@ export function Highlights({ specs, className }: { specs: Specs; className?: str
   );
 }
 
-/** Desktop links to the sections below; the red underline slides to the one picked. */
+/**
+ * Desktop links to the sections below. They stick to the top while the page scrolls, and the red
+ * underline slides to the section being read.
+ */
 export function SectionLinks({ links }: { links: { id: string; label: React.ReactNode }[] }) {
   const t = useTranslations("ProductPage");
   const [active, setActive] = useState(links[0]?.id);
+  const ids = links.map(({ id }) => id).join(" ");
+  useEffect(() => {
+    const sections = ids.split(" ").flatMap((id) => document.getElementById(id) ?? []);
+    const spy = () => {
+      // At the bottom the last section may be too short to reach the top
+      const end = innerHeight + scrollY >= document.documentElement.scrollHeight - 2;
+      // The section whose top has passed under the links (sections scroll to 64px, md:scroll-mt-16)
+      const current = end
+        ? sections.at(-1)
+        : sections.findLast((el) => el.getBoundingClientRect().top <= 72);
+      setActive((current ?? sections[0])?.id);
+    };
+    spy();
+    addEventListener("scroll", spy, { passive: true });
+    return () => removeEventListener("scroll", spy);
+  }, [ids]);
   return (
     <nav
       aria-label={t("sections")}
-      className="flex gap-7 border-b border-line-control text-[14.5px] font-semibold text-text-label max-md:hidden"
+      data-sticky-links
+      // Under the dimmed page (z-40) and dialogs; the page's colour hides what scrolls beneath
+      className="sticky top-0 z-30 flex gap-7 border-b border-line-control bg-page text-[14.5px] font-semibold text-text-label max-md:hidden"
     >
       {links.map(({ id, label }) => (
         <a

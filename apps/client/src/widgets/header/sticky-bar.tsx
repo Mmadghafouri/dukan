@@ -5,7 +5,8 @@ import { cn } from "@/lib/utils";
 
 /**
  * The desktop header's main row, which stays at the top while the page scrolls; it gains a
- * shadow once it is stuck, so it reads as floating over the page.
+ * shadow once it is stuck, so it reads as floating over the page. On a page with sticky section
+ * links (a product page) it scrolls away instead, so the links take the top.
  */
 export function StickyBar({ children }: { children: React.ReactNode }) {
   const above = useRef<HTMLDivElement>(null);
@@ -24,6 +25,7 @@ export function StickyBar({ children }: { children: React.ReactNode }) {
           // dialogs and sheets (z-50), which open later in the page and so cover it
           "sticky top-0 z-50 bg-surface transition-shadow duration-(--duration-base)",
           stuck && "shadow-[0_1px_0_var(--color-line-card),0_6px_16px_-8px_rgb(15_17_21/0.18)]",
+          "[body:has([data-sticky-links])_&]:relative [body:has([data-sticky-links])_&]:shadow-none",
         )}
       >
         {children}

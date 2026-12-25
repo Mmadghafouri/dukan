@@ -32,8 +32,14 @@ export function CategoryMenu() {
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
-      {/* The pill reaches 14 px past the row's start, so its label lines up with the logo */}
-      <PopoverTrigger className="-ms-3.5 flex cursor-pointer items-center gap-2 rounded-full px-3.5 py-1.75 font-bold text-ink transition-colors duration-(--duration-fast) hover:bg-soft data-popup-open:bg-ink data-popup-open:text-surface">
+      {/* The pill reaches 14 px past the row's start, so its label lines up with the logo. Opens
+          on hover too; the short close delay lets the pointer cross the gap to the menu */}
+      <PopoverTrigger
+        openOnHover
+        delay={150}
+        closeDelay={150}
+        className="-ms-3.5 flex cursor-pointer items-center gap-2 rounded-full px-3.5 py-1.75 font-bold text-ink transition-colors duration-(--duration-fast) hover:bg-soft data-popup-open:bg-ink data-popup-open:text-surface"
+      >
         <TextAlignStart className="size-4.5 rtl:-scale-x-100" strokeWidth={2} aria-hidden />
         {t("all")}
       </PopoverTrigger>

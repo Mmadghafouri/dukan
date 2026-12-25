@@ -92,7 +92,7 @@ export function PriceHistory({ history }: { history: History }) {
     <section
       id="price"
       aria-labelledby="price-title"
-      className="flex scroll-mt-20 flex-col gap-3 rounded-3xl bg-surface p-4 md:scroll-mt-5 md:gap-3.5 md:rounded-[16px] md:border md:border-line-card md:p-6"
+      className="flex scroll-mt-20 flex-col gap-3 rounded-3xl bg-surface p-4 md:scroll-mt-16 md:gap-3.5 md:rounded-[16px] md:border md:border-line-card md:p-6"
     >
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <h2 id="price-title" className="text-base font-extrabold md:text-lg">
