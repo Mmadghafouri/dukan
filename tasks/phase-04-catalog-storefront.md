@@ -1,6 +1,6 @@
 # Phase 4: Catalog and storefront
 
-Status: Done
+Status: In progress
 
 **Main task:** the shared catalog exists with demo data, and visitors can browse it: Home, search, product lists with filters, product pages, seller storefronts and the static pages.
 
@@ -220,3 +220,29 @@ Status: Done
 - Output: every page from this phase checked in `/fa`; fixes for any mirroring or overflow problems; all new routes added to the Playwright test.
 - Check: matches the RTL Home and M-RTL-Home frames; the Playwright test passes for every route.
 - Built: the Playwright test reads its routes from the folders, so the new ones were already in it (34 checks, English and Persian). Fixed: the footer's logo and store badges were on the left; the brand was cut off on used deals; units (inch, mAh, gram and others) are now words in the page's language; storage sizes and a few specs have Persian or Arabic digits (seed: run it again to see them); the Sort button on mobile has more room. Still in English: store and city names, sizes such as "44 mm" and the store badges. Arabic titles and descriptions in the seed still use 0 to 9.
+
+### 4.28 Server · Header-link filters on the products API
+
+Status: Todo
+
+- Output: `GET /api/products` gains what the four header links need, each validated with zod, in the OpenAPI spec and in the filter counts:
+  - `minDiscount` (20, 30 or 50): the best offer's percent off its compare-at price is at least that.
+  - `soldWithin` (7 or 30 days): with `sort=best_selling`, products rank by units sold in that window, counted from placed orders minus cancelled and returned items. Each card gets `soldInWindow` and `rankChange` (places up or down against the window before; `null` when new to the ranking).
+  - `addedWithin` (1, 7 or 30 days): products created in that window.
+  - On discounted cards, `claimedPercent`: units sold in the last 7 days ÷ (those + stock left), the bar on Deals cards.
+  - `GET /api/discounts/featured`: active, unexpired codes an admin marked "Show on Deals" (a new switch on the admin Discount codes page), for the Deals banner.
+- Check: a Supertest test for each new parameter and the featured codes route; on the running server, `/api/products?discount=true&minDiscount=30`, `?sort=best_selling&soldWithin=7` and `?sort=newest&addedWithin=7` return the right products with matching counts; the seed has dated orders and products so each list is filled for the demo.
+
+### 4.29 Client · Header links open filtered product lists
+
+Status: Todo
+
+- Output: the header's second row becomes All categories | Deals · Best sellers · Used & refurbished · New arrivals | Phones · Laptops … Sell on Dukan, the current one underlined in red; the footer's Shop column lists the same four. `/deals`, `/best-sellers`, `/used` and `/new` are the product list of 4.19 and 4.20 for the whole store, with the preset on (Has a discount; Best selling + this week; Condition Used; Newest + this month) and every filter still working. Each adds its own box at the top of the filter column (discount size; sold this week or this month; Used selected with the grades; added today, this week or this month), shown on mobile as a row of chips under the title. The preset shows as a chip; removing it opens `/search` with the other filters kept. All state stays in the URL, so Back and reload restore it.
+- Check: matches A v3 · Deals, Best sellers, Used and refurbished, New arrivals (product list) and their four mobile frames, in English and Persian; on the running server every control changes the list and its counts (each filter, the page's own box, sort, pages, Load more, chip removal, Clear all), with no hard-coded products or numbers; the Playwright no-sideways-scroll test covers the four routes.
+
+### 4.30 Client · Banners and card details for the header links
+
+Status: Todo
+
+- Output: the slim banner over each list and the card details, all from the API: Deals has the flash-deal countdown from `GET /api/home` (`flashDeals.endsAt`, hidden once it ends) and the featured codes with Copy (copies to the clipboard, shows Copied with a check, and a toast); Best sellers has the ranking note for the chosen window; Used has the three grade pills; New arrivals has how many were added today. Cards: Deals show the percent off, units left and the claimed bar; Best sellers the rank (top 3 in red), units sold in the window and the up, down or New movement; Used the grade pill, the saving against the new price and the seller; New arrivals "New · 2 h ago" from the creation time. Numbers and lists animate on change (PRD Motion section); loading shows skeletons; an empty list shows the empty state with Clear filters.
+- Check: matches the same eight frames in English and Persian, with Persian digits and relative times; the countdown ticks and disappears when the deals end; Copy puts the code on the clipboard and the code works at checkout; ranks, movement and claimed bars change when an order is placed and the list is reloaded.
