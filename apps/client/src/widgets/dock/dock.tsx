@@ -2,6 +2,7 @@
 
 import { House, LayoutGrid, ShoppingBag, User } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
+import { useState } from "react";
 import { formatNumber } from "@/i18n/format";
 import { Link, usePathname } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
@@ -29,6 +30,9 @@ export function Dock() {
   const at = tabs.findIndex(
     ({ href }) => pathname === href || (href !== "/" && pathname.startsWith(`${href}/`)),
   );
+  // On a page that is not a tab the pill fades out where it was, and comes back from there
+  const [slot, setSlot] = useState(Math.max(at, 0));
+  if (at >= 0 && at !== slot) setSlot(at);
 
   return (
     <nav
@@ -39,7 +43,7 @@ export function Dock() {
           Mirrored in right-to-left. Hidden on pages that are not a tab. */}
       <span
         aria-hidden
-        style={{ "--at": Math.max(at, 0) } as React.CSSProperties}
+        style={{ "--at": slot } as React.CSSProperties}
         className={cn(
           "absolute start-1.75 top-1.75 h-13 w-[calc((100%-0.875rem-0.75rem)/4)] rounded-[20px] bg-ink",
           "translate-x-[calc(var(--at)*(100%+0.25rem))] rtl:-translate-x-[calc(var(--at)*(100%+0.25rem))]",

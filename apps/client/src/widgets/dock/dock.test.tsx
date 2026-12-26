@@ -44,6 +44,24 @@ test("slides the one pill to the tab's slot, and hides it on a page that is not 
   expect(pill().className).toContain("opacity-0");
 });
 
+test("leaves the pill on the last tab while it fades out on a page that is not a tab", () => {
+  const pill = () => document.querySelector<HTMLElement>("nav > span[aria-hidden]")!;
+  nav.pathname = "/cart";
+  const view = render(
+    <NextIntlClientProvider locale="en" messages={messages}>
+      <Dock />
+    </NextIntlClientProvider>,
+  );
+  nav.pathname = "/about";
+  view.rerender(
+    <NextIntlClientProvider locale="en" messages={messages}>
+      <Dock />
+    </NextIntlClientProvider>,
+  );
+  expect(pill().style.getPropertyValue("--at")).toBe("2");
+  expect(pill().className).toContain("opacity-0");
+});
+
 test("marks no tab on a page that is not a tab", () => {
   expect(activeTabs("/about")).toEqual([]);
   cleanup();
