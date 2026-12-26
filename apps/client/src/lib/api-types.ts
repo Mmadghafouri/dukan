@@ -4249,7 +4249,7 @@ export interface paths {
         put?: never;
         /**
          * Let the signed-in user join their own private Pusher channel
-         * @description Called by pusher-js. The only channel allowed is `private-user-<the user's id>`; each new notification arrives on it as a `notification` event.
+         * @description Called by pusher-js. The only channel allowed is `private-user-<the user's id>`; each new notification arrives on it as a `notification` event, and a `sessions` event whenever one of the user's sign-ins starts or ends.
          */
         post: {
             parameters: {
@@ -4312,6 +4312,101 @@ export interface paths {
                     };
                 };
                 /** @description Pusher is not set up (realtime_off) */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/translations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Translate a review, question or answer into the request's language
+         * @description The Translate link under what buyers write. The language comes from Accept-Language. Each translation is saved, so a text goes to DeepL once per language; editing a review clears its translations. A text already in that language comes back as it is.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        /**
+                         * @description An answer also covers a reply to an answer
+                         * @enum {string}
+                         */
+                        kind: "review" | "question" | "answer";
+                        id: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description The translated text */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Translation"];
+                    };
+                };
+                /** @description Invalid input */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description No such review, question or answer, or it is hidden (not_found) */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Too many translations in a short time (rate_limited) */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description DeepL failed (translate_failed) */
+                502: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description No DeepL key is set (translate_off) */
                 503: {
                     headers: {
                         [name: string]: unknown;
@@ -12595,6 +12690,11 @@ export interface components {
             cons: string[];
             photos: string[];
             recommend?: boolean;
+            /**
+             * @description The language it is written in, when known (see POST /api/translations)
+             * @enum {string}
+             */
+            lang?: "en" | "fa" | "ar" | "ckb";
             product: {
                 slug: string;
                 title: string;
@@ -12968,6 +13068,17 @@ export interface components {
                 requests: boolean;
             };
         };
+        Translation: {
+            /** @description Reviews only */
+            title?: string;
+            text: string;
+            /** @description Reviews only */
+            pros?: string[];
+            /** @description Reviews only */
+            cons?: string[];
+            /** @description The language it was written in; null when not one the site offers */
+            from: ("en" | "fa" | "ar" | "ckb") | null;
+        };
         CategoryRequest: {
             id: string;
             /** @enum {string} */
@@ -13032,6 +13143,11 @@ export interface components {
             /** @description First name and last initial, such as Sara K. */
             author: string;
             text: string;
+            /**
+             * @description The language it is written in, when known (see POST /api/translations)
+             * @enum {string}
+             */
+            lang?: "en" | "fa" | "ar" | "ckb";
             likes: number;
             dislikes: number;
             /**
@@ -13051,6 +13167,11 @@ export interface components {
             /** @description First name and last initial, such as Sara K. */
             author: string;
             text: string;
+            /**
+             * @description The language it is written in, when known (see POST /api/translations)
+             * @enum {string}
+             */
+            lang?: "en" | "fa" | "ar" | "ckb";
             likes: number;
             dislikes: number;
             /**
@@ -13070,6 +13191,11 @@ export interface components {
             /** @description First name and last initial, such as Sara K. */
             author: string;
             text: string;
+            /**
+             * @description The language it is written in, when known (see POST /api/translations)
+             * @enum {string}
+             */
+            lang?: "en" | "fa" | "ar" | "ckb";
             likes: number;
             dislikes: number;
             /**
@@ -13087,6 +13213,11 @@ export interface components {
             /** @description First name and last initial, such as Sara K. */
             author: string;
             text: string;
+            /**
+             * @description The language it is written in, when known (see POST /api/translations)
+             * @enum {string}
+             */
+            lang?: "en" | "fa" | "ar" | "ckb";
             likes: number;
             dislikes: number;
             /**

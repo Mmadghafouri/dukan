@@ -9,6 +9,7 @@ import { formatNumber } from "@/i18n/format";
 import type { Locale } from "@/i18n/routing";
 import { cn } from "@/lib/utils";
 import { type Review, useStoreReviews } from "@/modules/reviews/use-reviews";
+import { useTranslate } from "@/modules/translations/use-translate";
 import { Button } from "@/ui/button";
 import { EmptyState } from "@/ui/empty-state";
 import { Skeleton } from "@/ui/skeleton";
@@ -202,6 +203,7 @@ function ReviewRow({ review }: { review: Review }) {
   const t = useTranslations("Store");
   const te = useTranslations("Engage");
   const ago = useAgo();
+  const { translated, control } = useTranslate("review", review.id, review.lang);
   return (
     <motion.li
       layout
@@ -237,8 +239,9 @@ function ReviewRow({ review }: { review: Review }) {
           {t("boughtShort", { title: review.product.title })}
         </span>
         <p dir="auto" className="text-sm leading-[1.5] text-text-body max-md:text-[13.5px]">
-          {review.text}
+          {translated?.text ?? review.text}
         </p>
+        {control}
       </div>
     </motion.li>
   );

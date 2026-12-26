@@ -1,6 +1,7 @@
 import { model, Schema, type InferSchemaType } from "mongoose";
 import { translatedSchema } from "../../lib/translated.js";
 import { CONDITIONS, GRADES } from "../stores/offer.model.js";
+import { LOCALES } from "../users/user.model.js";
 
 export const MAX_REVIEW_PHOTOS = 5;
 const wholeNumber = { validator: Number.isInteger, message: "{PATH} must be a whole number" };
@@ -36,6 +37,16 @@ const reviewSchema = new Schema(
     },
     // Unset when the buyer skipped "Would you recommend it?".
     recommend: Boolean,
+    // The language of the page it was written on; unset on older reviews.
+    lang: { type: String, enum: LOCALES },
+    // Made when a reader presses Translate, kept per language; cleared when the review is edited.
+    translations: {
+      type: Map,
+      of: new Schema(
+        { title: String, text: String, pros: [String], cons: [String] },
+        { _id: false },
+      ),
+    },
     // The store's public reply, translated like everything a seller writes.
     reply: new Schema(
       { text: { type: translatedSchema, required: true }, at: { type: Date, required: true } },

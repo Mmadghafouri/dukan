@@ -31,6 +31,10 @@ import { realtimePaths, realtimeRouter } from "./modules/realtime/realtime.route
 import { requestsPaths, requestsRouter } from "./modules/requests/requests.routes.js";
 import { reviewsPaths, reviewsRouter } from "./modules/reviews/reviews.routes.js";
 import { questionsPaths, questionsRouter } from "./modules/questions/questions.routes.js";
+import {
+  translationsPaths,
+  translationsRouter,
+} from "./modules/translations/translations.routes.js";
 import { listsPaths, listsRouter } from "./modules/lists/lists.routes.js";
 import { visitsPaths, visitsRouter } from "./modules/visits/visits.routes.js";
 import { jobsPaths, jobsRouter } from "./jobs/jobs.routes.js";
@@ -115,6 +119,7 @@ export function createApp() {
     ...packagesPaths,
     ...notificationsPaths,
     ...realtimePaths,
+    ...translationsPaths,
     ...requestsPaths,
     ...reviewsPaths,
     ...questionsPaths,
@@ -179,6 +184,7 @@ export function createApp() {
   app.use("/api/requests", requestsRouter);
   app.use("/api/reviews", reviewsRouter);
   app.use("/api/questions", questionsRouter);
+  app.use("/api/translations", translationsRouter);
   app.use("/api/lists", listsRouter);
   app.use("/api/visits", visitsRouter);
   app.use("/api/products", productsRouter);

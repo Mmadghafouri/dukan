@@ -3,6 +3,7 @@ import type { Types } from "mongoose";
 import { z } from "zod";
 import type { ZodOpenApiPathsObject } from "zod-openapi";
 import { errorResponse } from "../../lib/openapi.js";
+import { writtenIn } from "../../lib/translate.js";
 import { inLocale } from "../../lib/translated.js";
 import { currentUser, requireAuth } from "../../middleware/auth.js";
 import { HttpError } from "../../middleware/errors.js";
@@ -12,8 +13,7 @@ import { Product } from "../catalog/product.model.js";
 import { Order, Package } from "../orders/order.model.js";
 import { CONDITIONS, GRADES, Offer } from "../stores/offer.model.js";
 import { blobPhoto, checkOwnPhotos } from "../uploads/uploads.routes.js";
-import type { Locale } from "../users/user.model.js";
-import { User } from "../users/user.model.js";
+import { LOCALES, type Locale, User } from "../users/user.model.js";
 import {
   castVote,
   idParams,
@@ -89,6 +89,9 @@ export const review = z
     cons: z.array(z.string()),
     photos: z.array(z.string()),
     recommend: z.boolean().optional(),
+    lang: z.enum(LOCALES).optional().meta({
+      description: "The language it is written in, when known (see POST /api/translations)",
+    }),
     product: z.object({ slug: z.string(), title: z.string(), image: z.string().optional() }),
     options: z
       .array(z.object({ label: z.string(), value: z.string() }))
@@ -170,7 +173,11 @@ export async function listReviews(
   };
 }
 
-export type ReviewDoc = ReviewShape & { _id: Types.ObjectId; createdAt: Date };
+// Without translations: lean reads give a plain object where the schema says Map, and views skip them
+export type ReviewDoc = Omit<ReviewShape, "translations"> & {
+  _id: Types.ObjectId;
+  createdAt: Date;
+};
 
 /** Reviews as the API sends them, with each writer's short name and the reader's votes. */
 export async function reviewViews(
@@ -203,6 +210,7 @@ export async function reviewViews(
       cons: r.cons,
       photos: r.photos,
       recommend: r.recommend ?? undefined,
+      lang: writtenIn(r.lang, r.text),
       product: {
         slug: product?.slug ?? "",
         title: product ? inLocale(product.title, locale) : "",
@@ -319,6 +327,7 @@ reviewsRouter.post("/", requireAuth, validate({ body: createBody }), async (req,
     created = await Review.create({
       // package and offer are replaced by the ids found above.
       ...input,
+      lang: req.locale,
       user,
       product: product._id,
       package: pkg._id,
@@ -358,7 +367,13 @@ reviewsRouter.put(
     const found = await ownReview(req);
     // A hidden review is already out of the totals.
     if (!found.hidden) await tally(found, -1);
-    found.set({ ...input, recommend: input.recommend ?? null });
+    // Written again: on this page's language, and earlier translations no longer match
+    found.set({
+      ...input,
+      recommend: input.recommend ?? null,
+      lang: req.locale,
+      translations: undefined,
+    });
     await found.save();
     if (!found.hidden) await tally(found, 1);
     const [body] = await reviewViews([found.toObject()], req.locale, req.user!._id);

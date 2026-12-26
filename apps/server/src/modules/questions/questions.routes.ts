@@ -3,6 +3,7 @@ import type { Types } from "mongoose";
 import { z } from "zod";
 import type { ZodOpenApiPathsObject } from "zod-openapi";
 import { errorResponse } from "../../lib/openapi.js";
+import { writtenIn } from "../../lib/translate.js";
 import { inLocale } from "../../lib/translated.js";
 import { currentUser, requireAuth } from "../../middleware/auth.js";
 import { HttpError } from "../../middleware/errors.js";
@@ -15,7 +16,7 @@ import { Package } from "../orders/order.model.js";
 import { shortName } from "../reviews/ratings.js";
 import { Offer } from "../stores/offer.model.js";
 import { Store } from "../stores/store.model.js";
-import { User, type UserDoc } from "../users/user.model.js";
+import { LOCALES, User, type UserDoc } from "../users/user.model.js";
 import {
   castVote,
   idParams,
@@ -51,6 +52,9 @@ const post = z.object({
   id: z.string(),
   author: z.string().meta({ description: "First name and last initial, such as Sara K." }),
   text: z.string(),
+  lang: z.enum(LOCALES).optional().meta({
+    description: "The language it is written in, when known (see POST /api/translations)",
+  }),
   likes: z.int(),
   dislikes: z.int(),
   myVote,
@@ -113,6 +117,7 @@ async function questionViews(questions: QuestionDoc[], viewer?: Types.ObjectId) 
     id: String(p._id),
     author: shortName(nameOf.get(String(p.user)) ?? ""),
     text: p.text,
+    lang: writtenIn(p.lang, p.text),
     likes: p.likes,
     dislikes: p.dislikes,
     myVote: mine.get(String(p._id)),
@@ -239,7 +244,12 @@ questionsRouter.get("/mine", requireAuth, validate({ query: mineQuery }), async 
 questionsRouter.post("/", requireAuth, validate({ body: askBody }), async (req, res) => {
   const { product: slug, text } = req.body as z.infer<typeof askBody>;
   const product = await liveProduct(slug);
-  const asked = await Question.create({ user: req.user!._id, product: product._id, text });
+  const asked = await Question.create({
+    user: req.user!._id,
+    product: product._id,
+    text,
+    lang: req.locale,
+  });
   const item = inLocale(product.title, req.locale);
   for (const seller of await sellersOf(product._id)) {
     if (seller.equals(req.user!._id)) continue;
@@ -270,6 +280,7 @@ questionsRouter.post(
       parent,
       user: req.user!._id,
       text,
+      lang: req.locale,
       badge: await badgeOf(req.user!, product),
     });
     if (!asked.user.equals(req.user!._id)) {

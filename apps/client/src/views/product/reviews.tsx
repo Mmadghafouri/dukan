@@ -24,6 +24,7 @@ import {
   useReportReview,
   useToReview,
 } from "@/modules/reviews/use-reviews";
+import { useTranslate } from "@/modules/translations/use-translate";
 import { VoteButtons, voteClass } from "@/modules/votes/vote-buttons";
 import { Button } from "@/ui/button";
 import { Chip } from "@/ui/chip";
@@ -272,6 +273,11 @@ function ReviewCard({ review }: { review: Review }) {
   const report = useReportReview();
   const [reported, setReported] = useState(false);
   const bought = [...review.options.map((o) => o.value), condition(review), review.store.name];
+  const { translated, control } = useTranslate("review", review.id, review.lang);
+  // The words shown: the reader's translation once pressed, else as written
+  const words = translated ?? review;
+  const pros = words.pros ?? review.pros;
+  const cons = words.cons ?? review.cons;
 
   function flag() {
     if (reported || !signedIn()) return;
@@ -302,7 +308,7 @@ function ReviewCard({ review }: { review: Review }) {
         <Stars value={review.stars} className="md:hidden" />
         <span className="sr-only">{t("starsN", { count: review.stars })}</span>
         <b dir="auto" className="text-[15px] max-md:order-last max-md:w-full max-md:text-[14.5px]">
-          {review.title}
+          {words.title ?? review.title}
         </b>
         <span className="text-xs text-text-label md:ms-auto">
           {review.author} ·{" "}
@@ -321,24 +327,25 @@ function ReviewCard({ review }: { review: Review }) {
         dir="auto"
         className="text-sm leading-relaxed whitespace-pre-line text-text-body max-md:text-[13.5px]"
       >
-        {review.text}
+        {words.text}
       </p>
-      {(review.pros.length > 0 || review.cons.length > 0) && (
+      {(pros.length > 0 || cons.length > 0) && (
         <div className="flex flex-wrap gap-x-6 gap-y-1 text-[13px] max-md:flex-col">
-          {review.pros.length > 0 && (
+          {pros.length > 0 && (
             <span className="flex items-center gap-1.5 text-success-text">
               <Plus className="size-3.5 flex-none" strokeWidth={1.8} aria-label={t("pros")} />
-              {review.pros.join(", ")}
+              {pros.join(", ")}
             </span>
           )}
-          {review.cons.length > 0 && (
+          {cons.length > 0 && (
             <span className="flex items-center gap-1.5 text-brand-deep">
               <Minus className="size-3.5 flex-none" strokeWidth={1.8} aria-label={t("cons")} />
-              {review.cons.join(", ")}
+              {cons.join(", ")}
             </span>
           )}
         </div>
       )}
+      {control}
       {review.photos.length > 0 && (
         <ul className="flex flex-wrap gap-2" aria-label={t("photos")}>
           {review.photos.map((src, i) => (

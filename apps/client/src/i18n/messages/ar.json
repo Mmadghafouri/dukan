@@ -1624,7 +1624,12 @@
     "done": "تم",
     "editReview": "عدّل مراجعتك",
     "reviewSaved": "تم تحديث المراجعة",
-    "saveChanges": "احفظ التغييرات"
+    "saveChanges": "احفظ التغييرات",
+    "translate": "ترجمة",
+    "translating": "جارٍ الترجمة…",
+    "showOriginal": "عرض النص الأصلي",
+    "translatedFrom": "مترجم من {language}",
+    "translateFailed": "تعذّرت الترجمة الآن. حاول مرة أخرى بعد قليل."
   },
   "Recent": {
     "title": "شوهد مؤخرًا",

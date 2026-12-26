@@ -1624,7 +1624,12 @@
     "done": "Done",
     "editReview": "Edit your review",
     "reviewSaved": "Review updated",
-    "saveChanges": "Save changes"
+    "saveChanges": "Save changes",
+    "translate": "Translate",
+    "translating": "Translating…",
+    "showOriginal": "Show original",
+    "translatedFrom": "Translated from {language}",
+    "translateFailed": "Couldn't translate right now. Try again in a moment."
   },
   "Recent": {
     "title": "Recently viewed",
