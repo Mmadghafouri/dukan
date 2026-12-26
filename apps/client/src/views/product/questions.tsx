@@ -4,6 +4,7 @@ import { Check, MessagesSquare } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
+import { Count } from "@/components/count";
 import { formatNumber } from "@/i18n/format";
 import type { Locale } from "@/i18n/routing";
 import { cn } from "@/lib/utils";
@@ -36,7 +37,6 @@ const message = (err: unknown) =>
 /** Questions and answers on the product page (A v2 · Product page, M-Product). */
 export function Questions({ slug }: { slug: string }) {
   const t = useTranslations("Engage");
-  const locale = useLocale() as Locale;
   const { data, isPending, fetchNextPage, hasNextPage, isFetchingNextPage } = useQuestions(slug);
   const questions = data?.pages.flatMap((p) => p.questions) ?? [];
   const total = data?.pages[0]?.total ?? 0;
@@ -52,7 +52,7 @@ export function Questions({ slug }: { slug: string }) {
           {t("questions")}
         </h2>
         <span className="text-[12.5px] text-text-label tabular-nums md:hidden">
-          {formatNumber(total, locale)}
+          <Count value={total} />
         </span>
         <AskForm slug={slug} className="max-md:hidden md:max-w-115 md:flex-[0_1_28.75rem]" />
       </div>

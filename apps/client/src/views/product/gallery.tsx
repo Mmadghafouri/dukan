@@ -4,6 +4,7 @@ import { Share2, ZoomIn, ZoomOut } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useLocale, useTranslations } from "next-intl";
 import { useState, ViewTransition, type MouseEvent } from "react";
+import { Count } from "@/components/count";
 import { formatNumber } from "@/i18n/format";
 import type { Locale } from "@/i18n/routing";
 import { useShare } from "@/lib/use-share";
@@ -94,7 +95,9 @@ export function Gallery({
           ) : (
             off < 0 && (
               <span className="pointer-events-none absolute start-3 top-3 rounded-[8px] bg-surface px-2 py-1 text-[11.5px] font-extrabold text-brand tabular-nums md:start-4 md:top-4 md:rounded-full md:bg-brand md:text-surface">
-                <bdi dir="ltr">{formatNumber(off, locale, { style: "percent" })}</bdi>
+                <bdi dir="ltr">
+                  <Count value={off} options={{ style: "percent" }} />
+                </bdi>
               </span>
             )
           )}

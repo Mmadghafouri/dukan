@@ -4,6 +4,7 @@ import { MessageSquareText, Star, ThumbsUp } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
+import { Count } from "@/components/count";
 import { formatDate, formatNumber } from "@/i18n/format";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
@@ -60,7 +61,7 @@ export function ReviewsView() {
           >
             <div className="flex flex-col items-start gap-1">
               <b className="text-[44px] leading-none font-extrabold tracking-tight tabular-nums">
-                {formatNumber(data.summary.average, locale, { minimumFractionDigits: 1 })}
+                <Count value={data.summary.average} options={{ minimumFractionDigits: 1 }} />
               </b>
               <span className="flex" aria-hidden>
                 {[1, 2, 3, 4, 5].map((s) => (
@@ -211,7 +212,7 @@ function ReviewCard({ review: r }: { review: Review }) {
           tone={r.stars >= 4 ? "green" : r.stars === 3 ? "grey" : "red"}
           className="gap-1"
         >
-          {formatNumber(r.stars, locale)}
+          <Count value={r.stars} />
           <Star className="size-3 fill-current" aria-hidden />
         </StatusPill>
         <b dir="auto" className="text-[14.5px]">

@@ -5,6 +5,7 @@ import { motion, useReducedMotion } from "motion/react";
 import { useLocale, useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { Count } from "@/components/count";
 import { Price } from "@/components/price";
 import { formatNumber } from "@/i18n/format";
 import { Link } from "@/i18n/navigation";
@@ -97,7 +98,7 @@ export function BuyBar({ offer, title, image }: { offer: Offer; title: string; i
                 )}
               </button>
               <b aria-live="polite" className="w-6 text-center tabular-nums">
-                {n(line.quantity)}
+                <Count value={line.quantity} />
               </b>
               <button
                 type="button"

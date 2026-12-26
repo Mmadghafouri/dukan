@@ -16,6 +16,7 @@ import {
 import { useIsMutating } from "@tanstack/react-query";
 import { AnimatePresence, motion } from "motion/react";
 import { useLocale, useTranslations } from "next-intl";
+import { Count } from "@/components/count";
 import { Crumbs } from "@/components/crumbs";
 import { Price } from "@/components/price";
 import { formatNumber, formatPrice } from "@/i18n/format";
@@ -380,7 +381,7 @@ function LineRow({ line }: { line: CartLine }) {
                   <Minus className="size-4" strokeWidth={1.8} aria-hidden />
                 </button>
                 <b aria-live="polite" className="w-7 text-center text-sm tabular-nums">
-                  {n(line.quantity)}
+                  <Count value={line.quantity} />
                 </b>
                 <button
                   type="button"
@@ -440,7 +441,7 @@ function LineRow({ line }: { line: CartLine }) {
               )}
             </button>
             <b aria-live="polite" className="w-6 text-center tabular-nums">
-              {n(line.quantity)}
+              <Count value={line.quantity} />
             </b>
             <button
               type="button"

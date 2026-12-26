@@ -116,7 +116,9 @@ export function ProductCard({
         {off < 0 && !grade && kind !== "arrival" && kind !== "best" && (
           // The position is on the outer element: dir="ltr" would turn `start` into left
           <span className="absolute start-3 top-3 rounded-[8px] bg-surface px-2 py-1 text-xs font-extrabold text-brand tabular-nums max-md:start-2 max-md:top-2">
-            <bdi dir="ltr">{formatNumber(off, locale, { style: "percent" })}</bdi>
+            <bdi dir="ltr">
+              <Count value={off} options={{ style: "percent" }} />
+            </bdi>
           </span>
         )}
         <FavoriteHeart slug={product.slug} className={cn(kind === "deal" && "max-md:hidden")} />

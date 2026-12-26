@@ -2,6 +2,7 @@
 
 import { BadgeCheck, Share2, Star } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
+import { Count } from "@/components/count";
 import { formatMonth, formatNumber } from "@/i18n/format";
 import type { Locale } from "@/i18n/routing";
 import type { components } from "@/lib/api-types";
@@ -29,7 +30,7 @@ export function StoreCard({ store }: { store: Store }) {
     trust.ratingCount > 0 && {
       value: (
         <>
-          {n(trust.rating, { minimumFractionDigits: 1 })}
+          <Count value={trust.rating} options={{ minimumFractionDigits: 1 }} />
           <Star className="size-4 fill-amber text-amber" aria-hidden />
         </>
       ),
@@ -128,14 +129,18 @@ export function StoreCard({ store }: { store: Store }) {
           className="flex h-12 items-center gap-1.5 font-bold shadow-[inset_0_-2px_0_var(--color-brand)]"
         >
           {t("products")}
-          <span className="text-xs font-semibold text-text-label">{n(productCount)}</span>
+          <span className="text-xs font-semibold text-text-label">
+            <Count value={productCount} />
+          </span>
         </a>
         <a
           href="#store-reviews"
           className="flex h-12 items-center gap-1.5 font-semibold text-text-support hover:text-ink"
         >
           {t("ratingsTab")}
-          <span className="text-xs font-semibold text-text-label">{n(trust.ratingCount)}</span>
+          <span className="text-xs font-semibold text-text-label">
+            <Count value={trust.ratingCount} />
+          </span>
         </a>
         <a
           href="#store-about"

@@ -38,7 +38,8 @@ function Cards({
       className={cn(
         "grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-3.5",
         count === 6 ? "md:gap-3 xl:grid-cols-6" : "lg:grid-cols-5",
-        count === 5 && "md:max-lg:*:nth-[n+4]:hidden",
+        count === 5 && "max-md:*:nth-[n+5]:hidden md:max-lg:*:nth-[n+4]:hidden",
+        count === 6 && "max-md:*:nth-[n+5]:hidden",
         count === 10 && "max-md:*:nth-[n+5]:hidden md:max-lg:*:nth-[n+10]:hidden",
       )}
     >
@@ -49,7 +50,8 @@ function Cards({
   );
 }
 
-// M-Home shows this one only; the rows below it are desktop sections
+// Phones show Best sellers, Fashion, Used deals, New arrivals and Top brands; category rails are
+// desktop only
 export function BestSellers() {
   const t = useTranslations("Home");
   const { ref, near } = useNear();
@@ -69,7 +71,7 @@ export function NewArrivals() {
   const { data, isError } = useProducts({ sort: "newest" }, { enabled: near });
   if (isError) return null;
   return (
-    <section ref={ref} className="flex flex-col gap-4 max-md:hidden">
+    <section ref={ref} className="flex flex-col gap-4">
       <SectionHead title={t("arrivals")} note={t("arrivalsText")} href="/new" link={t("viewAll")} />
       <Cards products={data?.products} count={5} kind="arrival" />
     </section>
@@ -113,18 +115,23 @@ export function Fashion() {
   );
   if (isError) return null;
   return (
-    <section ref={ref} className="flex flex-col gap-4 max-md:hidden">
+    <section ref={ref} className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <h2 className="text-2xl font-extrabold tracking-[-0.02em] rtl:tracking-normal">
+        <h2 className="text-2xl font-extrabold tracking-[-0.02em] max-md:text-lg rtl:tracking-normal">
           {t("fashion")}
         </h2>
-        <div role="group" aria-label={t("fashion")} className="flex flex-wrap gap-1.5">
+        {/* On phones the tabs are a swipe row of their own under the title */}
+        <div
+          role="group"
+          aria-label={t("fashion")}
+          className="flex flex-wrap gap-1.5 max-md:order-last max-md:-mx-5 max-md:w-[calc(100%+2.5rem)] max-md:[scrollbar-width:none] max-md:flex-nowrap max-md:overflow-x-auto max-md:px-5"
+        >
           {tabs.map(({ slug, name }) => (
             <Chip
               key={slug}
               pressed={slug === category}
               onClick={() => setPicked(slug)}
-              className="px-3.5 font-semibold"
+              className="px-3.5 font-semibold max-md:flex-none"
             >
               {name}
             </Chip>
@@ -132,7 +139,7 @@ export function Fashion() {
         </div>
         <Link
           href="/c/fashion"
-          className="ms-auto rounded-sm text-sm font-semibold text-brand-text hover:text-brand-deep"
+          className="ms-auto rounded-sm text-sm font-semibold text-brand-text hover:text-brand-deep max-md:text-[13.5px] max-md:font-bold"
         >
           {t("viewAllFashion")}
         </Link>
@@ -153,24 +160,25 @@ export function UsedDeals() {
   return (
     <section
       ref={ref}
-      className="flex flex-col gap-4 rounded-[20px] bg-amber-tint p-6 max-md:hidden"
+      className="flex flex-col gap-4 rounded-[20px] bg-amber-tint p-6 max-md:rounded-3xl max-md:p-4"
     >
-      <div className="flex items-center gap-3">
-        <span className="flex size-10 flex-none items-center justify-center rounded-md bg-amber text-ink">
-          <RefreshCw className="size-5.5" strokeWidth={1.8} aria-hidden />
+      {/* Phones: icon, title and link on one row, the line under them full width */}
+      <div className="grid grid-cols-[auto_1fr_auto] items-center gap-x-3 gap-y-1">
+        <span className="flex size-10 flex-none items-center justify-center rounded-md bg-amber text-ink max-md:size-9 md:row-span-2">
+          <RefreshCw className="size-5.5 max-md:size-5" strokeWidth={1.8} aria-hidden />
         </span>
-        <div className="min-w-0 flex-1">
-          <h2 className="text-[22px] font-extrabold tracking-[-0.02em] rtl:tracking-normal">
-            {t("usedDeals")}
-          </h2>
-          <p className="mt-0.5 text-[13px] text-amber-text">{t("usedDealsText")}</p>
-        </div>
+        <h2 className="min-w-0 text-[22px] font-extrabold tracking-[-0.02em] max-md:text-lg max-md:leading-tight md:self-end rtl:tracking-normal">
+          {t("usedDeals")}
+        </h2>
         <Link
           href="/used"
-          className="flex-none rounded-sm text-sm font-semibold text-amber-text hover:text-ink"
+          className="flex-none rounded-sm text-sm font-semibold text-amber-text hover:text-ink max-md:text-[13.5px] max-md:font-bold md:row-span-2"
         >
           {t("viewAllUsed")}
         </Link>
+        <p className="text-[13px] text-amber-text max-md:col-span-3 max-md:text-[12.5px] md:col-start-2 md:self-start">
+          {t("usedDealsText")}
+        </p>
       </div>
       <Cards products={data?.products} count={6} kind="used" />
     </section>

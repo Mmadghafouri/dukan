@@ -2,6 +2,7 @@ import { createHash, createHmac, randomBytes, randomUUID, timingSafeEqual } from
 import type { CookieOptions, Request, Response } from "express";
 import type { Types } from "mongoose";
 import { env } from "../../lib/env.js";
+import { pushTo } from "../../lib/pusher.js";
 import { HttpError } from "../../middleware/errors.js";
 import { User } from "../users/user.model.js";
 import { Session } from "./session.model.js";
@@ -69,11 +70,18 @@ async function issue(res: Response, userId: Types.ObjectId, family: string, devi
   res.cookie(REFRESH_COOKIE, refresh, refreshOptions);
 }
 
+/** Tells the user's open pages their session list changed (Profile, Active sessions). */
+export function sessionsChanged(userId: unknown) {
+  // Not awaited: the live update must not slow down signing in or out
+  void pushTo(userId, "sessions", {});
+}
+
 const deviceOf = (req: Request) => (req.get("user-agent") ?? "").slice(0, 200);
 
 /** Starts a new session family on sign-in or sign-up and sets both cookies. */
-export function startSession(req: Request, res: Response, userId: Types.ObjectId) {
-  return issue(res, userId, randomUUID(), deviceOf(req));
+export async function startSession(req: Request, res: Response, userId: Types.ObjectId) {
+  await issue(res, userId, randomUUID(), deviceOf(req));
+  sessionsChanged(userId);
 }
 
 /** Swaps the refresh token for a new one. Reusing an old token revokes its whole family. */
@@ -104,13 +112,17 @@ export async function rotateSession(req: Request, res: Response) {
 export async function endAllSessions(userId: Types.ObjectId) {
   await User.updateOne({ _id: userId }, { sessionsRevokedAt: new Date() });
   await Session.deleteMany({ userId });
+  sessionsChanged(userId);
 }
 
 /** Ends the session behind the refresh cookie, if any, and clears both cookies. */
 export async function endSession(req: Request, res: Response) {
   const token = readCookie(req, REFRESH_COOKIE);
   const session = token && (await Session.findOne({ tokenHash: sha256(token) }));
-  if (session) await Session.deleteMany({ family: session.family });
+  if (session) {
+    await Session.deleteMany({ family: session.family });
+    sessionsChanged(session.userId);
+  }
   clearCookies(res);
 }
 

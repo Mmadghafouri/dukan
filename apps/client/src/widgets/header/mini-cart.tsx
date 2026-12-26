@@ -1,8 +1,18 @@
 "use client";
 
-import { ArrowRight, CloudOff, Pencil, ShoppingBag, ShoppingCart, Trash2 } from "lucide-react";
+import {
+  ArrowRight,
+  CloudOff,
+  Minus,
+  Pencil,
+  Plus,
+  ShoppingBag,
+  ShoppingCart,
+  Trash2,
+} from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useLocale, useTranslations } from "next-intl";
+import { Count } from "@/components/count";
 import { Price } from "@/components/price";
 import { formatNumber } from "@/i18n/format";
 import { Link } from "@/i18n/navigation";
@@ -16,7 +26,7 @@ import { buttonVariants } from "@/ui/button";
 import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from "@/ui/popover";
 
 // The header's cart icon opens the mini-cart (A v2 · Product, mini-cart state): the lines with
-// remove, the subtotal, Edit cart and Proceed to checkout; an empty state when nothing is left.
+// + and − (the desktop cart's stepper, smaller) and remove, the subtotal, Edit cart and Proceed to checkout; an empty state when nothing is left.
 export function MiniCart() {
   const t = useTranslations("Cart");
   const locale = useLocale() as Locale;
@@ -27,6 +37,8 @@ export function MiniCart() {
   const lines = cart?.packages.flatMap((p) => p.items.map((line) => ({ line, store: p.store })));
   const count = cart?.count ?? 0;
   const close = () => miniCart.close();
+  const step =
+    "flex size-8 cursor-pointer items-center justify-center rounded-sm text-ink hover:bg-soft disabled:cursor-default disabled:opacity-35 disabled:hover:bg-transparent";
 
   return (
     <Popover handle={miniCart}>
@@ -93,10 +105,39 @@ export function MiniCart() {
                       </span>
                     )}
                     <span className="mt-0.75 block truncate text-xs text-text-label">
-                      {condition(line)} · <bdi>{store.name}</bdi> ·{" "}
-                      {t("qty", { n: formatNumber(line.quantity, locale) })}
+                      {condition(line)} · <bdi>{store.name}</bdi>
+                      {!line.available &&
+                        ` · ${t("qty", { n: formatNumber(line.quantity, locale) })}`}
                     </span>
-                    {!line.available && (
+                    {line.available ? (
+                      <span className="mt-1.5 flex h-8 w-fit items-center rounded-sm border border-line-control">
+                        <button
+                          type="button"
+                          aria-label={t("less", { name: line.title })}
+                          disabled={line.quantity <= 1}
+                          onClick={() =>
+                            act.mutate({ kind: "quantity", line, quantity: line.quantity - 1 })
+                          }
+                          className={step}
+                        >
+                          <Minus className="size-3.5" strokeWidth={2} aria-hidden />
+                        </button>
+                        <b aria-live="polite" className="w-6 text-center text-[13px]">
+                          <Count value={line.quantity} />
+                        </b>
+                        <button
+                          type="button"
+                          aria-label={t("more", { name: line.title })}
+                          disabled={line.quantity >= line.stock}
+                          onClick={() =>
+                            act.mutate({ kind: "quantity", line, quantity: line.quantity + 1 })
+                          }
+                          className={step}
+                        >
+                          <Plus className="size-3.5" strokeWidth={2} aria-hidden />
+                        </button>
+                      </span>
+                    ) : (
                       <span className="mt-0.75 block text-xs font-semibold text-error-text">
                         {t("unavailable")}
                       </span>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
+import { Count } from "@/components/count";
 import { formatNumber } from "@/i18n/format";
 import type { Locale } from "@/i18n/routing";
 import { cn } from "@/lib/utils";
@@ -86,7 +87,6 @@ function usePresetChoices({ state, fixed, set }: ListFilters, data?: ProductsPag
 
 /** The page's own box, first in the filter column: one choice, with how many each shows. */
 export function PresetBox({ list, data }: { list: ListFilters; data: ProductsPage }) {
-  const locale = useLocale() as Locale;
   const choices = usePresetChoices(list, data);
   // Used has the Condition box in its place
   if (!choices || list.fixed.preset === "used") return null;
@@ -113,7 +113,7 @@ export function PresetBox({ list, data }: { list: ListFilters; data: ProductsPag
             </span>
             {count !== undefined && (
               <span className="text-xs font-medium text-text-label tabular-nums max-lg:text-[13px]">
-                {formatNumber(count, locale)}
+                <Count value={count} />
               </span>
             )}
           </label>

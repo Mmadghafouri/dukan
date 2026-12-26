@@ -168,7 +168,7 @@ function History({ entries }: { entries: WalletEntry[] }) {
       className={cn("tabular-nums", e.amountCents < 0 ? "text-ink" : "text-success-text")}
     >
       {e.amountCents < 0 ? "−" : "+"}
-      {formatPrice(Math.abs(e.amountCents), locale)}
+      <Price cents={Math.abs(e.amountCents)} />
     </b>
   );
 
@@ -289,7 +289,6 @@ function History({ entries }: { entries: WalletEntry[] }) {
 
 function Deposit() {
   const t = useTranslations("Wallet");
-  const locale = useLocale() as Locale;
   const [amount, setAmount] = useState("50");
   const [paying, setPaying] = useState<number | null>(null);
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
@@ -341,7 +340,7 @@ function Deposit() {
                   : "border-line-control bg-surface font-semibold text-text-body",
               )}
             >
-              {formatPrice(q, locale)}
+              <Price cents={q} />
             </button>
           );
         })}

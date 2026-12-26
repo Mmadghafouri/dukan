@@ -4,6 +4,7 @@ import { Flag, MessageSquareText, Minus, Plus, Star } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
+import { Count } from "@/components/count";
 import { formatDate, formatNumber } from "@/i18n/format";
 import type { Locale } from "@/i18n/routing";
 import { cn } from "@/lib/utils";
@@ -185,7 +186,7 @@ function Summary({ summary }: { summary: ReviewSummary }) {
               />
             </span>
             <span className="w-8.5 text-end tabular-nums">
-              {formatNumber(bar.percent / 100, locale, { style: "percent" })}
+              <Count value={bar.percent / 100} options={{ style: "percent" }} />
             </span>
             <span className="sr-only">{t("starsN", { count: bar.stars })}</span>
           </li>
@@ -295,7 +296,7 @@ function ReviewCard({ review }: { review: Review }) {
     >
       <div className="flex flex-wrap items-center gap-2.5 max-md:gap-1.5">
         <span className="inline-flex items-center gap-0.75 rounded-full bg-success-tint px-2 py-0.75 text-[11.5px] font-bold text-success-text tabular-nums max-md:hidden">
-          {formatNumber(review.stars, locale)}
+          <Count value={review.stars} />
           <Star className="size-2.75 fill-current" strokeWidth={0} aria-hidden />
         </span>
         <Stars value={review.stars} className="md:hidden" />

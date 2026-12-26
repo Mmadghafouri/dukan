@@ -1,5 +1,6 @@
 import { Check, ChevronRight, PackageX, RotateCcw, Truck } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
+import { Count } from "@/components/count";
 import { Price } from "@/components/price";
 import { formatNumber } from "@/i18n/format";
 import { Link } from "@/i18n/navigation";
@@ -120,7 +121,9 @@ export function OfferBox({
                 <Price cents={compareAtCents} />
               </s>
               <span className="rounded-full bg-brand px-2 py-0.75 text-[11.5px] font-bold text-surface tabular-nums max-md:hidden">
-                <bdi dir="ltr">{n(priceCents / compareAtCents - 1, { style: "percent" })}</bdi>
+                <bdi dir="ltr">
+                  <Count value={priceCents / compareAtCents - 1} options={{ style: "percent" }} />
+                </bdi>
               </span>
             </>
           )}

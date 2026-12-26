@@ -68,6 +68,8 @@ export function LiveUpdates() {
     channel.bind("changed", ({ category }: { category: NoticeCategory }) =>
       refresh(queryClient, category),
     );
+    // A sign-in started or ended on this account: Profile's Active sessions reloads
+    channel.bind("sessions", () => void queryClient.invalidateQueries({ queryKey: ["sessions"] }));
     return () => {
       channel.unbind_all();
       pusher.unsubscribe(name);

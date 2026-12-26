@@ -1,6 +1,7 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
+import { Count } from "@/components/count";
 import { formatNumber } from "@/i18n/format";
 import { Link, usePathname } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
@@ -61,7 +62,6 @@ export function PageHead({
 /** The row of section links that joins the four Catalog pages, with their counts. */
 export function CatalogSections() {
   const t = useTranslations("Admin");
-  const n = useN();
   const pathname = usePathname();
   const products = useAdminProducts({ status: "all", page: 1 }).data?.counts.all;
   const pending = useAdminDashboard().data?.waiting.pendingProducts.n;
@@ -98,7 +98,7 @@ export function CatalogSections() {
                   on ? "text-surface/70" : "text-text-label",
                 )}
               >
-                {n(count)}
+                <Count value={count} />
               </span>
             )}
           </Link>

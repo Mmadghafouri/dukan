@@ -13,6 +13,7 @@ import {
   Wallet,
 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
+import { Count } from "@/components/count";
 import { Price } from "@/components/price";
 import { formatDate, formatNumber, formatPrice } from "@/i18n/format";
 import { Link } from "@/i18n/navigation";
@@ -233,7 +234,9 @@ function PackagesByStatus({ dash, className }: { dash: AdminDashboard; className
                 style={{ width: `${(dash.packages[s] / top) * 100}%` }}
               />
             </span>
-            <b className="w-14 text-end text-[13.5px] tabular-nums">{n(dash.packages[s])}</b>
+            <b className="w-14 text-end text-[13.5px] tabular-nums">
+              <Count value={dash.packages[s]} />
+            </b>
           </div>
         ))}
       </div>
@@ -244,14 +247,17 @@ function PackagesByStatus({ dash, className }: { dash: AdminDashboard; className
 
 function NeedsYou({ dash, className }: { dash: AdminDashboard; className?: string }) {
   const t = useTranslations("Admin");
-  const n = useN();
   const needs = useNeeds(dash);
   const total = needs.reduce((a, x) => a + x.n, 0);
   return (
     <section className={cn(card, "flex flex-col gap-1 p-5", className)}>
       <div className="mb-2 flex items-center justify-between">
         <h2 className="text-lg font-bold">{t("needsYou")}</h2>
-        {total > 0 && <Badge>{n(total)}</Badge>}
+        {total > 0 && (
+          <Badge>
+            <Count value={total} />
+          </Badge>
+        )}
       </div>
       {needs.length === 0 ? (
         <p className="border-t border-line-divider pt-3 text-[13.5px] text-text-label">
@@ -268,7 +274,9 @@ function NeedsYou({ dash, className }: { dash: AdminDashboard; className?: strin
               <span className="block font-semibold text-ink">{t(`needs.${x.key}`)}</span>
               <span className="text-xs text-text-label">{x.note}</span>
             </span>
-            <b className="tabular-nums">{n(x.n)}</b>
+            <b className="tabular-nums">
+              <Count value={x.n} />
+            </b>
             <ArrowRight
               className="size-4 text-text-label rtl:-scale-x-100"
               strokeWidth={1.8}
@@ -533,7 +541,9 @@ function Mobile({ dash, settings }: { dash: AdminDashboard; settings?: AdminSett
               className="flex items-center justify-between rounded-[14px] bg-page px-3 py-2.5"
             >
               <StatusPill status={s}>{orders(`status.${s}`)}</StatusPill>
-              <b className="tabular-nums">{n(dash.packages[s])}</b>
+              <b className="tabular-nums">
+                <Count value={dash.packages[s]} />
+              </b>
             </span>
           ))}
         </div>
@@ -581,7 +591,9 @@ function Mobile({ dash, settings }: { dash: AdminDashboard; settings?: AdminSett
                 </span>
                 <b className="flex-1 text-[14.5px]">{t(`pages.${key}`)}</b>
                 {!!count?.n && (
-                  <span className="text-[12.5px] text-text-label tabular-nums">{n(count.n)}</span>
+                  <span className="text-[12.5px] text-text-label tabular-nums">
+                    <Count value={count.n} />
+                  </span>
                 )}
                 <ChevronRight
                   className="size-4 text-line-strong rtl:-scale-x-100"

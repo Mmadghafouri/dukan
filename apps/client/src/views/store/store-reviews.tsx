@@ -4,6 +4,7 @@ import { MessageSquareText, Star } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useLocale, useTranslations } from "next-intl";
 import { Avatar } from "@/components/avatar";
+import { Count } from "@/components/count";
 import { formatNumber } from "@/i18n/format";
 import type { Locale } from "@/i18n/routing";
 import { cn } from "@/lib/utils";
@@ -90,10 +91,13 @@ export function StoreReviews({
           <h2 className="sr-only md:hidden">{t("reviewsTitle")}</h2>
           <div className="flex items-end gap-3">
             <b className="text-5xl leading-none font-extrabold tracking-[-0.03em] tabular-nums max-md:text-[40px]">
-              {formatNumber(summary.average, locale, {
-                minimumFractionDigits: 1,
-                maximumFractionDigits: 1,
-              })}
+              <Count
+                value={summary.average}
+                options={{
+                  minimumFractionDigits: 1,
+                  maximumFractionDigits: 1,
+                }}
+              />
             </b>
             <span className="flex flex-col gap-0.5 pb-1">
               <Stars value={Math.round(summary.average)} />

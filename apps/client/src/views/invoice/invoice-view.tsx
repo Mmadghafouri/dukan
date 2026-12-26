@@ -2,6 +2,7 @@
 
 import { ArrowLeft, Download, FileX, Printer, Share2 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
+import { Count } from "@/components/count";
 import { Logo } from "@/components/logo";
 import { Price } from "@/components/price";
 import { formatDate, formatNumber, formatPrice } from "@/i18n/format";
@@ -206,7 +207,7 @@ function Totals({ order, className }: { order: Order; className?: string }) {
 function Desktop({ order }: { order: Order }) {
   const t = useTranslations("Invoice");
   const condition = useConditionLabel();
-  const { items, issued, sellers, street, city, email, n } = useInvoice(order);
+  const { items, issued, sellers, street, city, email } = useInvoice(order);
   const label = "mb-1 block text-xs font-semibold tracking-wide text-text-label uppercase";
 
   return (
@@ -288,7 +289,9 @@ function Desktop({ order }: { order: Order }) {
               <td className="px-3 py-3 font-semibold">{item.title}</td>
               <td className="px-3 py-3 text-text-body">{seller}</td>
               <td className="px-3 py-3 text-text-body">{condition(item)}</td>
-              <td className="px-3 py-3 text-center tabular-nums">{n(item.quantity)}</td>
+              <td className="px-3 py-3 text-center tabular-nums">
+                <Count value={item.quantity} />
+              </td>
               <td className="px-3 py-3 text-end font-semibold">
                 <Price cents={item.priceCents * item.quantity} />
               </td>

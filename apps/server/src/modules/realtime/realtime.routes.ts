@@ -38,7 +38,7 @@ export const realtimePaths: ZodOpenApiPathsObject = {
     post: {
       summary: "Let the signed-in user join their own private Pusher channel",
       description:
-        "Called by pusher-js. The only channel allowed is `private-user-<the user's id>`; each new notification arrives on it as a `notification` event.",
+        "Called by pusher-js. The only channel allowed is `private-user-<the user's id>`; each new notification arrives on it as a `notification` event, and a `sessions` event whenever one of the user's sign-ins starts or ends.",
       requestBody: {
         content: { "application/x-www-form-urlencoded": { schema: authBody }, ...json(authBody) },
       },

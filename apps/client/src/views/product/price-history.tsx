@@ -2,6 +2,7 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
+import { Price } from "@/components/price";
 import { formatDate, formatNumber, formatPrice } from "@/i18n/format";
 import type { Locale } from "@/i18n/routing";
 import { usePriceHistory } from "@/modules/catalog/use-catalog";
@@ -124,7 +125,13 @@ export function PriceHistory({ history }: { history: History }) {
               </span>
               <span className="flex flex-wrap items-baseline gap-x-1">
                 <b className="text-[17px] tabular-nums">
-                  {current == null ? t("historyNone") : <bdi dir="ltr">{price(current)}</bdi>}
+                  {current == null ? (
+                    t("historyNone")
+                  ) : (
+                    <bdi dir="ltr">
+                      <Price cents={current} />
+                    </bdi>
+                  )}
                 </b>
                 {change && (
                   <span
