@@ -66,10 +66,7 @@ export function FlashDeals({ deals }: { deals: NonNullable<HomeContent["flashDea
             </Fragment>
           ))}
         </div>
-        <Link
-          href="/search?discount=true"
-          className="ms-auto rounded-sm text-sm font-semibold max-md:hidden"
-        >
+        <Link href="/deals" className="ms-auto rounded-sm text-sm font-semibold max-md:hidden">
           {t("viewAll")}
         </Link>
         {/* Nothing to slide to while all six fit */}

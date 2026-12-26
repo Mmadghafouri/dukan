@@ -60,7 +60,7 @@ export function Department({
       );
   // The level below the types, or the type itself when it has none
   const picks = types.flatMap((type) => (type.children.length ? type.children : [type]));
-  const allHref = department ? `/c/${department.slug}` : "/search?condition=used";
+  const allHref = department ? `/c/${department.slug}` : "/used";
   const hrefOf = (slug: string) => (department ? `/c/${slug}` : `${allHref}&category=${slug}`);
   const onSale = data?.filters.discount ?? 0;
   const picture = data?.products[0]?.image;

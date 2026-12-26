@@ -32,6 +32,19 @@ export function formatNumber(value: number, locale: Locale, options?: Intl.Numbe
   }).format(value);
 }
 
+/** "2 hr. ago", "yesterday", "12 days ago", in the page's language and digits. */
+export function formatAgo(date: string, locale: Locale, now = Date.now()) {
+  // The digits go in the locale tag: the options' typings have no numberingSystem
+  const format = new Intl.RelativeTimeFormat(
+    `${formatLocale[locale]}-u-nu-${numberingSystem[locale]}`,
+    { numeric: "auto", style: "short" },
+  );
+  const minutes = Math.max(0, Math.floor((now - Date.parse(date)) / 60000));
+  if (minutes < 60) return format.format(-minutes, "minute");
+  if (minutes < 24 * 60) return format.format(-Math.floor(minutes / 60), "hour");
+  return format.format(-Math.floor(minutes / (24 * 60)), "day");
+}
+
 // Each locale's own calendar (Persian uses the Solar Hijri calendar); UTC so server and browser
 // agree. Kurdish dates are all numbers, so no Arabic month names appear.
 export function formatDate(

@@ -115,6 +115,9 @@ async function seedBrands(categories: Map<string, Types.ObjectId>) {
   return ids;
 }
 
+const HOUR = 3_600_000;
+const DAY = 24 * HOUR;
+
 async function seedProduct(
   seed: ProductSeed,
   refs: { brand?: Types.ObjectId; category?: Types.ObjectId; createdBy: Types.ObjectId },
@@ -130,7 +133,7 @@ async function seedProduct(
   const [rating, ratingCount, soldCount = ratingCount * 5] = seed.rating;
   const stars = starCounts(rating, ratingCount);
 
-  const product = (await Product.findOne({ slug })) ?? new Product({ slug, createdAt });
+  const product = (await Product.findOne({ slug })) ?? new Product({ slug });
   product.set({
     ...refs,
     title: seed.title,
@@ -149,6 +152,8 @@ async function seedProduct(
     viewCount: soldCount * (10 + (slug.length % 7)),
   });
   await product.save();
+  // Mongoose keeps createdAt as first saved; each run moves it, so New arrivals stays current.
+  await Product.collection.updateOne({ _id: product._id }, { $set: { createdAt } });
 
   for (const offer of seed.offers) {
     const sku = [slug, ...Object.values(offer.axes)].join("-").toUpperCase();
@@ -188,12 +193,19 @@ export async function seedCatalog() {
   const stores = await seedStores();
   const categories = await seedCategories();
   const brands = await seedBrands(categories);
-  // At the same time, because one by one takes minutes against Atlas. The creation dates are fixed
-  // and one hour apart, so "newest" has one order.
-  // The real products are older, so the New arrivals of the Home frame stay the newest.
+  // At the same time, because one by one takes minutes against Atlas. Creation dates count back
+  // from today's midnight (UTC): a second run that day gives the same dates, and the nightly reset
+  // keeps "added today, this week, this month" filled. The real products are about four months
+  // old, one hour apart; the frames' products spread over the last 30 days, the last one newest,
+  // so the New arrivals of the Home frame stay the newest.
+  const midnight = Date.now() - (Date.now() % DAY);
+  const spread = (30 * DAY) / PRODUCTS.length;
   const dated = [
-    ...REAL_PRODUCTS.map((seed, i) => [seed, new Date(Date.UTC(2026, 9, 1, i))] as const),
-    ...PRODUCTS.map((seed, i) => [seed, new Date(Date.UTC(2026, 11, 10, i))] as const),
+    ...REAL_PRODUCTS.map((seed, i) => [seed, new Date(midnight - 120 * DAY + i * HOUR)] as const),
+    ...PRODUCTS.map(
+      (seed, i) =>
+        [seed, new Date(midnight - Math.round((PRODUCTS.length - 1 - i) * spread))] as const,
+    ),
   ];
   await Promise.all(
     dated.map(([seed, createdAt]) =>

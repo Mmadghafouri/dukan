@@ -44,6 +44,7 @@ const fields = z.object({
   maxUsesPerUser: count.nullable().optional(),
   firstOrderOnly: z.boolean(),
   active: z.boolean().meta({ description: "Off is Paused" }),
+  showOnDeals: z.boolean().meta({ description: "Listed in the Deals banner while it works" }),
 });
 /** The New code form. Null clears an optional limit when editing. */
 const codeFields = fields.extend({
@@ -51,6 +52,7 @@ const codeFields = fields.extend({
   minTotalCents: fields.shape.minTotalCents.default(0),
   firstOrderOnly: fields.shape.firstOrderOnly.default(false),
   active: fields.shape.active.default(true),
+  showOnDeals: fields.shape.showOnDeals.default(false),
 });
 type Fields = z.infer<typeof codeFields>;
 const editBody = fields
@@ -77,6 +79,7 @@ const adminCode = z.object({
   maxUsesPerUser: z.int().optional(),
   firstOrderOnly: z.boolean(),
   active: z.boolean(),
+  showOnDeals: z.boolean(),
   usedCount: z.int(),
   costCents: z.int().meta({ description: "What it has cost the platform, from the ledger" }),
   state: z.enum(STATES),
@@ -189,6 +192,7 @@ async function list(locale: Parameters<typeof inLocale>[1]) {
     maxUsesPerUser: c.maxUsesPerUser ?? undefined,
     firstOrderOnly: c.firstOrderOnly,
     active: c.active,
+    showOnDeals: c.showOnDeals ?? false,
     usedCount: c.usedCount,
     costCents: discount.get(c.code) ?? 0,
     state: stateOf(c),

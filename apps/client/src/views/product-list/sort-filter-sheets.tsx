@@ -93,7 +93,7 @@ export function SortFilterSheets({
           }
         >
           <div className="pt-2 pb-6">
-            {data && <FilterPanel list={list} choices={data.filters} categories={categories} />}
+            {data && <FilterPanel list={list} data={data} categories={categories} />}
           </div>
         </SheetContent>
       </Sheet>

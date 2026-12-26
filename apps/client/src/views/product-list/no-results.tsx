@@ -120,11 +120,7 @@ export function NoResults({
       )}
       {/* Also under a row of closest matches that is not full */}
       {(!closest || (unfiltered && unfiltered.total < 4)) && (
-        <ProductRow
-          title={ts("popular")}
-          href="/search?sort=best_selling"
-          query={{ sort: "best_selling" }}
-        />
+        <ProductRow title={ts("popular")} href="/best-sellers" query={{ sort: "best_selling" }} />
       )}
       {!!history?.popular.length && (
         <section className="flex flex-col gap-3 md:hidden">

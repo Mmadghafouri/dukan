@@ -115,25 +115,28 @@ export function DiscountsView() {
             <table className="w-full table-fixed text-[13.5px]">
               <thead className="bg-page">
                 <tr>
-                  <th scope="col" className={cn(th, "w-[18%]")}>
+                  <th scope="col" className={cn(th, "w-[16%]")}>
                     {t("discounts.cols.code")}
                   </th>
-                  <th scope="col" className={cn(th, "w-[15%]")}>
+                  <th scope="col" className={cn(th, "w-[14%]")}>
                     {t("discounts.cols.scope")}
                   </th>
-                  <th scope="col" className={cn(th, "w-[20%]")}>
+                  <th scope="col" className={cn(th, "w-[18%]")}>
                     {t("discounts.cols.used")}
                   </th>
-                  <th scope="col" className={cn(th, "w-[11%] text-end")}>
+                  <th scope="col" className={cn(th, "w-[10%] text-end")}>
                     {t("discounts.cols.cost")}
                   </th>
-                  <th scope="col" className={cn(th, "w-[15%]")}>
+                  <th scope="col" className={cn(th, "w-[14%]")}>
                     {t("discounts.cols.dates")}
                   </th>
-                  <th scope="col" className={cn(th, "w-[11%]")}>
+                  <th scope="col" className={cn(th, "w-[10%]")}>
                     {t("cols.status")}
                   </th>
-                  <th scope="col" className={cn(th, "w-[10%] text-end")}>
+                  <th scope="col" className={cn(th, "w-[9%] text-end")}>
+                    {t("discounts.onDeals")}
+                  </th>
+                  <th scope="col" className={cn(th, "w-[9%] text-end")}>
                     {t("discounts.cols.on")}
                   </th>
                 </tr>
@@ -215,6 +218,27 @@ function useToggle(c: AdminCode) {
   };
 }
 
+/** Lists the code in the Deals banner while it works (GET /api/discounts/featured). */
+function useDealsToggle(c: AdminCode) {
+  const t = useTranslations("Admin");
+  const toggle = useAdminMutation((showOnDeals: boolean) =>
+    api.PATCH("/api/admin/discounts/{id}", {
+      params: { path: { id: c.id } },
+      body: { showOnDeals },
+    }),
+  );
+  return {
+    canToggle: c.state !== "ended",
+    busy: toggle.isPending,
+    set: (on: boolean) =>
+      toggle.mutate(on, {
+        onSuccess: () =>
+          notify.success(t(on ? "discounts.dealsOn" : "discounts.dealsOff", { code: c.code })),
+        onError: () => notify.error(t("saveFailed")),
+      }),
+  };
+}
+
 function UsageBar({ width, ended }: { width: number; ended: boolean }) {
   return (
     <span className="block h-1.5 overflow-hidden rounded-full bg-line-divider">
@@ -233,6 +257,7 @@ function CodeRow({ code: c }: { code: AdminCode }) {
   const t = useTranslations("Admin");
   const x = useCode(c);
   const s = useToggle(c);
+  const d = useDealsToggle(c);
   return (
     <tr className="border-b border-line-divider last:border-0">
       <th scope="row" className="px-4 py-3.5 text-start font-normal">
@@ -256,6 +281,17 @@ function CodeRow({ code: c }: { code: AdminCode }) {
         <StatusPill tone={stateTone[c.state]}>{t(`discounts.states.${c.state}`)}</StatusPill>
       </td>
       <td className="px-4 py-3.5">
+        {d.canToggle && (
+          <Switch
+            className="ms-auto"
+            checked={c.showOnDeals}
+            disabled={d.busy}
+            aria-label={t("discounts.dealsLabel", { code: c.code })}
+            onCheckedChange={d.set}
+          />
+        )}
+      </td>
+      <td className="px-4 py-3.5">
         {s.canToggle && (
           <Switch
             className="ms-auto"
@@ -275,6 +311,7 @@ function CodeCard({ code: c }: { code: AdminCode }) {
   const locale = useLocale() as Locale;
   const x = useCode(c);
   const s = useToggle(c);
+  const d = useDealsToggle(c);
   return (
     <article className={cn(mcard, "flex flex-col gap-2.5 p-4")}>
       <div className="flex items-center justify-between gap-2.5">
@@ -304,6 +341,17 @@ function CodeCard({ code: c }: { code: AdminCode }) {
             disabled={s.busy}
             aria-label={t("discounts.liveLabel", { code: c.code })}
             onCheckedChange={s.set}
+          />
+        </div>
+      )}
+      {d.canToggle && (
+        <div className="flex items-center justify-between border-t border-line-divider pt-2.5">
+          <span className="text-[13px] text-text-label">{t("discounts.showOnDeals")}</span>
+          <Switch
+            checked={c.showOnDeals}
+            disabled={d.busy}
+            aria-label={t("discounts.dealsLabel", { code: c.code })}
+            onCheckedChange={d.set}
           />
         </div>
       )}

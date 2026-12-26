@@ -1,7 +1,17 @@
 "use client";
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { CircleCheck, CircleX, CreditCard, RefreshCw, ShoppingBag, Wallet } from "lucide-react";
+import {
+  Check,
+  CircleCheck,
+  CircleX,
+  Copy,
+  CreditCard,
+  Mail,
+  RefreshCw,
+  ShoppingBag,
+} from "lucide-react";
+import { motion, useReducedMotion } from "motion/react";
 import { useLocale, useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { useEffect } from "react";
@@ -19,6 +29,7 @@ import { chooseAddress } from "@/modules/checkout/use-checkout";
 import { useWallet } from "@/modules/wallet/use-wallet";
 import { Button, buttonVariants } from "@/ui/button";
 import { Skeleton } from "@/ui/skeleton";
+import { notify } from "@/ui/toaster";
 
 type Order = components["schemas"]["Order"];
 
@@ -152,155 +163,241 @@ function Paid({ text }: { text: string }) {
   );
 }
 
+const STEPS = ["paid", "checking", "sending", "delivered"] as const;
+const perf = "mx-5 border-t-2 border-dashed border-line-card";
+// Option A · Receipt (owner's pick, 26 Dec): the dots of the burst around the tick
+const BURST = Array.from({ length: 14 }, (_, i) => {
+  const a = (i / 14) * Math.PI * 2;
+  const r = 60 + (i % 3) * 18;
+  return { x: Math.cos(a) * r, y: Math.sin(a) * r, colour: i % 4 };
+});
+const BURST_COLOURS = ["bg-brand", "bg-live", "bg-amber", "bg-navy"];
+
 function Success({ order }: { order: Order }) {
   const t = useTranslations("Result");
+  const status = useTranslations("Orders.status");
   const locale = useLocale() as Locale;
+  const still = useReducedMotion();
   const { data: me } = useMe();
   const { data: wallet } = useWallet();
-  const price = (c: number) => formatPrice(c, locale);
-  const paidWith =
-    order.walletCents && order.cardCents
-      ? t("paidBoth", { wallet: price(order.walletCents), card: price(order.cardCents) })
-      : order.walletCents
-        ? t("paidWallet")
-        : t("paidCard");
   const count = order.packages.length;
+  const n = (v: number) => formatNumber(v, locale);
+  const rise = (i: number) =>
+    still
+      ? {}
+      : {
+          initial: { opacity: 0, y: 12 },
+          animate: { opacity: 1, y: 0 },
+          transition: { delay: 0.15 + i * 0.05, duration: 0.4, ease: "easeOut" as const },
+        };
+  const share = (c: number) => `${(c / order.totalCents) * 100}%`;
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(order.number);
+      notify.success(t("copied"));
+    } catch {
+      notify.error(t("notCopied"));
+    }
+  }
 
   return (
     <main className={wrap}>
-      <section className={cn(card, "flex flex-col items-center gap-3 text-center md:py-10")}>
-        <span className="flex size-16 items-center justify-center rounded-full bg-success-tint text-success-text">
-          <CircleCheck className="size-8" strokeWidth={1.8} aria-hidden />
-        </span>
-        <h1 className="text-2xl font-extrabold tracking-[-0.02em] md:text-[30px]">
-          <span className="md:hidden">{t("placedShort")}</span>
-          <span className="max-md:hidden">{t("success")}</span>
-        </h1>
-        <p className="max-w-120 text-sm text-text-support md:text-[15px]">
-          <span className="max-md:hidden">
-            {t.rich("successText", {
-              order: () => (
-                <b dir="ltr" className="text-ink">
-                  {order.number}
-                </b>
-              ),
-              total: () => <b className="text-ink">{price(order.totalCents)}</b>,
-              how: paidWith,
-            })}
-          </span>
-          <span className="md:hidden">
-            {t.rich("placedText", {
-              order: () => (
-                <b dir="ltr" className="text-ink">
-                  {order.number}
-                </b>
-              ),
-            })}
-            {me?.email && (
-              <>
-                {" "}
-                {t.rich("emailed", {
-                  email: () => (
-                    <bdi dir="ltr" className="break-all">
-                      {me.email}
-                    </bdi>
-                  ),
-                })}
-              </>
-            )}
-          </span>
-        </p>
-        <div className={cn(pair, "w-full max-md:hidden")}>
-          <Link href="/" className={buttonVariants({ size: "48", className: "min-w-44" })}>
-            {t("keepShopping")}
-          </Link>
-          <Link
-            href={`/account/orders/${order.number}`}
-            className={buttonVariants({ variant: "white", size: "48", className: "min-w-44" })}
+      <div className="overflow-hidden rounded-[26px] bg-surface md:rounded-[22px] md:border md:border-line-card">
+        <section className="relative flex flex-col items-center overflow-hidden px-5 pt-7 pb-6 text-center md:px-7 md:pt-10 md:pb-8">
+          {!still &&
+            BURST.map((d, i) => (
+              <motion.span
+                key={i}
+                aria-hidden
+                className={cn(
+                  "absolute top-16 left-1/2 size-1.75 rounded-[2px] md:top-19",
+                  BURST_COLOURS[d.colour],
+                )}
+                initial={{ x: 0, y: 0, rotate: 0, opacity: 1 }}
+                animate={{ x: d.x, y: d.y, rotate: 200, opacity: 0 }}
+                transition={{ delay: 0.2, duration: 0.9, ease: "easeOut" }}
+              />
+            ))}
+          <motion.span
+            className="mb-4 flex size-19 items-center justify-center rounded-full bg-success-tint text-success-text"
+            initial={still ? false : { scale: 0.4, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            transition={{ type: "spring", stiffness: 380, damping: 16 }}
           >
-            {t("viewOrder")}
-          </Link>
-        </div>
-      </section>
-
-      <section
-        aria-label={t("paymentLabel")}
-        className={cn(card, "flex flex-col gap-3 text-sm text-text-support md:hidden")}
-      >
-        <h2 className="text-base font-extrabold text-ink">
-          {t("youPaid", { price: price(order.totalCents) })}
-        </h2>
-        {order.walletCents > 0 && (
-          <div className="flex items-center justify-between gap-3">
-            <span className="flex items-center gap-2">
-              <Wallet className="size-4" strokeWidth={1.8} aria-hidden />
-              {t("fromWallet")}
+            <Check className="size-8.5" strokeWidth={2.6} aria-hidden />
+          </motion.span>
+          <motion.h1
+            {...rise(0)}
+            className="text-[28px] leading-tight font-extrabold tracking-[-0.03em] md:text-[34px]"
+          >
+            {t("success")}
+          </motion.h1>
+          <motion.p
+            {...rise(1)}
+            className="mt-2.5 max-w-110 text-sm text-text-support md:text-[15px]"
+          >
+            {me ? t("thanks", { name: me.name.split(" ")[0] }) : t("placedPlain")}
+          </motion.p>
+          <motion.div
+            {...rise(2)}
+            className="mt-6 text-[38px] leading-none font-extrabold tracking-[-0.03em] md:text-[44px]"
+          >
+            <Price cents={order.totalCents} from={0} />
+          </motion.div>
+          <motion.div {...rise(3)} className="mt-4 flex flex-wrap justify-center gap-2">
+            <span className="flex items-center rounded-full bg-success-tint px-2.5 text-xs font-bold text-success-text">
+              {t("paid")}
             </span>
-            <Price cents={order.walletCents} className="font-bold text-ink" />
-          </div>
-        )}
-        {order.cardCents > 0 && (
-          <div className="flex items-center justify-between gap-3">
-            <span className="flex items-center gap-2">
-              <CreditCard className="size-4" strokeWidth={1.8} aria-hidden />
-              {t("byCard")}
-            </span>
-            <Price cents={order.cardCents} className="font-bold text-ink" />
-          </div>
-        )}
-        {wallet && (
-          <span className="text-[12.5px] text-text-label">
-            {t("balanceNow", { price: price(wallet.availableCents) })}
-          </span>
-        )}
-      </section>
-
-      <section aria-labelledby="your-packages" className={cn(card, "flex flex-col gap-3")}>
-        <h2 id="your-packages" className="text-base font-extrabold md:text-xl">
-          <span className="md:hidden">
-            {t("packages", { count, n: formatNumber(count, locale) })}
-          </span>
-          <span className="max-md:hidden">{t("yourPackages")}</span>
-        </h2>
-        {order.packages.map((pkg, i) => {
-          const first = pkg.items[0];
-          return (
-            <div
-              key={pkg.id}
-              className="flex items-center gap-3 md:border-t md:border-line-divider md:pt-3"
+            <button
+              type="button"
+              onClick={() => void copy()}
+              aria-label={t("copyOrder", { number: order.number })}
+              className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[10px] bg-soft px-2.5 text-[13px] font-bold hover:bg-line-control"
             >
-              {first && <LineImage line={first} className="size-14 rounded-[14px] md:size-16" />}
-              <span className="min-w-0 flex-1 text-[13.5px] leading-4.75">
-                <b className="block truncate text-sm md:font-semibold">
-                  {pkg.items.map((l) => l.title).join(", ")}
-                </b>
-                <span className="text-[12.5px] text-text-label">
-                  <bdi>{pkg.store.name}</bdi> · {t("package", { n: formatNumber(i + 1, locale) })}
-                  <span className="max-md:hidden">
-                    {" · "}
-                    <Price cents={pkg.totalCents} />
-                  </span>
-                </span>
-              </span>
-              <span className="rounded-full bg-pill-grey px-2.5 py-1 text-[11.5px] font-bold text-pill-grey-text">
-                {t("paid")}
-              </span>
-            </div>
-          );
-        })}
-        <span className="text-[12.5px] text-text-label">{t("steps")}</span>
-      </section>
+              <Copy className="size-3.5" strokeWidth={2} aria-hidden />
+              <bdi dir="ltr">{order.number}</bdi>
+            </button>
+          </motion.div>
+        </section>
 
-      <div className={cn(pair, "md:hidden")}>
+        <div className={perf} />
+        <section aria-labelledby="how-paid" className="p-4.5 md:px-7 md:py-5.5">
+          <div className="mb-3.5 flex items-baseline justify-between gap-3">
+            <h2 id="how-paid" className="text-lg font-extrabold">
+              {t("howPaid")}
+            </h2>
+            {wallet && (
+              <span className="text-[12.5px] text-text-label">
+                {t("walletNow", { price: formatPrice(wallet.availableCents, locale) })}
+              </span>
+            )}
+          </div>
+          <div className="flex h-2.5 gap-0.75" aria-hidden>
+            {order.walletCents > 0 && (
+              <motion.i
+                className="block rounded-full bg-swatch-blue"
+                initial={still ? false : { width: 0 }}
+                animate={{ width: share(order.walletCents) }}
+                transition={{ delay: 0.45, duration: 0.8, ease: [0.2, 0.8, 0.2, 1] }}
+              />
+            )}
+            {order.cardCents > 0 && (
+              <motion.i
+                className="block rounded-full bg-ink"
+                initial={still ? false : { width: 0 }}
+                animate={{ width: share(order.cardCents) }}
+                transition={{ delay: 0.45, duration: 0.8, ease: [0.2, 0.8, 0.2, 1] }}
+              />
+            )}
+          </div>
+          <div className="mt-3.5 grid gap-2.5 text-sm text-text-support">
+            {order.walletCents > 0 && (
+              <div className="flex items-center justify-between gap-2.5">
+                <span className="flex items-center gap-2.5">
+                  <span className="size-2.5 flex-none rounded-[3px] bg-swatch-blue" />
+                  {t("fromWallet")}
+                </span>
+                <Price cents={order.walletCents} className="font-bold text-ink" />
+              </div>
+            )}
+            {order.cardCents > 0 && (
+              <div className="flex items-center justify-between gap-2.5">
+                <span className="flex items-center gap-2.5">
+                  <span className="size-2.5 flex-none rounded-[3px] bg-ink" />
+                  {t("byCard")}
+                </span>
+                <Price cents={order.cardCents} className="font-bold text-ink" />
+              </div>
+            )}
+          </div>
+        </section>
+
+        <div className={perf} />
+        <section aria-labelledby="your-packages" className="p-4.5 md:px-7 md:py-5.5">
+          <div className="mb-1 flex items-baseline justify-between gap-3">
+            <h2 id="your-packages" className="text-lg font-extrabold">
+              {t("onTheWay", { count, n: n(count) })}
+            </h2>
+            <span className="text-[12.5px] text-text-label max-md:hidden">{t("shipsOwn")}</span>
+          </div>
+          {order.packages.map((pkg, i) => {
+            const first = pkg.items[0];
+            const at = Math.max(0, STEPS.indexOf(pkg.status as (typeof STEPS)[number]));
+            return (
+              <motion.div
+                key={pkg.id}
+                {...rise(6 + i * 1.6)}
+                className="grid grid-cols-[56px_1fr_auto] items-center gap-x-3.5 gap-y-1.5 border-t border-line-divider py-4 first-of-type:border-t-0 md:grid-cols-[64px_1fr_auto]"
+              >
+                <LineImage
+                  line={first ?? {}}
+                  className="row-span-2 size-14 rounded-[14px] md:size-16 md:rounded-2xl"
+                />
+                <b className="truncate text-[14.5px]">{pkg.items.map((l) => l.title).join(", ")}</b>
+                <Price cents={pkg.totalCents} className="text-end text-[14.5px] font-extrabold" />
+                <span className="col-span-2 text-[12.5px] text-text-label">
+                  <bdi>{pkg.store.name}</bdi> · {t("packageOf", { n: n(i + 1), count: n(count) })}
+                </span>
+                <span className="col-span-2 col-start-2 mt-1.5 grid grid-cols-4 gap-1" aria-hidden>
+                  {STEPS.map((s, j) => (
+                    <span
+                      key={s}
+                      className={cn(
+                        "h-1 rounded-full",
+                        j <= at ? "bg-success-text" : "bg-line-divider",
+                      )}
+                    />
+                  ))}
+                </span>
+                <span className="col-span-2 col-start-2 grid grid-cols-4 gap-1 text-[11.5px] text-text-label">
+                  {STEPS.map((s, j) => (
+                    <span
+                      key={s}
+                      className={cn(j === at ? "font-bold text-success-text" : "max-md:invisible")}
+                    >
+                      {status(s)}
+                    </span>
+                  ))}
+                </span>
+              </motion.div>
+            );
+          })}
+        </section>
+      </div>
+
+      {me?.email && (
+        <motion.p
+          {...rise(12)}
+          className="flex items-start gap-3 rounded-2xl bg-hero px-4.5 py-4 text-[13.5px] text-text-body"
+        >
+          <Mail className="mt-0.5 size-4.5 flex-none" strokeWidth={1.8} aria-hidden />
+          <span>
+            {t.rich("emailedNotice", {
+              email: () => (
+                <bdi dir="ltr" className="font-bold break-all text-ink">
+                  {me.email}
+                </bdi>
+              ),
+            })}
+          </span>
+        </motion.p>
+      )}
+
+      <div className="grid grid-cols-2 gap-2.5 max-md:sticky max-md:bottom-24.5 max-md:z-20 max-md:bg-linear-to-b max-md:from-transparent max-md:to-page max-md:to-30% max-md:pt-4.5 md:gap-3">
         <Link
           href={`/account/orders/${order.number}`}
-          className={buttonVariants({ size: "52", className: "rounded-[16px]" })}
+          className={buttonVariants({ size: "48", className: "max-md:h-13 max-md:rounded-[16px]" })}
         >
           {t("track")}
         </Link>
         <Link
           href="/"
-          className={buttonVariants({ variant: "soft", size: "52", className: "rounded-[16px]" })}
+          className={buttonVariants({
+            variant: "white",
+            size: "48",
+            className: "max-md:h-13 max-md:rounded-[16px] max-md:bg-soft",
+          })}
         >
           {t("keepShopping")}
         </Link>

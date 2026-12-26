@@ -4,6 +4,7 @@ import { Search, Star } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { formatNumber, formatPrice } from "@/i18n/format";
+import { useRouter } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { useUnit } from "@/i18n/use-unit";
 import { useSmallScreen } from "@/lib/use-small-screen";
@@ -17,6 +18,7 @@ import { Switch } from "@/ui/switch";
 import { CategoryLinks } from "./category-links";
 import { FilterBox } from "./filter-box";
 import { FilterRange } from "./filter-range";
+import { PresetBox } from "./preset-filter";
 
 type Field = ProductsPage["filters"]["fields"][number];
 
@@ -30,26 +32,32 @@ const row =
  */
 export function FilterPanel({
   list,
-  choices,
-  categories = <CategoryLinks list={list} counts={choices.category} />,
+  data,
+  categories = <CategoryLinks list={list} counts={data.filters.category} />,
 }: {
   list: ListFilters;
-  choices: ProductsPage["filters"];
+  data: ProductsPage;
   /** In place of the category tree. */
   categories?: React.ReactNode;
 }) {
   const t = useTranslations("ProductList");
   const ts = useTranslations("Search");
   const locale = useLocale() as Locale;
+  const tl = useTranslations("Preset");
   const { state, fixed, set } = list;
   const { minPriceCents, maxPriceCents } = state;
+  const choices = data.filters;
   // The mobile sheet opens on Condition
   const small = useSmallScreen();
+  const used = fixed.preset === "used";
+  const deals = fixed.preset === "deals";
 
   return (
     <div className="flex flex-col gap-7 lg:gap-3">
+      <PresetBox list={list} data={data} />
+      {used && <ConditionFilter list={list} counts={choices.condition} />}
       {!small && categories}
-      <ConditionFilter list={list} />
+      {!used && <ConditionFilter list={list} />}
       {!fixed.brand && choices.brand.length > 0 && (
         <Options
           title={t("brand")}
@@ -119,20 +127,34 @@ export function FilterPanel({
           />
           <Toggle
             label={t("discount")}
-            checked={state.discount !== null}
+            note={deals ? tl("thisPage") : undefined}
+            disabled={deals}
+            checked={deals || state.discount !== null}
             onChange={(on) => set({ discount: on ? "true" : null })}
           />
         </div>
+        {deals && <p className="text-xs leading-relaxed text-text-label">{tl("dealsNote")}</p>}
       </FilterBox>
       {small && categories}
     </div>
   );
 }
 
-/** All, new or used; a ticked grade shows used products in that state only. */
-function ConditionFilter({ list: { state, set } }: { list: ListFilters }) {
+/**
+ * All, new or used; a ticked grade shows used products in that state only. On the Used page, with
+ * `counts`, Used stays on: All and New open all products, and the grades show their counts.
+ */
+function ConditionFilter({
+  list: { state, set, exitHref },
+  counts,
+}: {
+  list: ListFilters;
+  counts?: ProductsPage["filters"]["condition"];
+}) {
   const t = useTranslations("ProductList");
   const tp = useTranslations("Product");
+  const locale = useLocale() as Locale;
+  const router = useRouter();
   const { condition } = state;
   const isNew = condition.includes("new");
   const isUsed = condition.some((c) => c !== "new");
@@ -154,9 +176,11 @@ function ConditionFilter({ list: { state, set } }: { list: ListFilters }) {
           { value: "new", label: tp("grades.new") },
           { value: "used", label: t("used") },
         ]}
-        value={isNew === isUsed ? "all" : isNew ? "new" : "used"}
+        value={counts ? "used" : isNew === isUsed ? "all" : isNew ? "new" : "used"}
         onValueChange={(value) =>
-          set({ condition: value === "all" ? [] : [value as "new" | "used"] })
+          counts
+            ? router.push(exitHref(value === "new" ? { condition: ["new"] } : {}))
+            : set({ condition: value === "all" ? [] : [value as "new" | "used"] })
         }
       />
       <div className="flex flex-col gap-3 max-lg:gap-0">
@@ -166,7 +190,14 @@ function ConditionFilter({ list: { state, set } }: { list: ListFilters }) {
               checked={condition.includes(grade)}
               onCheckedChange={() => toggleGrade(grade)}
             />
-            {t("usedGrade", { grade: tp(`grades.${grade}`) })}
+            <span className="min-w-0 flex-1">
+              {t("usedGrade", { grade: tp(`grades.${grade}`) })}
+            </span>
+            {counts && (
+              <span className="text-xs font-normal text-text-label tabular-nums max-lg:text-[13px]">
+                {formatNumber(counts.find((c) => c.value === grade)?.count ?? 0, locale)}
+              </span>
+            )}
           </label>
         ))}
       </div>
@@ -329,18 +360,26 @@ function Options({
 
 function Toggle({
   label,
+  note,
   checked,
+  disabled,
   onChange,
 }: {
   label: string;
+  /** Beside the label, as "this page". */
+  note?: string;
   checked: boolean;
+  disabled?: boolean;
   onChange: (on: boolean) => void;
 }) {
   const Control = useSmallScreen() ? Switch : Checkbox;
   return (
-    <label className={cn(row, "justify-between")}>
-      {label}
-      <Control checked={checked} onCheckedChange={(on) => onChange(on)} />
+    <label className={cn(row, "justify-between", disabled && "cursor-default")}>
+      <span className="flex min-w-0 items-baseline gap-2">
+        {label}
+        {note && <span className="text-xs font-normal text-text-label">{note}</span>}
+      </span>
+      <Control checked={checked} disabled={disabled} onCheckedChange={(on) => onChange(on)} />
     </label>
   );
 }

@@ -9,6 +9,7 @@ import { Variant } from "../catalog/variant.model.js";
 import { Offer } from "../stores/offer.model.js";
 import { Store } from "../stores/store.model.js";
 import { Discount, Redemption } from "./discount.model.js";
+import { stateOf } from "../admin/discounts.routes.js";
 import { checkDiscount, redeem, splitDiscount, type DiscountLine } from "./discount.js";
 
 useTestDb({ replSet: true });
@@ -230,6 +231,14 @@ describe("discount codes", () => {
       maxCents: 5000,
       usedCount: 132,
       active: true,
+    });
+    // The dates count from today, so the frame's states hold whenever the seed runs
+    expect(Object.fromEntries(codes.map((c) => [c.code, stateOf(c)]))).toEqual({
+      AUDIO15: "active",
+      AUTUMN25: "ended",
+      SAVE10: "active",
+      TECHHAUS10: "paused",
+      WELCOME5: "active",
     });
   });
 });

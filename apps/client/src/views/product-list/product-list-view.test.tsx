@@ -7,6 +7,7 @@ import messages from "@/i18n/messages/en.json";
 import { pageNumbers } from "./pages";
 import { storeInitials } from "../store/store-card";
 import { StoreView } from "../store/store-view";
+import type { Preset } from "@/modules/catalog/presets";
 import { ProductListView } from "./product-list-view";
 
 const api = vi.hoisted(() => ({ GET: vi.fn() }));
@@ -96,7 +97,10 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-function open(search: string, props: { category?: string; brand?: string; store?: string } = {}) {
+function open(
+  search: string,
+  props: { category?: string; brand?: string; store?: string; preset?: Preset } = {},
+) {
   const onUrlUpdate = vi.fn();
   render(
     <QueryClientProvider client={new QueryClient()}>
@@ -158,6 +162,38 @@ test("ticking a grade narrows Used; unticking the last one leaves Used on", asyn
   await waitFor(() => expect(url().queryString).toBe("?condition=good"));
   fireEvent.click(screen.getByRole("checkbox", { name: "Used · Good" }));
   await waitFor(() => expect(url().queryString).toBe("?condition=used"));
+});
+
+test("Best sellers ranks this week's sales; its own box and chip change the window", async () => {
+  const url = open("?brand=nova", { preset: "best" });
+  expect(await screen.findByRole("heading", { name: "Best sellers" })).toBeTruthy();
+  expect(lastQuery()).toMatchObject({ sort: "best_selling", soldWithin: 7, brand: ["nova"] });
+  // Taking the preset off opens all products with the other filters kept
+  const chip = await screen.findByRole("link", { name: /Best selling.*opens all products/ });
+  expect(chip.getAttribute("href")).toBe("/search?brand=nova");
+  fireEvent.click(screen.getByRole("radio", { name: /This month/ }));
+  await waitFor(() => expect(url().queryString).toBe("?brand=nova&soldWithin=30"));
+  fireEvent.click(await screen.findByRole("button", { name: /Remove filter ?Sold this month/ }));
+  // Back to its default, the window leaves the URL
+  await waitFor(() => expect(url().queryString).toBe("?brand=nova"));
+});
+
+test("Deals always asks for a discount, Used for used products, New for this month", async () => {
+  open("?minDiscount=20&discount=true", { preset: "deals" });
+  await screen.findByRole("heading", { name: "Deals" });
+  expect(lastQuery()).toMatchObject({ discount: "true", minDiscount: 20 });
+  const discount = await screen.findByRole("checkbox", { name: /Has a discount/ });
+  expect(discount.hasAttribute("data-disabled")).toBe(true);
+  expect(screen.queryByRole("button", { name: /Remove filter ?Has a discount/ })).toBeNull();
+  cleanup();
+  open("?condition=new", { preset: "used" });
+  await screen.findByRole("heading", { name: "Used & refurbished" });
+  expect(lastQuery()).toMatchObject({ condition: ["used"] });
+  cleanup();
+  open("?minDiscount=20", { preset: "new" });
+  await screen.findByRole("heading", { name: "New arrivals" });
+  // Another page's window does nothing here
+  expect(lastQuery()).toMatchObject({ sort: "newest", addedWithin: 30, minDiscount: undefined });
 });
 
 test("category links keep the other filters", async () => {

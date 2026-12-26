@@ -12,13 +12,28 @@ import { recordVisit } from "../visits/visits.js";
 import { HISTORY_MONTHS, priceHistory } from "./price-history.js";
 import { openProduct } from "./product-detail.js";
 import { Product } from "./product.model.js";
-import { CONDITION_FILTERS, listProducts, loadCatalog, SORTS } from "./product-list.js";
+import {
+  ADDED_WINDOWS,
+  CONDITION_FILTERS,
+  DISCOUNT_STEPS,
+  listProducts,
+  loadCatalog,
+  SORTS,
+} from "./product-list.js";
 import { FIELD_KINDS } from "./product-type.model.js";
+import { SALES_WINDOWS } from "./sales.js";
 
 /** A filter that takes several values: ?brand=nova&brand=orra. One value arrives as a string. */
 const many = <T extends z.ZodType<string>>(value: T) =>
   z.preprocess((v) => (typeof v === "string" ? [v] : v), z.array(value).default([]));
 const cents = z.coerce.number().int().min(0).optional();
+/** A number from the query that must be one of these. */
+const oneOf = <T extends number>(values: readonly T[]) =>
+  z.coerce
+    .number()
+    .int()
+    .refine((v): v is T => values.includes(v as T), `One of ${values.join(", ")}`)
+    .optional();
 
 const listQuery = z.object({
   q: z.string().trim().max(100).optional().meta({
@@ -45,6 +60,18 @@ const listQuery = z.object({
   }),
   inStock: z.literal("true").optional(),
   discount: z.literal("true").optional(),
+  minDiscount: oneOf(DISCOUNT_STEPS).meta({
+    description: "At least this many percent off the compare-at price (Deals)",
+  }),
+  addedWithin: oneOf(ADDED_WINDOWS).meta({
+    description: "Products added in the last this many days (New arrivals)",
+  }),
+  soldWithin: oneOf(SALES_WINDOWS).meta({
+    description:
+      "Only products sold in the last this many days, from placed orders without cancelled or " +
+      "returned packages; with sort=best_selling they rank by those units (Best sellers). " +
+      "Cards then carry `sales`",
+  }),
   sort: z.enum(SORTS).default("relevance"),
   page: z.coerce.number().int().min(1).default(1),
 });
@@ -71,6 +98,14 @@ export const productCard = z
         inStock: z.boolean(),
         stock: z.int(),
         store: z.string(),
+        claimedPercent: z
+          .int()
+          .optional()
+          .meta({
+            description:
+              "Deals lists (discount or minDiscount) only, for a discounted offer: units sold in " +
+              "the last 7 days ÷ (those + its stock), in whole percent",
+          }),
       })
       .optional()
       .meta({ description: "The best offer that passes the filters, a new one if there is" }),
@@ -80,6 +115,20 @@ export const productCard = z
       .optional()
       .meta({ description: "Lowest new price in stock, whatever the filters" }),
     sellerCount: z.int().meta({ description: "Stores with a matching offer in stock" }),
+    createdAt: z.iso.datetime().meta({ description: "When it was added to the catalog" }),
+    sales: z
+      .object({
+        units: z.int().meta({ description: "Units sold in the soldWithin window" }),
+        rank: z
+          .int()
+          .optional()
+          .meta({ description: "Its place among every product sold in the window; 1 sells most" }),
+        change: z.int().nullable().meta({
+          description: "Places up (positive) or down since the window before; null when new to it",
+        }),
+      })
+      .optional()
+      .meta({ description: "Only with soldWithin" }),
   })
   .meta({ id: "ProductCard" });
 
@@ -96,6 +145,12 @@ const listResponse = z.object({
     rating: z.array(z.object({ value: z.string(), count })),
     inStock: count,
     discount: count,
+    minDiscount: z.array(z.object({ value: z.string(), count })),
+    addedWithin: z.array(z.object({ value: z.string(), count })),
+    soldWithin: z
+      .array(z.object({ value: z.string(), count }))
+      .optional()
+      .meta({ description: "Only on lists that read sales: soldWithin, discount or minDiscount" }),
     price: range.optional().meta({ description: "In cents" }),
     fields: z.array(
       z.object({

@@ -157,6 +157,7 @@ describe("GET /api/products", () => {
       usedFromCents: 30000,
       newFromCents: 50000,
       sellerCount: 2,
+      createdAt: "2026-01-01T00:00:00.000Z",
     });
     expect(body.products[3].offer.inStock).toBe(false);
     expect(body.products[4]).not.toHaveProperty("offer");
