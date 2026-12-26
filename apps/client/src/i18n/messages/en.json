@@ -398,6 +398,7 @@
   },
   "Account": {
     "overview": "Overview",
+    "myAccount": "My account",
     "profile": "Profile and security",
     "seller": "Seller",
     "signOut": "Sign out",
