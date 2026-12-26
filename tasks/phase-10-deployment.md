@@ -1,6 +1,6 @@
 # Phase 10: Deployment
 
-Status: Todo
+Status: In progress
 
 **Main task:** the site runs in production on two free Vercel projects, with every service on its free plan.
 
@@ -21,7 +21,9 @@ Status: Done (server https://dukan-server-pied.vercel.app, client https://dukan-
 
 ### 10.2 Server · Webhooks and callbacks
 
-Status: Todo
+Status: In progress
+
+- Done: MockGateway webhook delivers (200 in its logs, 26 Dec); a card payment placed SA-10485; both QStash schedules created. Left: a test deposit and one auto-processing step.
 
 - Owner: point the MockGateway webhook (`/api/payments/webhook`, POST, no authentication, attached to the gateway) and the QStash callbacks at the production server URL. Stripe was replaced by MockGateway on 25 Dec 2026 (5.28), so there is no Stripe webhook or signing secret.
 - Output: the QStash signing keys in the env values; the nightly demo reset (03:00 UTC) and the hourly earnings release scheduled with `pnpm --filter server jobs:schedule`, run with the production `QSTASH_TOKEN`, no `QSTASH_DEV`, and `SERVER_URL` set to the public server address (it refuses otherwise).
@@ -29,7 +31,9 @@ Status: Todo
 
 ### 10.3 Client · Vercel project
 
-Status: Todo
+Status: In progress
+
+- Done: site loads and signs in; preview links on pull requests; both apps run in Frankfurt (`fra1`, `vercel.json` in each app), next to the Atlas cluster. Left: the two-network rate-limit check.
 
 - Owner: create a second Vercel project with root `apps/client`.
 - Output: env values for the server URL, Pusher key and cluster (no payment key: MockGateway needs none in the client); the `/api/*` rewrite to the production server; preview links commented on each pull request.
@@ -38,21 +42,27 @@ Status: Todo
 
 ### 10.4 Owner · Sign-in providers
 
-Status: Todo
+Status: In progress
+
+- Done: Google redirect URI and Telegram `/setdomain` set; Google sign-in works. Left: the Telegram sign-in, connect and disconnect test.
 
 - Owner: add the production redirect URI in Google Cloud and run `/setdomain` for the Telegram bot. Set `NEXT_PUBLIC_TELEGRAM_BOT_ID` (the digits before the `:` in the bot token) on the client project and redeploy.
 - Check: Google and Telegram sign-in work in production. This is the first live Telegram test (moved from 3.10 and 3.18): sign in, then connect and disconnect it on the profile page.
 
 ### 10.5 Server · Production data and emails
 
-Status: Todo
+Status: In progress
+
+- Changed: no seed run needed, since production uses the already seeded dev database. Left: check each email type arrives.
 
 - Output: the demo seed run against production; one real email of each type sent.
 - Check: the seeded accounts and catalog show in production; each email arrives.
 
 ### 10.6 Repo · Pull request template
 
-Status: Todo
+Status: In progress
+
+- Done: `.github/pull_request_template.md` with the live links. Left: the check, on the first pull request opened after this merges.
 
 - Output: `.github/pull_request_template.md` with the production link.
 - Check: a new pull request shows the template.
