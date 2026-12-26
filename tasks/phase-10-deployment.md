@@ -31,9 +31,9 @@ Status: In progress
 
 ### 10.3 Client · Vercel project
 
-Status: In progress
+Status: Done
 
-- Done: site loads and signs in; preview links on pull requests; both apps run in Frankfurt (`fra1`, `vercel.json` in each app), next to the Atlas cluster. Left: the two-network rate-limit check.
+- Done: site loads and signs in; preview links on pull requests; both apps run in Frankfurt (`fra1`, `vercel.json` in each app), next to the Atlas cluster. Rate-limit check passed on 26 Dec: phone data and desktop showed two different IPs in `RateHit` (5 and 3 wrong sign-ins).
 
 - Owner: create a second Vercel project with root `apps/client`.
 - Output: env values for the server URL, Pusher key and cluster (no payment key: MockGateway needs none in the client); the `/api/*` rewrite to the production server; preview links commented on each pull request.
