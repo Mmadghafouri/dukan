@@ -391,6 +391,7 @@
   },
   "Account": {
     "overview": "نظرة عامة",
+    "myAccount": "حسابي",
     "profile": "الملف الشخصي والأمان",
     "seller": "بائع",
     "signOut": "تسجيل الخروج",
