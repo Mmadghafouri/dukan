@@ -3,7 +3,7 @@ import { model, Schema } from "mongoose";
 import { env } from "../../lib/env.js";
 import { HttpError } from "../../middleware/errors.js";
 
-export const CODE_PURPOSES = ["verify", "signin", "reset"] as const;
+export const CODE_PURPOSES = ["verify", "reset"] as const;
 export type CodePurpose = (typeof CODE_PURPOSES)[number];
 
 const LIFETIME_MS = 10 * 60 * 1000;

@@ -23,14 +23,6 @@ const copy: Record<Locale, Strings> = {
       after:
         "Did not ask for this? You can ignore this email. Someone may have typed your address by mistake, and no account is made without the code.",
     },
-    signin: {
-      subject: "{code} is your Dukan code",
-      preview: "Enter it to sign in.",
-      title: "Your sign-in code",
-      body: "Hi {name}, enter this code in Dukan to sign in.",
-      after:
-        "Did not ask for this? You can ignore this email. No one can sign in without the code.",
-    },
     reset: {
       subject: "Reset your Dukan password",
       preview: "Your code is {code}. It works for 10 minutes.",
@@ -53,14 +45,6 @@ const copy: Record<Locale, Strings> = {
       body: "سلام {name}، این کد را در Dukan وارد کنید تا ساخت حسابتان تمام شود.",
       after:
         "شما درخواست نکرده‌اید؟ می‌توانید این ایمیل را نادیده بگیرید. شاید کسی نشانی شما را اشتباهی وارد کرده باشد و بدون این کد هیچ حسابی ساخته نمی‌شود.",
-    },
-    signin: {
-      subject: "کد Dukan شما: {code}",
-      preview: "آن را وارد کنید تا وارد شوید.",
-      title: "کد ورود شما",
-      body: "سلام {name}، این کد را در Dukan وارد کنید تا وارد شوید.",
-      after:
-        "شما درخواست نکرده‌اید؟ می‌توانید این ایمیل را نادیده بگیرید. بدون این کد کسی نمی‌تواند وارد شود.",
     },
     reset: {
       subject: "بازنشانی رمز عبور Dukan",
@@ -85,13 +69,6 @@ const copy: Record<Locale, Strings> = {
       after:
         "لم تطلب هذا؟ يمكنك تجاهل هذه الرسالة. ربما كتب أحدهم عنوانك عن طريق الخطأ، ولا يُنشأ أي حساب دون الرمز.",
     },
-    signin: {
-      subject: "رمز Dukan الخاص بك: {code}",
-      preview: "أدخله لتسجيل الدخول.",
-      title: "رمز تسجيل الدخول",
-      body: "مرحبًا {name}، أدخل هذا الرمز في Dukan لتسجيل الدخول.",
-      after: "لم تطلب هذا؟ يمكنك تجاهل هذه الرسالة. لا يمكن لأحد تسجيل الدخول دون الرمز.",
-    },
     reset: {
       subject: "إعادة تعيين كلمة مرور Dukan",
       preview: "رمزك هو {code}، وهو صالح لمدة 10 دقائق.",
@@ -115,14 +92,6 @@ const copy: Record<Locale, Strings> = {
       after:
         "داوات نەکردووە؟ دەتوانیت ئەم ئیمەیڵە پشتگوێ بخەیت. لەوانەیە کەسێک بە هەڵە ناونیشانەکەتی نووسیبێت، و بێ کۆدەکە هیچ هەژمارێک دروست ناکرێت.",
     },
-    signin: {
-      subject: "کۆدی Dukan: {code}",
-      preview: "بینووسە بۆ چوونەژوورەوە.",
-      title: "کۆدی چوونەژوورەوەت",
-      body: "سڵاو {name}، ئەم کۆدە لە Dukan بنووسە بۆ چوونەژوورەوە.",
-      after:
-        "داوات نەکردووە؟ دەتوانیت ئەم ئیمەیڵە پشتگوێ بخەیت. کەس ناتوانێت بێ کۆدەکە بچێتە ژوورەوە.",
-    },
     reset: {
       subject: "وشەی نهێنی Dukan ڕێکبخەرەوە",
       preview: "کۆدەکەت {code}ـە و بۆ 10 خولەک کار دەکات.",
@@ -136,7 +105,7 @@ const copy: Record<Locale, Strings> = {
 
 const escapeHtml = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
-/** The E-Code (verify, signin) or E-Reset email, in the user's language. */
+/** The E-Code (verify) or E-Reset email, in the user's language. */
 export function codeEmail(
   purpose: CodePurpose,
   locale: Locale,

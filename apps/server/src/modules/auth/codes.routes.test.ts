@@ -4,7 +4,6 @@ import { createApp } from "../../app.js";
 import { sendMail, type Mail } from "../../lib/mailer.js";
 import { RateHit } from "../../middleware/rate-limit.js";
 import { useTestDb } from "../../test/db.js";
-import { noticesSettled } from "../notifications/notify.js";
 import { User } from "../users/user.model.js";
 import { codeEmail } from "./code-email.js";
 import { EmailCode } from "./email-code.model.js";
@@ -62,7 +61,7 @@ describe("rate limits", () => {
   it("limits code sending per IP across different emails", async () => {
     const send = (i: number, ip: string) =>
       request(app)
-        .post("/api/auth/code/send")
+        .post("/api/auth/password/forgot")
         .set("X-Forwarded-For", ip)
         .send({ email: `nobody${i}@example.com` });
     for (let i = 0; i < 10; i++) expect((await send(i, "203.0.113.7")).status).toBe(204);
@@ -89,21 +88,6 @@ describe("an email nobody confirmed", () => {
     expect(user.telegramId).toBeUndefined();
   }
 
-  it("goes to whoever signs in with its code, and the one who signed up loses it", async () => {
-    const squatter = await squat();
-    await request(app).post("/api/auth/code/send").send({ email: squatter.email });
-    const res = await request(app)
-      .post("/api/auth/code/verify")
-      .send({ email: squatter.email, code: lastCode() });
-    expect(res.status).toBe(200);
-    expect(res.body.user.emailVerified).toBe(true);
-    expect((await request(app).get("/api/auth/me").set("Cookie", cookies(res))).status).toBe(200);
-
-    await expectLockedOut(squatter);
-    const user = await User.findOne({ email: squatter.email }).select("+passwordHash").orFail();
-    expect(user.passwordHash).toBeUndefined();
-  });
-
   it("goes to whoever resets its password with a code", async () => {
     const squatter = await squat();
     await request(app).post("/api/auth/password/forgot").send({ email: squatter.email });
@@ -119,91 +103,69 @@ describe("an email nobody confirmed", () => {
       .send({ email: squatter.email, password: "the real owner's secret" });
     expect(signin.status).toBe(200);
   });
-
-  it("leaves a confirmed account's password, Telegram and sessions alone on code sign-in", async () => {
-    const owner = await squat();
-    await User.updateOne({ email: owner.email }, { emailVerified: true });
-    await request(app).post("/api/auth/code/send").send({ email: owner.email });
-    await request(app).post("/api/auth/code/verify").send({ email: owner.email, code: lastCode() });
-
-    expect((await request(app).get("/api/auth/me").set("Cookie", owner.cookie)).status).toBe(200);
-    const signin = await request(app)
-      .post("/api/auth/signin")
-      .send({ email: owner.email, password: owner.password });
-    expect(signin.status).toBe(200);
-    expect((await User.findOne({ email: owner.email }).orFail()).telegramId).toBe("777");
-  });
 });
 
-describe("code sign-in", () => {
-  it("emails a code that signs in and confirms the email", async () => {
-    const { email } = await signUp();
-    expect((await request(app).post("/api/auth/code/send").send({ email })).status).toBe(204);
-    expect(mailed).toHaveBeenCalledOnce();
-    expect(mailed.mock.lastCall?.[0].to).toBe(email);
-
-    const code = lastCode();
-    const res = await request(app).post("/api/auth/code/verify").send({ email, code });
-    expect(res.status).toBe(200);
-    expect(res.body.user.emailVerified).toBe(true);
-    expect(cookies(res)).toContain("access_token=");
-    // The sign-in itself is a Security notice, emailed too
-    await noticesSettled(); // emailed after the answer
-    expect(mailed.mock.lastCall?.[0].subject).toBe("New sign-in to your Dukan account");
-
-    // A code works once.
-    const again = await request(app).post("/api/auth/code/verify").send({ email, code });
-    expect(again.body.error.code).toBe("code_expired");
-  });
+describe("emailed codes", () => {
+  const forgot = (email: string) => request(app).post("/api/auth/password/forgot").send({ email });
+  const reset = (email: string, code: string) =>
+    request(app)
+      .post("/api/auth/password/reset")
+      .send({ email, code, password: "a brand new secret" });
 
   it("answers 204 for an unknown email without sending anything", async () => {
-    const res = await request(app).post("/api/auth/code/send").send({ email: "ghost@example.com" });
+    const res = await forgot("ghost@example.com");
     expect(res.status).toBe(204);
     expect(mailed).not.toHaveBeenCalled();
   });
 
   it("makes you wait 60 s before a new code", async () => {
     const { email } = await signUp();
-    await request(app).post("/api/auth/code/send").send({ email });
-    const soon = await request(app).post("/api/auth/code/send").send({ email });
+    await forgot(email);
+    const soon = await forgot(email);
     expect(soon.status).toBe(429);
     expect(soon.body.error.code).toBe("resend_wait");
     expect(Number(soon.headers["retry-after"])).toBeLessThanOrEqual(60);
 
     await EmailCode.updateOne({ email }, { sentAt: new Date(Date.now() - 61_000) });
-    expect((await request(app).post("/api/auth/code/send").send({ email })).status).toBe(204);
+    expect((await forgot(email)).status).toBe(204);
     expect(mailed).toHaveBeenCalledTimes(2);
+  });
+
+  it("takes a code once", async () => {
+    const { email } = await signUp();
+    await forgot(email);
+    const code = lastCode();
+    expect((await reset(email, code)).status).toBe(200);
+    expect((await reset(email, code)).body.error.code).toBe("code_expired");
   });
 
   it("refuses an expired code", async () => {
     const { email } = await signUp();
-    await request(app).post("/api/auth/code/send").send({ email });
+    await forgot(email);
     await EmailCode.updateOne({ email }, { expiresAt: new Date(Date.now() - 1) });
-    const res = await request(app).post("/api/auth/code/verify").send({ email, code: lastCode() });
+    const res = await reset(email, lastCode());
     expect(res.status).toBe(400);
     expect(res.body.error.code).toBe("code_expired");
   });
 
   it("allows 5 tries, then refuses even the right code", async () => {
     const { email } = await signUp();
-    await request(app).post("/api/auth/code/send").send({ email });
+    await forgot(email);
     const right = lastCode();
     const wrong = right === "000000" ? "111111" : "000000";
     for (let left = 4; left >= 0; left--) {
-      const res = await request(app).post("/api/auth/code/verify").send({ email, code: wrong });
+      const res = await reset(email, wrong);
       expect(res.status).toBe(400);
       expect(res.body.error.code).toBe("wrong_code");
       if (left > 0) expect(res.body.error.message).toContain(`${left} tries left`);
     }
-    const res = await request(app).post("/api/auth/code/verify").send({ email, code: right });
+    const res = await reset(email, right);
     expect(res.status).toBe(429);
     expect(res.body.error.code).toBe("too_many_attempts");
   });
 
   it("refuses a malformed code", async () => {
-    const res = await request(app)
-      .post("/api/auth/code/verify")
-      .send({ email: "a@example.com", code: "12ab" });
+    const res = await reset("a@example.com", "12ab");
     expect(res.status).toBe(400);
     expect(res.body.error.fields.code).toBe("Enter the 6-digit code");
   });
@@ -295,15 +257,10 @@ describe("code emails", () => {
 describe("openapi", () => {
   it("documents the code routes", async () => {
     const res = await request(app).get("/api/openapi.json");
-    for (const path of [
-      "email/send",
-      "email/verify",
-      "code/send",
-      "code/verify",
-      "password/forgot",
-      "password/reset",
-    ]) {
+    for (const path of ["email/send", "email/verify", "password/forgot", "password/reset"]) {
       expect(res.body.paths).toHaveProperty(`/api/auth/${path}`);
     }
+    // Code sign-in was taken off the site
+    expect(res.body.paths).not.toHaveProperty("/api/auth/code/send");
   });
 });

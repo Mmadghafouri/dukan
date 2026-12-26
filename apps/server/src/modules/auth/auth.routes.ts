@@ -39,7 +39,6 @@ const signupBody = z.object({
 const signinBody = z.object({ email, password: z.string().min(1).max(128) });
 const emailBody = z.object({ email });
 const codeBody = z.object({ code });
-const emailCodeBody = z.object({ email, code });
 const resetBody = z.object({ email, code, password: newPassword });
 
 const userResponse = z.object({ user: publicUser });
@@ -154,31 +153,6 @@ authRouter.post("/email/verify", requireAuth, validate({ body: codeBody }), asyn
   res.json({ user: toPublicUser(user) });
 });
 
-authRouter.post("/code/send", validate({ body: emailBody }), sendCodeLimit, async (req, res) => {
-  const { email } = req.body as z.infer<typeof emailBody>;
-  await sendCode(email, "signin", await User.findOne({ email }));
-  res.status(204).end();
-});
-
-authRouter.post(
-  "/code/verify",
-  validate({ body: emailCodeBody }),
-  signinLimit,
-  async (req, res) => {
-    const { email, code } = req.body as z.infer<typeof emailCodeBody>;
-    await checkCode(email, "signin", code);
-    const user = await User.findOne({ email });
-    // Only reachable by guessing a code nobody was sent.
-    if (!user)
-      throw new HttpError(400, "wrong_code", "The code is wrong", { code: "The code is wrong" });
-    refuseBlocked(user);
-    await claimUnconfirmed(user);
-    await startSession(req, res, user._id);
-    notifyLater(user._id, "new_sign_in", { device: req.get("user-agent") ?? "" });
-    res.json({ user: toPublicUser(user) });
-  },
-);
-
 authRouter.post(
   "/password/forgot",
   validate({ body: emailBody }),
@@ -292,24 +266,6 @@ export const authPaths: ZodOpenApiPathsObject = {
       responses: {
         "200": { description: "Confirmed", content: json(userResponse) },
         "401": errorResponse("Not signed in"),
-        ...codeErrors,
-      },
-    },
-  },
-  "/api/auth/code/send": {
-    post: {
-      summary: "Email a sign-in code (answers 204 whether or not the account exists)",
-      requestBody: { content: json(emailBody) },
-      responses: { "204": { description: "Sent if the account exists" }, ...sendErrors },
-    },
-  },
-  "/api/auth/code/verify": {
-    post: {
-      summary: "Sign in with an emailed code",
-      requestBody: { content: json(emailCodeBody) },
-      responses: {
-        "200": { description: `Signed in. ${cookiesNote}`, content: json(userResponse) },
-        "403": errorResponse("The account is blocked"),
         ...codeErrors,
       },
     },

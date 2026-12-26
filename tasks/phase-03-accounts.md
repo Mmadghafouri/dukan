@@ -63,6 +63,7 @@ Status: Done
 - Output: a 6-digit code model (expires in 10 minutes, 5 attempts, a new one after 60 s); `POST /api/auth/email/verify` and code sign-in (`/code/send`, `/code/verify`).
 - Check: tests for expiry, attempt limit and resend wait.
 - Built: also `POST /api/auth/email/send` (signed in) to send the verification code; signup does not send one by itself.
+- Changed 26 Dec 2026 (owner's call): code sign-in was taken off the site. `/code/send`, `/code/verify` and the "Your sign-in code" email are removed; the expiry, attempt and resend tests now run on the password reset code.
 
 ### 3.8 Server · Forgot password
 
