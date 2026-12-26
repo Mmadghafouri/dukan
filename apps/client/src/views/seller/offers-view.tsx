@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { useLocale, useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { useDeferredValue, useState } from "react";
+import { Count } from "@/components/count";
 import { Price } from "@/components/price";
 import { formatNumber, formatPrice, latinDigits } from "@/i18n/format";
 import { Link } from "@/i18n/navigation";
@@ -231,7 +232,6 @@ function ConditionLine({ offer }: { offer: SellerOffer }) {
 
 function OffersTable({ rows, onEdit }: { rows: SellerOffer[]; onEdit: (o: SellerOffer) => void }) {
   const t = useTranslations("Seller");
-  const locale = useLocale() as Locale;
   const edit = useEditOffer();
   return (
     <div className={cn(card, "relative overflow-x-auto max-md:hidden")}>
@@ -299,7 +299,7 @@ function OffersTable({ rows, onEdit }: { rows: SellerOffer[]; onEdit: (o: Seller
                       o.stock > 0 && o.stock <= 3 && "font-bold text-amber-text",
                     )}
                   >
-                    {formatNumber(o.stock, locale)}
+                    <Count value={o.stock} />
                   </span>
                 </td>
                 <td className="px-4 py-3">

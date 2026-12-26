@@ -4,10 +4,12 @@ import { MessageSquareText, Star } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useLocale, useTranslations } from "next-intl";
 import { Avatar } from "@/components/avatar";
+import { Count } from "@/components/count";
 import { formatNumber } from "@/i18n/format";
 import type { Locale } from "@/i18n/routing";
 import { cn } from "@/lib/utils";
 import { type Review, useStoreReviews } from "@/modules/reviews/use-reviews";
+import { useTranslate } from "@/modules/translations/use-translate";
 import { Button } from "@/ui/button";
 import { EmptyState } from "@/ui/empty-state";
 import { Skeleton } from "@/ui/skeleton";
@@ -90,10 +92,13 @@ export function StoreReviews({
           <h2 className="sr-only md:hidden">{t("reviewsTitle")}</h2>
           <div className="flex items-end gap-3">
             <b className="text-5xl leading-none font-extrabold tracking-[-0.03em] tabular-nums max-md:text-[40px]">
-              {formatNumber(summary.average, locale, {
-                minimumFractionDigits: 1,
-                maximumFractionDigits: 1,
-              })}
+              <Count
+                value={summary.average}
+                options={{
+                  minimumFractionDigits: 1,
+                  maximumFractionDigits: 1,
+                }}
+              />
             </b>
             <span className="flex flex-col gap-0.5 pb-1">
               <Stars value={Math.round(summary.average)} />
@@ -198,6 +203,7 @@ function ReviewRow({ review }: { review: Review }) {
   const t = useTranslations("Store");
   const te = useTranslations("Engage");
   const ago = useAgo();
+  const { translated, control } = useTranslate(review.translated);
   return (
     <motion.li
       layout
@@ -233,8 +239,9 @@ function ReviewRow({ review }: { review: Review }) {
           {t("boughtShort", { title: review.product.title })}
         </span>
         <p dir="auto" className="text-sm leading-[1.5] text-text-body max-md:text-[13.5px]">
-          {review.text}
+          {translated?.text ?? review.text}
         </p>
+        {control}
       </div>
     </motion.li>
   );

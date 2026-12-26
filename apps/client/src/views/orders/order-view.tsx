@@ -8,7 +8,6 @@ import {
   Hourglass,
   PackageCheck,
   PackageX,
-  RefreshCw,
   RotateCcw,
   Star,
   Truck,
@@ -329,20 +328,15 @@ function PackageCard({ pkg, n }: { pkg: OrderPackage; n: number }) {
   );
 }
 
-/** Says how a waiting package moves on: on its own every X s, or when an admin moves it. */
+/** While auto-processing is off, says a waiting package moves on when an admin moves it. */
 function LiveNote() {
   const t = useTranslations("Orders");
-  const locale = useLocale() as Locale;
   const { data: auto } = useAutoProcessing();
-  if (!auto) return null;
+  if (!auto || auto.on) return null;
   return (
     <p className="-mt-1 flex items-center gap-2 text-xs text-text-label">
-      {auto.on ? (
-        <RefreshCw className="size-3.5 flex-none" strokeWidth={1.8} aria-hidden />
-      ) : (
-        <Hourglass className="size-3.5 flex-none" strokeWidth={1.8} aria-hidden />
-      )}
-      {auto.on ? t("liveNote", { s: formatNumber(auto.seconds, locale) }) : t("waitingAdmin")}
+      <Hourglass className="size-3.5 flex-none" strokeWidth={1.8} aria-hidden />
+      {t("waitingAdmin")}
     </p>
   );
 }

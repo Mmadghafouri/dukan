@@ -10,7 +10,7 @@ import { email, json, newPassword, sendCode } from "../auth/auth.routes.js";
 import { hashPassword, verifyPassword } from "../auth/password.js";
 import { Session } from "../auth/session.model.js";
 import { checkTelegram, telegramBody, type TelegramBody } from "../auth/telegram.routes.js";
-import { endAllSessions, startSession } from "../auth/session.js";
+import { endAllSessions, sessionsChanged, startSession } from "../auth/session.js";
 import { LOCALES, User, type UserDoc } from "./user.model.js";
 import { publicUser, toPublicUser } from "./user.schema.js";
 import { notify } from "../notifications/notify.js";
@@ -168,6 +168,7 @@ meRouter.delete("/sessions/:id", validate({ params: sessionParams }), async (req
   // check the session in requireAuth if instant sign-out is ever needed.
   const { deletedCount } = await Session.deleteMany({ userId: req.user!._id, family: id });
   if (!deletedCount) throw new HttpError(404, "not_found", "This session has already ended");
+  sessionsChanged(req.user!._id);
   res.status(204).end();
 });
 

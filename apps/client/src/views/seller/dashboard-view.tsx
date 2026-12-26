@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
+import { Count } from "@/components/count";
 import { Price } from "@/components/price";
 import { formatDate, formatNumber, formatPrice } from "@/i18n/format";
 import { Link } from "@/i18n/navigation";
@@ -311,7 +312,9 @@ export function SalesChart({ days }: { days: Dashboard["days"] }) {
                 />
                 {hover === i && (
                   <span className="absolute bottom-full left-1/2 z-10 mb-2 -translate-x-1/2 rounded-md border border-line-card bg-surface px-2.5 py-1.5 whitespace-nowrap shadow-md">
-                    <b className="block text-[13px] tabular-nums">{money(d.salesCents)}</b>
+                    <b className="block text-[13px] tabular-nums">
+                      <Price cents={d.salesCents} />
+                    </b>
                     <span className="text-[11.5px] text-text-label">{short(d.date)}</span>
                   </span>
                 )}
@@ -512,7 +515,11 @@ function NewQuestions() {
     <section className={cn(card, "flex flex-col gap-3 px-5 py-4.5")}>
       <div className="flex items-center justify-between">
         <h2 className="text-lg font-bold">{t("newQuestions")}</h2>
-        {!!data?.counts.waiting && <Badge>{formatNumber(data.counts.waiting, locale)}</Badge>}
+        {!!data?.counts.waiting && (
+          <Badge>
+            <Count value={data.counts.waiting} />
+          </Badge>
+        )}
       </div>
       {!data ? (
         <Skeleton className="h-24" />

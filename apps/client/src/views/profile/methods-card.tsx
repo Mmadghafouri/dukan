@@ -1,6 +1,6 @@
 "use client";
 
-import { KeyRound, Mail } from "lucide-react";
+import { KeyRound } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { GoogleIcon, TelegramIcon } from "@/components/brand-icons";
 import { api } from "@/lib/api";
@@ -96,15 +96,6 @@ export function MethodsCard({
         >
           <StatusPill tone={profile.hasPassword ? "green" : "grey"}>
             {profile.hasPassword ? t("on") : t("off")}
-          </StatusPill>
-        </Row>
-        <Row
-          icon={<Mail className="size-4.5" strokeWidth={1.8} aria-hidden />}
-          name={t("emailCode")}
-          text={email ? t("emailCodeText") : t("addEmailFirst")}
-        >
-          <StatusPill tone={email ? "green" : "grey"}>
-            {email ? t("alwaysOn") : t("off")}
           </StatusPill>
         </Row>
         <Row icon={<GoogleIcon className="size-4.5" />} name="Google" text={status(profile.google)}>

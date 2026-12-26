@@ -19,6 +19,8 @@ import {
 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Avatar } from "@/components/avatar";
+import { Count } from "@/components/count";
+import { Price } from "@/components/price";
 import { Link, usePathname } from "@/i18n/navigation";
 import { useHydrated } from "@/lib/use-hydrated";
 import { cn } from "@/lib/utils";
@@ -29,7 +31,6 @@ import { useNotifications } from "@/modules/notifications/use-notifications";
 import { orderGroup, useOrders } from "@/modules/orders/use-orders";
 import { useToReview } from "@/modules/reviews/use-reviews";
 import { useWallet } from "@/modules/wallet/use-wallet";
-import { Price } from "@/components/price";
 import { formatMonth, formatNumber } from "@/i18n/format";
 import type { Locale } from "@/i18n/routing";
 import { Badge } from "@/ui/badge";
@@ -141,7 +142,9 @@ export function AccountMenu() {
               className="flex flex-col items-center gap-0.5 rounded-3xl bg-surface px-2 py-3.5 text-center"
             >
               <span className="text-[12.5px] text-text-label">{t("onTheWayTile")}</span>
-              <b className="text-xl tabular-nums">{formatNumber(onTheWay.length, locale)}</b>
+              <b className="text-xl tabular-nums">
+                <Count value={onTheWay.length} />
+              </b>
               <span dir="ltr" className="text-[11.5px] text-text-label">
                 {onTheWay[0]?.number ?? "—"}
               </span>
@@ -188,7 +191,9 @@ export function AccountMenu() {
                 <span className={count}>{t("toWrite", { n: formatNumber(toWrite, locale) })}</span>
               )}
               {key === "notifications" && unread > 0 && (
-                <Badge>{formatNumber(unread, locale)}</Badge>
+                <Badge>
+                  <Count value={unread} />
+                </Badge>
               )}
               {key === "wallet" && wallet && (
                 <Price

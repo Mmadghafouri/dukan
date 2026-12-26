@@ -4,6 +4,7 @@ import { Check, MessagesSquare } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
+import { Count } from "@/components/count";
 import { formatNumber } from "@/i18n/format";
 import type { Locale } from "@/i18n/routing";
 import { cn } from "@/lib/utils";
@@ -16,6 +17,7 @@ import {
   useAsk,
   useQuestions,
 } from "@/modules/questions/use-questions";
+import { useTranslate } from "@/modules/translations/use-translate";
 import { VoteButtons, voteClass } from "@/modules/votes/vote-buttons";
 import { Button } from "@/ui/button";
 import { ProblemsBox } from "@/ui/field";
@@ -36,7 +38,6 @@ const message = (err: unknown) =>
 /** Questions and answers on the product page (A v2 · Product page, M-Product). */
 export function Questions({ slug }: { slug: string }) {
   const t = useTranslations("Engage");
-  const locale = useLocale() as Locale;
   const { data, isPending, fetchNextPage, hasNextPage, isFetchingNextPage } = useQuestions(slug);
   const questions = data?.pages.flatMap((p) => p.questions) ?? [];
   const total = data?.pages[0]?.total ?? 0;
@@ -52,7 +53,7 @@ export function Questions({ slug }: { slug: string }) {
           {t("questions")}
         </h2>
         <span className="text-[12.5px] text-text-label tabular-nums md:hidden">
-          {formatNumber(total, locale)}
+          <Count value={total} />
         </span>
         <AskForm slug={slug} className="max-md:hidden md:max-w-115 md:flex-[0_1_28.75rem]" />
       </div>
@@ -223,6 +224,7 @@ function QuestionItem({ slug, question }: { slug: string; question: Question }) 
   const [answering, setAnswering] = useState(false);
   const [first, ...rest] = question.answers;
   const shown = all ? question.answers : first ? [first] : [];
+  const { translated, control } = useTranslate(question.translated);
 
   return (
     <motion.article
@@ -245,7 +247,7 @@ function QuestionItem({ slug, question }: { slug: string; question: Question }) 
             dir="auto"
             className="block text-[14.5px] leading-snug font-semibold wrap-anywhere max-md:text-sm max-md:font-bold"
           >
-            {question.text}
+            {translated?.text ?? question.text}
           </b>
           <span className="text-xs text-text-label max-md:text-[12.5px]">
             {question.author} ·{" "}
@@ -254,6 +256,7 @@ function QuestionItem({ slug, question }: { slug: string; question: Question }) 
               n: formatNumber(question.answerCount, locale),
             })}
           </span>
+          {control}
         </div>
         <div className="flex flex-none items-center gap-1">
           <VoteButtons
@@ -392,6 +395,7 @@ function AnswerBox({
 
 function Post({ post }: { post: Reply }) {
   const t = useTranslations("Engage");
+  const { translated, control } = useTranslate(post.translated);
   return (
     <>
       <div className="flex flex-wrap items-center gap-2">
@@ -411,8 +415,9 @@ function Post({ post }: { post: Reply }) {
         dir="auto"
         className="text-[13.5px] leading-normal wrap-anywhere whitespace-pre-line text-text-body"
       >
-        {post.text}
+        {translated?.text ?? post.text}
       </p>
+      {control}
     </>
   );
 }

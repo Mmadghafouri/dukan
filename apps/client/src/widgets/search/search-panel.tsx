@@ -3,6 +3,7 @@
 import { ArrowDown, ArrowUp, ChevronRight, Clock, Star, TrendingUp, X } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Avatar } from "@/components/avatar";
+import { Count } from "@/components/count";
 import { Price } from "@/components/price";
 import { formatNumber } from "@/i18n/format";
 import { Link } from "@/i18n/navigation";
@@ -150,7 +151,6 @@ function DealsLink({
   onNavigate: () => void;
 }) {
   const t = useTranslations("Search");
-  const locale = useLocale() as Locale;
   const { over, days, parts, text } = useCountdown(deals.endsAt);
   const most = Math.max(
     ...deals.products.map(({ offer }) =>
@@ -182,7 +182,9 @@ function DealsLink({
           <span className="text-text-label">
             {t.rich("upTo", {
               percent: () => (
-                <bdi dir="ltr">{formatNumber(most, locale, { style: "percent" })}</bdi>
+                <bdi dir="ltr">
+                  <Count value={most} options={{ style: "percent" }} />
+                </bdi>
               ),
             })}
           </span>
@@ -344,7 +346,7 @@ function Suggestions({
                   <b className="truncate">{name}</b>
                   <span className="flex flex-none items-center gap-1 text-[12.5px] text-text-label">
                     <Star className="size-3 fill-amber text-amber" aria-hidden />
-                    {formatNumber(rating, locale, { minimumFractionDigits: 1 })}
+                    <Count value={rating} options={{ minimumFractionDigits: 1 }} />
                     {count > 0 && <> · {items(count)}</>}
                   </span>
                 </Link>

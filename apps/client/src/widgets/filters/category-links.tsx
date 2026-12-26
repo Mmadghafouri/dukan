@@ -1,10 +1,9 @@
 "use client";
 
 import { ChevronLeft } from "lucide-react";
-import { useLocale, useTranslations } from "next-intl";
-import { formatNumber } from "@/i18n/format";
+import { useTranslations } from "next-intl";
+import { Count } from "@/components/count";
 import { Link } from "@/i18n/navigation";
-import type { Locale } from "@/i18n/routing";
 import type { components } from "@/lib/api-types";
 import { cn } from "@/lib/utils";
 import { useCategories } from "@/modules/catalog/use-catalog";
@@ -94,7 +93,6 @@ export function CategoryLink({
   current: boolean;
   className?: string;
 }) {
-  const locale = useLocale() as Locale;
   return (
     <Link
       href={href}
@@ -109,7 +107,7 @@ export function CategoryLink({
     >
       {name}
       <span className="text-xs font-medium text-text-label tabular-nums">
-        {formatNumber(count, locale)}
+        <Count value={count} />
       </span>
     </Link>
   );

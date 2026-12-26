@@ -1,12 +1,10 @@
 import { Minus, Triangle } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { useId, ViewTransition } from "react";
 import { formatAgo, formatNumber } from "@/i18n/format";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import type { components } from "@/lib/api-types";
 import { cn, keepLatinEnd } from "@/lib/utils";
-import { setOpenedCard } from "@/modules/catalog/opened-card";
 import { FavoriteHeart } from "@/modules/lists/save-to-list";
 import { Skeleton } from "@/ui/skeleton";
 import { Count } from "./count";
@@ -45,8 +43,6 @@ export function ProductCard({
   const t = useTranslations("Product");
   const tl = useTranslations("Preset");
   const locale = useLocale() as Locale;
-  // Not the slug: a product can be in two sections of one page
-  const transitionName = useId();
   const { offer, sellerCount, usedFromCents, newFromCents } = product;
   const off = offer?.compareAtCents ? offer.priceCents / offer.compareAtCents - 1 : 0;
   const grade = kind === "used" ? offer?.grade : undefined;
@@ -74,10 +70,8 @@ export function ProductCard({
         )}
       >
         {product.image && (
-          <ViewTransition name={transitionName} share="morph" default="none">
-            {/* eslint-disable-next-line @next/next/no-img-element -- data and Blob URLs; next/image needs remote patterns set first */}
-            <img src={product.image} alt="" loading="lazy" className="size-full object-cover" />
-          </ViewTransition>
+          // eslint-disable-next-line @next/next/no-img-element -- data and Blob URLs; next/image needs remote patterns set first
+          <img src={product.image} alt="" loading="lazy" className="size-full object-cover" />
         )}
         {grade && (
           <span
@@ -116,7 +110,9 @@ export function ProductCard({
         {off < 0 && !grade && kind !== "arrival" && kind !== "best" && (
           // The position is on the outer element: dir="ltr" would turn `start` into left
           <span className="absolute start-3 top-3 rounded-[8px] bg-surface px-2 py-1 text-xs font-extrabold text-brand tabular-nums max-md:start-2 max-md:top-2">
-            <bdi dir="ltr">{formatNumber(off, locale, { style: "percent" })}</bdi>
+            <bdi dir="ltr">
+              <Count value={off} options={{ style: "percent" }} />
+            </bdi>
           </span>
         )}
         <FavoriteHeart slug={product.slug} className={cn(kind === "deal" && "max-md:hidden")} />
@@ -157,13 +153,6 @@ export function ProductCard({
         </div>
         <Link
           href={`/p/${product.slug}${kind === "used" ? "?condition=used" : ""}`}
-          onNavigate={() =>
-            setOpenedCard(
-              product.image
-                ? { slug: product.slug, image: product.image, transitionName }
-                : undefined,
-            )
-          }
           className="line-clamp-2 min-h-[2lh] text-[13.5px] leading-[1.4] text-ink after:absolute after:inset-0 focus-visible:shadow-none max-md:text-[13px] rtl:leading-normal"
         >
           {keepLatinEnd(product.title)}

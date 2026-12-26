@@ -1,7 +1,15 @@
 import { model, Schema } from "mongoose";
+import { LOCALES } from "../users/user.model.js";
 
 /** Shown beside an answer: by a seller of the product, by Dukan (a Super-admin), or by a buyer. */
 export const ANSWER_BADGES = ["seller", "store", "verified_buyer"] as const;
+
+// Buyers write in any language: the page's is kept, and readers' Translate presses are kept per
+// language so each text goes to DeepL once
+const translatable = {
+  lang: { type: String, enum: LOCALES },
+  translations: { type: Map, of: String },
+};
 
 const votable = {
   likes: { type: Number, min: 0, default: 0 },
@@ -16,6 +24,7 @@ const questionSchema = new Schema(
     user: { type: Schema.Types.ObjectId, ref: "User", required: true, index: true },
     product: { type: Schema.Types.ObjectId, ref: "Product", required: true },
     text: { type: String, required: true, trim: true, maxlength: 500 },
+    ...translatable,
     ...votable,
     // When and why a moderator hid it, for the Recently hidden list.
     hiddenAt: Date,
@@ -35,6 +44,7 @@ const answerSchema = new Schema(
     text: { type: String, required: true, trim: true, maxlength: 1000 },
     // Worked out when the answer is written.
     badge: { type: String, enum: ANSWER_BADGES },
+    ...translatable,
     ...votable,
   },
   { timestamps: true },

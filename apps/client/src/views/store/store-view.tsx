@@ -5,6 +5,7 @@ import { motion } from "motion/react";
 import { notFound } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
+import { Count } from "@/components/count";
 import { Crumbs } from "@/components/crumbs";
 import { formatNumber } from "@/i18n/format";
 import { Link } from "@/i18n/navigation";
@@ -159,7 +160,6 @@ function StoreCategories({ store, list }: { store: Store; list: ListFilters }) {
 /** The same on small screens: a row that swipes to the screen's edges. */
 function StoreCategoryChips({ store, list }: { store: Store; list: ListFilters }) {
   const t = useTranslations("Store");
-  const locale = useLocale() as Locale;
   const all = { value: undefined, label: t("all"), count: store.productCount };
   return (
     <nav
@@ -187,7 +187,7 @@ function StoreCategoryChips({ store, list }: { store: Store; list: ListFilters }
                 on && "bg-surface/20",
               )}
             >
-              {formatNumber(count, locale)}
+              <Count value={count} />
             </span>
           </Link>
         );

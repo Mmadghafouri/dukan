@@ -3,6 +3,7 @@
 import { Search, Star } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
+import { Count } from "@/components/count";
 import { formatNumber, formatPrice } from "@/i18n/format";
 import { useRouter } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
@@ -153,7 +154,6 @@ function ConditionFilter({
 }) {
   const t = useTranslations("ProductList");
   const tp = useTranslations("Product");
-  const locale = useLocale() as Locale;
   const router = useRouter();
   const { condition } = state;
   const isNew = condition.includes("new");
@@ -195,7 +195,7 @@ function ConditionFilter({
             </span>
             {counts && (
               <span className="text-xs font-normal text-text-label tabular-nums max-lg:text-[13px]">
-                {formatNumber(counts.find((c) => c.value === grade)?.count ?? 0, locale)}
+                <Count value={counts.find((c) => c.value === grade)?.count ?? 0} />
               </span>
             )}
           </label>
@@ -338,7 +338,7 @@ function Options({
             <Checkbox checked={picked.includes(value)} onCheckedChange={() => onToggle(value)} />
             <span className="min-w-0 flex-1 truncate">{label}</span>
             <span className="text-xs font-normal text-text-label tabular-nums max-lg:text-[13px]">
-              {formatNumber(count, locale)}
+              <Count value={count} />
             </span>
           </label>
         ))}

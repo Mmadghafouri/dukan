@@ -16,6 +16,7 @@ import {
 import { AnimatePresence, motion } from "motion/react";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
+import { Count } from "@/components/count";
 import type { Locale } from "@/i18n/routing";
 import { api } from "@/lib/api";
 import { cn } from "@/lib/utils";
@@ -56,7 +57,6 @@ const ICONS = [
 /** The category tree with a four-language editor, and the brands (A2/M-Admin-Catalog). */
 export function CategoriesView() {
   const t = useTranslations("Admin");
-  const n = useN();
   const { data: categories } = useAdminCategories();
   const { data: brands } = useAdminBrands();
   return (
@@ -73,14 +73,16 @@ export function CategoriesView() {
             {t("categories.categories")}
             {categories && (
               <span className="font-medium text-text-label tabular-nums">
-                {n(categories.length)}
+                <Count value={categories.length} />
               </span>
             )}
           </Tab>
           <Tab value="brands">
             {t("categories.brands")}
             {brands && (
-              <span className="font-medium text-text-label tabular-nums">{n(brands.length)}</span>
+              <span className="font-medium text-text-label tabular-nums">
+                <Count value={brands.length} />
+              </span>
             )}
           </Tab>
         </TabsList>
@@ -115,7 +117,6 @@ function pathOf(c: AdminCategory, all: AdminCategory[], locale: Locale) {
 function CategoryTree({ categories }: { categories: AdminCategory[] }) {
   const t = useTranslations("Admin");
   const locale = useLocale() as Locale;
-  const n = useN();
   const roots = categories.filter((c) => !c.parent);
   const [selected, setSelected] = useState<string | "new">(roots[0]?.id ?? "new");
   const [open, setOpen] = useState<Set<string>>(() => new Set(roots[0] ? [roots[0].id] : []));
@@ -172,7 +173,7 @@ function CategoryTree({ categories }: { categories: AdminCategory[] }) {
             >
               <span>{c.name[locale]}</span>
               <span className="text-xs font-medium text-text-label tabular-nums">
-                {n(total(c))}
+                <Count value={total(c)} />
               </span>
             </button>
           </div>
@@ -528,7 +529,6 @@ function BrandRow({
   onFlip: () => void;
 }) {
   const t = useTranslations("Admin");
-  const n = useN();
   return (
     <>
       <tr className="border-t border-line-divider">
@@ -541,7 +541,9 @@ function BrandRow({
         <td className="px-4 py-3 text-text-support">
           {b.categories.map((c) => c.name).join(t("comma"))}
         </td>
-        <td className="px-4 py-3 tabular-nums">{n(b.products)}</td>
+        <td className="px-4 py-3 tabular-nums">
+          <Count value={b.products} />
+        </td>
         <td className="px-4 py-3">
           <span className="flex items-center gap-2">
             <Switch

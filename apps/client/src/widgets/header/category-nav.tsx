@@ -1,4 +1,4 @@
-import { Zap } from "lucide-react";
+import { RefreshCw, Sparkles, Trophy, Zap } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { PRESETS } from "@/modules/catalog/presets";
 import { AddressChip } from "./address-chip";
@@ -9,6 +9,14 @@ const categories = [
   ["phones", "/c/phones"],
   ["laptops", "/c/laptops"],
 ] as const;
+
+// The same icons as each list's page banner
+const icons = {
+  deals: <Zap className="size-3.5 fill-current" aria-hidden />,
+  best: <Trophy className="size-3.5" strokeWidth={2} aria-hidden />,
+  used: <RefreshCw className="size-3.5" strokeWidth={2} aria-hidden />,
+  new: <Sparkles className="size-3.5" strokeWidth={2} aria-hidden />,
+} satisfies Record<keyof typeof PRESETS, React.ReactNode>;
 
 const divider = <span aria-hidden className="h-4 w-px bg-line-control" />;
 
@@ -26,7 +34,7 @@ export function CategoryNav() {
       <span aria-hidden className="-ms-3.5 h-4 w-px bg-line-control" />
       {(Object.keys(PRESETS) as (keyof typeof PRESETS)[]).map((preset) => (
         <NavLink key={preset} href={PRESETS[preset].path}>
-          {preset === "deals" && <Zap className="size-3.5 fill-current" aria-hidden />}
+          {icons[preset]}
           {tp(preset)}
         </NavLink>
       ))}

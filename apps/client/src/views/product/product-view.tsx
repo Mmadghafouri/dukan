@@ -4,7 +4,7 @@ import { WifiOff } from "lucide-react";
 import { notFound } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { parseAsString, parseAsStringLiteral, useQueryState, useQueryStates } from "nuqs";
-import { ViewTransition, useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { Crumbs } from "@/components/crumbs";
 import { Price } from "@/components/price";
 import { ProductCard } from "@/components/product-card";
@@ -14,7 +14,6 @@ import { formatNumber } from "@/i18n/format";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { cn, keepLatinEnd } from "@/lib/utils";
-import { openedCard, setOpenedCard } from "@/modules/catalog/opened-card";
 import { useProduct } from "@/modules/catalog/use-catalog";
 import { useRecordVisit } from "@/modules/visits/use-visits";
 import { Button } from "@/ui/button";
@@ -60,7 +59,7 @@ export function ProductView({ slug }: { slug: string }) {
       </main>
     );
   }
-  return product ? <Loaded product={product} /> : <ProductSkeleton slug={slug} />;
+  return product ? <Loaded product={product} /> : <ProductSkeleton />;
 }
 
 function Loaded({ product }: { product: Product }) {
@@ -89,10 +88,6 @@ function Loaded({ product }: { product: Product }) {
     : undefined;
   const [offerId, setOfferId] = useState<string>();
   const [photo, setPhoto] = useState<string>();
-
-  const [card] = useState(() => openedCard(product.slug));
-  // The next product may be opened from a link that has no picture
-  useEffect(() => setOpenedCard(undefined), []);
 
   const variantFor = (condition: Condition) =>
     pickedVariant ?? cheapest(variants, condition) ?? variants[0];
@@ -141,7 +136,6 @@ function Loaded({ product }: { product: Product }) {
           onShow={setPhoto}
           off={offer?.compareAtCents ? offer.priceCents / offer.compareAtCents - 1 : 0}
           seller={sellerPhotos ? offer.store.name : undefined}
-          transitionName={card?.transitionName}
           className="self-stretch xl:row-span-2"
         />
 
@@ -259,27 +253,13 @@ function Loaded({ product }: { product: Product }) {
   );
 }
 
-/** While the product is on its way, and in the prerendered page. */
-export function ProductSkeleton({ slug }: { slug?: string }) {
-  const card = openedCard(slug);
+/** While the product is on its way, and in the prerendered page: skeletons only, no picture. */
+export function ProductSkeleton() {
   return (
     <main className={listPage}>
       <Skeleton className="h-5 w-64 max-md:hidden" />
       <div className={top}>
-        {card ? (
-          <div className="h-85 rounded-3xl bg-surface p-1.5 md:h-125 md:rounded-[20px] md:border md:border-line-card md:bg-page md:p-0">
-            <ViewTransition name={card.transitionName} share="morph" default="none">
-              {/* eslint-disable-next-line @next/next/no-img-element -- data and Blob URLs; next/image needs remote patterns set first */}
-              <img
-                src={card.image}
-                alt=""
-                className="size-full rounded-xl bg-page object-contain"
-              />
-            </ViewTransition>
-          </div>
-        ) : (
-          <Skeleton className="h-85 rounded-3xl md:h-125 md:rounded-[20px]" />
-        )}
+        <Skeleton className="h-85 rounded-3xl md:h-125 md:rounded-[20px]" />
         <Skeleton className="h-75 rounded-3xl md:h-125 md:rounded-[20px]" />
         <Skeleton className="h-100 rounded-3xl md:h-125 md:rounded-[16px]" />
       </div>

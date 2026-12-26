@@ -4,7 +4,6 @@ import { NextIntlClientProvider } from "next-intl";
 import { NuqsTestingAdapter } from "nuqs/adapters/testing";
 import { afterEach, expect, test, vi } from "vitest";
 import messages from "@/i18n/messages/en.json";
-import { setOpenedCard } from "@/modules/catalog/opened-card";
 import type { Offer, Product } from "./pick";
 import { ProductView } from "./product-view";
 
@@ -92,7 +91,6 @@ const product: Product = {
 
 afterEach(() => {
   cleanup();
-  setOpenedCard(undefined);
   vi.clearAllMocks();
 });
 
@@ -170,14 +168,7 @@ test("a product with no variants says it is sold out", async () => {
   expect(screen.getByText("Sold out")).toBeTruthy();
 });
 
-test("shows the picture of the card it was opened from while the product loads", () => {
-  setOpenedCard({ slug: "x", image: "card.jpg", transitionName: "card" });
-  void open();
-  expect(document.querySelector("img")?.getAttribute("src")).toBe("card.jpg");
-});
-
-test("a card of another product leaves no picture behind", () => {
-  setOpenedCard({ slug: "y", image: "card.jpg", transitionName: "card" });
+test("shows only skeletons, no picture, while the product loads", () => {
   void open();
   expect(document.querySelector("img")).toBeNull();
 });

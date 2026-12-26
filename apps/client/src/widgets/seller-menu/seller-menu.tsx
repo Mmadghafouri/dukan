@@ -14,6 +14,7 @@ import {
   Wallet,
 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
+import { Count } from "@/components/count";
 import { Price } from "@/components/price";
 import { formatNumber } from "@/i18n/format";
 import { Link, usePathname } from "@/i18n/navigation";
@@ -78,19 +79,35 @@ export function MenuCount({ page, store }: { page: SellerPage; store: SellerStor
   const { menu } = store;
   switch (page) {
     case "offers":
-      return <span className={note}>{n(menu.offers)}</span>;
+      return (
+        <span className={note}>
+          <Count value={menu.offers} />
+        </span>
+      );
     case "products":
       return menu.pendingProducts > 0 ? (
         <span className={note}>{t("pendingCount", { n: n(menu.pendingProducts) })}</span>
       ) : null;
     case "packages":
-      return menu.toHandle > 0 ? <Badge>{n(menu.toHandle)}</Badge> : null;
+      return menu.toHandle > 0 ? (
+        <Badge>
+          <Count value={menu.toHandle} />
+        </Badge>
+      ) : null;
     case "questions":
-      return menu.waitingQuestions > 0 ? <Badge>{n(menu.waitingQuestions)}</Badge> : null;
+      return menu.waitingQuestions > 0 ? (
+        <Badge>
+          <Count value={menu.waitingQuestions} />
+        </Badge>
+      ) : null;
     case "wallet":
       return <Price cents={menu.availableCents} className={note} />;
     case "reviews":
-      return store.ratingCount > 0 ? <span className={note}>{n(store.rating)}</span> : null;
+      return store.ratingCount > 0 ? (
+        <span className={note}>
+          <Count value={store.rating} options={{ maximumFractionDigits: 1 }} />
+        </span>
+      ) : null;
     default:
       return null;
   }
@@ -106,7 +123,7 @@ export function RatingLine({ store, className }: { store: SellerStore; className
     <span className={cn("flex flex-wrap items-center gap-x-1", className)}>
       <Star className="size-3.5 fill-amber text-amber" aria-hidden />
       <b className="text-ink tabular-nums">
-        {formatNumber(store.rating, locale, { minimumFractionDigits: 1 })}
+        <Count value={store.rating} options={{ minimumFractionDigits: 1 }} />
       </b>
       <span>
         · {t("reviewsCount", { count: store.ratingCount, n: n(store.ratingCount) })} ·{" "}

@@ -1,7 +1,7 @@
 "use client";
 
 import { useQueryClient } from "@tanstack/react-query";
-import { ChevronLeft, Mail, X } from "lucide-react";
+import { X } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -25,7 +25,7 @@ import { Segmented } from "@/ui/segmented";
 import { AuthShell } from "@/widgets/auth-shell/auth-shell";
 import { LanguageMenu } from "@/widgets/header/language-menu";
 
-type Mode = "in" | "up" | "verify" | "code";
+type Mode = "in" | "up" | "verify";
 
 /** Only paths on this site, so `next` can't send people to another one. */
 function safeNext(next: string | null) {
@@ -46,7 +46,6 @@ export function SignInView() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [code, setCode] = useState("");
-  const [codeSent, setCodeSent] = useState(false);
   // Fields the last check found wrong: red, and pointing at the problems box (B5)
   const [invalid, setInvalid] = useState<Set<"name" | "email" | "password">>(new Set());
   const mark = (field: "name" | "email" | "password") =>
@@ -75,21 +74,15 @@ export function SignInView() {
     setProblems([]);
     setInvalid(new Set());
     setCode("");
-    setCodeSent(false);
   }
 
   async function sendCode() {
-    const { error, response } =
-      mode === "verify"
-        ? await api.POST("/api/auth/email/send")
-        : await api.POST("/api/auth/code/send", { body: { email } });
+    const { error, response } = await api.POST("/api/auth/email/send");
     if (response.status === 429 && error?.error.code === "resend_wait") {
       setWait(Number(response.headers.get("Retry-After")) || 60);
-      setCodeSent(true);
       return;
     }
     if (error) return setProblems([problemFor(error)]);
-    setCodeSent(true);
     setWait(60);
     setCode("");
   }
@@ -107,7 +100,7 @@ export function SignInView() {
     if (mode === "in" && !password) flag("password", t("errors.enterPassword"));
     if (mode === "up" && password.length < 8) flag("password", t("errors.shortPassword"));
     setInvalid(wrong);
-    if ((mode === "verify" || (mode === "code" && codeSent)) && code.length < 6) {
+    if (mode === "verify" && code.length < 6) {
       missing.push(t("errors.enterCode"));
     }
     if (missing.length) return setProblems(missing);
@@ -124,21 +117,14 @@ export function SignInView() {
         // Signed in now; the email still needs its code (asked for again before checkout)
         setMode("verify");
         queryClient.setQueryData(["me"], data.user);
-        setCodeSent(true);
         setWait(60);
         // Not awaited: sending the email can take many seconds, and the boxes are ready now
         void api.POST("/api/auth/email/send");
-      } else if (mode === "verify") {
+      } else {
         const { data, error } = await api.POST("/api/auth/email/verify", { body: { code } });
         if (error) return setProblems([problemFor(error)]);
         queryClient.setQueryData(["me"], data.user);
         router.replace(next);
-      } else if (!codeSent) {
-        await sendCode();
-      } else {
-        const { data, error } = await api.POST("/api/auth/code/verify", { body: { email, code } });
-        if (error) return setProblems([problemFor(error)]);
-        queryClient.setQueryData(["me"], data.user);
       }
     });
   }
@@ -158,14 +144,12 @@ export function SignInView() {
     in: [t("welcome"), t("welcomeSub")],
     up: [t("create"), t("createSub")],
     verify: [t("create"), t("verifySub")],
-    code: [t("codeTitle"), t("codeSub")],
   };
-  const showCode = mode === "verify" || codeSent;
+  const showCode = mode === "verify";
   const cta = {
     in: t("signIn"),
     up: t("createAccount"),
     verify: t("verifyContinue"),
-    code: codeSent ? t("signIn") : t("sendCode"),
   }[mode];
 
   const providers = (
@@ -239,35 +223,19 @@ export function SignInView() {
         onSubmit={submit}
         className="flex flex-col gap-4 max-md:gap-3 max-md:rounded-3xl max-md:bg-surface max-md:p-4"
       >
-        {(mode === "verify" || mode === "code") && (
-          <>
-            {mode === "code" && (
-              <button
-                type="button"
-                onClick={() => (codeSent ? setCodeSent(false) : switchMode("in"))}
-                className="flex min-h-10 cursor-pointer items-center gap-1.5 self-start text-[13px] font-semibold text-text-label hover:text-ink"
-              >
-                <ChevronLeft className="size-4 rtl:rotate-180" strokeWidth={2} aria-hidden />
-                {t("back")}
-              </button>
-            )}
-            <div>
-              <h2 className="text-[22px] font-extrabold tracking-[-0.02em]">
-                {showCode ? t(mode === "verify" ? "checkEmail" : "enterCode") : t("codeTitle")}
-              </h2>
-              <p className="mt-1.5 text-[13.5px] leading-relaxed text-text-support">
-                {showCode
-                  ? t.rich("codeSent", {
-                      email: () => (
-                        <bdi dir="ltr" className="font-semibold text-ink">
-                          {mode === "verify" ? (me?.email ?? email) : email}
-                        </bdi>
-                      ),
-                    })
-                  : t("codeAsk")}
-              </p>
-            </div>
-          </>
+        {showCode && (
+          <div>
+            <h2 className="text-[22px] font-extrabold tracking-[-0.02em]">{t("checkEmail")}</h2>
+            <p className="mt-1.5 text-[13.5px] leading-relaxed text-text-support">
+              {t.rich("codeSent", {
+                email: () => (
+                  <bdi dir="ltr" className="font-semibold text-ink">
+                    {me?.email ?? email}
+                  </bdi>
+                ),
+              })}
+            </p>
+          </div>
         )}
 
         {mode === "up" && (
@@ -287,7 +255,7 @@ export function SignInView() {
           </Field>
         )}
 
-        {(mode === "in" || mode === "up" || (mode === "code" && !codeSent)) && (
+        {(mode === "in" || mode === "up") && (
           <Field>
             <Label htmlFor="si-email">{t("email")}</Label>
             <Input
@@ -381,20 +349,7 @@ export function SignInView() {
             {t("or")}
             <span className="h-px flex-1 bg-line-card max-md:bg-line-control" />
           </div>
-          <div className="flex flex-col gap-2 md:gap-2.5">
-            {mode === "in" && (
-              <Button
-                variant="white"
-                size="48"
-                className="max-md:h-13 max-md:text-[15px] max-md:font-bold"
-                onClick={() => switchMode("code")}
-              >
-                <Mail className="size-5 md:size-4.5" strokeWidth={1.8} aria-hidden />
-                {t("emailCode")}
-              </Button>
-            )}
-            {providers}
-          </div>
+          {providers}
           <p
             className={cn(
               "text-center text-xs leading-normal text-text-label",
