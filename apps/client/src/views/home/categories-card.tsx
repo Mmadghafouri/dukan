@@ -112,7 +112,7 @@ export function CategoriesCard() {
           return (
             <li key={key} className={cn("min-w-0", !mobile && "max-md:hidden")}>
               <Link
-                href={slug ? `/c/${slug}` : "/search?condition=used"}
+                href={slug ? `/c/${slug}` : "/used"}
                 className="flex h-full flex-col items-center gap-2 rounded-[16px] text-center text-ink transition-colors duration-(--duration-fast) hover:border-line-strong md:gap-2.5 md:border md:border-line-divider md:bg-page/60 md:px-1.5 md:pt-4 md:pb-3.5"
               >
                 <span

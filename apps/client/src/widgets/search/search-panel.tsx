@@ -161,7 +161,7 @@ function DealsLink({
   return (
     <Link
       data-row
-      href="/search?discount=true"
+      href="/deals"
       onClick={onNavigate}
       className="flex items-center gap-3 rounded-lg bg-brand-tint p-3.5 text-[13px] leading-[1.4] text-ink max-md:rounded-[20px]"
     >

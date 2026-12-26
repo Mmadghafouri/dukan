@@ -24,7 +24,7 @@ export function UsedBox({
 
   return (
     <Link
-      href="/search?condition=used"
+      href="/used"
       className={cn(
         "flex items-center gap-4 rounded-[20px] bg-peach px-5 py-4.5 text-ink max-md:rounded-3xl max-md:py-5",
         className,

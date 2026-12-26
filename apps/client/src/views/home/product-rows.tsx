@@ -57,7 +57,7 @@ export function BestSellers() {
   if (isError) return null;
   return (
     <section ref={ref} className="flex flex-col gap-4">
-      <SectionHead title={t("best")} href="/search?sort=best_selling" link={t("viewAll")} />
+      <SectionHead title={t("best")} href="/best-sellers" link={t("viewAll")} />
       <Cards products={data?.products} count={10} />
     </section>
   );
@@ -70,12 +70,7 @@ export function NewArrivals() {
   if (isError) return null;
   return (
     <section ref={ref} className="flex flex-col gap-4 max-md:hidden">
-      <SectionHead
-        title={t("arrivals")}
-        note={t("arrivalsText")}
-        href="/search?sort=newest"
-        link={t("viewAll")}
-      />
+      <SectionHead title={t("arrivals")} note={t("arrivalsText")} href="/new" link={t("viewAll")} />
       <Cards products={data?.products} count={5} kind="arrival" />
     </section>
   );
@@ -171,7 +166,7 @@ export function UsedDeals() {
           <p className="mt-0.5 text-[13px] text-amber-text">{t("usedDealsText")}</p>
         </div>
         <Link
-          href="/search?condition=used"
+          href="/used"
           className="flex-none rounded-sm text-sm font-semibold text-amber-text hover:text-ink"
         >
           {t("viewAllUsed")}

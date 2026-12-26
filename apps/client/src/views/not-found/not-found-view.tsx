@@ -83,11 +83,7 @@ export function NotFoundView() {
         <EmptyBox label={t("emptyBox")} />
       </section>
       <Browse />
-      <ProductRow
-        title={ts("popular")}
-        href="/search?sort=best_selling"
-        query={{ sort: "best_selling" }}
-      />
+      <ProductRow title={ts("popular")} href="/best-sellers" query={{ sort: "best_selling" }} />
     </main>
   );
 }
@@ -153,7 +149,7 @@ function Browse() {
             return (
               <li key={key} className="grid min-w-0">
                 <Link
-                  href={slug ? `/c/${slug}` : "/search?condition=used"}
+                  href={slug ? `/c/${slug}` : "/used"}
                   className="flex flex-col gap-2 rounded-3xl bg-surface p-3.5 text-ink transition-colors duration-(--duration-fast) hover:border-brand/30 md:gap-2.5 md:rounded-[20px] md:border md:border-line-card md:p-4.5"
                 >
                   <span className="flex size-10 items-center justify-center rounded-md bg-page md:size-11 md:rounded-lg">

@@ -109,11 +109,7 @@ function Departments({ onNavigate }: { onNavigate: () => void }) {
             </Tabs.Tab>
           ))}
         </Tabs.List>
-        <Link
-          href="/search?condition=used"
-          onClick={onNavigate}
-          className={cn(railItem, "hover:bg-soft")}
-        >
+        <Link href="/used" onClick={onNavigate} className={cn(railItem, "hover:bg-soft")}>
           {t("used")}
           <ChevronRight className={chevron} aria-hidden />
         </Link>
@@ -182,7 +178,7 @@ function Departments({ onNavigate }: { onNavigate: () => void }) {
 
       <div className="col-start-3 row-start-1 p-4 max-lg:hidden">
         <Link
-          href="/search?discount=true"
+          href="/deals"
           onClick={onNavigate}
           className="flex h-full flex-col justify-between gap-3 rounded-[16px] bg-navy p-5 text-surface"
         >
