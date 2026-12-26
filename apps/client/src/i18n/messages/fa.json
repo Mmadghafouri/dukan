@@ -1625,11 +1625,10 @@
     "editReview": "ویرایش نظر",
     "reviewSaved": "نظر به‌روز شد",
     "saveChanges": "ذخیره تغییرات",
-    "translate": "ترجمه",
-    "translating": "در حال ترجمه…",
     "showOriginal": "نمایش متن اصلی",
     "translatedFrom": "ترجمه‌شده از {language}",
-    "translateFailed": "الان ترجمه ممکن نیست. کمی بعد دوباره امتحان کنید."
+    "translated": "ترجمه‌شده",
+    "showTranslation": "نمایش ترجمه"
   },
   "Recent": {
     "title": "بازدیدهای اخیر",

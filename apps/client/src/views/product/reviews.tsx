@@ -273,7 +273,7 @@ function ReviewCard({ review }: { review: Review }) {
   const report = useReportReview();
   const [reported, setReported] = useState(false);
   const bought = [...review.options.map((o) => o.value), condition(review), review.store.name];
-  const { translated, control } = useTranslate("review", review.id, review.lang);
+  const { translated, control } = useTranslate(review.translated);
   // The words shown: the reader's translation once pressed, else as written
   const words = translated ?? review;
   const pros = words.pros ?? review.pros;

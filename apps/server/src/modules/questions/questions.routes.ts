@@ -3,7 +3,6 @@ import type { Types } from "mongoose";
 import { z } from "zod";
 import type { ZodOpenApiPathsObject } from "zod-openapi";
 import { errorResponse } from "../../lib/openapi.js";
-import { writtenIn } from "../../lib/translate.js";
 import { inLocale } from "../../lib/translated.js";
 import { currentUser, requireAuth } from "../../middleware/auth.js";
 import { HttpError } from "../../middleware/errors.js";
@@ -16,7 +15,8 @@ import { Package } from "../orders/order.model.js";
 import { shortName } from "../reviews/ratings.js";
 import { Offer } from "../stores/offer.model.js";
 import { Store } from "../stores/store.model.js";
-import { LOCALES, User, type UserDoc } from "../users/user.model.js";
+import { type Locale, User, type UserDoc } from "../users/user.model.js";
+import { readerTranslations, translation } from "../translations/reader-translations.js";
 import {
   castVote,
   idParams,
@@ -52,9 +52,7 @@ const post = z.object({
   id: z.string(),
   author: z.string().meta({ description: "First name and last initial, such as Sara K." }),
   text: z.string(),
-  lang: z.enum(LOCALES).optional().meta({
-    description: "The language it is written in, when known (see POST /api/translations)",
-  }),
+  translated: translation.optional(),
   likes: z.int(),
   dislikes: z.int(),
   myVote,
@@ -96,8 +94,11 @@ const mineResponse = z.object({
 
 type QuestionDoc = InstanceType<typeof Question>;
 
-/** Questions with their answers and replies that are not hidden, as the API sends them. */
-async function questionViews(questions: QuestionDoc[], viewer?: Types.ObjectId) {
+/**
+ * Questions with their answers and replies that are not hidden, as the API sends them. With a
+ * locale, each post not written in it also comes translated (the product page's list).
+ */
+async function questionViews(questions: QuestionDoc[], viewer?: Types.ObjectId, locale?: Locale) {
   const answers = await Answer.find({
     question: { $in: questions.map((q) => q._id) },
     hidden: false,
@@ -105,19 +106,22 @@ async function questionViews(questions: QuestionDoc[], viewer?: Types.ObjectId) 
     .sort({ likes: -1, createdAt: 1 })
     .lean();
   const posts = [...questions, ...answers];
-  const [users, mine] = await Promise.all([
+  const none = new Map<string, z.infer<typeof translation>>();
+  const [users, mine, asked, answered] = await Promise.all([
     User.find({ _id: { $in: posts.map((p) => p.user) } }, { name: 1 }).lean(),
     votesOf(
       viewer,
       posts.map((p) => p._id),
     ),
+    locale ? readerTranslations(Question as never, questions, locale) : none,
+    locale ? readerTranslations(Answer as never, answers, locale) : none,
   ]);
   const nameOf = new Map(users.map((u) => [String(u._id), u.name]));
   const view = (p: (typeof posts)[number]) => ({
     id: String(p._id),
     author: shortName(nameOf.get(String(p.user)) ?? ""),
     text: p.text,
-    lang: writtenIn(p.lang, p.text),
+    translated: asked.get(String(p._id)) ?? answered.get(String(p._id)),
     likes: p.likes,
     dislikes: p.dislikes,
     myVote: mine.get(String(p._id)),
@@ -185,7 +189,7 @@ questionsRouter.get("/", validate({ query: listQuery }), async (req, res) => {
   ]);
   const viewer = (await currentUser(req))?.user._id;
   const body: z.infer<typeof questionPage> = {
-    questions: await questionViews(docs, viewer),
+    questions: await questionViews(docs, viewer, req.locale),
     total,
     page: query.page,
     pageSize: PAGE_SIZE,

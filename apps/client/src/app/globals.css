@@ -146,6 +146,16 @@
     @apply bg-page font-sans text-ink;
   }
 
+  /* What people write keeps its own direction (dir="auto") but lines up with its parent, so with the page: English
+     text on a Persian page sits on the right. A component's own text-center still wins (utilities
+     outrank this layer). */
+  :dir(rtl) > [dir="auto"] {
+    text-align: right;
+  }
+  :dir(ltr) > [dir="auto"] {
+    text-align: left;
+  }
+
   /* The desktop header's sticky row: in-page links and scrollIntoView stop below it, and sticky
      parts of a page sit under it (top-(--sticky-top)) */
   :root {

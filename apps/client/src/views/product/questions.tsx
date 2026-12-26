@@ -224,7 +224,7 @@ function QuestionItem({ slug, question }: { slug: string; question: Question }) 
   const [answering, setAnswering] = useState(false);
   const [first, ...rest] = question.answers;
   const shown = all ? question.answers : first ? [first] : [];
-  const { translated, control } = useTranslate("question", question.id, question.lang);
+  const { translated, control } = useTranslate(question.translated);
 
   return (
     <motion.article
@@ -395,7 +395,7 @@ function AnswerBox({
 
 function Post({ post }: { post: Reply }) {
   const t = useTranslations("Engage");
-  const { translated, control } = useTranslate("answer", post.id, post.lang);
+  const { translated, control } = useTranslate(post.translated);
   return (
     <>
       <div className="flex flex-wrap items-center gap-2">

@@ -5,7 +5,7 @@ import { env } from "../../lib/env.js";
 import { seedAccounts } from "../../seed/accounts.js";
 import { seedCatalog } from "../../seed/catalog.js";
 import { useTestDb } from "../../test/db.js";
-import { makePackage, objectId, offersOf, signUp } from "../../test/engagement.js";
+import { makePackage, offersOf, signUp } from "../../test/engagement.js";
 import { Question } from "../questions/question.model.js";
 import { Review } from "../reviews/review.model.js";
 
@@ -44,13 +44,13 @@ beforeAll(async () => {
   review = written.body.id;
 }, 180_000);
 
-// DeepL stand-in: "Hi" to FA comes back as "[FA] Hi", and it always finds Persian
+// DeepL stand-in: "Hi" to FA comes back as "[FA] Hi"; it finds Persian in Persian letters
 const deepl = vi.fn(async (_url: string, init: RequestInit) => {
   const { text, target_lang } = JSON.parse(init.body as string);
   return Response.json({
     translations: text.map((t: string) => ({
       text: `[${target_lang}] ${t}`,
-      detected_source_language: "FA",
+      detected_source_language: /\p{Script=Arabic}/u.test(t) ? "FA" : "EN",
     })),
   });
 });
@@ -64,38 +64,43 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-const translate = (body: object, locale = "en") =>
-  request(app).post("/api/translations").set("Accept-Language", locale).send(body);
+const questions = async (locale: string) =>
+  (await request(app).get(`/api/questions?product=${NOVA}`).set("Accept-Language", locale)).body
+    .questions as { id: string; text: string; translated?: object }[];
+const reviews = async (locale: string) =>
+  (await request(app).get(`/api/reviews?product=${NOVA}`).set("Accept-Language", locale)).body
+    .reviews as { id: string; translated?: object }[];
 
-describe("POST /api/translations", () => {
-  it("lists say which language each post is in", async () => {
-    const list = await request(app).get(`/api/questions?product=${NOVA}`);
-    expect(list.body.questions.find((q: { id: string }) => q.id === question).lang).toBe("fa");
-  });
-
-  it("translates a question once, then serves the saved copy", async () => {
-    const first = await translate({ kind: "question", id: question });
-    expect(first.status).toBe(200);
-    expect(first.body).toEqual({ text: "[EN-US] آیا شارژر دارد؟", from: "fa" });
-    const again = await translate({ kind: "question", id: question });
-    expect(again.body).toEqual(first.body);
+describe("lists translate what buyers wrote into the reader's language", () => {
+  it("sends a question in another language with its translation, and saves it", async () => {
+    const q = (await questions("en")).find((x) => x.id === question)!;
+    expect(q.text).toBe("آیا شارژر دارد؟");
+    expect(q.translated).toEqual({ text: "[EN-US] آیا شارژر دارد؟", from: "fa" });
     expect(deepl).toHaveBeenCalledTimes(1);
+    // Read again, by anyone: the saved copy, without asking DeepL
+    deepl.mockClear();
+    expect((await questions("en")).find((x) => x.id === question)!.translated).toEqual(
+      q.translated,
+    );
+    expect(deepl).not.toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({ body: expect.stringContaining("شارژر") }),
+    );
   });
 
-  it("sends back a text already in the page's language without asking DeepL", async () => {
-    const res = await translate({ kind: "question", id: question }, "fa");
-    expect(res.body).toEqual({ text: "آیا شارژر دارد؟", from: "fa" });
-    expect(deepl).not.toHaveBeenCalled();
+  it("sends a post in the page's language as it is", async () => {
+    const q = (await questions("fa")).find((x) => x.id === question)!;
+    expect(q.translated).toBeUndefined();
   });
 
   it("translates a review's title, text, pros and cons, keeping each in its place", async () => {
-    const res = await translate({ kind: "review", id: review }, "fa");
-    expect(res.body).toEqual({
+    const r = (await reviews("fa")).find((x) => x.id === review)!;
+    expect(r.translated).toEqual({
       title: "[FA] Great camera",
       text: "[FA] Sharp photos at night.",
       pros: ["[FA] Camera", "[FA] Battery"],
       cons: ["[FA] No charger"],
-      from: "fa",
+      from: "en",
     });
   });
 
@@ -104,30 +109,25 @@ describe("POST /api/translations", () => {
       .put(`/api/reviews/${review}`)
       .set("Cookie", sara.cookie)
       .send({ stars: 4, title: "Good camera", text: "Sharp photos.", pros: [], cons: [] });
-    const saved = await Review.findById(review).lean();
-    expect(saved?.translations).toBeUndefined();
-    const res = await translate({ kind: "review", id: review }, "fa");
-    expect(res.body.title).toBe("[FA] Good camera");
+    expect((await Review.findById(review).lean())?.translations).toBeUndefined();
+    const r = (await reviews("fa")).find((x) => x.id === review)! as {
+      translated: { title: string };
+    };
+    expect(r.translated.title).toBe("[FA] Good camera");
   });
 
-  it("is 404 for a hidden or unknown post, 400 for a bad kind", async () => {
-    await Question.updateOne({ _id: question }, { hidden: true });
-    expect((await translate({ kind: "question", id: question })).status).toBe(404);
-    await Question.updateOne({ _id: question }, { hidden: false });
-    expect((await translate({ kind: "answer", id: objectId() })).status).toBe(404);
-    expect((await translate({ kind: "store", id: question })).status).toBe(400);
-  });
-
-  it("is 503 without a DeepL key, and 502 when DeepL fails", async () => {
+  it("shows the originals without a DeepL key, or when DeepL fails", async () => {
     await Question.updateOne({ _id: question }, { $unset: { translations: 1 } });
     env.DEEPL_API_KEY = undefined;
-    const off = await translate({ kind: "question", id: question });
-    expect(off.status).toBe(503);
-    expect(off.body.error.code).toBe("translate_off");
+    expect((await questions("ar")).find((x) => x.id === question)!.translated).toBeUndefined();
     env.DEEPL_API_KEY = "test-key:fx";
-    deepl.mockResolvedValueOnce(new Response("", { status: 456 }));
-    const failed = await translate({ kind: "question", id: question });
-    expect(failed.status).toBe(502);
-    expect(failed.body.error.code).toBe("translate_failed");
+    deepl.mockResolvedValue(new Response("", { status: 456 }));
+    const res = await request(app)
+      .get(`/api/questions?product=${NOVA}`)
+      .set("Accept-Language", "ar");
+    expect(res.status).toBe(200);
+    expect(
+      res.body.questions.find((x: { id: string }) => x.id === question).translated,
+    ).toBeUndefined();
   });
 });

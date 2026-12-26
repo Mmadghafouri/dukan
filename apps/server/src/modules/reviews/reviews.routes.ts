@@ -3,7 +3,6 @@ import type { Types } from "mongoose";
 import { z } from "zod";
 import type { ZodOpenApiPathsObject } from "zod-openapi";
 import { errorResponse } from "../../lib/openapi.js";
-import { writtenIn } from "../../lib/translate.js";
 import { inLocale } from "../../lib/translated.js";
 import { currentUser, requireAuth } from "../../middleware/auth.js";
 import { HttpError } from "../../middleware/errors.js";
@@ -13,7 +12,8 @@ import { Product } from "../catalog/product.model.js";
 import { Order, Package } from "../orders/order.model.js";
 import { CONDITIONS, GRADES, Offer } from "../stores/offer.model.js";
 import { blobPhoto, checkOwnPhotos } from "../uploads/uploads.routes.js";
-import { LOCALES, type Locale, User } from "../users/user.model.js";
+import { type Locale, User } from "../users/user.model.js";
+import { readerTranslations, translation } from "../translations/reader-translations.js";
 import {
   castVote,
   idParams,
@@ -89,9 +89,7 @@ export const review = z
     cons: z.array(z.string()),
     photos: z.array(z.string()),
     recommend: z.boolean().optional(),
-    lang: z.enum(LOCALES).optional().meta({
-      description: "The language it is written in, when known (see POST /api/translations)",
-    }),
+    translated: translation.optional(),
     product: z.object({ slug: z.string(), title: z.string(), image: z.string().optional() }),
     options: z
       .array(z.object({ label: z.string(), value: z.string() }))
@@ -165,8 +163,12 @@ export async function listReviews(
       .lean(),
     Review.countDocuments(filter),
   ]);
+  const [views, translated] = await Promise.all([
+    reviewViews(docs, locale, viewer),
+    readerTranslations(Review as never, docs, locale, true),
+  ]);
   return {
-    reviews: await reviewViews(docs, locale, viewer),
+    reviews: views.map((r) => ({ ...r, translated: translated.get(r.id) })),
     total,
     page: query.page,
     pageSize: PAGE_SIZE,
@@ -210,7 +212,6 @@ export async function reviewViews(
       cons: r.cons,
       photos: r.photos,
       recommend: r.recommend ?? undefined,
-      lang: writtenIn(r.lang, r.text),
       product: {
         slug: product?.slug ?? "",
         title: product ? inLocale(product.title, locale) : "",

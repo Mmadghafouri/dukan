@@ -203,7 +203,7 @@ function ReviewRow({ review }: { review: Review }) {
   const t = useTranslations("Store");
   const te = useTranslations("Engage");
   const ago = useAgo();
-  const { translated, control } = useTranslate("review", review.id, review.lang);
+  const { translated, control } = useTranslate(review.translated);
   return (
     <motion.li
       layout

@@ -1625,11 +1625,10 @@
     "editReview": "عدّل مراجعتك",
     "reviewSaved": "تم تحديث المراجعة",
     "saveChanges": "احفظ التغييرات",
-    "translate": "ترجمة",
-    "translating": "جارٍ الترجمة…",
     "showOriginal": "عرض النص الأصلي",
     "translatedFrom": "مترجم من {language}",
-    "translateFailed": "تعذّرت الترجمة الآن. حاول مرة أخرى بعد قليل."
+    "translated": "مترجم",
+    "showTranslation": "عرض الترجمة"
   },
   "Recent": {
     "title": "شوهد مؤخرًا",

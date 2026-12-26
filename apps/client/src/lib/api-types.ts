@@ -4,12830 +4,2898 @@
  */
 
 export interface paths {
-    "/api/health": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Health check */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description The server and the database are up */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            ok: boolean;
-                            /** @enum {string} */
-                            db: "up" | "down";
-                        };
-                    };
-                };
-                /** @description The database is down */
-                503: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            ok: boolean;
-                            /** @enum {string} */
-                            db: "up" | "down";
-                        };
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/auth/signup": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Create an account with email and password, and sign in */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": {
-                        name: string;
-                        /** Format: email */
-                        email: string;
-                        password: string;
-                    };
-                };
-            };
-            responses: {
-                /** @description Signed up. Sets the access and refresh cookies. */
-                201: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            user: components["schemas"]["User"];
-                        };
-                    };
-                };
-                /** @description A field is not valid, or the password is too weak */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description The email already has an account */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/auth/signin": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Sign in with email and password */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": {
-                        /** Format: email */
-                        email: string;
-                        password: string;
-                    };
-                };
-            };
-            responses: {
-                /** @description Signed in. Sets the access and refresh cookies. */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            user: components["schemas"]["User"];
-                        };
-                    };
-                };
-                /** @description A field is not valid */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description The email or password is wrong */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description The account is blocked */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Too many tries from this IP or for this email; see Retry-After */
-                429: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/auth/signout": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Sign out this session and clear the cookies */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Signed out */
-                204: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content?: never;
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/auth/refresh": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Swap the refresh cookie for new cookies */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Refreshed. Sets the access and refresh cookies. */
-                204: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content?: never;
-                };
-                /** @description No refresh cookie, or the session has ended */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/auth/session": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** The signed-in user, or null for a visitor; never 401 */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description The session */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            user: components["schemas"]["User"] | null;
-                            /** @description No valid access cookie, but a refresh cookie to try: refresh, then ask again */
-                            canRefresh: boolean;
-                        };
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/auth/me": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** The signed-in user */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description The user */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            user: components["schemas"]["User"];
-                        };
-                    };
-                };
-                /** @description Not signed in */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description The account is blocked */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/auth/email/send": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Email a 6-digit code to confirm the signed-in user's email */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Sent */
-                204: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content?: never;
-                };
-                /** @description The account has no email */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not signed in */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description The email is already confirmed */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Too many tries from this IP or for this email; see Retry-After, or a code was sent under 60 s ago (resend_wait) */
-                429: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/auth/email/verify": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Confirm the signed-in user's email with the emailed code */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": {
-                        code: string;
-                    };
-                };
-            };
-            responses: {
-                /** @description Confirmed */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            user: components["schemas"]["User"];
-                        };
-                    };
-                };
-                /** @description A field is not valid, the code is wrong (with tries left) or has expired */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not signed in */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Too many tries from this IP or for this email; see Retry-After, or 5 wrong codes: send a new one */
-                429: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/auth/code/send": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Email a sign-in code (answers 204 whether or not the account exists) */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": {
-                        /** Format: email */
-                        email: string;
-                    };
-                };
-            };
-            responses: {
-                /** @description Sent if the account exists */
-                204: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content?: never;
-                };
-                /** @description A field is not valid */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Too many tries from this IP or for this email; see Retry-After, or a code was sent under 60 s ago (resend_wait) */
-                429: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/auth/code/verify": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Sign in with an emailed code */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": {
-                        /** Format: email */
-                        email: string;
-                        code: string;
-                    };
-                };
-            };
-            responses: {
-                /** @description Signed in. Sets the access and refresh cookies. */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            user: components["schemas"]["User"];
-                        };
-                    };
-                };
-                /** @description A field is not valid, the code is wrong (with tries left) or has expired */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description The account is blocked */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Too many tries from this IP or for this email; see Retry-After, or 5 wrong codes: send a new one */
-                429: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/auth/password/forgot": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Email a password reset code (answers 204 whether or not the account exists) */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": {
-                        /** Format: email */
-                        email: string;
-                    };
-                };
-            };
-            responses: {
-                /** @description Sent if the account exists */
-                204: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content?: never;
-                };
-                /** @description A field is not valid */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Too many tries from this IP or for this email; see Retry-After, or a code was sent under 60 s ago (resend_wait) */
-                429: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/auth/password/reset": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Set a new password with the reset code; signs out every other session */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": {
-                        /** Format: email */
-                        email: string;
-                        code: string;
-                        password: string;
-                    };
-                };
-            };
-            responses: {
-                /** @description Password set and signed in. Sets the access and refresh cookies. */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            user: components["schemas"]["User"];
-                        };
-                    };
-                };
-                /** @description A field is not valid, the code is wrong (with tries left) or has expired */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description The account is blocked */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Too many tries from this IP or for this email; see Retry-After, or 5 wrong codes: send a new one */
-                429: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/auth/google": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Start Google sign-in, or with link=1 link Google to the signed-in account: redirects to Google */
-        get: {
-            parameters: {
-                query?: {
-                    link?: "1";
-                };
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description To Google, or back with error=google_off when Google is not set up */
-                302: {
-                    headers: {
-                        Location?: string;
-                        [name: string]: unknown;
-                    };
-                    content?: never;
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/auth/google/callback": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Google sends the browser back here. Signs in, links Google to an account with the same confirmed email, or creates the account; in link mode, links Google to the signed-in user */
-        get: {
-            parameters: {
-                query?: {
-                    code?: string;
-                    state?: string;
-                    error?: string;
-                };
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Sign-in: to / (sets the access and refresh cookies), or /signin?error= google_cancelled, google_failed, email_taken (the email's account is not confirmed) or blocked. Link: to /account/profile?linked=google, or /account/profile?error= google_cancelled, google_failed or google_in_use (another account has it); /signin?error=signed_out when not signed in */
-                302: {
-                    headers: {
-                        Location?: string;
-                        [name: string]: unknown;
-                    };
-                    content?: never;
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/auth/telegram": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Sign in with the data the Telegram Login Widget returns; creates the account once */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": {
-                        id: number;
-                        first_name: string;
-                        last_name?: string;
-                        username?: string;
-                        /** Format: uri */
-                        photo_url?: string;
-                        auth_date: number;
-                        hash: string;
-                    } & {
-                        [key: string]: unknown;
-                    };
-                };
-            };
-            responses: {
-                /** @description Signed in. Sets the access and refresh cookies. */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            user: components["schemas"]["User"];
-                        };
-                    };
-                };
-                /** @description A field is not valid */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description The hash is wrong or the data is over a day old */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description The account is blocked */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Telegram sign-in is not set up */
-                503: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/me": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** The signed-in user's profile */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description The profile */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            user: components["schemas"]["User"];
-                            hasPassword: boolean;
-                            google: boolean;
-                            telegram: boolean;
-                        };
-                    };
-                };
-                /** @description Not signed in */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description The account is blocked */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /** Change name, locale, email or password, or remove the photo. A new email must be confirmed again (a code is emailed); a new password signs out every other session */
-        patch: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": {
-                        name?: string;
-                        /** @enum {string} */
-                        locale?: "en" | "fa" | "ar" | "ckb";
-                        /** Format: email */
-                        email?: string;
-                        password?: string;
-                        currentPassword?: string;
-                        /** @constant */
-                        removeAvatar?: true;
-                    };
-                };
-            };
-            responses: {
-                /** @description Saved */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            user: components["schemas"]["User"];
-                            hasPassword: boolean;
-                            google: boolean;
-                            telegram: boolean;
-                        };
-                    };
-                };
-                /** @description A field is not valid, or the current password is wrong */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not signed in */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description The account is blocked */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description The email is used by another account */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        trace?: never;
-    };
-    "/api/me/avatar": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Upload a new avatar and save its URL on the profile */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            /** @description The image file itself: JPEG, PNG or WebP, up to 5 MB */
-            requestBody?: {
-                content: {
-                    "image/*": string;
-                };
-            };
-            responses: {
-                /** @description Saved */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            user: components["schemas"]["User"];
-                            hasPassword: boolean;
-                            google: boolean;
-                            telegram: boolean;
-                        };
-                    };
-                };
-                /** @description No image in the body */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not signed in */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description The account is blocked */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description The image is over 5 MB */
-                413: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not a JPEG, PNG or WebP image */
-                415: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Image uploads are not set up */
-                503: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/me/telegram": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Link Telegram to the signed-in account, with the Login Widget's data */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": {
-                        id: number;
-                        first_name: string;
-                        last_name?: string;
-                        username?: string;
-                        /** Format: uri */
-                        photo_url?: string;
-                        auth_date: number;
-                        hash: string;
-                    } & {
-                        [key: string]: unknown;
-                    };
-                };
-            };
-            responses: {
-                /** @description Linked */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            user: components["schemas"]["User"];
-                            hasPassword: boolean;
-                            google: boolean;
-                            telegram: boolean;
-                        };
-                    };
-                };
-                /** @description A field is not valid */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not signed in, or Telegram could not confirm the data */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description The account is blocked */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description This Telegram account is linked to another account */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Telegram sign-in is not set up */
-                503: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/me/{provider}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        /** Unlink Google or Telegram (link Google with GET /api/auth/google?link=1); the last way to sign in cannot be removed */
-        delete: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    provider: "google" | "telegram";
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Unlinked */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            user: components["schemas"]["User"];
-                            hasPassword: boolean;
-                            google: boolean;
-                            telegram: boolean;
-                        };
-                    };
-                };
-                /** @description Not signed in */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description The account is blocked */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description It is the account's only way to sign in */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/me/sessions": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** The devices signed in to this account; `current` marks this one */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description The sessions */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            sessions: {
-                                id: string;
-                                device: string;
-                                /** Format: date-time */
-                                lastUsedAt: string;
-                                current: boolean;
-                            }[];
-                        };
-                    };
-                };
-                /** @description Not signed in */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description The account is blocked */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/me/sessions/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        /** Sign one device out */
-        delete: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Signed out */
-                204: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content?: never;
-                };
-                /** @description Not signed in */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description The account is blocked */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description No such session */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/uploads": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Upload an image; returns its public URL */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            /** @description The image file itself: JPEG, PNG or WebP, up to 5 MB */
-            requestBody?: {
-                content: {
-                    "image/*": string;
-                };
-            };
-            responses: {
-                /** @description Stored */
-                201: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            /** Format: uri */
-                            url: string;
-                        };
-                    };
-                };
-                /** @description No image in the body */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not signed in */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description The image is over 5 MB */
-                413: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not a JPEG, PNG or WebP image */
-                415: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Image uploads are not set up */
-                503: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/categories": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** The category tree, named in the language of Accept-Language */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description The tree */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            categories: components["schemas"]["Category"][];
-                        };
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/brands": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Every brand an admin has not switched off, best-selling first */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description The brands */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            brands: {
-                                slug: string;
-                                name: string;
-                                logo?: string;
-                                /** @description Slugs of the categories it sells in */
-                                categories: string[];
-                            }[];
-                        };
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/products": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Live products, filtered, sorted and paged, with the counts of every filter */
-        get: {
-            parameters: {
-                query?: {
-                    /** @description Search words in any language; typos are allowed when nothing matches as typed */
-                    q?: string;
-                    /** @description Slug; includes the categories below it */
-                    category?: string;
-                    /** @description Brand slugs, any of them */
-                    brand?: string[];
-                    /** @description Store slugs, any of them */
-                    store?: string[];
-                    /** @description Only these products, in this order (a guest's recent visits) */
-                    slug?: string[];
-                    /** @description Any of them; used covers every grade */
-                    condition?: ("new" | "used" | "like_new" | "good" | "fair")[];
-                    /** @description A filter field of the category's type as key:value, or key:min-max for a number field (either end may be left out). Without a category only colour works; other keys are ignored */
-                    field?: string[];
-                    minPriceCents?: number;
-                    maxPriceCents?: number;
-                    /** @description This many stars and up */
-                    rating?: number;
-                    inStock?: "true";
-                    discount?: "true";
-                    /** @description At least this many percent off the compare-at price (Deals) */
-                    minDiscount?: number;
-                    /** @description Products added in the last this many days (New arrivals) */
-                    addedWithin?: number;
-                    /** @description Only products sold in the last this many days, from placed orders without cancelled or returned packages; with sort=best_selling they rank by those units (Best sellers). Cards then carry `sales` */
-                    soldWithin?: number;
-                    sort?: "relevance" | "newest" | "best_selling" | "most_viewed" | "price_asc" | "price_desc" | "top_rated";
-                    page?: number;
-                };
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description One page of products */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            products: components["schemas"]["ProductCard"][];
-                            total: number;
-                            page: number;
-                            pageSize: number;
-                            filters: {
-                                category: {
-                                    value: string;
-                                    label: string;
-                                    /** @description Products it would show with the other filters on */
-                                    count: number;
-                                }[];
-                                brand: {
-                                    value: string;
-                                    label: string;
-                                    /** @description Products it would show with the other filters on */
-                                    count: number;
-                                }[];
-                                store: {
-                                    value: string;
-                                    label: string;
-                                    /** @description Products it would show with the other filters on */
-                                    count: number;
-                                }[];
-                                condition: {
-                                    /** @enum {string} */
-                                    value: "new" | "used" | "like_new" | "good" | "fair";
-                                    /** @description Products it would show with the other filters on */
-                                    count: number;
-                                }[];
-                                rating: {
-                                    value: string;
-                                    /** @description Products it would show with the other filters on */
-                                    count: number;
-                                }[];
-                                /** @description Products it would show with the other filters on */
-                                inStock: number;
-                                /** @description Products it would show with the other filters on */
-                                discount: number;
-                                minDiscount: {
-                                    value: string;
-                                    /** @description Products it would show with the other filters on */
-                                    count: number;
-                                }[];
-                                addedWithin: {
-                                    value: string;
-                                    /** @description Products it would show with the other filters on */
-                                    count: number;
-                                }[];
-                                /** @description Only on lists that read sales: soldWithin, discount or minDiscount */
-                                soldWithin?: {
-                                    value: string;
-                                    /** @description Products it would show with the other filters on */
-                                    count: number;
-                                }[];
-                                /** @description In cents */
-                                price?: {
-                                    min: number;
-                                    max: number;
-                                };
-                                fields: {
-                                    key: string;
-                                    label: string;
-                                    /** @enum {string} */
-                                    kind: "text" | "number" | "choice";
-                                    unit?: string;
-                                    /** @description Text and choice fields */
-                                    options?: {
-                                        value: string;
-                                        label: string;
-                                        /** @description Products it would show with the other filters on */
-                                        count: number;
-                                    }[];
-                                    /** @description Number fields */
-                                    range?: {
-                                        min: number;
-                                        max: number;
-                                    };
-                                }[];
-                            };
-                        };
-                    };
-                };
-                /** @description A filter is not valid */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/products/{slug}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Everything on a product's page; each call counts one view, and a signed-in one is kept in /api/visits */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    slug: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description The product */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Product"];
-                    };
-                };
-                /** @description No live product has this slug */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/products/{slug}/price-history": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** The product's best new and used prices over the last 6 months */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    slug: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Its price points */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            /** @description Oldest first; each holds from its date until the next. The best new and used price in stock across all variants, null while there is none */
-                            points: {
-                                /** Format: date-time */
-                                at: string;
-                                newCents: number | null;
-                                usedCents: number | null;
-                            }[];
-                            /** @description Null when it had no such offer in the window */
-                            new: {
-                                lowestCents: number;
-                                highestCents: number;
-                                /** @description Null while none is in stock */
-                                currentCents: number | null;
-                            } | null;
-                            /** @description Null when it had no such offer in the window */
-                            used: {
-                                lowestCents: number;
-                                highestCents: number;
-                                /** @description Null while none is in stock */
-                                currentCents: number | null;
-                            } | null;
-                        };
-                    };
-                };
-                /** @description No live product has this slug */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/search/suggest": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Products, categories, brands and stores for the search box, as you type */
-        get: {
-            parameters: {
-                query: {
-                    q: string;
-                };
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description The matches of each group */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            products: components["schemas"]["ProductCard"][];
-                            /** @description All products found, for the See all link */
-                            total: number;
-                            categories: {
-                                slug: string;
-                                name: string;
-                                /** @description Products found in it; 0 when only its name matches */
-                                count: number;
-                            }[];
-                            brands: {
-                                slug: string;
-                                name: string;
-                                /** @description Products found in it; 0 when only its name matches */
-                                count: number;
-                            }[];
-                            stores: {
-                                slug: string;
-                                name: string;
-                                /** @description Products found in it; 0 when only its name matches */
-                                count: number;
-                                logo?: string;
-                                rating: number;
-                            }[];
-                        };
-                    };
-                };
-                /** @description The query is empty or longer than 100 characters */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/search/did-you-mean": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** The closest product titles for a query with a typo */
-        get: {
-            parameters: {
-                query: {
-                    q: string;
-                };
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description The suggestions */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            /** @description The closest product titles; empty when the query matches as typed */
-                            suggestions: string[];
-                        };
-                    };
-                };
-                /** @description The query is empty or longer than 100 characters */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/search/history": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** The signed-in user's last 10 searches and the popular ones */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description The searches */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            /** @description Newest first; empty when signed out */
-                            recent: string[];
-                            /** @description Most searched first, in the page's language */
-                            popular: string[];
-                        };
-                    };
-                };
-            };
-        };
-        put?: never;
-        /** Remember a search the visitor ran (Enter), not each letter typed */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": {
-                        q: string;
-                    };
-                };
-            };
-            responses: {
-                /** @description Remembered */
-                204: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content?: never;
-                };
-                /** @description The query is empty or longer than 100 characters */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Too many searches */
-                429: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        /** Forget one of the signed-in user's recent searches, or all without q */
-        delete: {
-            parameters: {
-                query?: {
-                    q?: string;
-                };
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Forgotten */
-                204: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content?: never;
-                };
-                /** @description The query is empty or longer than 100 characters */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not signed in */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description The account is blocked */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/stores/{slug}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** A store's card, trust figures, categories and brands; its products are in /products */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    slug: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description The store */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Store"];
-                    };
-                };
-                /** @description No store has this slug */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/stores/{slug}/reviews": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** A store's rating breakdown, happy-buyer share and cancel rate, with one page of the reviews of what it sold */
-        get: {
-            parameters: {
-                query?: {
-                    sort?: "newest" | "helpful" | "highest" | "lowest";
-                    /** @description Only this rating */
-                    stars?: number;
-                    /** @description Only reviews with photos */
-                    photos?: "true";
-                    /** @description Only reviews of new or used items */
-                    condition?: "new" | "used";
-                    page?: number;
-                };
-                header?: never;
-                path: {
-                    slug: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description The summary and the reviews */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            reviews: components["schemas"]["Review"][];
-                            /** @description Reviews that pass the filters */
-                            total: number;
-                            page: number;
-                            pageSize: number;
-                            summary: {
-                                average: number;
-                                count: number;
-                                /** @description Five stars first */
-                                bars: {
-                                    stars: number;
-                                    count: number;
-                                    percent: number;
-                                }[];
-                                recommendPercent: number;
-                                /** @description Reviewers who would recommend the store */
-                                happyPercent: number;
-                                /** @description Orders cancelled, such as 0.4 */
-                                cancelPercent: number;
-                            };
-                        };
-                    };
-                };
-                /** @description Invalid input */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description No store has this slug */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/home": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** The home page: hero slides, the order of the sections and the flash deals */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description The content */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            slides: {
-                                title: string;
-                                product: components["schemas"]["ProductCard"];
-                                /** @description Up to 3 of one variant: its lowest price new, like new, good and fair, in that order */
-                                priceTags: {
-                                    priceCents: number;
-                                    /** @enum {string} */
-                                    condition: "new" | "used";
-                                    /** @enum {string} */
-                                    grade?: "like_new" | "good" | "fair";
-                                }[];
-                            }[];
-                            /** @description In the order of the page; product rails load from /api/products */
-                            sections: {
-                                /** @enum {string} */
-                                type: "categories" | "trust" | "flash_deals" | "used_deals" | "best_sellers" | "fashion" | "new_arrivals" | "category_rail" | "recently_viewed" | "top_brands";
-                                /** @description Slug, for a category rail */
-                                category?: string;
-                            }[];
-                            /** @description Null once they have ended */
-                            flashDeals: {
-                                /** Format: date-time */
-                                endsAt: string;
-                                products: components["schemas"]["ProductCard"][];
-                            } | null;
-                        };
-                    };
-                };
-                /** @description Nothing is published yet */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/discounts/featured": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Up to 5 codes an admin chose to show on Deals that work now, ending soonest first */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description The codes */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            codes: components["schemas"]["FeaturedCode"][];
-                        };
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/settings/public": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** The settings anyone may see: commission, shipping and auto-processing */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description The settings */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            commissionPercent: number;
-                            /** @description Per package */
-                            shippingFeeCents: number;
-                            /** @description A package's item total, before any discount, that ships free */
-                            freeShippingFromCents: number;
-                            /** @description Waiting items move on their own */
-                            autoProcessing: boolean;
-                            /** @description Seconds between steps */
-                            autoProcessingSeconds: number;
-                        };
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/cart": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** The cart, by store, with shipping per package and change flags */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description The cart */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Cart"];
-                    };
-                };
-                /** @description Not signed in */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/cart/items": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Add an offer; the quantity is capped by stock */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": {
-                        offerId: string;
-                        /** @default 1 */
-                        quantity?: number;
-                    };
-                };
-            };
-            responses: {
-                /** @description The cart */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Cart"];
-                    };
-                };
-                /** @description Invalid input */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not signed in */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description The offer is not for sale */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Sold out (sold_out), or the cart is full (cart_full) */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/cart/items/{offerId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        /** Remove a line */
-        delete: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    offerId: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description The cart */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Cart"];
-                    };
-                };
-                /** @description Invalid input */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not signed in */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        options?: never;
-        head?: never;
-        /** Change the quantity (capped by stock), or save for later and back */
-        patch: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    offerId: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": {
-                        quantity?: number;
-                        savedForLater?: boolean;
-                    };
-                };
-            };
-            responses: {
-                /** @description The cart */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Cart"];
-                    };
-                };
-                /** @description Invalid input */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not signed in */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not in the cart, or the offer is not for sale */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Sold out */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        trace?: never;
-    };
-    "/api/cart/preview": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** A guest's cart from the browser, shaped like the account cart; nothing is saved */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": {
-                        items: {
-                            offerId: string;
-                            quantity: number;
-                            /** @description The price when it was added */
-                            seenPriceCents: number;
-                            /** @default false */
-                            savedForLater?: boolean;
-                        }[];
-                    };
-                };
-            };
-            responses: {
-                /** @description The cart */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Cart"];
-                    };
-                };
-                /** @description Invalid input */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/cart/merge": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Add a guest cart into the account cart on sign-in
-         * @description Quantities add up with lines already there, capped by stock; offers no longer for sale are skipped.
-         */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": {
-                        items: {
-                            offerId: string;
-                            quantity: number;
-                        }[];
-                    };
-                };
-            };
-            responses: {
-                /** @description The cart */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Cart"];
-                    };
-                };
-                /** @description Invalid input */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not signed in */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/addresses": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** The buyer's addresses */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description The addresses, the default first */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            addresses: components["schemas"]["Address"][];
-                        };
-                    };
-                };
-                /** @description Not signed in */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        /** Add an address; the first one becomes the default */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": {
-                        /** @enum {string} */
-                        label: "home" | "work" | "other";
-                        fullName: string;
-                        phone: string;
-                        street: string;
-                        building?: string;
-                        city: string;
-                        country: string;
-                        lat: number;
-                        lng: number;
-                        /** @default false */
-                        isDefault?: boolean;
-                    };
-                };
-            };
-            responses: {
-                /** @description The addresses, the default first */
-                201: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            addresses: components["schemas"]["Address"][];
-                        };
-                    };
-                };
-                /** @description Invalid input */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not signed in */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Already 20 addresses */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/addresses/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        /** Delete an address; if it was the default, the newest other one takes over */
-        delete: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description The addresses, the default first */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            addresses: components["schemas"]["Address"][];
-                        };
-                    };
-                };
-                /** @description Invalid input */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not signed in */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description No such address */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        options?: never;
-        head?: never;
-        /** Edit an address */
-        patch: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": {
-                        /** @enum {string} */
-                        label?: "home" | "work" | "other";
-                        fullName?: string;
-                        phone?: string;
-                        street?: string;
-                        building?: string;
-                        city?: string;
-                        country?: string;
-                        lat?: number;
-                        lng?: number;
-                        /**
-                         * @description Make it the default; to change the default, set it on another
-                         * @constant
-                         */
-                        isDefault?: true;
-                    };
-                };
-            };
-            responses: {
-                /** @description The addresses, the default first */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            addresses: components["schemas"]["Address"][];
-                        };
-                    };
-                };
-                /** @description Invalid input */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not signed in */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description No such address */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        trace?: never;
-    };
-    "/api/addresses/{id}/default": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Make an address the default */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description The addresses, the default first */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            addresses: components["schemas"]["Address"][];
-                        };
-                    };
-                };
-                /** @description Invalid input */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not signed in */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description No such address */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/geocode": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Search for an address on OpenStreetMap (Nominatim)
-         * @description Answers repeated searches from a 30-day cache; new searches reach Nominatim at most once a second for the whole site.
-         */
-        get: {
-            parameters: {
-                query: {
-                    q: string;
-                };
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Up to 5 places */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            results: {
-                                /** @description The full address, for the list */
-                                label: string;
-                                lat: number;
-                                lng: number;
-                                street?: string;
-                                city?: string;
-                                country?: string;
-                            }[];
-                        };
-                    };
-                };
-                /** @description Invalid input */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not signed in */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Another search went out less than a second ago (busy), or too many */
-                429: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Nominatim did not answer */
-                502: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/wallet": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** The buyer's wallet balance and history */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description The wallet */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Wallet"];
-                    };
-                };
-                /** @description Not signed in */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/wallet/deposits": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Start a deposit ($5 to $10,000) paid by card
-         * @description Returns MockGateway's payment page. The buyer comes back to /account/wallet?payment_intent=…, and /api/payments/confirm credits the wallet.
-         */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": {
-                        amountCents: number;
-                    };
-                };
-            };
-            responses: {
-                /** @description The payment to confirm */
-                201: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            /** @description MockGateway's page, where the buyer pays */
-                            paymentUrl: string;
-                            paymentIntentId: string;
-                        };
-                    };
-                };
-                /** @description Invalid input */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not signed in */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Card payments are not set up (payments_off) */
-                503: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/payments/webhook": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * MockGateway's webhook; not for the client
-         * @description Takes the payment id from the body, looks the payment up on MockGateway and settles it like the confirm route, once. Always answers 200.
-         */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
-                };
-            };
-            responses: {
-                /** @description Received */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            received: boolean;
-                        };
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/payments/confirm": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Finish a card payment when the buyer returns from MockGateway
-         * @description Looks the payment up on MockGateway. Succeeded: places the order (or credits the deposit) once. Declined or canceled: releases the held stock at once.
-         */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": {
-                        paymentIntentId: string;
-                    };
-                };
-            };
-            responses: {
-                /** @description How the payment ended */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["PaymentConfirmation"];
-                    };
-                };
-                /** @description Invalid input */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not signed in */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not the buyer's payment (not_found) */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Card payments are not set up (payments_off) */
-                503: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/checkout/quote": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Price the cart for payment: packages, shipping, discount, wallet and card
-         * @description Free shipping is judged on each package's item total before the discount. The discount is split across the packages it applies to, in proportion to their totals.
-         */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": {
-                        code?: string;
-                        /** @description The most to take from the wallet; default the whole balance */
-                        walletCents?: number;
-                    };
-                };
-            };
-            responses: {
-                /** @description The quote */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["CheckoutQuote"];
-                    };
-                };
-                /** @description Invalid input */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not signed in */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Nothing in the cart can be bought (cart_empty) */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description The code can't be used here (invalid_code), with the reason */
-                422: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/checkout/pay": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Pay for the cart by wallet, card, or wallet then card
-         * @description Holds the stock for 15 minutes. Paid by wallet alone, the order is placed at once. With a card part, it answers MockGateway's payment page; /api/payments/confirm places the order when the buyer returns, or puts the card's money in the wallet if it can no longer be placed.
-         */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": {
-                        code?: string;
-                        /** @description The most to take from the wallet; default the whole balance */
-                        walletCents?: number;
-                        addressId: string;
-                    };
-                };
-            };
-            responses: {
-                /** @description Placed, or waiting for the card */
-                201: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["CheckoutPayment"];
-                    };
-                };
-                /** @description Invalid input */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not signed in */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description The address is not the buyer's (not_found) */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Nothing to buy (cart_empty), not enough stock (out_of_stock) or wallet money (insufficient_funds) */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description The code can't be used (invalid_code), or the card part is under $0.50 (card_minimum) */
-                422: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Card payments are not set up (payments_off) */
-                503: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/orders": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** The buyer's orders, newest first, with their packages */
-        get: {
-            parameters: {
-                query?: {
-                    status?: "paid" | "checking" | "sending" | "partly_delivered" | "delivered" | "cancelled" | "return_requested" | "returned";
-                };
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description The orders */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            orders: components["schemas"]["Order"][];
-                        };
-                    };
-                };
-                /** @description Invalid input */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not signed in */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/orders/{number}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** One order: packages, each package's history, and the invoice data */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    number: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description The order */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Order"];
-                    };
-                };
-                /** @description Invalid input */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not signed in */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not the buyer's order (not_found) */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/packages/{id}/cancel": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Cancel a package while it is Paid or Checking
-         * @description Refunds what was paid for the package to the wallet at once (its discount share is not refunded), takes back the seller's pending earning, the commission and the discount cost, and restores the stock.
-         */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Cancelled */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            /** @description Put in the buyer's wallet: items + shipping − its discount share */
-                            refundCents: number;
-                        };
-                    };
-                };
-                /** @description Invalid input */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not signed in */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not the buyer's package (not_found) */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Already sending, delivered or cancelled (not_cancellable) */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/packages/{id}/return": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Ask for a return within 7 days of delivery
-         * @description Opens a return request with a reason, optional details and up to 3 photos uploaded first. The package shows Return requested and its seller earning stays pending while the request is open.
-         */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": {
-                        /** @enum {string} */
-                        reason: "changed_mind" | "damaged" | "not_as_described" | "wrong_item";
-                        details?: string;
-                        /** @default [] */
-                        photos?: string[];
-                    };
-                };
-            };
-            responses: {
-                /** @description Return requested */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            /** @enum {string} */
-                            reason: "changed_mind" | "damaged" | "not_as_described" | "wrong_item";
-                            details?: string;
-                            photos: string[];
-                            /** Format: date-time */
-                            at: string;
-                        };
-                    };
-                };
-                /** @description Invalid input */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not signed in */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not the buyer's package (not_found) */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not delivered, delivered over 7 days ago, or already returned once (not_returnable) */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/notifications": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * The user's notifications, newest first, and the unread count
-         * @description Pages of `limit`: pass the last id as `before` while `hasMore`.
-         */
-        get: {
-            parameters: {
-                query?: {
-                    unread?: "true";
-                    category?: "orders" | "payments" | "requests" | "reviews" | "price_drops" | "promotions" | "security";
-                    /** @description The last id of the previous page */
-                    before?: string;
-                    limit?: number;
-                };
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description A page of notifications */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            notifications: components["schemas"]["Notification"][];
-                            /** @description All unread, whatever the filter */
-                            unreadCount: number;
-                            hasMore: boolean;
-                        };
-                    };
-                };
-                /** @description Invalid input */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not signed in */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/notifications/read-all": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Mark every notification read */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Done */
-                204: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content?: never;
-                };
-                /** @description Not signed in */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/notifications/{id}/read": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Mark one notification read */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Done */
-                204: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content?: never;
-                };
-                /** @description Invalid input */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not signed in */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not the user's notification (not_found) */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/notifications/preferences": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Which categories reach the user in the app and by email */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description The switches */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["NotificationPrefs"];
-                    };
-                };
-                /** @description Not signed in */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /** Turn categories on or off; Security cannot be turned off */
-        patch: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": {
-                        inApp?: {
-                            orders?: boolean;
-                            payments?: boolean;
-                            requests?: boolean;
-                            reviews?: boolean;
-                            price_drops?: boolean;
-                            promotions?: boolean;
-                        };
-                        email?: {
-                            orders?: boolean;
-                            requests?: boolean;
-                        };
-                    };
-                };
-            };
-            responses: {
-                /** @description The switches now */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["NotificationPrefs"];
-                    };
-                };
-                /** @description Invalid input, e.g. a Security switch */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not signed in */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        trace?: never;
-    };
-    "/api/realtime/auth": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Let the signed-in user join their own private Pusher channel
-         * @description Called by pusher-js. The only channel allowed is `private-user-<the user's id>`; each new notification arrives on it as a `notification` event, and a `sessions` event whenever one of the user's sign-ins starts or ends.
-         */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/x-www-form-urlencoded": {
-                        socket_id: string;
-                        /** @example private-user-665f1c2e8b3a4d0012345678 */
-                        channel_name: string;
-                    };
-                    "application/json": {
-                        socket_id: string;
-                        /** @example private-user-665f1c2e8b3a4d0012345678 */
-                        channel_name: string;
-                    };
-                };
-            };
-            responses: {
-                /** @description The signature pusher-js joins with */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            auth: string;
-                        };
-                    };
-                };
-                /** @description Invalid input */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not signed in */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Another user's channel, or a blocked account (forbidden, blocked) */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Pusher is not set up (realtime_off) */
-                503: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/translations": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Translate a review, question or answer into the request's language
-         * @description The Translate link under what buyers write. The language comes from Accept-Language. Each translation is saved, so a text goes to DeepL once per language; editing a review clears its translations. A text already in that language comes back as it is.
-         */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": {
-                        /**
-                         * @description An answer also covers a reply to an answer
-                         * @enum {string}
-                         */
-                        kind: "review" | "question" | "answer";
-                        id: string;
-                    };
-                };
-            };
-            responses: {
-                /** @description The translated text */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Translation"];
-                    };
-                };
-                /** @description Invalid input */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description No such review, question or answer, or it is hidden (not_found) */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Too many translations in a short time (rate_limited) */
-                429: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description DeepL failed (translate_failed) */
-                502: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description No DeepL key is set (translate_off) */
-                503: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/requests/category": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Ask for a new category (sellers)
-         * @description Never approved automatically: it waits until a Super-admin adds the category with names in all four languages.
-         */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": {
-                        name: string;
-                        /** @description The slug of the category it goes under; leave out for a top-level one */
-                        parent?: string;
-                        note: string;
-                    };
-                };
-            };
-            responses: {
-                /** @description Sent, waiting for an admin */
-                201: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["CategoryRequest"];
-                    };
-                };
-                /** @description Invalid input or an unknown parent category */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not signed in */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not a seller */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description The account has no store */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/requests/seller": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** The signed-in user's latest Become a seller request, or null */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description The latest request */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            request: components["schemas"]["SellerRequest"] | null;
-                        };
-                    };
-                };
-                /** @description Not signed in */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        /**
-         * Send a Become a seller request
-         * @description Multipart form data. Open to any account without a store, Super-admins included; one open request at a time. The identity photos are checked (JPEG or PNG under 5 MB) and thrown away: only that they were given and the number's last 4 characters are kept. Follows auto-processing: approval opens the store (its link made from the name) and adds the Seller role.
-         */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "multipart/form-data": {
-                        name: string;
-                        /**
-                         * Format: binary
-                         * @description JPEG, PNG or WebP, up to 5 MB; kept as the store's logo
-                         */
-                        logo: string;
-                        description: string;
-                        /** @description Category slugs; send the field once per category */
-                        categories: string[];
-                        /** @enum {string} */
-                        condition: "new" | "used" | "both";
-                        /** @enum {string} */
-                        startingSize: "1-20" | "21-100" | "100+";
-                        /** Format: email */
-                        email: string;
-                        phone: string;
-                        /** @enum {string} */
-                        country: "IQ" | "IR" | "TR";
-                        city: string;
-                        /** @enum {string} */
-                        idType: "national_id" | "passport";
-                        idNumber: string;
-                        /**
-                         * Format: binary
-                         * @description JPEG or PNG, up to 5 MB; checked and not kept
-                         */
-                        idFront: string;
-                        /**
-                         * Format: binary
-                         * @description JPEG or PNG, up to 5 MB; checked and not kept
-                         */
-                        idBack: string;
-                        holder: string;
-                        /** @enum {string} */
-                        bank: "rafidain" | "rasheed" | "tbi" | "kib";
-                        iban: string;
-                        /** @constant */
-                        agree: "true";
-                    };
-                };
-            };
-            responses: {
-                /** @description Sent, waiting for review */
-                201: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["SellerRequest"];
-                    };
-                };
-                /** @description Invalid input, a wrong file type or an unknown category */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not signed in */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Already has a store (has_store) or an open request (request_open) */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description The form is over 15 MB */
-                413: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not multipart/form-data (not_a_form) */
-                415: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Image uploads are not set up */
-                503: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/requests/admin": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** The signed-in user's latest Become an admin request, or null */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description The latest request */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            request: components["schemas"]["AdminRequest"] | null;
-                        };
-                    };
-                };
-                /** @description Not signed in */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        /**
-         * Send a Become an admin request
-         * @description Open to any account that is not a Super-admin; one open request at a time. Follows auto-processing (approved after one step, or by a Super-admin while it is off): approval adds the Super-admin role.
-         */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": components["schemas"]["AdminRequestInput"];
-                };
-            };
-            responses: {
-                /** @description Sent, waiting for review */
-                201: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["AdminRequest"];
-                    };
-                };
-                /** @description Invalid input */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not signed in */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Already a Super-admin (already_admin) or an open request (request_open) */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/reviews": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** A product's review summary and one page of its reviews, sorted and filtered */
-        get: {
-            parameters: {
-                query: {
-                    sort?: "newest" | "helpful" | "highest" | "lowest";
-                    /** @description Only this rating */
-                    stars?: number;
-                    /** @description Only reviews with photos */
-                    photos?: "true";
-                    /** @description Only reviews of new or used items */
-                    condition?: "new" | "used";
-                    page?: number;
-                    /** @description Its slug */
-                    product: string;
-                };
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description The summary and the reviews */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            reviews: components["schemas"]["Review"][];
-                            /** @description Reviews that pass the filters */
-                            total: number;
-                            page: number;
-                            pageSize: number;
-                            summary: components["schemas"]["ReviewSummary"];
-                        };
-                    };
-                };
-                /** @description Invalid input */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description No live product has this slug */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        /**
-         * Review a delivered order line; once per line, verified buyers only
-         * @description Photos are uploaded first with POST /api/uploads. The variant, store and condition are taken from the package.
-         */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": {
-                        stars: number;
-                        title: string;
-                        text: string;
-                        /** @default [] */
-                        pros?: string[];
-                        /** @default [] */
-                        cons?: string[];
-                        /** @default [] */
-                        photos?: string[];
-                        recommend?: boolean;
-                        package: string;
-                        /** @description The order line: the offer bought in that package */
-                        offer: string;
-                    };
-                };
-            };
-            responses: {
-                /** @description The review */
-                201: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Review"];
-                    };
-                };
-                /** @description Invalid input, or photos that are not the user's uploads */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not signed in */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not an item in the user's orders */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not delivered yet, or already reviewed */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/reviews/to-review": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** The signed-in buyer's delivered order lines that have no review yet */
-        get: {
-            parameters: {
-                query?: {
-                    /** @description Only lines of this product (its slug) */
-                    product?: string;
-                };
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description The lines */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            /** @description Delivered order lines without a review, latest delivery first */
-                            lines: {
-                                package: string;
-                                offer: string;
-                                orderNumber: string;
-                                productSlug: string;
-                                title: string;
-                                image?: string;
-                                options: {
-                                    label: string;
-                                    value: string;
-                                }[];
-                                /** @enum {string} */
-                                condition?: "new" | "used";
-                                /** @enum {string} */
-                                grade?: "like_new" | "good" | "fair";
-                                store: {
-                                    name: string;
-                                    slug: string;
-                                };
-                                /** Format: date-time */
-                                deliveredAt: string;
-                            }[];
-                        };
-                    };
-                };
-                /** @description Invalid input */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not signed in */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/reviews/mine": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** The signed-in user's reviews, hidden ones too */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description The reviews */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            /** @description Newest first */
-                            reviews: components["schemas"]["Review"][];
-                        };
-                    };
-                };
-                /** @description Not signed in */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/reviews/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /** Change your review; the product's and store's totals follow */
-        put: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": {
-                        stars: number;
-                        title: string;
-                        text: string;
-                        /** @default [] */
-                        pros?: string[];
-                        /** @default [] */
-                        cons?: string[];
-                        /** @default [] */
-                        photos?: string[];
-                        recommend?: boolean;
-                    };
-                };
-            };
-            responses: {
-                /** @description The review */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Review"];
-                    };
-                };
-                /** @description Invalid input, or photos that are not the user's uploads */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not signed in */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not a review of yours */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        post?: never;
-        /** Delete your review and take it out of the totals */
-        delete: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Deleted */
-                204: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content?: never;
-                };
-                /** @description Not signed in */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not a review of yours */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/reviews/{id}/vote": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /** Like or dislike a review, or take the vote back; one vote per user */
-        put: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": {
-                        /**
-                         * @description none takes the vote back
-                         * @enum {string}
-                         */
-                        value: "like" | "dislike" | "none";
-                    };
-                };
-            };
-            responses: {
-                /** @description The new counts */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            likes: number;
-                            dislikes: number;
-                            /**
-                             * @description The signed-in reader's vote; left out when none or signed out
-                             * @enum {string}
-                             */
-                            myVote?: "like" | "dislike";
-                        };
-                    };
-                };
-                /** @description Invalid input */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not signed in */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description No such review, or it is hidden */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/reviews/{id}/report": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Report a review to the moderators; reporting again changes nothing */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": {
-                        reason?: string;
-                    };
-                };
-            };
-            responses: {
-                /** @description Reported */
-                204: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content?: never;
-                };
-                /** @description Invalid input */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not signed in */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description No such review, or it is hidden */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/questions": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** One page of a product's questions, each with its answers and replies */
-        get: {
-            parameters: {
-                query: {
-                    /** @description Its slug */
-                    product: string;
-                    page?: number;
-                };
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description The questions */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            /** @description Newest first */
-                            questions: components["schemas"]["Question"][];
-                            total: number;
-                            page: number;
-                            pageSize: number;
-                        };
-                    };
-                };
-                /** @description Invalid input */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description No live product has this slug */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        /** Ask a question about a product; its sellers are notified */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": {
-                        /** @description Its slug */
-                        product: string;
-                        text: string;
-                    };
-                };
-            };
-            responses: {
-                /** @description The question with all its answers */
-                201: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Question"];
-                    };
-                };
-                /** @description Invalid input */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not signed in */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description No live product has this slug */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/questions/mine": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Questions the signed-in user asked, or answered, with one answer to show */
-        get: {
-            parameters: {
-                query?: {
-                    tab?: "asked" | "answered";
-                };
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description The questions */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            /** @description Newest first */
-                            questions: components["schemas"]["MyQuestion"][];
-                            askedCount: number;
-                            answeredCount: number;
-                        };
-                    };
-                };
-                /** @description Invalid input */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not signed in */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/questions/{id}/answers": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Answer a question, or reply to an answer; the asker is notified
-         * @description The answer gets a Seller badge from a seller of the product, a Store badge from a Super-admin and a Verified buyer badge from someone who received it.
-         */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": {
-                        text: string;
-                        /** @description Reply to this answer; replies cannot be replied to */
-                        parent?: string;
-                    };
-                };
-            };
-            responses: {
-                /** @description The question with all its answers */
-                201: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Question"];
-                    };
-                };
-                /** @description Invalid input */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not signed in */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description No such question, or no such answer to it */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description The parent is a reply: replies go one level deep */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/questions/{id}/vote": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /** Like or dislike a question, or take the vote back; one vote per user */
-        put: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": {
-                        /**
-                         * @description none takes the vote back
-                         * @enum {string}
-                         */
-                        value: "like" | "dislike" | "none";
-                    };
-                };
-            };
-            responses: {
-                /** @description The new counts */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            likes: number;
-                            dislikes: number;
-                            /**
-                             * @description The signed-in reader's vote; left out when none or signed out
-                             * @enum {string}
-                             */
-                            myVote?: "like" | "dislike";
-                        };
-                    };
-                };
-                /** @description Invalid input */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not signed in */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description No such question, or it is hidden */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/questions/answers/{id}/vote": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /** Like or dislike a answer, or take the vote back; one vote per user */
-        put: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": {
-                        /**
-                         * @description none takes the vote back
-                         * @enum {string}
-                         */
-                        value: "like" | "dislike" | "none";
-                    };
-                };
-            };
-            responses: {
-                /** @description The new counts */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            likes: number;
-                            dislikes: number;
-                            /**
-                             * @description The signed-in reader's vote; left out when none or signed out
-                             * @enum {string}
-                             */
-                            myVote?: "like" | "dislike";
-                        };
-                    };
-                };
-                /** @description Invalid input */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not signed in */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description No such answer, or it is hidden */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/questions/{id}/report": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Report a question to the moderators; reporting again changes nothing */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": {
-                        reason?: string;
-                    };
-                };
-            };
-            responses: {
-                /** @description Reported */
-                204: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content?: never;
-                };
-                /** @description Invalid input */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not signed in */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description No such question, or it is hidden */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/lists": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** The user's favorite lists; Favorites is made on first use */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description The user's lists */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            /** @description Favorites first */
-                            lists: components["schemas"]["ListSummary"][];
-                        };
-                    };
-                };
-                /** @description Not signed in */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        /** Make a named list */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": {
-                        name: string;
-                    };
-                };
-            };
-            responses: {
-                /** @description The user's lists */
-                201: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            /** @description Favorites first */
-                            lists: components["schemas"]["ListSummary"][];
-                        };
-                    };
-                };
-                /** @description Invalid input */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not signed in */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Already 20 lists */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/lists/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** A list with each product's card and its price and stock change since added */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description The list */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["List"];
-                    };
-                };
-                /** @description Invalid input */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not signed in */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description No such list */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        /** Delete a list; the products stay in the store */
-        delete: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description The user's lists */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            /** @description Favorites first */
-                            lists: components["schemas"]["ListSummary"][];
-                        };
-                    };
-                };
-                /** @description Invalid input */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not signed in */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description No such list */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Favorites cannot be deleted */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        options?: never;
-        head?: never;
-        /** Rename a list */
-        patch: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": {
-                        name: string;
-                    };
-                };
-            };
-            responses: {
-                /** @description The user's lists */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            /** @description Favorites first */
-                            lists: components["schemas"]["ListSummary"][];
-                        };
-                    };
-                };
-                /** @description Invalid input */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not signed in */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description No such list */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Favorites keeps its name */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        trace?: never;
-    };
-    "/api/lists/{id}/items": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Save a product to a list; saving it again changes nothing */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": {
-                        /** @description Its slug */
-                        product: string;
-                    };
-                };
-            };
-            responses: {
-                /** @description The user's lists */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            /** @description Favorites first */
-                            lists: components["schemas"]["ListSummary"][];
-                        };
-                    };
-                };
-                /** @description Invalid input */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not signed in */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description No such list or live product */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description The list already holds 100 products */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/lists/{id}/items/{product}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        /** Take a product out of a list */
-        delete: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    id: string;
-                    /** @description Its slug */
-                    product: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description The user's lists */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            /** @description Favorites first */
-                            lists: components["schemas"]["ListSummary"][];
-                        };
-                    };
-                };
-                /** @description Invalid input */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not signed in */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description No such list */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/lists/{id}/share": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * The list's private share link token, made on first use
-         * @description The client opens a shared list at a page that calls GET /api/lists/shared/{token}.
-         */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description The token */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            shareToken: string;
-                        };
-                    };
-                };
-                /** @description Invalid input */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not signed in */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description No such list */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/lists/shared/{token}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** A list opened from its share link, read-only; no sign-in needed */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    token: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description The list */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            name: string;
-                            /** @description First name and last initial */
-                            owner: string;
-                            items: components["schemas"]["ListItem"][];
-                        };
-                    };
-                };
-                /** @description Not a share link */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description This link does not open a list */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/visits": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Products the user opened in the last 30 days, at most 50, one per product
-         * @description Each signed-in GET /api/products/{slug} records one.
-         */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description The visits */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            /** @description Newest first; products no longer live are left out */
-                            visits: {
-                                product: components["schemas"]["ProductCard"];
-                                /** Format: date-time */
-                                viewedAt: string;
-                            }[];
-                        };
-                    };
-                };
-                /** @description Not signed in */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        /** Add the visits a guest made before signing in; unknown products are skipped */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": {
-                        visits: {
-                            /** @description Its slug */
-                            product: string;
-                            /** Format: date-time */
-                            viewedAt: string;
-                        }[];
-                    };
-                };
-            };
-            responses: {
-                /** @description Added */
-                204: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content?: never;
-                };
-                /** @description Invalid input */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not signed in */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        /** Clear all visits */
-        delete: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Cleared */
-                204: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content?: never;
-                };
-                /** @description Not signed in */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/visits/{product}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        /** Clear one product from the visits */
-        delete: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description Its slug */
-                    product: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Cleared */
-                204: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content?: never;
-                };
-                /** @description Not signed in */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/internal/jobs/advance": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Move an auto-processed item one step (called by QStash)
-         * @description Needs QStash's Upstash-Signature. Does nothing while auto-processing is off (`off`) or once the item has left `from` (`stale`); a repeat (`repeat`) only re-schedules the next step.
-         */
-        post: {
-            parameters: {
-                query?: never;
-                header: {
-                    "upstash-signature": string;
-                };
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": components["schemas"]["AdvanceJob"];
-                };
-            };
-            responses: {
-                /** @description What happened */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            /** @enum {string} */
-                            result: "moved" | "repeat" | "off" | "stale";
-                        };
-                    };
-                };
-                /** @description Invalid input */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not signed by QStash (bad_signature) */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/internal/jobs/release-earnings": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Release seller earnings whose return window closed (hourly QStash schedule)
-         * @description Needs QStash's Upstash-Signature. Moves each Delivered package's pending earning, 7 days after delivery and with no open return, to available, and tells the seller.
-         */
-        post: {
-            parameters: {
-                query?: never;
-                header: {
-                    "upstash-signature": string;
-                };
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description How many earnings were released */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            released: number;
-                        };
-                    };
-                };
-                /** @description Not signed by QStash (bad_signature) */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/internal/jobs/demo-reset": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Reset the demo (QStash schedule, 03:00 UTC)
-         * @description Needs QStash's Upstash-Signature. Puts the seeded catalog and demo accounts back to their seed state, deletes their orders and the visitors inactive for 7 days, and rebuilds platform revenue. Safe to run again.
-         */
-        post: {
-            parameters: {
-                query?: never;
-                header: {
-                    "upstash-signature": string;
-                };
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description What was deleted */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            deletedOrders: number;
-                            deletedVisitors: number;
-                        };
-                    };
-                };
-                /** @description Not signed by QStash (bad_signature) */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/seller/dashboard": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** The seller's dashboard: sales and commission this month, packages to handle, wallet, 30 days of sales */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description The figures */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            month: {
-                                /** @description Item totals this month (UTC), before commission */
-                                salesCents: number;
-                                /** @description The commission on those sales */
-                                commissionCents: number;
-                            };
-                            toHandle: {
-                                paid: number;
-                                checking: number;
-                            };
-                            wallet: {
-                                availableCents: number;
-                                pendingCents: number;
-                            };
-                            /** @description The last 30 days, oldest first, today included; days without sales are 0 */
-                            days: {
-                                /** Format: date */
-                                date: string;
-                                salesCents: number;
-                            }[];
-                        };
-                    };
-                };
-                /** @description Not signed in */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not a seller */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description The account has no store, or no such item in it */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/seller/offers": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** The store's offers, last changed first */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Its offers */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            offers: components["schemas"]["SellerOffer"][];
-                        };
-                    };
-                };
-                /** @description Not signed in */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not a seller */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description The account has no store, or no such item in it */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        /** Adds an offer to a live product's version; a note is translated on save */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": {
-                        variant: string;
-                        /** @enum {string} */
-                        condition: "new" | "used";
-                        /** @enum {string} */
-                        grade?: "like_new" | "good" | "fair";
-                        priceCents: number;
-                        compareAtCents?: number | null;
-                        stock: number;
-                        handlingDays: number;
-                        /** @default 0 */
-                        warrantyMonths?: number;
-                        /** @description Used offers only; translated on save */
-                        note?: string;
-                        /**
-                         * @description Used offers only: the seller's own
-                         * @default []
-                         */
-                        photos?: string[];
-                    };
-                };
-            };
-            responses: {
-                /** @description The new offer */
-                201: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["SellerOffer"];
-                    };
-                };
-                /** @description A field is not valid */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not signed in */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not a seller */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description The account has no store, or no such item in it */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description The store already sells it in this condition (offer_exists) */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/seller/offers/catalog": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Searches live products by name, brand or barcode, to add an offer */
-        get: {
-            parameters: {
-                query: {
-                    /** @description A product name in any language, a brand, or a barcode */
-                    q: string;
-                };
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Up to 20 products with their versions */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            products: {
-                                slug: string;
-                                title: string;
-                                brand: string;
-                                image?: string;
-                                variants: {
-                                    id: string;
-                                    /** @description Empty for a product with nothing to pick */
-                                    name: string;
-                                    barcode?: string;
-                                    /** @description Stores with an offer on sale */
-                                    sellers: number;
-                                    /** @description The best new price on sale */
-                                    bestCents?: number;
-                                    /** @description The store's offers on it already */
-                                    mine: {
-                                        /** @enum {string} */
-                                        condition: "new" | "used";
-                                        /** @enum {string} */
-                                        grade?: "like_new" | "good" | "fair";
-                                    }[];
-                                }[];
-                            }[];
-                        };
-                    };
-                };
-                /** @description The search is too short */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not signed in */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not a seller */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description The account has no store, or no such item in it */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/seller/offers/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /** Edits an offer: price, stock, condition, handling time, warranty, note, photos or pause. A lower best price alerts list savers */
-        patch: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": {
-                        /** @enum {string} */
-                        condition?: "new" | "used";
-                        /** @enum {string} */
-                        grade?: "like_new" | "good" | "fair";
-                        priceCents?: number;
-                        compareAtCents?: number | null;
-                        stock?: number;
-                        handlingDays?: number;
-                        warrantyMonths?: number;
-                        /** @description Used offers only; translated on save */
-                        note?: string;
-                        /** @description Used offers only: the seller's own */
-                        photos?: string[];
-                        paused?: boolean;
-                    };
-                };
-            };
-            responses: {
-                /** @description The offer as it is now */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["SellerOffer"];
-                    };
-                };
-                /** @description A field is not valid */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not signed in */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not a seller */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description The account has no store, or no such item in it */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Another offer of the store has this condition (offer_exists) */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        trace?: never;
-    };
-    "/api/seller/products": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** The products this seller submitted, newest first, with their review status */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Their products */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            products: components["schemas"]["SellerProduct"][];
-                        };
-                    };
-                };
-                /** @description Not signed in */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not a seller */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description The account has no store, or no such item in it */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        /** Submits a new product as pending, with its versions and likely duplicates; auto-processing makes it live */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": {
-                        /** @description Category slug */
-                        category: string;
-                        /** @description Brand slug */
-                        brand: string;
-                        title: string;
-                        description?: string;
-                        photos: string[];
-                        /**
-                         * @description The type's other fields by key: a number, a choice key, or text (translated fields are translated on save)
-                         * @default {}
-                         */
-                        values?: {
-                            [key: string]: string | number;
-                        };
-                        /**
-                         * @description Choice keys for each variant field (colour, storage); every combination becomes a version
-                         * @default {}
-                         */
-                        versions?: {
-                            [key: string]: string[];
-                        };
-                        /** @description Only for a product with one version */
-                        barcode?: string;
-                    };
-                };
-            };
-            responses: {
-                /** @description Submitted */
-                201: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            slug: string;
-                            /** @enum {string} */
-                            status: "draft" | "pending" | "live" | "rejected" | "merged";
-                            versions: number;
-                            /** @description How many live products look the same */
-                            duplicates: number;
-                        };
-                    };
-                };
-                /** @description A field is missing or not valid for the category's type */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not signed in */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not a seller */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description The account has no store, or no such item in it */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/seller/products/fields": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** The fields of a category's product type, for the Submit a product form */
-        get: {
-            parameters: {
-                query: {
-                    /** @description Category slug */
-                    category: string;
-                };
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description The fields, in the reader's language */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            fields: {
-                                key: string;
-                                label: string;
-                                /** @enum {string} */
-                                kind: "text" | "number" | "choice";
-                                unit?: string;
-                                choices?: {
-                                    key: string;
-                                    label: string;
-                                }[];
-                                required: boolean;
-                                /** @description A variant field: pick one or more values */
-                                axis: boolean;
-                            }[];
-                        };
-                    };
-                };
-                /** @description Not signed in */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not a seller */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description The account has no store, or no such item in it */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/seller/products/duplicates": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Live products of the brand whose title looks the same, while the seller types */
-        get: {
-            parameters: {
-                query: {
-                    /** @description Brand slug */
-                    brand: string;
-                    title: string;
-                };
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Up to three products */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            products: {
-                                slug: string;
-                                title: string;
-                                image?: string;
-                            }[];
-                        };
-                    };
-                };
-                /** @description Not signed in */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not a seller */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description The account has no store, or no such item in it */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/seller/products/{slug}/resubmit": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Sends a rejected product back for review with new photos; auto-processing makes it live */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    slug: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": {
-                        photos: string[];
-                    };
-                };
-            };
-            responses: {
-                /** @description Pending again */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            slug: string;
-                            /** @enum {string} */
-                            status: "draft" | "pending" | "live" | "rejected" | "merged";
-                        };
-                    };
-                };
-                /** @description No photos, or photos that are not the seller's uploads */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not signed in */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not a seller */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description The account has no store, or no such item in it */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/seller/packages": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** The store's packages in one tab of the Packages page, with each tab's count */
-        get: {
-            parameters: {
-                query?: {
-                    tab?: "to_handle" | "on_the_way" | "done";
-                    page?: number;
-                };
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description One page of packages */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            counts: {
-                                to_handle: number;
-                                on_the_way: number;
-                                done: number;
-                            };
-                            /** @description Newest first */
-                            packages: components["schemas"]["SellerPackage"][];
-                            total: number;
-                            page: number;
-                            pageSize: number;
-                        };
-                    };
-                };
-                /** @description Not signed in */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not a seller */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description The account has no store, or no such item in it */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/seller/packages/{id}/status": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Marks a package Checking (from Paid) or Sending (from Checking) and tells the buyer */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": {
-                        /** @enum {string} */
-                        status: "checking" | "sending";
-                    };
-                };
-            };
-            responses: {
-                /** @description Moved */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            /** @enum {string} */
-                            status: "checking" | "sending";
-                        };
-                    };
-                };
-                /** @description Not a step a seller can take */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not signed in */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not a seller */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description The account has no store, or no such item in it */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not the package's next step (not_allowed) */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/seller/wallet": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** The seller wallet: balances, this month's sales and commission, per-sale breakdown and payouts */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description The wallet */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            availableCents: number;
-                            pendingCents: number;
-                            month: {
-                                /** @description Item totals this month (UTC) */
-                                salesCents: number;
-                                commissionCents: number;
-                            };
-                            paidOutThisYearCents: number;
-                            /** @description The latest 50 packages, newest first */
-                            sales: {
-                                packageId: string;
-                                label: string;
-                                /** Format: date-time */
-                                date: string;
-                                itemsTotalCents: number;
-                                commissionPercent: number;
-                                commissionCents: number;
-                                shippingCents: number;
-                                /** @description Items − commission + shipping */
-                                netCents: number;
-                                /** @enum {string} */
-                                state: "pending" | "available" | "reversed";
-                                /**
-                                 * Format: date-time
-                                 * @description When a pending earning becomes available; unset until delivery
-                                 */
-                                availableAt?: string;
-                            }[];
-                            /** @description Newest first */
-                            withdrawals: components["schemas"]["Withdrawal"][];
-                        };
-                    };
-                };
-                /** @description Not signed in */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not a seller */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description The account has no store, or no such item in it */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/seller/wallet/withdrawals": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Asks for a payout of $20 or more from the available balance; auto-processing pays it out */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": {
-                        /** @description Up to the available balance */
-                        amountCents: number;
-                    };
-                };
-            };
-            responses: {
-                /** @description The withdrawal, pending */
-                201: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Withdrawal"];
-                    };
-                };
-                /** @description Under $20 */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not signed in */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not a seller */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description The account has no store, or no such item in it */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description More than the available balance (insufficient_funds) */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/seller/questions": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Questions about the store's products: waiting for its answer, or answered by it, with each tab's count
-         * @description The store answers with POST /api/questions/{id}/answers, which gives the answer the Seller badge and tells the asker.
-         */
-        get: {
-            parameters: {
-                query?: {
-                    tab?: "waiting" | "answered";
-                };
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description One tab of questions */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            counts: {
-                                waiting: number;
-                                answered: number;
-                            };
-                            /** @description Newest first */
-                            questions: components["schemas"]["SellerQuestion"][];
-                        };
-                    };
-                };
-                /** @description Not signed in */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not a seller */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description The account has no store, or no such item in it */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/seller/reviews": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Reviews of the store's offers, with its rating breakdown, happy buyers and reply rate */
-        get: {
-            parameters: {
-                query?: {
-                    filter?: "all" | "needs_reply" | "high" | "low";
-                    page?: number;
-                };
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description One page of reviews */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            summary: {
-                                average: number;
-                                count: number;
-                                /** @description Five stars first */
-                                bars: {
-                                    stars: number;
-                                    count: number;
-                                    percent: number;
-                                }[];
-                                recommendPercent: number;
-                                happyPercent: number;
-                                /** @description Reviews with the store's reply */
-                                replyPercent: number;
-                            };
-                            /** @description Newest first */
-                            reviews: components["schemas"]["Review"][];
-                            /** @description Reviews that pass the filter */
-                            total: number;
-                            page: number;
-                            pageSize: number;
-                        };
-                    };
-                };
-                /** @description Not signed in */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not a seller */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description The account has no store, or no such item in it */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/seller/reviews/{id}/reply": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /** Posts or replaces the store's public reply to a review; it is translated on save */
-        put: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": {
-                        text: string;
-                    };
-                };
-            };
-            responses: {
-                /** @description The review with its reply */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Review"];
-                    };
-                };
-                /** @description Invalid input */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not signed in */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not a seller */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description The account has no store, or no such item in it */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/seller/store": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** The seller's store profile, with the side menu's counts */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description The store */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["SellerStore"];
-                    };
-                };
-                /** @description Not signed in */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not a seller */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description The account has no store, or no such item in it */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /** Edits the store profile; the description is translated on save and the storefront address stays */
-        patch: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": {
-                        /**
-                         * Format: uri
-                         * @description A URL from POST /api/uploads
-                         */
-                        logo?: string;
-                        name?: string;
-                        description?: string;
-                        /** Format: email */
-                        email?: string;
-                        phone?: string;
-                        /** @enum {string} */
-                        country?: "IQ" | "IR" | "TR";
-                        city?: string;
-                        shipsWithinDays?: 1 | 2 | 3;
-                        /** @description Category slugs */
-                        categories?: string[];
-                    };
-                };
-            };
-            responses: {
-                /** @description The saved store */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["SellerStore"];
-                    };
-                };
-                /** @description Invalid input, unknown categories or a logo that is not an upload */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not signed in */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not a seller */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description The account has no store, or no such item in it */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        trace?: never;
-    };
-    "/api/admin/dashboard": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** The admin dashboard: 30 days of sales and commission, new users and sellers, packages by status, what waits, free-tier usage */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description The figures */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            last30: {
-                                /** @description Item totals of every seller, before commission */
-                                salesCents: number;
-                                commissionCents: number;
-                                newUsers: number;
-                                /** @description Stores opened */
-                                newSellers: number;
-                            };
-                            /** @description Every order ever placed */
-                            orders: number;
-                            /** @description Count by status */
-                            packages: {
-                                [key: string]: number;
-                            };
-                            waiting: {
-                                pendingProducts: {
-                                    n: number;
-                                    /** @description Those with a likely duplicate */
-                                    duplicates: number;
-                                };
-                                /** @description Become-seller requests */
-                                sellerRequests: {
-                                    n: number;
-                                    cents?: number;
-                                };
-                                /** @description Become-admin requests */
-                                adminRequests: {
-                                    n: number;
-                                    cents?: number;
-                                };
-                                /** @description New-category requests, which always wait for a person */
-                                categoryRequests: {
-                                    n: number;
-                                    cents?: number;
-                                };
-                                /** @description Open returns, with what they will refund */
-                                returns: {
-                                    n: number;
-                                    cents?: number;
-                                };
-                                /** @description Pending withdrawals, with what they will pay out */
-                                withdrawals: {
-                                    n: number;
-                                    cents?: number;
-                                };
-                            };
-                            /** @description The last 30 days, oldest first, today included; days without sales are 0 */
-                            days: {
-                                /** Format: date */
-                                date: string;
-                                salesCents: number;
-                            }[];
-                            /** @description The app's own count for each free tier: today, this month or in all */
-                            usage: {
-                                key: string;
-                                name: string;
-                                /** @description A count, characters or bytes */
-                                used: number;
-                                limit: number;
-                                /** @enum {string} */
-                                period: "day" | "month" | "total";
-                                percent: number;
-                            }[];
-                        };
-                    };
-                };
-                /** @description Not signed in */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not a Super-admin, or the account is blocked */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/admin/settings": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** The platform settings and their change history */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description The settings */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            settings: {
-                                autoProcessing: boolean;
-                                autoProcessingSeconds: number;
-                                commissionPercent: number;
-                                shippingFeeCents: number;
-                                freeShippingFromCents: number;
-                            };
-                            /** @description The last 20 changes, newest first */
-                            history: {
-                                /** @enum {string} */
-                                field: "autoProcessing" | "autoProcessingSeconds" | "commissionPercent" | "shippingFeeCents" | "freeShippingFromCents";
-                                from: number | boolean;
-                                to: number | boolean;
-                                /** @description The admin's name */
-                                by: string;
-                                /** Format: date-time */
-                                at: string;
-                            }[];
-                            /** @description Turning auto-processing on: how many waiting items were scheduled */
-                            restarted?: number;
-                        };
-                    };
-                };
-                /** @description Not signed in */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not a Super-admin, or the account is blocked */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /**
-         * Change settings; each change is kept in the history
-         * @description Turning auto-processing on schedules every waiting item's next step once. Commission and shipping apply to checkouts from now on; placed packages keep theirs.
-         */
-        patch: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": {
-                        autoProcessing?: boolean;
-                        autoProcessingSeconds?: number;
-                        commissionPercent?: number;
-                        shippingFeeCents?: number;
-                        freeShippingFromCents?: number;
-                    };
-                };
-            };
-            responses: {
-                /** @description Saved */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            settings: {
-                                autoProcessing: boolean;
-                                autoProcessingSeconds: number;
-                                commissionPercent: number;
-                                shippingFeeCents: number;
-                                freeShippingFromCents: number;
-                            };
-                            /** @description The last 20 changes, newest first */
-                            history: {
-                                /** @enum {string} */
-                                field: "autoProcessing" | "autoProcessingSeconds" | "commissionPercent" | "shippingFeeCents" | "freeShippingFromCents";
-                                from: number | boolean;
-                                to: number | boolean;
-                                /** @description The admin's name */
-                                by: string;
-                                /** Format: date-time */
-                                at: string;
-                            }[];
-                            /** @description Turning auto-processing on: how many waiting items were scheduled */
-                            restarted?: number;
-                        };
-                    };
-                };
-                /** @description A value outside its limits */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not signed in */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not a Super-admin, or the account is blocked */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        trace?: never;
-    };
-    "/api/admin/products": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Catalog products (live and hidden) with search, status counts and offers */
-        get: {
-            parameters: {
-                query?: {
-                    q?: string;
-                    status?: "all" | "live" | "no_offers" | "hidden";
-                    page?: number;
-                };
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description One page of products */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            counts: {
-                                all: number;
-                                live: number;
-                                no_offers: number;
-                                hidden: number;
-                            };
-                            products: {
-                                id: string;
-                                slug: string;
-                                title: string;
-                                image?: string;
-                                brand: string;
-                                category: string;
-                                /** @description Its category's product type */
-                                type: string;
-                                /** @description Stores with an offer buyers can order now */
-                                sellers: number;
-                                /** @description The lowest of those offers */
-                                fromCents?: number;
-                                /** @enum {string} */
-                                status: "live" | "no_offers" | "hidden";
-                            }[];
-                            total: number;
-                            page: number;
-                            pageSize: number;
-                        };
-                    };
-                };
-                /** @description Invalid query */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not signed in */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not a Super-admin, or the account is blocked */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/admin/products/{slug}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /** Edit a product's title, description, brand or category, or hide or show it */
-        patch: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    slug: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": {
-                        title?: string;
-                        description?: string;
-                        /** @description Brand slug */
-                        brand?: string;
-                        /** @description Category slug; one with the same product type */
-                        category?: string;
-                        /** @description Hide it from the store, or show it again */
-                        hidden?: boolean;
-                    };
-                };
-            };
-            responses: {
-                /** @description Saved */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            slug: string;
-                            status: string;
-                        };
-                    };
-                };
-                /** @description Invalid input */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not signed in */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not a Super-admin, or the account is blocked */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description No live or hidden product has this slug */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        trace?: never;
-    };
-    "/api/admin/products/pending": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Seller-submitted products waiting for review, oldest first, with likely duplicates */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description The queue */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            products: {
-                                slug: string;
-                                title: string;
-                                images: string[];
-                                brand: string;
-                                category: string;
-                                /** @description The submitting seller's store */
-                                seller: string;
-                                /** Format: date-time */
-                                submittedAt: string;
-                                /** @description Live products of the same brand with a similar title, closest first */
-                                duplicates: {
-                                    slug: string;
-                                    title: string;
-                                    image?: string;
-                                    /** @description Title, category and each field */
-                                    comparison: {
-                                        label: string;
-                                        pending: string;
-                                        existing: string;
-                                        differs: boolean;
-                                    }[];
-                                }[];
-                            }[];
-                        };
-                    };
-                };
-                /** @description Not signed in */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not a Super-admin, or the account is blocked */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/admin/products/pending/{slug}/approve": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Approve a pending product: it goes live and the seller is told */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    slug: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Live */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            slug: string;
-                            status: string;
-                        };
-                    };
-                };
-                /** @description Not signed in */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not a Super-admin, or the account is blocked */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description No pending product has this slug */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/admin/products/pending/{slug}/reject": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Reject a pending product with a reason the seller sees */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    slug: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": {
-                        reason: string;
-                    };
-                };
-            };
-            responses: {
-                /** @description Rejected */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            slug: string;
-                            status: string;
-                        };
-                    };
-                };
-                /** @description No reason, or too long */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not signed in */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not a Super-admin, or the account is blocked */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description No pending product has this slug */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/admin/products/pending/{slug}/merge": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Merge a pending product into a live one: its offers move onto the live product */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    slug: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": {
-                        /** @description Slug of the live product to merge into */
-                        into: string;
-                    };
-                };
-            };
-            responses: {
-                /** @description Merged */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            slug: string;
-                            status: string;
-                        };
-                    };
-                };
-                /** @description Invalid input */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not signed in */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not a Super-admin, or the account is blocked */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description No such pending product, or no such live product to merge into */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/admin/categories": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Every category, oldest first, with its four names, parent, type and product count */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description The categories */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            categories: {
-                                id: string;
-                                slug: string;
-                                /** @description Written by the admin in all four languages; none is machine translated */
-                                name: {
-                                    en: string;
-                                    fa: string;
-                                    ar: string;
-                                    ckb: string;
-                                };
-                                parent?: string;
-                                productType: {
-                                    id: string;
-                                    name: string;
-                                };
-                                icon?: string;
-                                /** @description Products in it, whatever their status */
-                                products: number;
-                            }[];
-                        };
-                    };
-                };
-                /** @description Not signed in */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not a Super-admin, or the account is blocked */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        /** Add a category with names in all four languages */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": {
-                        /** @description Written by the admin in all four languages; none is machine translated */
-                        name: {
-                            en: string;
-                            fa: string;
-                            ar: string;
-                            ckb: string;
-                        };
-                        /**
-                         * @description None for a top-level one
-                         * @default null
-                         */
-                        parent?: string | null;
-                        productType: string;
-                        /** @description For the categories menu, e.g. smartphone */
-                        icon?: string;
-                    };
-                };
-            };
-            responses: {
-                /** @description Added */
-                201: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            id: string;
-                            slug: string;
-                        };
-                    };
-                };
-                /** @description Invalid input, an unknown parent or type */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not signed in */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not a Super-admin, or the account is blocked */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/admin/categories/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        /** Remove an empty category */
-        delete: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Removed */
-                204: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content?: never;
-                };
-                /** @description Not signed in */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not a Super-admin, or the account is blocked */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description No such category or brand */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description It holds products (has_products) or categories (has_children) */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        options?: never;
-        head?: never;
-        /** Rename, move, retype or re-icon a category */
-        patch: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": {
-                        /** @description Written by the admin in all four languages; none is machine translated */
-                        name?: {
-                            en: string;
-                            fa: string;
-                            ar: string;
-                            ckb: string;
-                        };
-                        /**
-                         * @description None for a top-level one
-                         * @default null
-                         */
-                        parent?: string | null;
-                        productType?: string;
-                        /** @description For the categories menu, e.g. smartphone */
-                        icon?: string;
-                    };
-                };
-            };
-            responses: {
-                /** @description Saved */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            id: string;
-                            slug: string;
-                        };
-                    };
-                };
-                /** @description Invalid input, or a parent under itself */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not signed in */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not a Super-admin, or the account is blocked */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description No such category or brand */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description A new type while it holds products (has_products) */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        trace?: never;
-    };
-    "/api/admin/brands": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Every brand, A to Z, with its categories, product count and switch */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description The brands */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            brands: {
-                                id: string;
-                                slug: string;
-                                name: string;
-                                logo?: string;
-                                categories: {
-                                    id: string;
-                                    name: string;
-                                }[];
-                                products: number;
-                                hidden: boolean;
-                            }[];
-                        };
-                    };
-                };
-                /** @description Not signed in */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not a Super-admin, or the account is blocked */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        /** Add a brand */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": {
-                        name: string;
-                        /** @default [] */
-                        categories?: string[];
-                        /**
-                         * @description Off: left out of the brand lists
-                         * @default false
-                         */
-                        hidden?: boolean;
-                    };
-                };
-            };
-            responses: {
-                /** @description Added */
-                201: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            id: string;
-                            slug: string;
-                        };
-                    };
-                };
-                /** @description Invalid input */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not signed in */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not a Super-admin, or the account is blocked */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description The name is taken (duplicate_name) */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/admin/brands/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /** Rename a brand, change its categories, or switch it on or off */
-        patch: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": {
-                        name?: string;
-                        /** @default [] */
-                        categories?: string[];
-                        /**
-                         * @description Off: left out of the brand lists
-                         * @default false
-                         */
-                        hidden?: boolean;
-                    };
-                };
-            };
-            responses: {
-                /** @description Saved */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            id: string;
-                            slug: string;
-                        };
-                    };
-                };
-                /** @description Invalid input */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not signed in */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not a Super-admin, or the account is blocked */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description No such category or brand */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description The name is taken (duplicate_name) */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        trace?: never;
-    };
-    "/api/admin/types": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Every product type with its fields, the categories using it and their products */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description The types */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            types: {
-                                id: string;
-                                name: string;
-                                fields: {
-                                    /** @description An existing field's key; none for a new one */
-                                    key: string;
-                                    label: string;
-                                    /**
-                                     * @description Cannot change on an existing field
-                                     * @enum {string}
-                                     */
-                                    kind: "text" | "number" | "choice";
-                                    /** @description Number fields: mAh, in, g */
-                                    unit?: string;
-                                    /** @description Choice fields: at least 2; keep an existing choice's key */
-                                    choices?: {
-                                        key?: string;
-                                        label: string;
-                                    }[];
-                                    /** @default false */
-                                    required: boolean;
-                                    /** @default false */
-                                    filter: boolean;
-                                    /**
-                                     * @description Text fields only
-                                     * @default false
-                                     */
-                                    translated: boolean;
-                                    /**
-                                     * @description Choice fields: buyers pick a version
-                                     * @default false
-                                     */
-                                    axis: boolean;
-                                    removed: boolean;
-                                }[];
-                                /** @description Names of the categories using it */
-                                categories: string[];
-                                products: number;
-                            }[];
-                        };
-                    };
-                };
-                /** @description Not signed in */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not a Super-admin, or the account is blocked */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        /** Add a product type */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": {
-                        name: string;
-                        fields: {
-                            /** @description An existing field's key; none for a new one */
-                            key?: string;
-                            label: string;
-                            /**
-                             * @description Cannot change on an existing field
-                             * @enum {string}
-                             */
-                            kind: "text" | "number" | "choice";
-                            /** @description Number fields: mAh, in, g */
-                            unit?: string;
-                            /** @description Choice fields: at least 2; keep an existing choice's key */
-                            choices?: {
-                                key?: string;
-                                label: string;
-                            }[];
-                            /** @default false */
-                            required?: boolean;
-                            /** @default false */
-                            filter?: boolean;
-                            /**
-                             * @description Text fields only
-                             * @default false
-                             */
-                            translated?: boolean;
-                            /**
-                             * @description Choice fields: buyers pick a version
-                             * @default false
-                             */
-                            axis?: boolean;
-                        }[];
-                    };
-                };
-            };
-            responses: {
-                /** @description Added */
-                201: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            id: string;
-                            name: string;
-                        };
-                    };
-                };
-                /** @description Invalid input: an empty name, two fields with one name, a choice field with fewer than 2 choices, or a field's kind changed */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not signed in */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not a Super-admin, or the account is blocked */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description The name is taken (duplicate_name) */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/admin/types/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /** Rename a product type or change its fields */
-        patch: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": {
-                        name?: string;
-                        fields?: {
-                            /** @description An existing field's key; none for a new one */
-                            key?: string;
-                            label: string;
-                            /**
-                             * @description Cannot change on an existing field
-                             * @enum {string}
-                             */
-                            kind: "text" | "number" | "choice";
-                            /** @description Number fields: mAh, in, g */
-                            unit?: string;
-                            /** @description Choice fields: at least 2; keep an existing choice's key */
-                            choices?: {
-                                key?: string;
-                                label: string;
-                            }[];
-                            /** @default false */
-                            required?: boolean;
-                            /** @default false */
-                            filter?: boolean;
-                            /**
-                             * @description Text fields only
-                             * @default false
-                             */
-                            translated?: boolean;
-                            /**
-                             * @description Choice fields: buyers pick a version
-                             * @default false
-                             */
-                            axis?: boolean;
-                        }[];
-                    };
-                };
-            };
-            responses: {
-                /** @description Saved */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            id: string;
-                            name: string;
-                        };
-                    };
-                };
-                /** @description Invalid input: an empty name, two fields with one name, a choice field with fewer than 2 choices, or a field's kind changed */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not signed in */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not a Super-admin, or the account is blocked */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description No such product type */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description The name is taken (duplicate_name) */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        trace?: never;
-    };
-    "/api/admin/orders": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Every order, newest first, with search, status counts and each package's status */
-        get: {
-            parameters: {
-                query?: {
-                    /** @description Order number, buyer or seller */
-                    q?: string;
-                    status?: "all" | "paid" | "checking" | "sending" | "partly_delivered" | "delivered" | "cancelled" | "return_requested" | "returned";
-                    page?: number;
-                };
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description One page of orders */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            counts: {
-                                [key: string]: number;
-                            };
-                            orders: {
-                                number: string;
-                                /** Format: date-time */
-                                placedAt: string;
-                                buyer: string;
-                                packages: {
-                                    store: string;
-                                    /** @enum {string} */
-                                    status: "paid" | "checking" | "sending" | "delivered" | "cancelled" | "return_requested" | "returned";
-                                }[];
-                                totalCents: number;
-                                /** @enum {string} */
-                                status: "paid" | "checking" | "sending" | "partly_delivered" | "delivered" | "cancelled" | "return_requested" | "returned";
-                            }[];
-                            total: number;
-                            page: number;
-                            pageSize: number;
-                        };
-                    };
-                };
-                /** @description Invalid query */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not signed in */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not a Super-admin, or the account is blocked */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/admin/orders/{number}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** One order: buyer, payment, packages with their steps and actions, and its activity */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    number: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description The order */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            number: string;
-                            /** Format: date-time */
-                            placedAt: string;
-                            buyer: {
-                                name: string;
-                                email?: string;
-                                /** @description Orders they placed in all */
-                                orders: number;
-                                /** @description Their store, when they sell */
-                                store?: string;
-                            };
-                            address?: {
-                                [key: string]: string | number;
-                            };
-                            payment: {
-                                itemsTotalCents: number;
-                                shippingCents: number;
-                                discount?: {
-                                    code: string;
-                                    cents: number;
-                                };
-                                totalCents: number;
-                                walletCents: number;
-                                cardCents: number;
-                                refundedCents: number;
-                            };
-                            packages: {
-                                id: string;
-                                /** @description PK-10482-1 */
-                                label: string;
-                                store: {
-                                    name: string;
-                                    slug?: string;
-                                };
-                                items: {
-                                    title: string;
-                                    image?: string;
-                                    options: {
-                                        label: string;
-                                        value: string;
-                                    }[];
-                                    condition?: string;
-                                    grade?: string;
-                                    priceCents: number;
-                                    quantity: number;
-                                }[];
-                                itemsTotalCents: number;
-                                shippingCents: number;
-                                discountShareCents: number;
-                                /** @enum {string} */
-                                status: "paid" | "checking" | "sending" | "delivered" | "cancelled" | "return_requested" | "returned";
-                                steps: {
-                                    /** @enum {string} */
-                                    status: "paid" | "checking" | "sending" | "delivered" | "cancelled" | "return_requested" | "returned";
-                                    /** Format: date-time */
-                                    at: string;
-                                }[];
-                                /**
-                                 * @description The step an admin can move it to
-                                 * @enum {string}
-                                 */
-                                next?: "checking" | "sending" | "delivered";
-                                /** @description Paid or Checking */
-                                cancellable: boolean;
-                                refundedCents: number;
-                                /** @description What the buyer paid for it, less refunds; for a seller's package, at most its earning */
-                                refundableCents: number;
-                            }[];
-                            /** @description Newest first */
-                            activity: {
-                                /** @enum {string} */
-                                kind: "placed" | "status" | "refund";
-                                /** @description Its number in the order, from 1 */
-                                package?: number;
-                                /** @enum {string} */
-                                status?: "paid" | "checking" | "sending" | "delivered" | "cancelled" | "return_requested" | "returned";
-                                amountCents?: number;
-                                /** @enum {string} */
-                                reason?: "returned" | "damaged" | "goodwill";
-                                /** @description Who did it; none for auto-processing */
-                                by?: string;
-                                /** Format: date-time */
-                                at: string;
-                            }[];
-                        };
-                    };
-                };
-                /** @description Not signed in */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not a Super-admin, or the account is blocked */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description No such order */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/admin/packages/{id}/step": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Move a package to its next step by hand and tell the buyer
-         * @description Works with auto-processing on or off; while on, the next step is then scheduled.
-         */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": {
-                        /** @enum {string} */
-                        to: "checking" | "sending" | "delivered";
-                    };
-                };
-            };
-            responses: {
-                /** @description Moved */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            /** @enum {string} */
-                            status: "checking" | "sending" | "delivered";
-                        };
-                    };
-                };
-                /** @description Invalid input */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not signed in */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not a Super-admin, or the account is blocked */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description No such package */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not the package's next step (not_allowed) */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/admin/packages/{id}/cancel": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Cancel a Paid or Checking package for the buyer: they get what they paid for it */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Cancelled */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            refundCents: number;
-                        };
-                    };
-                };
-                /** @description Not signed in */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not a Super-admin, or the account is blocked */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description No such package */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Already sending, delivered or cancelled (not_cancellable) */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/admin/packages/{id}/refund": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Refund part or all of a package to the buyer's wallet, from the seller's earning */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": {
-                        amountCents: number;
-                        /** @enum {string} */
-                        reason: "returned" | "damaged" | "goodwill";
-                    };
-                };
-            };
-            responses: {
-                /** @description Refunded */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            amountCents: number;
-                        };
-                    };
-                };
-                /** @description More than is left to refund */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not signed in */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not a Super-admin, or the account is blocked */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description No such package */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Cancelled or returned (not_refundable), or the seller's wallet holds too little (insufficient_funds) */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/admin/users": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Every account, newest first, with search, type counts and account facts */
-        get: {
-            parameters: {
-                query?: {
-                    /** @description Name or email */
-                    q?: string;
-                    type?: "all" | "buyers" | "sellers" | "admins" | "blocked";
-                    page?: number;
-                };
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description One page of accounts */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            counts: {
-                                [key: string]: number;
-                            };
-                            users: {
-                                id: string;
-                                name: string;
-                                email?: string;
-                                emailVerified: boolean;
-                                avatarUrl?: string;
-                                roles: ("user" | "seller" | "superadmin")[];
-                                /** Format: date-time */
-                                joinedAt: string;
-                                /** Format: date-time */
-                                lastActiveAt?: string;
-                                /** @description email_code alone when the account has no password or linked login */
-                                signedInWith: ("password" | "google" | "telegram" | "email_code")[];
-                                /** @description From their first saved address */
-                                phone?: string;
-                                orders: number;
-                                spentCents: number;
-                                store?: {
-                                    id: string;
-                                    name: string;
-                                    slug: string;
-                                    /** Format: date-time */
-                                    since: string;
-                                };
-                                blocked: boolean;
-                                blockReason?: string;
-                                /** @description The Owner admin or a demo account: other admins cannot change it */
-                                protected: boolean;
-                            }[];
-                            total: number;
-                            page: number;
-                            pageSize: number;
-                        };
-                    };
-                };
-                /** @description Invalid query */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not signed in */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not a Super-admin, or the account is blocked */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/admin/users/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** One account */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description The account */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            id: string;
-                            name: string;
-                            email?: string;
-                            emailVerified: boolean;
-                            avatarUrl?: string;
-                            roles: ("user" | "seller" | "superadmin")[];
-                            /** Format: date-time */
-                            joinedAt: string;
-                            /** Format: date-time */
-                            lastActiveAt?: string;
-                            /** @description email_code alone when the account has no password or linked login */
-                            signedInWith: ("password" | "google" | "telegram" | "email_code")[];
-                            /** @description From their first saved address */
-                            phone?: string;
-                            orders: number;
-                            spentCents: number;
-                            store?: {
-                                id: string;
-                                name: string;
-                                slug: string;
-                                /** Format: date-time */
-                                since: string;
-                            };
-                            blocked: boolean;
-                            blockReason?: string;
-                            /** @description The Owner admin or a demo account: other admins cannot change it */
-                            protected: boolean;
-                        };
-                    };
-                };
-                /** @description Not signed in */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not a Super-admin, or the account is blocked */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description No such account */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/admin/users/{id}/password-reset": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Email the person a password reset code, as Forgot password does */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Sent */
-                204: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content?: never;
-                };
-                /** @description Not signed in */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not a Super-admin, the account is blocked, or the target is the Owner admin or a demo account (protected_account) */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description No such account */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description The account has no email (no_email) */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description A code was sent less than 60 s ago (resend_wait) */
-                429: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/admin/users/{id}/block": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Block an account with a reason and sign it out everywhere */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": {
-                        reason: string;
-                    };
-                };
-            };
-            responses: {
-                /** @description Blocked */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            id: string;
-                            name: string;
-                            email?: string;
-                            emailVerified: boolean;
-                            avatarUrl?: string;
-                            roles: ("user" | "seller" | "superadmin")[];
-                            /** Format: date-time */
-                            joinedAt: string;
-                            /** Format: date-time */
-                            lastActiveAt?: string;
-                            /** @description email_code alone when the account has no password or linked login */
-                            signedInWith: ("password" | "google" | "telegram" | "email_code")[];
-                            /** @description From their first saved address */
-                            phone?: string;
-                            orders: number;
-                            spentCents: number;
-                            store?: {
-                                id: string;
-                                name: string;
-                                slug: string;
-                                /** Format: date-time */
-                                since: string;
-                            };
-                            blocked: boolean;
-                            blockReason?: string;
-                            /** @description The Owner admin or a demo account: other admins cannot change it */
-                            protected: boolean;
-                        };
-                    };
-                };
-                /** @description No reason, or a reason over 200 characters */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not signed in */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not a Super-admin, the account is blocked, or the target is the Owner admin or a demo account (protected_account) */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description No such account */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Your own account (own_account) */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/admin/users/{id}/unblock": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Unblock an account */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Unblocked */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            id: string;
-                            name: string;
-                            email?: string;
-                            emailVerified: boolean;
-                            avatarUrl?: string;
-                            roles: ("user" | "seller" | "superadmin")[];
-                            /** Format: date-time */
-                            joinedAt: string;
-                            /** Format: date-time */
-                            lastActiveAt?: string;
-                            /** @description email_code alone when the account has no password or linked login */
-                            signedInWith: ("password" | "google" | "telegram" | "email_code")[];
-                            /** @description From their first saved address */
-                            phone?: string;
-                            orders: number;
-                            spentCents: number;
-                            store?: {
-                                id: string;
-                                name: string;
-                                slug: string;
-                                /** Format: date-time */
-                                since: string;
-                            };
-                            blocked: boolean;
-                            blockReason?: string;
-                            /** @description The Owner admin or a demo account: other admins cannot change it */
-                            protected: boolean;
-                        };
-                    };
-                };
-                /** @description Not signed in */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not a Super-admin, the account is blocked, or the target is the Owner admin or a demo account (protected_account) */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description No such account */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/admin/users/{id}/demote": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Take the Super-admin role away; Super-admins manage each other */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Demoted */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            id: string;
-                            name: string;
-                            email?: string;
-                            emailVerified: boolean;
-                            avatarUrl?: string;
-                            roles: ("user" | "seller" | "superadmin")[];
-                            /** Format: date-time */
-                            joinedAt: string;
-                            /** Format: date-time */
-                            lastActiveAt?: string;
-                            /** @description email_code alone when the account has no password or linked login */
-                            signedInWith: ("password" | "google" | "telegram" | "email_code")[];
-                            /** @description From their first saved address */
-                            phone?: string;
-                            orders: number;
-                            spentCents: number;
-                            store?: {
-                                id: string;
-                                name: string;
-                                slug: string;
-                                /** Format: date-time */
-                                since: string;
-                            };
-                            blocked: boolean;
-                            blockReason?: string;
-                            /** @description The Owner admin or a demo account: other admins cannot change it */
-                            protected: boolean;
-                        };
-                    };
-                };
-                /** @description Not signed in */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not a Super-admin, the account is blocked, or the target is the Owner admin or a demo account (protected_account) */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description No such account */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Your own account (own_account) */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/admin/requests": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Seller, admin, new category, return and withdrawal requests, newest first */
-        get: {
-            parameters: {
-                query?: {
-                    view?: "waiting" | "handled";
-                    type?: "all" | "seller" | "admin" | "category" | "return" | "withdrawal";
-                    page?: number;
-                };
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description One page of requests */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            /** @description In this view */
-                            counts: {
-                                [key: string]: number;
-                            };
-                            requests: ({
-                                /** @constant */
-                                type: "seller";
-                                /** @description A return's id is its package's */
-                                id: string;
-                                /** Format: date-time */
-                                at: string;
-                                who: {
-                                    name: string;
-                                    email?: string;
-                                };
-                                /** @description The item's own status, e.g. pending or paid_out */
-                                status: string;
-                                waiting: boolean;
-                                /** @description Waits for a person: always for a new category, for the rest while auto-processing is off */
-                                manual: boolean;
-                                rejectReason?: string;
-                                /** Format: date-time */
-                                handledAt?: string;
-                                store: string;
-                                city: string;
-                                condition: string;
-                                categories: string[];
-                            } | {
-                                /** @constant */
-                                type: "admin";
-                                /** @description A return's id is its package's */
-                                id: string;
-                                /** Format: date-time */
-                                at: string;
-                                who: {
-                                    name: string;
-                                    email?: string;
-                                };
-                                /** @description The item's own status, e.g. pending or paid_out */
-                                status: string;
-                                waiting: boolean;
-                                /** @description Waits for a person: always for a new category, for the rest while auto-processing is off */
-                                manual: boolean;
-                                rejectReason?: string;
-                                /** Format: date-time */
-                                handledAt?: string;
-                                reason: string;
-                            } | {
-                                /** @constant */
-                                type: "category";
-                                /** @description A return's id is its package's */
-                                id: string;
-                                /** Format: date-time */
-                                at: string;
-                                who: {
-                                    name: string;
-                                    email?: string;
-                                };
-                                /** @description The item's own status, e.g. pending or paid_out */
-                                status: string;
-                                waiting: boolean;
-                                /** @description Waits for a person: always for a new category, for the rest while auto-processing is off */
-                                manual: boolean;
-                                rejectReason?: string;
-                                /** Format: date-time */
-                                handledAt?: string;
-                                store: string;
-                                /** @description In the language the seller wrote it in */
-                                name: string;
-                                locale: string;
-                                parent?: {
-                                    id: string;
-                                    name: string;
-                                };
-                                note: string;
-                            } | {
-                                /** @constant */
-                                type: "return";
-                                /** @description A return's id is its package's */
-                                id: string;
-                                /** Format: date-time */
-                                at: string;
-                                who: {
-                                    name: string;
-                                    email?: string;
-                                };
-                                /** @description The item's own status, e.g. pending or paid_out */
-                                status: string;
-                                waiting: boolean;
-                                /** @description Waits for a person: always for a new category, for the rest while auto-processing is off */
-                                manual: boolean;
-                                rejectReason?: string;
-                                /** Format: date-time */
-                                handledAt?: string;
-                                order: string;
-                                store: string;
-                                item: string;
-                                /** @enum {string} */
-                                reason: "changed_mind" | "damaged" | "not_as_described" | "wrong_item";
-                                details?: string;
-                                /** @description What approving pays back to the buyer's wallet */
-                                refundCents: number;
-                            } | {
-                                /** @constant */
-                                type: "withdrawal";
-                                /** @description A return's id is its package's */
-                                id: string;
-                                /** Format: date-time */
-                                at: string;
-                                who: {
-                                    name: string;
-                                    email?: string;
-                                };
-                                /** @description The item's own status, e.g. pending or paid_out */
-                                status: string;
-                                waiting: boolean;
-                                /** @description Waits for a person: always for a new category, for the rest while auto-processing is off */
-                                manual: boolean;
-                                rejectReason?: string;
-                                /** Format: date-time */
-                                handledAt?: string;
-                                store: string;
-                                amountCents: number;
-                                /** @description The store's available balance now */
-                                availableCents: number;
-                            })[];
-                            total: number;
-                            page: number;
-                            pageSize: number;
-                        };
-                    };
-                };
-                /** @description Invalid query */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not signed in */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not a Super-admin, or the account is blocked */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/admin/requests/{type}/{id}/approve": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Approve a request by hand, with auto-processing on or off, and tell the person
-         * @description Seller: opens the store. Admin: makes a Super-admin. Return: approves and refunds the buyer. Withdrawal: pays out.
-         */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    type: "seller" | "admin" | "return" | "withdrawal";
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Approved */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            status: string;
-                        };
-                    };
-                };
-                /** @description Invalid input */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not signed in */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not a Super-admin, or the account is blocked */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description No such request */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Handled already (not_waiting) */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/admin/requests/category/{id}/add": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Add a seller's requested category, with names in all four languages */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": {
-                        /** @description Written by the admin in all four languages; none is machine translated */
-                        name: {
-                            en: string;
-                            fa: string;
-                            ar: string;
-                            ckb: string;
-                        };
-                        /**
-                         * @description None for a top-level one
-                         * @default null
-                         */
-                        parent?: string | null;
-                        productType: string;
-                        /** @description For the categories menu, e.g. smartphone */
-                        icon?: string;
-                    };
-                };
-            };
-            responses: {
-                /** @description Added */
-                201: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            id: string;
-                            slug: string;
-                        };
-                    };
-                };
-                /** @description A missing name, parent or product type */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not signed in */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not a Super-admin, or the account is blocked */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description No such request */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Handled already (not_waiting) */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/admin/requests/{type}/{id}/reject": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Turn a request down with a reason the person sees
-         * @description A rejected withdrawal puts the money back in the store's available balance; a rejected return leaves the package delivered.
-         */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    type: "seller" | "admin" | "category" | "return" | "withdrawal";
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": {
-                        reason: string;
-                    };
-                };
-            };
-            responses: {
-                /** @description Rejected */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            /** @constant */
-                            status: "rejected";
-                        };
-                    };
-                };
-                /** @description No reason, or one over 300 characters */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not signed in */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not a Super-admin, or the account is blocked */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description No such request */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Handled already (not_waiting) */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/admin/finance": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Platform money: figures, commission by seller, discount-code cost and the ledger
-         * @description Every figure but sales is a sum of ledger entries.
-         */
-        get: {
-            parameters: {
-                query?: {
-                    type?: "all" | "deposit" | "order_payment" | "seller_earning" | "commission" | "refund" | "withdrawal" | "discount_cost" | "adjustment";
-                    page?: number;
-                };
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description The figures and one page of the ledger */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            figures: {
-                                /** @description Item totals of every sold package; from the orders, not the ledger */
-                                salesCents: number;
-                                /** @description Seller earnings, net of reversals */
-                                sellerEarningsCents: number;
-                                /** @description The platform's commission, net of reversals */
-                                commissionCents: number;
-                                /** @description What discount codes cost the platform */
-                                discountCostCents: number;
-                                /** @description Refunds into buyers' wallets */
-                                refundsCents: number;
-                                /** @description Withdrawals paid out to sellers' banks */
-                                paidOutCents: number;
-                                /** @description How many withdrawals were paid out */
-                                paidOut: number;
-                                /** @description The platform wallet's balance */
-                                platformNetCents: number;
-                            };
-                            /** @description Largest first; adds up to figures.commissionCents */
-                            commissionBySeller: {
-                                store: string;
-                                cents: number;
-                            }[];
-                            /** @description Largest first; adds up to figures.discountCostCents */
-                            discountCostByCode: {
-                                code: string;
-                                cents: number;
-                            }[];
-                            ledger: {
-                                entries: {
-                                    id: string;
-                                    /** Format: date-time */
-                                    at: string;
-                                    /** @enum {string} */
-                                    type: "deposit" | "order_payment" | "seller_earning" | "commission" | "refund" | "withdrawal" | "discount_cost" | "adjustment";
-                                    /** @enum {string} */
-                                    bucket: "available" | "pending";
-                                    wallet: {
-                                        /** @enum {string} */
-                                        kind: "user" | "seller" | "platform";
-                                        /** @description The person, the store, or Platform */
-                                        name: string;
-                                    };
-                                    /** @description Signed: in is positive */
-                                    amountCents: number;
-                                    balanceAfterCents: number;
-                                    ref: {
-                                        /** @enum {string} */
-                                        kind: "order" | "package" | "request" | "payment" | "seed";
-                                        id: string;
-                                        /** @description The order number, for an order or package */
-                                        order?: string;
-                                        /** @description The package's store */
-                                        store?: string;
-                                    };
-                                }[];
-                                total: number;
-                                page: number;
-                                pageSize: number;
-                            };
-                        };
-                    };
-                };
-                /** @description Invalid query */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not signed in */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not a Super-admin, or the account is blocked */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/admin/discounts": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Every discount code, newest first, with state, uses and cost */
-        get: {
-            parameters: {
-                query?: {
-                    state?: "all" | "active" | "scheduled" | "paused" | "ended";
-                };
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description The codes */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            counts: {
-                                [key: string]: number;
-                            };
-                            codes: {
-                                id: string;
-                                code: string;
-                                /** @enum {string} */
-                                kind: "percent" | "fixed";
-                                percent?: number;
-                                maxCents?: number;
-                                amountCents?: number;
-                                scope: {
-                                    /** @enum {string} */
-                                    kind: "cart" | "category" | "product" | "store";
-                                    id?: string;
-                                    /** @description The category, product or store */
-                                    name?: string;
-                                };
-                                minTotalCents: number;
-                                /** Format: date-time */
-                                startsAt: string;
-                                /** Format: date-time */
-                                endsAt?: string;
-                                maxUses?: number;
-                                maxUsesPerUser?: number;
-                                firstOrderOnly: boolean;
-                                active: boolean;
-                                showOnDeals: boolean;
-                                usedCount: number;
-                                /** @description What it has cost the platform, from the ledger */
-                                costCents: number;
-                                /** @enum {string} */
-                                state: "active" | "scheduled" | "paused" | "ended";
-                            }[];
-                        };
-                    };
-                };
-                /** @description Invalid query */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not signed in */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not a Super-admin, or the account is blocked */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        /** Make a discount code */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": {
-                        code: string;
-                        /** @enum {string} */
-                        kind: "percent" | "fixed";
-                        percent?: number | null;
-                        /** @description Percent codes: the most it takes off */
-                        maxCents?: number | null;
-                        /** @description Fixed codes: the amount off */
-                        amountCents?: number | null;
-                        /**
-                         * @description A category includes its subcategories; no id for the whole cart
-                         * @default {
-                         *       "kind": "cart"
-                         *     }
-                         */
-                        scope?: {
-                            /** @enum {string} */
-                            kind: "cart" | "category" | "product" | "store";
-                            id?: string;
-                        };
-                        /** @default 0 */
-                        minTotalCents?: number;
-                        /**
-                         * Format: date-time
-                         * @description Now when left out
-                         */
-                        startsAt?: string;
-                        endsAt?: string | null;
-                        maxUses?: number | null;
-                        maxUsesPerUser?: number | null;
-                        /** @default false */
-                        firstOrderOnly?: boolean;
-                        /**
-                         * @description Off is Paused
-                         * @default true
-                         */
-                        active?: boolean;
-                        /**
-                         * @description Listed in the Deals banner while it works
-                         * @default false
-                         */
-                        showOnDeals?: boolean;
-                    };
-                };
-            };
-            responses: {
-                /** @description Made */
-                201: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            id: string;
-                            code: string;
-                            /** @enum {string} */
-                            kind: "percent" | "fixed";
-                            percent?: number;
-                            maxCents?: number;
-                            amountCents?: number;
-                            scope: {
-                                /** @enum {string} */
-                                kind: "cart" | "category" | "product" | "store";
-                                id?: string;
-                                /** @description The category, product or store */
-                                name?: string;
-                            };
-                            minTotalCents: number;
-                            /** Format: date-time */
-                            startsAt: string;
-                            /** Format: date-time */
-                            endsAt?: string;
-                            maxUses?: number;
-                            maxUsesPerUser?: number;
-                            firstOrderOnly: boolean;
-                            active: boolean;
-                            showOnDeals: boolean;
-                            usedCount: number;
-                            /** @description What it has cost the platform, from the ledger */
-                            costCents: number;
-                            /** @enum {string} */
-                            state: "active" | "scheduled" | "paused" | "ended";
-                        };
-                    };
-                };
-                /** @description A form rule fails; `fields` says which */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not signed in */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not a Super-admin, or the account is blocked */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/admin/discounts/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /** Change a code's terms, or pause and resume it */
-        patch: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": {
-                        /** @enum {string} */
-                        kind?: "percent" | "fixed";
-                        percent?: number | null;
-                        /** @description Percent codes: the most it takes off */
-                        maxCents?: number | null;
-                        /** @description Fixed codes: the amount off */
-                        amountCents?: number | null;
-                        /** @description A category includes its subcategories; no id for the whole cart */
-                        scope?: {
-                            /** @enum {string} */
-                            kind: "cart" | "category" | "product" | "store";
-                            id?: string;
-                        };
-                        minTotalCents?: number;
-                        /**
-                         * Format: date-time
-                         * @description Now when left out
-                         */
-                        startsAt?: string;
-                        endsAt?: string | null;
-                        maxUses?: number | null;
-                        maxUsesPerUser?: number | null;
-                        firstOrderOnly?: boolean;
-                        /** @description Off is Paused */
-                        active?: boolean;
-                        /** @description Listed in the Deals banner while it works */
-                        showOnDeals?: boolean;
-                    };
-                };
-            };
-            responses: {
-                /** @description Saved */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            id: string;
-                            code: string;
-                            /** @enum {string} */
-                            kind: "percent" | "fixed";
-                            percent?: number;
-                            maxCents?: number;
-                            amountCents?: number;
-                            scope: {
-                                /** @enum {string} */
-                                kind: "cart" | "category" | "product" | "store";
-                                id?: string;
-                                /** @description The category, product or store */
-                                name?: string;
-                            };
-                            minTotalCents: number;
-                            /** Format: date-time */
-                            startsAt: string;
-                            /** Format: date-time */
-                            endsAt?: string;
-                            maxUses?: number;
-                            maxUsesPerUser?: number;
-                            firstOrderOnly: boolean;
-                            active: boolean;
-                            showOnDeals: boolean;
-                            usedCount: number;
-                            /** @description What it has cost the platform, from the ledger */
-                            costCents: number;
-                            /** @enum {string} */
-                            state: "active" | "scheduled" | "paused" | "ended";
-                        };
-                    };
-                };
-                /** @description A form rule fails; `fields` says which */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not signed in */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not a Super-admin, or the account is blocked */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description No such code */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        trace?: never;
-    };
-    "/api/admin/moderation": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Reported reviews and questions, and the recently hidden ones */
-        get: {
-            parameters: {
-                query?: {
-                    kind?: "all" | "review" | "question";
-                };
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description The queue */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            counts: {
-                                [key: string]: number;
-                            };
-                            /** @description Reported posts that are still up, most recently reported first */
-                            reports: {
-                                /** @enum {string} */
-                                kind: "review" | "question";
-                                id: string;
-                                product: {
-                                    title: string;
-                                    slug: string;
-                                };
-                                author: string;
-                                /** @description A review's seller */
-                                store?: string;
-                                stars?: number;
-                                title?: string;
-                                text: string;
-                                /** Format: date-time */
-                                postedAt: string;
-                                reports: number;
-                                /** @description Most given first; an empty reason is a report without one */
-                                reasons: {
-                                    reason: string;
-                                    n: number;
-                                }[];
-                                /** Format: date-time */
-                                lastReportedAt: string;
-                            }[];
-                            /** @description The last 20 hidden posts, newest first */
-                            hidden: {
-                                /** @enum {string} */
-                                kind: "review" | "question";
-                                id: string;
-                                product: {
-                                    title: string;
-                                    slug: string;
-                                };
-                                author: string;
-                                reason?: string;
-                                /** Format: date-time */
-                                hiddenAt?: string;
-                            }[];
-                        };
-                    };
-                };
-                /** @description Invalid query */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not signed in */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not a Super-admin, or the account is blocked */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/admin/moderation/{kind}/{id}/{action}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Hide and warn, Hide, Keep, or Restore a review or question
-         * @description Hide and warn also tells the author, in the app and by email. Hiding a review takes it out of its product's and store's ratings; restoring puts it back. Every action dismisses the post's reports.
-         */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    kind: "review" | "question";
-                    id: string;
-                    action: "hide_warn" | "hide" | "keep" | "restore";
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Done */
-                204: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content?: never;
-                };
-                /** @description Invalid input */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not signed in */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not a Super-admin, or the account is blocked */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description No such review or question */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Hidden already, or not hidden (not_allowed) */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/admin/home": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** The home page content to edit: the draft, or the published page if none */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description The content */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            slides: {
-                                title: string;
-                                product: {
-                                    id: string;
-                                    slug: string;
-                                    title: string;
-                                };
-                                on: boolean;
-                            }[];
-                            sections: {
-                                /** @enum {string} */
-                                type: "categories" | "trust" | "flash_deals" | "used_deals" | "best_sellers" | "fashion" | "new_arrivals" | "category_rail" | "recently_viewed" | "top_brands";
-                                category?: string;
-                                on: boolean;
-                            }[];
-                            flashDeals: {
-                                /** Format: date-time */
-                                endsAt: string;
-                                products: {
-                                    id: string;
-                                    slug: string;
-                                    title: string;
-                                }[];
-                            };
-                            /** @description Saved changes that the home page does not show yet */
-                            unpublished: boolean;
-                        };
-                    };
-                };
-                /** @description Not signed in */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not a Super-admin, or the account is blocked */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description The home page has no content yet */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        /** Save the whole page as a draft; the home page changes only on Publish */
-        put: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": {
-                        /** @description In order; titles in the admin's language */
-                        slides: {
-                            title: string;
-                            product: string;
-                            on: boolean;
-                        }[];
-                        /** @description In the order of the page */
-                        sections: {
-                            /** @enum {string} */
-                            type: "categories" | "trust" | "flash_deals" | "used_deals" | "best_sellers" | "fashion" | "new_arrivals" | "category_rail" | "recently_viewed" | "top_brands";
-                            /** @description A category rail's category slug */
-                            category?: string;
-                            on: boolean;
-                        }[];
-                        flashDeals: {
-                            /** Format: date-time */
-                            endsAt: string;
-                            products: string[];
-                        };
-                    };
-                };
-            };
-            responses: {
-                /** @description Saved */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            slides: {
-                                title: string;
-                                product: {
-                                    id: string;
-                                    slug: string;
-                                    title: string;
-                                };
-                                on: boolean;
-                            }[];
-                            sections: {
-                                /** @enum {string} */
-                                type: "categories" | "trust" | "flash_deals" | "used_deals" | "best_sellers" | "fashion" | "new_arrivals" | "category_rail" | "recently_viewed" | "top_brands";
-                                category?: string;
-                                on: boolean;
-                            }[];
-                            flashDeals: {
-                                /** Format: date-time */
-                                endsAt: string;
-                                products: {
-                                    id: string;
-                                    slug: string;
-                                    title: string;
-                                }[];
-                            };
-                            /** @description Saved changes that the home page does not show yet */
-                            unpublished: boolean;
-                        };
-                    };
-                };
-                /** @description A product or category that does not exist, or a list too long */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not signed in */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not a Super-admin, or the account is blocked */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/admin/home/publish": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Publish the draft: the home page shows it from now on */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Published */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            slides: {
-                                title: string;
-                                product: {
-                                    id: string;
-                                    slug: string;
-                                    title: string;
-                                };
-                                on: boolean;
-                            }[];
-                            sections: {
-                                /** @enum {string} */
-                                type: "categories" | "trust" | "flash_deals" | "used_deals" | "best_sellers" | "fashion" | "new_arrivals" | "category_rail" | "recently_viewed" | "top_brands";
-                                category?: string;
-                                on: boolean;
-                            }[];
-                            flashDeals: {
-                                /** Format: date-time */
-                                endsAt: string;
-                                products: {
-                                    id: string;
-                                    slug: string;
-                                    title: string;
-                                }[];
-                            };
-                            /** @description Saved changes that the home page does not show yet */
-                            unpublished: boolean;
-                        };
-                    };
-                };
-                /** @description Not signed in */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not a Super-admin, or the account is blocked */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description No draft (nothing_to_publish) */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-}
-export type webhooks = Record<string, never>;
-export interface components {
-    schemas: {
-        AdminRequestInput: {
-            reason: string;
-        };
-        AdvanceJob: {
-            /** @enum {string} */
-            kind: "package" | "return" | "seller_request" | "admin_request" | "product" | "withdrawal";
-            id: string;
-            from: string;
-            to: string;
-        };
-        User: {
-            id: string;
+  "/api/health": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Health check */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description The server and the database are up */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              ok: boolean;
+              /** @enum {string} */
+              db: "up" | "down";
+            };
+          };
+        };
+        /** @description The database is down */
+        503: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              ok: boolean;
+              /** @enum {string} */
+              db: "up" | "down";
+            };
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/auth/signup": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Create an account with email and password, and sign in */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: {
+        content: {
+          "application/json": {
             name: string;
-            email: string | null;
-            emailVerified: boolean;
-            roles: ("user" | "seller" | "superadmin")[];
+            /** Format: email */
+            email: string;
+            password: string;
+          };
+        };
+      };
+      responses: {
+        /** @description Signed up. Sets the access and refresh cookies. */
+        201: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              user: components["schemas"]["User"];
+            };
+          };
+        };
+        /** @description A field is not valid, or the password is too weak */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description The email already has an account */
+        409: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/auth/signin": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Sign in with email and password */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: {
+        content: {
+          "application/json": {
+            /** Format: email */
+            email: string;
+            password: string;
+          };
+        };
+      };
+      responses: {
+        /** @description Signed in. Sets the access and refresh cookies. */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              user: components["schemas"]["User"];
+            };
+          };
+        };
+        /** @description A field is not valid */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description The email or password is wrong */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description The account is blocked */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Too many tries from this IP or for this email; see Retry-After */
+        429: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/auth/signout": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Sign out this session and clear the cookies */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Signed out */
+        204: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/auth/refresh": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Swap the refresh cookie for new cookies */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Refreshed. Sets the access and refresh cookies. */
+        204: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+        /** @description No refresh cookie, or the session has ended */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/auth/session": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** The signed-in user, or null for a visitor; never 401 */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description The session */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              user: components["schemas"]["User"] | null;
+              /** @description No valid access cookie, but a refresh cookie to try: refresh, then ask again */
+              canRefresh: boolean;
+            };
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/auth/me": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** The signed-in user */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description The user */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              user: components["schemas"]["User"];
+            };
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description The account is blocked */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/auth/email/send": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Email a 6-digit code to confirm the signed-in user's email */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Sent */
+        204: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+        /** @description The account has no email */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description The email is already confirmed */
+        409: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Too many tries from this IP or for this email; see Retry-After, or a code was sent under 60 s ago (resend_wait) */
+        429: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/auth/email/verify": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Confirm the signed-in user's email with the emailed code */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: {
+        content: {
+          "application/json": {
+            code: string;
+          };
+        };
+      };
+      responses: {
+        /** @description Confirmed */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              user: components["schemas"]["User"];
+            };
+          };
+        };
+        /** @description A field is not valid, the code is wrong (with tries left) or has expired */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Too many tries from this IP or for this email; see Retry-After, or 5 wrong codes: send a new one */
+        429: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/auth/code/send": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Email a sign-in code (answers 204 whether or not the account exists) */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: {
+        content: {
+          "application/json": {
+            /** Format: email */
+            email: string;
+          };
+        };
+      };
+      responses: {
+        /** @description Sent if the account exists */
+        204: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+        /** @description A field is not valid */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Too many tries from this IP or for this email; see Retry-After, or a code was sent under 60 s ago (resend_wait) */
+        429: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/auth/code/verify": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Sign in with an emailed code */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: {
+        content: {
+          "application/json": {
+            /** Format: email */
+            email: string;
+            code: string;
+          };
+        };
+      };
+      responses: {
+        /** @description Signed in. Sets the access and refresh cookies. */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              user: components["schemas"]["User"];
+            };
+          };
+        };
+        /** @description A field is not valid, the code is wrong (with tries left) or has expired */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description The account is blocked */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Too many tries from this IP or for this email; see Retry-After, or 5 wrong codes: send a new one */
+        429: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/auth/password/forgot": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Email a password reset code (answers 204 whether or not the account exists) */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: {
+        content: {
+          "application/json": {
+            /** Format: email */
+            email: string;
+          };
+        };
+      };
+      responses: {
+        /** @description Sent if the account exists */
+        204: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+        /** @description A field is not valid */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Too many tries from this IP or for this email; see Retry-After, or a code was sent under 60 s ago (resend_wait) */
+        429: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/auth/password/reset": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Set a new password with the reset code; signs out every other session */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: {
+        content: {
+          "application/json": {
+            /** Format: email */
+            email: string;
+            code: string;
+            password: string;
+          };
+        };
+      };
+      responses: {
+        /** @description Password set and signed in. Sets the access and refresh cookies. */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              user: components["schemas"]["User"];
+            };
+          };
+        };
+        /** @description A field is not valid, the code is wrong (with tries left) or has expired */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description The account is blocked */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Too many tries from this IP or for this email; see Retry-After, or 5 wrong codes: send a new one */
+        429: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/auth/google": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Start Google sign-in, or with link=1 link Google to the signed-in account: redirects to Google */
+    get: {
+      parameters: {
+        query?: {
+          link?: "1";
+        };
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description To Google, or back with error=google_off when Google is not set up */
+        302: {
+          headers: {
+            Location?: string;
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/auth/google/callback": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Google sends the browser back here. Signs in, links Google to an account with the same confirmed email, or creates the account; in link mode, links Google to the signed-in user */
+    get: {
+      parameters: {
+        query?: {
+          code?: string;
+          state?: string;
+          error?: string;
+        };
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Sign-in: to / (sets the access and refresh cookies), or /signin?error= google_cancelled, google_failed, email_taken (the email's account is not confirmed) or blocked. Link: to /account/profile?linked=google, or /account/profile?error= google_cancelled, google_failed or google_in_use (another account has it); /signin?error=signed_out when not signed in */
+        302: {
+          headers: {
+            Location?: string;
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/auth/telegram": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Sign in with the data the Telegram Login Widget returns; creates the account once */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: {
+        content: {
+          "application/json": {
+            id: number;
+            first_name: string;
+            last_name?: string;
+            username?: string;
+            /** Format: uri */
+            photo_url?: string;
+            auth_date: number;
+            hash: string;
+          } & {
+            [key: string]: unknown;
+          };
+        };
+      };
+      responses: {
+        /** @description Signed in. Sets the access and refresh cookies. */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              user: components["schemas"]["User"];
+            };
+          };
+        };
+        /** @description A field is not valid */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description The hash is wrong or the data is over a day old */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description The account is blocked */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Telegram sign-in is not set up */
+        503: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/me": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** The signed-in user's profile */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description The profile */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              user: components["schemas"]["User"];
+              hasPassword: boolean;
+              google: boolean;
+              telegram: boolean;
+            };
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description The account is blocked */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /** Change name, locale, email or password, or remove the photo. A new email must be confirmed again (a code is emailed); a new password signs out every other session */
+    patch: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: {
+        content: {
+          "application/json": {
+            name?: string;
             /** @enum {string} */
-            locale: "en" | "fa" | "ar" | "ckb";
-            avatarUrl: string | null;
-            /**
-             * Format: date-time
-             * @description Member since
-             */
-            createdAt: string;
+            locale?: "en" | "fa" | "ar" | "ckb";
+            /** Format: email */
+            email?: string;
+            password?: string;
+            currentPassword?: string;
+            /** @constant */
+            removeAvatar?: true;
+          };
         };
-        Category: {
-            slug: string;
-            name: string;
-            icon?: string;
-            /** @description Its own picture, else that of its best-selling product */
-            image?: string;
-            /** @description Live products in it and in everything below it */
-            count: number;
-            children: components["schemas"]["Category"][];
+      };
+      responses: {
+        /** @description Saved */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              user: components["schemas"]["User"];
+              hasPassword: boolean;
+              google: boolean;
+              telegram: boolean;
+            };
+          };
         };
-        ProductCard: {
-            slug: string;
-            title: string;
-            brand: string;
-            image?: string;
-            rating: number;
-            ratingCount: number;
-            /** @description The best offer that passes the filters, a new one if there is */
-            offer?: {
+        /** @description A field is not valid, or the current password is wrong */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description The account is blocked */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description The email is used by another account */
+        409: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    trace?: never;
+  };
+  "/api/me/avatar": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Upload a new avatar and save its URL on the profile */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      /** @description The image file itself: JPEG, PNG or WebP, up to 5 MB */
+      requestBody?: {
+        content: {
+          "image/*": string;
+        };
+      };
+      responses: {
+        /** @description Saved */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              user: components["schemas"]["User"];
+              hasPassword: boolean;
+              google: boolean;
+              telegram: boolean;
+            };
+          };
+        };
+        /** @description No image in the body */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description The account is blocked */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description The image is over 5 MB */
+        413: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not a JPEG, PNG or WebP image */
+        415: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Image uploads are not set up */
+        503: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/me/telegram": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Link Telegram to the signed-in account, with the Login Widget's data */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: {
+        content: {
+          "application/json": {
+            id: number;
+            first_name: string;
+            last_name?: string;
+            username?: string;
+            /** Format: uri */
+            photo_url?: string;
+            auth_date: number;
+            hash: string;
+          } & {
+            [key: string]: unknown;
+          };
+        };
+      };
+      responses: {
+        /** @description Linked */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              user: components["schemas"]["User"];
+              hasPassword: boolean;
+              google: boolean;
+              telegram: boolean;
+            };
+          };
+        };
+        /** @description A field is not valid */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not signed in, or Telegram could not confirm the data */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description The account is blocked */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description This Telegram account is linked to another account */
+        409: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Telegram sign-in is not set up */
+        503: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/me/{provider}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /** Unlink Google or Telegram (link Google with GET /api/auth/google?link=1); the last way to sign in cannot be removed */
+    delete: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          provider: "google" | "telegram";
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Unlinked */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              user: components["schemas"]["User"];
+              hasPassword: boolean;
+              google: boolean;
+              telegram: boolean;
+            };
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description The account is blocked */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description It is the account's only way to sign in */
+        409: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/me/sessions": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** The devices signed in to this account; `current` marks this one */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description The sessions */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              sessions: {
                 id: string;
-                priceCents: number;
-                compareAtCents?: number;
-                /** @enum {string} */
-                condition: "new" | "used";
-                /** @enum {string} */
-                grade?: "like_new" | "good" | "fair";
-                inStock: boolean;
-                stock: number;
-                store: string;
-                /** @description Deals lists (discount or minDiscount) only, for a discounted offer: units sold in the last 7 days ÷ (those + its stock), in whole percent */
-                claimedPercent?: number;
+                device: string;
+                /** Format: date-time */
+                lastUsedAt: string;
+                current: boolean;
+              }[];
             };
-            usedFromCents?: number;
-            /** @description Lowest new price in stock, whatever the filters */
-            newFromCents?: number;
-            /** @description Stores with a matching offer in stock */
-            sellerCount: number;
-            /**
-             * Format: date-time
-             * @description When it was added to the catalog
-             */
-            createdAt: string;
-            /** @description Only with soldWithin */
-            sales?: {
-                /** @description Units sold in the soldWithin window */
-                units: number;
-                /** @description Its place among every product sold in the window; 1 sells most */
-                rank?: number;
-                /** @description Places up (positive) or down since the window before; null when new to it */
-                change: number | null;
-            };
+          };
         };
-        Product: {
-            slug: string;
-            title: string;
-            description?: string;
-            images: string[];
-            brand: {
-                slug: string;
-                name: string;
-            };
-            /** @description From the department down to its own */
-            categories: {
-                slug: string;
-                name: string;
-            }[];
-            rating: number;
-            ratingCount: number;
-            soldCount: number;
-            /** @description What the buyer picks, such as colour and storage */
-            axes: {
-                key: string;
-                label: string;
-                options: {
-                    value: string;
-                    label: string;
-                }[];
-            }[];
-            variants: {
-                id: string;
-                /** @description Option value by axis key */
-                axes: {
-                    [key: string]: string;
-                };
-                /** @description The one of the product's pictures that shows this variant */
-                image?: string;
-                /** @description Cheapest first, sold-out offers last. None is best when all are sold out */
-                new: components["schemas"]["Offer"][];
-                /** @description Cheapest first, sold-out offers last. None is best when all are sold out */
-                used: components["schemas"]["Offer"][];
-            }[];
-            /** @description In the order of the product type, without the axes */
-            specs: {
-                key: string;
-                label: string;
-                value: string | number;
-                unit?: string;
-            }[];
-            similar: components["schemas"]["ProductCard"][];
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
         };
-        Offer: {
-            id: string;
-            /** @description The buy box offer of this variant and condition */
-            best: boolean;
-            /**
-             * @description Used offers only
-             * @enum {string}
-             */
-            grade?: "like_new" | "good" | "fair";
-            priceCents: number;
-            compareAtCents?: number;
-            stock: number;
-            handlingDays: number;
-            /** @description 0 for no seller warranty */
-            warrantyMonths: number;
-            /** @description The seller's own; empty for a new offer */
-            photos: string[];
-            /** @description The condition note of a used offer */
-            note?: string;
-            store: {
+        /** @description The account is blocked */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/me/sessions/{id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /** Sign one device out */
+    delete: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Signed out */
+        204: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description The account is blocked */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description No such session */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/uploads": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Upload an image; returns its public URL */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      /** @description The image file itself: JPEG, PNG or WebP, up to 5 MB */
+      requestBody?: {
+        content: {
+          "image/*": string;
+        };
+      };
+      responses: {
+        /** @description Stored */
+        201: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              /** Format: uri */
+              url: string;
+            };
+          };
+        };
+        /** @description No image in the body */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description The image is over 5 MB */
+        413: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not a JPEG, PNG or WebP image */
+        415: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Image uploads are not set up */
+        503: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/categories": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** The category tree, named in the language of Accept-Language */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description The tree */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              categories: components["schemas"]["Category"][];
+            };
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/brands": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Every brand an admin has not switched off, best-selling first */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description The brands */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              brands: {
                 slug: string;
                 name: string;
                 logo?: string;
-                rating: number;
-                happyPercent: number;
+                /** @description Slugs of the categories it sells in */
+                categories: string[];
+              }[];
             };
+          };
         };
-        Store: {
-            slug: string;
-            name: string;
-            logo?: string;
-            city?: string;
-            description?: string;
-            /** Format: date-time */
-            startedAt: string;
-            trust: {
-                rating: number;
-                ratingCount: number;
-                happyPercent: number;
-                /** @description Average of its offers, in whole days; left out without offers */
-                handlingDays?: number;
-                soldCount: number;
-                replyHours?: number;
-            };
-            /** @description The longest seller warranty among its offers; 0 for none */
-            warrantyMonths: number;
-            productCount: number;
-            /** @description The level below the departments, such as Phones; most products first */
-            categories: {
-                value: string;
-                label: string;
-                /** @description Products it would show with the other filters on */
-                count: number;
-            }[];
-            /** @description Most products first */
-            brands: {
-                slug: string;
-                name: string;
-                count: number;
-            }[];
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/products": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Live products, filtered, sorted and paged, with the counts of every filter */
+    get: {
+      parameters: {
+        query?: {
+          /** @description Search words in any language; typos are allowed when nothing matches as typed */
+          q?: string;
+          /** @description Slug; includes the categories below it */
+          category?: string;
+          /** @description Brand slugs, any of them */
+          brand?: string[];
+          /** @description Store slugs, any of them */
+          store?: string[];
+          /** @description Only these products, in this order (a guest's recent visits) */
+          slug?: string[];
+          /** @description Any of them; used covers every grade */
+          condition?: ("new" | "used" | "like_new" | "good" | "fair")[];
+          /** @description A filter field of the category's type as key:value, or key:min-max for a number field (either end may be left out). Without a category only colour works; other keys are ignored */
+          field?: string[];
+          minPriceCents?: number;
+          maxPriceCents?: number;
+          /** @description This many stars and up */
+          rating?: number;
+          inStock?: "true";
+          discount?: "true";
+          /** @description At least this many percent off the compare-at price (Deals) */
+          minDiscount?: number;
+          /** @description Products added in the last this many days (New arrivals) */
+          addedWithin?: number;
+          /** @description Only products sold in the last this many days, from placed orders without cancelled or returned packages; with sort=best_selling they rank by those units (Best sellers). Cards then carry `sales` */
+          soldWithin?: number;
+          sort?:
+            | "relevance"
+            | "newest"
+            | "best_selling"
+            | "most_viewed"
+            | "price_asc"
+            | "price_desc"
+            | "top_rated";
+          page?: number;
         };
-        Review: {
-            id: string;
-            /** @description First name and last initial, such as Sara K. */
-            author: string;
-            stars: number;
-            title: string;
-            text: string;
-            pros: string[];
-            cons: string[];
-            photos: string[];
-            recommend?: boolean;
-            /**
-             * @description The language it is written in, when known (see POST /api/translations)
-             * @enum {string}
-             */
-            lang?: "en" | "fa" | "ar" | "ckb";
-            product: {
-                slug: string;
-                title: string;
-                image?: string;
-            };
-            /** @description The variant bought, such as Colour: Graphite */
-            options: {
-                label: string;
-                value: string;
-            }[];
-            /** @enum {string} */
-            condition: "new" | "used";
-            /** @enum {string} */
-            grade?: "like_new" | "good" | "fair";
-            store: {
-                name: string;
-                slug: string;
-            };
-            /** @description The store's public reply */
-            reply?: {
-                text: string;
-                /** Format: date-time */
-                createdAt: string;
-            };
-            likes: number;
-            dislikes: number;
-            /**
-             * @description The signed-in reader's vote; left out when none or signed out
-             * @enum {string}
-             */
-            myVote?: "like" | "dislike";
-            /** Format: date-time */
-            createdAt: string;
-        };
-        FeaturedCode: {
-            code: string;
-            /** @enum {string} */
-            kind: "percent" | "fixed";
-            percent?: number;
-            /** @description Percent codes: the most it takes off */
-            maxCents?: number;
-            /** @description Fixed codes: the amount off */
-            amountCents?: number;
-            /** @description The item total it needs; 0 for none */
-            minTotalCents: number;
-            firstOrderOnly: boolean;
-            /** Format: date-time */
-            endsAt?: string;
-            scope: {
-                /** @enum {string} */
-                kind: "cart" | "category" | "product" | "store";
-                /** @description The category, product or store */
-                name?: string;
-            };
-        };
-        Cart: {
-            packages: {
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description One page of products */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              products: components["schemas"]["ProductCard"][];
+              total: number;
+              page: number;
+              pageSize: number;
+              filters: {
+                category: {
+                  value: string;
+                  label: string;
+                  /** @description Products it would show with the other filters on */
+                  count: number;
+                }[];
+                brand: {
+                  value: string;
+                  label: string;
+                  /** @description Products it would show with the other filters on */
+                  count: number;
+                }[];
                 store: {
-                    slug: string;
-                    name: string;
-                    logo?: string;
-                    rating: number;
+                  value: string;
+                  label: string;
+                  /** @description Products it would show with the other filters on */
+                  count: number;
+                }[];
+                condition: {
+                  /** @enum {string} */
+                  value: "new" | "used" | "like_new" | "good" | "fair";
+                  /** @description Products it would show with the other filters on */
+                  count: number;
+                }[];
+                rating: {
+                  value: string;
+                  /** @description Products it would show with the other filters on */
+                  count: number;
+                }[];
+                /** @description Products it would show with the other filters on */
+                inStock: number;
+                /** @description Products it would show with the other filters on */
+                discount: number;
+                minDiscount: {
+                  value: string;
+                  /** @description Products it would show with the other filters on */
+                  count: number;
+                }[];
+                addedWithin: {
+                  value: string;
+                  /** @description Products it would show with the other filters on */
+                  count: number;
+                }[];
+                /** @description Only on lists that read sales: soldWithin, discount or minDiscount */
+                soldWithin?: {
+                  value: string;
+                  /** @description Products it would show with the other filters on */
+                  count: number;
+                }[];
+                /** @description In cents */
+                price?: {
+                  min: number;
+                  max: number;
                 };
-                items: {
-                    offerId: string;
-                    productSlug: string;
-                    title: string;
-                    /** @description For Saved for later lines, which have no package */
-                    storeName: string;
-                    image?: string;
-                    /** @description The variant's picked choices, such as Colour: Graphite */
-                    options: {
-                        label: string;
-                        value: string;
-                    }[];
-                    /** @enum {string} */
-                    condition: "new" | "used";
-                    /** @enum {string} */
-                    grade?: "like_new" | "good" | "fair";
-                    priceCents: number;
-                    compareAtCents?: number;
-                    stock: number;
-                    handlingDays: number;
-                    quantity: number;
-                    /** @description False when sold out, paused or the product is hidden */
-                    available: boolean;
-                    /** @description The price when last added or changed, if it has changed since */
-                    priceWasCents?: number;
-                    /** @description Fewer in stock now than the quantity */
-                    stockShort: boolean;
-                }[];
-                /** @description Available lines only */
-                itemsTotalCents: number;
-                shippingCents: number;
-                totalCents: number;
-            }[];
-            /** @description Saved for later, outside the totals */
-            saved: {
-                offerId: string;
-                productSlug: string;
-                title: string;
-                /** @description For Saved for later lines, which have no package */
-                storeName: string;
-                image?: string;
-                /** @description The variant's picked choices, such as Colour: Graphite */
-                options: {
-                    label: string;
+                fields: {
+                  key: string;
+                  label: string;
+                  /** @enum {string} */
+                  kind: "text" | "number" | "choice";
+                  unit?: string;
+                  /** @description Text and choice fields */
+                  options?: {
                     value: string;
+                    label: string;
+                    /** @description Products it would show with the other filters on */
+                    count: number;
+                  }[];
+                  /** @description Number fields */
+                  range?: {
+                    min: number;
+                    max: number;
+                  };
                 }[];
-                /** @enum {string} */
-                condition: "new" | "used";
-                /** @enum {string} */
-                grade?: "like_new" | "good" | "fair";
-                priceCents: number;
-                compareAtCents?: number;
-                stock: number;
-                handlingDays: number;
-                quantity: number;
-                /** @description False when sold out, paused or the product is hidden */
-                available: boolean;
-                /** @description The price when last added or changed, if it has changed since */
-                priceWasCents?: number;
-                /** @description Fewer in stock now than the quantity */
-                stockShort: boolean;
-            }[];
-            /** @description Available items in the cart, for the badge */
-            count: number;
-            itemsTotalCents: number;
-            shippingCents: number;
-            totalCents: number;
-            freeShippingFromCents: number;
+              };
+            };
+          };
         };
-        Address: {
+        /** @description A filter is not valid */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/products/{slug}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Everything on a product's page; each call counts one view, and a signed-in one is kept in /api/visits */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          slug: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description The product */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Product"];
+          };
+        };
+        /** @description No live product has this slug */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/products/{slug}/price-history": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** The product's best new and used prices over the last 6 months */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          slug: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Its price points */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              /** @description Oldest first; each holds from its date until the next. The best new and used price in stock across all variants, null while there is none */
+              points: {
+                /** Format: date-time */
+                at: string;
+                newCents: number | null;
+                usedCents: number | null;
+              }[];
+              /** @description Null when it had no such offer in the window */
+              new: {
+                lowestCents: number;
+                highestCents: number;
+                /** @description Null while none is in stock */
+                currentCents: number | null;
+              } | null;
+              /** @description Null when it had no such offer in the window */
+              used: {
+                lowestCents: number;
+                highestCents: number;
+                /** @description Null while none is in stock */
+                currentCents: number | null;
+              } | null;
+            };
+          };
+        };
+        /** @description No live product has this slug */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/search/suggest": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Products, categories, brands and stores for the search box, as you type */
+    get: {
+      parameters: {
+        query: {
+          q: string;
+        };
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description The matches of each group */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              products: components["schemas"]["ProductCard"][];
+              /** @description All products found, for the See all link */
+              total: number;
+              categories: {
+                slug: string;
+                name: string;
+                /** @description Products found in it; 0 when only its name matches */
+                count: number;
+              }[];
+              brands: {
+                slug: string;
+                name: string;
+                /** @description Products found in it; 0 when only its name matches */
+                count: number;
+              }[];
+              stores: {
+                slug: string;
+                name: string;
+                /** @description Products found in it; 0 when only its name matches */
+                count: number;
+                logo?: string;
+                rating: number;
+              }[];
+            };
+          };
+        };
+        /** @description The query is empty or longer than 100 characters */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/search/did-you-mean": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** The closest product titles for a query with a typo */
+    get: {
+      parameters: {
+        query: {
+          q: string;
+        };
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description The suggestions */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              /** @description The closest product titles; empty when the query matches as typed */
+              suggestions: string[];
+            };
+          };
+        };
+        /** @description The query is empty or longer than 100 characters */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/search/history": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** The signed-in user's last 10 searches and the popular ones */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description The searches */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              /** @description Newest first; empty when signed out */
+              recent: string[];
+              /** @description Most searched first, in the page's language */
+              popular: string[];
+            };
+          };
+        };
+      };
+    };
+    put?: never;
+    /** Remember a search the visitor ran (Enter), not each letter typed */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: {
+        content: {
+          "application/json": {
+            q: string;
+          };
+        };
+      };
+      responses: {
+        /** @description Remembered */
+        204: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+        /** @description The query is empty or longer than 100 characters */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Too many searches */
+        429: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    /** Forget one of the signed-in user's recent searches, or all without q */
+    delete: {
+      parameters: {
+        query?: {
+          q?: string;
+        };
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Forgotten */
+        204: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+        /** @description The query is empty or longer than 100 characters */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description The account is blocked */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/stores/{slug}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** A store's card, trust figures, categories and brands; its products are in /products */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          slug: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description The store */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Store"];
+          };
+        };
+        /** @description No store has this slug */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/stores/{slug}/reviews": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** A store's rating breakdown, happy-buyer share and cancel rate, with one page of the reviews of what it sold */
+    get: {
+      parameters: {
+        query?: {
+          sort?: "newest" | "helpful" | "highest" | "lowest";
+          /** @description Only this rating */
+          stars?: number;
+          /** @description Only reviews with photos */
+          photos?: "true";
+          /** @description Only reviews of new or used items */
+          condition?: "new" | "used";
+          page?: number;
+        };
+        header?: never;
+        path: {
+          slug: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description The summary and the reviews */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              reviews: components["schemas"]["Review"][];
+              /** @description Reviews that pass the filters */
+              total: number;
+              page: number;
+              pageSize: number;
+              summary: {
+                average: number;
+                count: number;
+                /** @description Five stars first */
+                bars: {
+                  stars: number;
+                  count: number;
+                  percent: number;
+                }[];
+                recommendPercent: number;
+                /** @description Reviewers who would recommend the store */
+                happyPercent: number;
+                /** @description Orders cancelled, such as 0.4 */
+                cancelPercent: number;
+              };
+            };
+          };
+        };
+        /** @description Invalid input */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description No store has this slug */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/home": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** The home page: hero slides, the order of the sections and the flash deals */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description The content */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              slides: {
+                title: string;
+                product: components["schemas"]["ProductCard"];
+                /** @description Up to 3 of one variant: its lowest price new, like new, good and fair, in that order */
+                priceTags: {
+                  priceCents: number;
+                  /** @enum {string} */
+                  condition: "new" | "used";
+                  /** @enum {string} */
+                  grade?: "like_new" | "good" | "fair";
+                }[];
+              }[];
+              /** @description In the order of the page; product rails load from /api/products */
+              sections: {
+                /** @enum {string} */
+                type:
+                  | "categories"
+                  | "trust"
+                  | "flash_deals"
+                  | "used_deals"
+                  | "best_sellers"
+                  | "fashion"
+                  | "new_arrivals"
+                  | "category_rail"
+                  | "recently_viewed"
+                  | "top_brands";
+                /** @description Slug, for a category rail */
+                category?: string;
+              }[];
+              /** @description Null once they have ended */
+              flashDeals: {
+                /** Format: date-time */
+                endsAt: string;
+                products: components["schemas"]["ProductCard"][];
+              } | null;
+            };
+          };
+        };
+        /** @description Nothing is published yet */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/discounts/featured": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Up to 5 codes an admin chose to show on Deals that work now, ending soonest first */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description The codes */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              codes: components["schemas"]["FeaturedCode"][];
+            };
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/settings/public": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** The settings anyone may see: commission, shipping and auto-processing */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description The settings */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              commissionPercent: number;
+              /** @description Per package */
+              shippingFeeCents: number;
+              /** @description A package's item total, before any discount, that ships free */
+              freeShippingFromCents: number;
+              /** @description Waiting items move on their own */
+              autoProcessing: boolean;
+              /** @description Seconds between steps */
+              autoProcessingSeconds: number;
+            };
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/cart": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** The cart, by store, with shipping per package and change flags */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description The cart */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Cart"];
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/cart/items": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Add an offer; the quantity is capped by stock */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: {
+        content: {
+          "application/json": {
+            offerId: string;
+            /** @default 1 */
+            quantity?: number;
+          };
+        };
+      };
+      responses: {
+        /** @description The cart */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Cart"];
+          };
+        };
+        /** @description Invalid input */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description The offer is not for sale */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Sold out (sold_out), or the cart is full (cart_full) */
+        409: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/cart/items/{offerId}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /** Remove a line */
+    delete: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          offerId: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description The cart */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Cart"];
+          };
+        };
+        /** @description Invalid input */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    options?: never;
+    head?: never;
+    /** Change the quantity (capped by stock), or save for later and back */
+    patch: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          offerId: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: {
+        content: {
+          "application/json": {
+            quantity?: number;
+            savedForLater?: boolean;
+          };
+        };
+      };
+      responses: {
+        /** @description The cart */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Cart"];
+          };
+        };
+        /** @description Invalid input */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not in the cart, or the offer is not for sale */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Sold out */
+        409: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    trace?: never;
+  };
+  "/api/cart/preview": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** A guest's cart from the browser, shaped like the account cart; nothing is saved */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: {
+        content: {
+          "application/json": {
+            items: {
+              offerId: string;
+              quantity: number;
+              /** @description The price when it was added */
+              seenPriceCents: number;
+              /** @default false */
+              savedForLater?: boolean;
+            }[];
+          };
+        };
+      };
+      responses: {
+        /** @description The cart */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Cart"];
+          };
+        };
+        /** @description Invalid input */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/cart/merge": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Add a guest cart into the account cart on sign-in
+     * @description Quantities add up with lines already there, capped by stock; offers no longer for sale are skipped.
+     */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: {
+        content: {
+          "application/json": {
+            items: {
+              offerId: string;
+              quantity: number;
+            }[];
+          };
+        };
+      };
+      responses: {
+        /** @description The cart */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Cart"];
+          };
+        };
+        /** @description Invalid input */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/addresses": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** The buyer's addresses */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description The addresses, the default first */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              addresses: components["schemas"]["Address"][];
+            };
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    put?: never;
+    /** Add an address; the first one becomes the default */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: {
+        content: {
+          "application/json": {
             /** @enum {string} */
             label: "home" | "work" | "other";
             fullName: string;
@@ -12838,589 +2906,10623 @@ export interface components {
             country: string;
             lat: number;
             lng: number;
-            id: string;
-            isDefault: boolean;
+            /** @default false */
+            isDefault?: boolean;
+          };
         };
-        Wallet: {
-            availableCents: number;
-            /** @description The latest 50, newest first */
-            entries: {
-                id: string;
-                /** @enum {string} */
-                type: "deposit" | "order_payment" | "seller_earning" | "commission" | "refund" | "withdrawal" | "discount_cost" | "adjustment";
-                /** @description Signed: money in is positive */
-                amountCents: number;
-                balanceAfterCents: number;
-                ref: {
-                    /** @enum {string} */
-                    kind: "order" | "package" | "request" | "payment" | "seed";
-                    id: string;
-                };
-                /** @description The order paid or refunded, for order and package refs */
-                orderNumber?: string;
-                /**
-                 * @description Why a package was refunded
-                 * @enum {string}
-                 */
-                refundFor?: "cancel" | "return";
-                /** Format: date-time */
-                createdAt: string;
-            }[];
-            /** @description Over the whole history */
-            totals: {
-                depositedCents: number;
-                deposits: number;
-                /** @description Paid for orders from the wallet, positive */
-                spentCents: number;
-                payments: number;
-                refundedCents: number;
-                refunds: number;
+      };
+      responses: {
+        /** @description The addresses, the default first */
+        201: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              addresses: components["schemas"]["Address"][];
             };
+          };
         };
-        PaymentConfirmation: {
+        /** @description Invalid input */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Already 20 addresses */
+        409: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/addresses/{id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /** Delete an address; if it was the default, the newest other one takes over */
+    delete: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description The addresses, the default first */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              addresses: components["schemas"]["Address"][];
+            };
+          };
+        };
+        /** @description Invalid input */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description No such address */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    options?: never;
+    head?: never;
+    /** Edit an address */
+    patch: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: {
+        content: {
+          "application/json": {
+            /** @enum {string} */
+            label?: "home" | "work" | "other";
+            fullName?: string;
+            phone?: string;
+            street?: string;
+            building?: string;
+            city?: string;
+            country?: string;
+            lat?: number;
+            lng?: number;
             /**
-             * @description refunded: paid, but the order could no longer be placed, so the money went to the wallet
-             * @enum {string}
+             * @description Make it the default; to change the default, set it on another
+             * @constant
              */
-            status: "succeeded" | "failed" | "pending" | "refunded";
-            /** @enum {string} */
-            purpose: "order" | "deposit";
-            /** @description The card payment, in cents */
-            amountCents: number;
-            orderNumber?: string;
+            isDefault?: true;
+          };
         };
-        CheckoutQuote: {
-            packages: {
-                store: {
-                    slug: string;
-                    name: string;
-                    logo?: string;
-                    rating: number;
-                };
-                items: {
-                    offerId: string;
-                    productSlug: string;
-                    title: string;
-                    /** @description For Saved for later lines, which have no package */
-                    storeName: string;
-                    image?: string;
-                    /** @description The variant's picked choices, such as Colour: Graphite */
-                    options: {
-                        label: string;
-                        value: string;
-                    }[];
-                    /** @enum {string} */
-                    condition: "new" | "used";
-                    /** @enum {string} */
-                    grade?: "like_new" | "good" | "fair";
-                    priceCents: number;
-                    compareAtCents?: number;
-                    stock: number;
-                    handlingDays: number;
-                    quantity: number;
-                    /** @description False when sold out, paused or the product is hidden */
-                    available: boolean;
-                    /** @description The price when last added or changed, if it has changed since */
-                    priceWasCents?: number;
-                    /** @description Fewer in stock now than the quantity */
-                    stockShort: boolean;
-                }[];
-                /** @description Available lines only */
-                itemsTotalCents: number;
-                shippingCents: number;
-                /** @description Items + shipping − the discount share */
-                totalCents: number;
-                discountShareCents: number;
-            }[];
-            itemsTotalCents: number;
-            shippingCents: number;
-            discount?: {
-                code: string;
-                cents: number;
+      };
+      responses: {
+        /** @description The addresses, the default first */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              addresses: components["schemas"]["Address"][];
             };
-            totalCents: number;
-            wallet: {
-                balanceCents: number;
-                /** @description Taken from the wallet */
-                useCents: number;
+          };
+        };
+        /** @description Invalid input */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description No such address */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    trace?: never;
+  };
+  "/api/addresses/{id}/default": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Make an address the default */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description The addresses, the default first */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              addresses: components["schemas"]["Address"][];
             };
-            /** @description Left to pay by card */
-            cardCents: number;
+          };
         };
-        CheckoutPayment: {
-            /** @description Paid by wallet: placed at once */
-            orderNumber: string;
-        } | {
-            /** @description MockGateway's page, where the buyer pays */
-            paymentUrl: string;
-            paymentIntentId: string;
+        /** @description Invalid input */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
         };
-        Order: {
-            number: string;
-            /** @example INV-10482 */
-            invoiceNumber: string;
-            /** @enum {string} */
-            status: "paid" | "checking" | "sending" | "partly_delivered" | "delivered" | "cancelled" | "return_requested" | "returned";
-            /** Format: date-time */
-            createdAt: string;
-            address: {
-                /** @enum {string} */
-                label?: "home" | "work" | "other";
-                fullName?: string;
-                phone?: string;
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description No such address */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/geocode": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Search for an address on OpenStreetMap (Nominatim)
+     * @description Answers repeated searches from a 30-day cache; new searches reach Nominatim at most once a second for the whole site.
+     */
+    get: {
+      parameters: {
+        query: {
+          q: string;
+        };
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Up to 5 places */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              results: {
+                /** @description The full address, for the list */
+                label: string;
+                lat: number;
+                lng: number;
                 street?: string;
-                building?: string;
                 city?: string;
                 country?: string;
+              }[];
             };
-            discount?: {
-                code: string;
-                cents: number;
-            };
-            itemsTotalCents: number;
-            shippingCents: number;
-            totalCents: number;
-            walletCents: number;
-            cardCents: number;
-            /** @description Paid partly by card: finds the order the card placed */
-            paymentIntentId?: string;
-            packages: {
-                id: string;
-                store: {
-                    name: string;
-                    slug: string;
-                    logo?: string;
-                    isPlatform: boolean;
-                };
-                /** @enum {string} */
-                status: "paid" | "checking" | "sending" | "delivered" | "cancelled" | "return_requested" | "returned";
-                history: {
-                    /** @enum {string} */
-                    status: "paid" | "checking" | "sending" | "delivered" | "cancelled" | "return_requested" | "returned";
-                    /** Format: date-time */
-                    at: string;
-                }[];
-                items: {
-                    /** @description The offer bought: with the package, the order line */
-                    offer: string;
-                    productSlug?: string;
-                    title?: string;
-                    image?: string;
-                    options: {
-                        label: string;
-                        value: string;
-                    }[];
-                    /** @enum {string} */
-                    condition?: "new" | "used";
-                    /** @enum {string} */
-                    grade?: "like_new" | "good" | "fair";
-                    priceCents: number;
-                    quantity: number;
-                }[];
-                itemsTotalCents: number;
-                shippingCents: number;
-                discountShareCents: number;
-                /** @description Items + shipping − the discount share */
-                totalCents: number;
-                /** Format: date-time */
-                deliveredAt?: string;
-                returnRequest?: {
-                    /** @enum {string} */
-                    reason: "changed_mind" | "damaged" | "not_as_described" | "wrong_item";
-                    details?: string;
-                    photos: string[];
-                    /** Format: date-time */
-                    at: string;
-                    /** @enum {string} */
-                    status: "pending" | "approved" | "refunded" | "rejected";
-                    rejectReason?: string;
-                };
-            }[];
+          };
         };
-        Notification: {
-            id: string;
+        /** @description Invalid input */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Another search went out less than a second ago (busy), or too many */
+        429: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Nominatim did not answer */
+        502: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/wallet": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** The buyer's wallet balance and history */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description The wallet */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Wallet"];
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/wallet/deposits": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Start a deposit ($5 to $10,000) paid by card
+     * @description Returns MockGateway's payment page. The buyer comes back to /account/wallet?payment_intent=…, and /api/payments/confirm credits the wallet.
+     */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: {
+        content: {
+          "application/json": {
+            amountCents: number;
+          };
+        };
+      };
+      responses: {
+        /** @description The payment to confirm */
+        201: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              /** @description MockGateway's page, where the buyer pays */
+              paymentUrl: string;
+              paymentIntentId: string;
+            };
+          };
+        };
+        /** @description Invalid input */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Card payments are not set up (payments_off) */
+        503: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/payments/webhook": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * MockGateway's webhook; not for the client
+     * @description Takes the payment id from the body, looks the payment up on MockGateway and settles it like the confirm route, once. Always answers 200.
+     */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: {
+        content: {
+          "application/json": {
+            [key: string]: unknown;
+          };
+        };
+      };
+      responses: {
+        /** @description Received */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              received: boolean;
+            };
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/payments/confirm": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Finish a card payment when the buyer returns from MockGateway
+     * @description Looks the payment up on MockGateway. Succeeded: places the order (or credits the deposit) once. Declined or canceled: releases the held stock at once.
+     */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: {
+        content: {
+          "application/json": {
+            paymentIntentId: string;
+          };
+        };
+      };
+      responses: {
+        /** @description How the payment ended */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["PaymentConfirmation"];
+          };
+        };
+        /** @description Invalid input */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not the buyer's payment (not_found) */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Card payments are not set up (payments_off) */
+        503: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/checkout/quote": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Price the cart for payment: packages, shipping, discount, wallet and card
+     * @description Free shipping is judged on each package's item total before the discount. The discount is split across the packages it applies to, in proportion to their totals.
+     */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: {
+        content: {
+          "application/json": {
+            code?: string;
+            /** @description The most to take from the wallet; default the whole balance */
+            walletCents?: number;
+          };
+        };
+      };
+      responses: {
+        /** @description The quote */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["CheckoutQuote"];
+          };
+        };
+        /** @description Invalid input */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Nothing in the cart can be bought (cart_empty) */
+        409: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description The code can't be used here (invalid_code), with the reason */
+        422: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/checkout/pay": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Pay for the cart by wallet, card, or wallet then card
+     * @description Holds the stock for 15 minutes. Paid by wallet alone, the order is placed at once. With a card part, it answers MockGateway's payment page; /api/payments/confirm places the order when the buyer returns, or puts the card's money in the wallet if it can no longer be placed.
+     */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: {
+        content: {
+          "application/json": {
+            code?: string;
+            /** @description The most to take from the wallet; default the whole balance */
+            walletCents?: number;
+            addressId: string;
+          };
+        };
+      };
+      responses: {
+        /** @description Placed, or waiting for the card */
+        201: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["CheckoutPayment"];
+          };
+        };
+        /** @description Invalid input */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description The address is not the buyer's (not_found) */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Nothing to buy (cart_empty), not enough stock (out_of_stock) or wallet money (insufficient_funds) */
+        409: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description The code can't be used (invalid_code), or the card part is under $0.50 (card_minimum) */
+        422: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Card payments are not set up (payments_off) */
+        503: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/orders": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** The buyer's orders, newest first, with their packages */
+    get: {
+      parameters: {
+        query?: {
+          status?:
+            | "paid"
+            | "checking"
+            | "sending"
+            | "partly_delivered"
+            | "delivered"
+            | "cancelled"
+            | "return_requested"
+            | "returned";
+        };
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description The orders */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              orders: components["schemas"]["Order"][];
+            };
+          };
+        };
+        /** @description Invalid input */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/orders/{number}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** One order: packages, each package's history, and the invoice data */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          number: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description The order */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Order"];
+          };
+        };
+        /** @description Invalid input */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not the buyer's order (not_found) */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/packages/{id}/cancel": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Cancel a package while it is Paid or Checking
+     * @description Refunds what was paid for the package to the wallet at once (its discount share is not refunded), takes back the seller's pending earning, the commission and the discount cost, and restores the stock.
+     */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Cancelled */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              /** @description Put in the buyer's wallet: items + shipping − its discount share */
+              refundCents: number;
+            };
+          };
+        };
+        /** @description Invalid input */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not the buyer's package (not_found) */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Already sending, delivered or cancelled (not_cancellable) */
+        409: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/packages/{id}/return": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Ask for a return within 7 days of delivery
+     * @description Opens a return request with a reason, optional details and up to 3 photos uploaded first. The package shows Return requested and its seller earning stays pending while the request is open.
+     */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: {
+        content: {
+          "application/json": {
             /** @enum {string} */
-            category: "orders" | "payments" | "requests" | "reviews" | "price_drops" | "promotions" | "security";
-            /** @enum {string} */
-            kind: "order_placed" | "package_checking" | "package_sent" | "package_delivered" | "package_cancelled" | "return_requested" | "return_approved" | "return_refunded" | "seller_approved" | "admin_approved" | "seller_rejected" | "admin_rejected" | "category_added" | "category_rejected" | "return_rejected" | "withdrawal_rejected" | "post_warned" | "deposit_added" | "earning_released" | "withdrawal_paid" | "product_live" | "price_drop" | "question_asked" | "question_answered" | "new_sign_in" | "password_changed";
-            /** @description The details the website words the kind with, e.g. order, store */
-            data: {
-                [key: string]: string | number;
-            };
-            /** @example /account/orders/SA-10482 */
-            link: string;
-            read: boolean;
-            /** Format: date-time */
-            createdAt: string;
+            reason: "changed_mind" | "damaged" | "not_as_described" | "wrong_item";
+            details?: string;
+            /** @default [] */
+            photos?: string[];
+          };
         };
-        /** @description Security has no switch: it is always on, in the app and by email */
-        NotificationPrefs: {
-            inApp: {
-                orders: boolean;
-                payments: boolean;
-                requests: boolean;
-                reviews: boolean;
-                price_drops: boolean;
-                promotions: boolean;
+      };
+      responses: {
+        /** @description Return requested */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              /** @enum {string} */
+              reason: "changed_mind" | "damaged" | "not_as_described" | "wrong_item";
+              details?: string;
+              photos: string[];
+              /** Format: date-time */
+              at: string;
             };
-            email: {
-                orders: boolean;
-                requests: boolean;
+          };
+        };
+        /** @description Invalid input */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not the buyer's package (not_found) */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not delivered, delivered over 7 days ago, or already returned once (not_returnable) */
+        409: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/notifications": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * The user's notifications, newest first, and the unread count
+     * @description Pages of `limit`: pass the last id as `before` while `hasMore`.
+     */
+    get: {
+      parameters: {
+        query?: {
+          unread?: "true";
+          category?:
+            | "orders"
+            | "payments"
+            | "requests"
+            | "reviews"
+            | "price_drops"
+            | "promotions"
+            | "security";
+          /** @description The last id of the previous page */
+          before?: string;
+          limit?: number;
+        };
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description A page of notifications */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              notifications: components["schemas"]["Notification"][];
+              /** @description All unread, whatever the filter */
+              unreadCount: number;
+              hasMore: boolean;
             };
+          };
         };
-        Translation: {
-            /** @description Reviews only */
-            title?: string;
-            text: string;
-            /** @description Reviews only */
-            pros?: string[];
-            /** @description Reviews only */
-            cons?: string[];
-            /** @description The language it was written in; null when not one the site offers */
-            from: ("en" | "fa" | "ar" | "ckb") | null;
+        /** @description Invalid input */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
         };
-        CategoryRequest: {
-            id: string;
-            /** @enum {string} */
-            status: "pending" | "added" | "rejected";
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/notifications/read-all": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Mark every notification read */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Done */
+        204: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/notifications/{id}/read": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Mark one notification read */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Done */
+        204: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+        /** @description Invalid input */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not the user's notification (not_found) */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/notifications/preferences": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Which categories reach the user in the app and by email */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description The switches */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["NotificationPrefs"];
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /** Turn categories on or off; Security cannot be turned off */
+    patch: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: {
+        content: {
+          "application/json": {
+            inApp?: {
+              orders?: boolean;
+              payments?: boolean;
+              requests?: boolean;
+              reviews?: boolean;
+              price_drops?: boolean;
+              promotions?: boolean;
+            };
+            email?: {
+              orders?: boolean;
+              requests?: boolean;
+            };
+          };
+        };
+      };
+      responses: {
+        /** @description The switches now */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["NotificationPrefs"];
+          };
+        };
+        /** @description Invalid input, e.g. a Security switch */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    trace?: never;
+  };
+  "/api/realtime/auth": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Let the signed-in user join their own private Pusher channel
+     * @description Called by pusher-js. The only channel allowed is `private-user-<the user's id>`; each new notification arrives on it as a `notification` event, and a `sessions` event whenever one of the user's sign-ins starts or ends.
+     */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: {
+        content: {
+          "application/x-www-form-urlencoded": {
+            socket_id: string;
+            /** @example private-user-665f1c2e8b3a4d0012345678 */
+            channel_name: string;
+          };
+          "application/json": {
+            socket_id: string;
+            /** @example private-user-665f1c2e8b3a4d0012345678 */
+            channel_name: string;
+          };
+        };
+      };
+      responses: {
+        /** @description The signature pusher-js joins with */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              auth: string;
+            };
+          };
+        };
+        /** @description Invalid input */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Another user's channel, or a blocked account (forbidden, blocked) */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Pusher is not set up (realtime_off) */
+        503: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/requests/category": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Ask for a new category (sellers)
+     * @description Never approved automatically: it waits until a Super-admin adds the category with names in all four languages.
+     */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: {
+        content: {
+          "application/json": {
             name: string;
-            /** @description Slug */
+            /** @description The slug of the category it goes under; leave out for a top-level one */
             parent?: string;
             note: string;
-            /** Format: date-time */
-            createdAt: string;
+          };
         };
-        SellerRequest: {
-            id: string;
-            /** @enum {string} */
-            status: "pending" | "approved" | "rejected";
-            rejectReason?: string;
+      };
+      responses: {
+        /** @description Sent, waiting for an admin */
+        201: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["CategoryRequest"];
+          };
+        };
+        /** @description Invalid input or an unknown parent category */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not a seller */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description The account has no store */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/requests/seller": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** The signed-in user's latest Become a seller request, or null */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description The latest request */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              request: components["schemas"]["SellerRequest"] | null;
+            };
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    put?: never;
+    /**
+     * Send a Become a seller request
+     * @description Multipart form data. Open to any account without a store, Super-admins included; one open request at a time. The identity photos are checked (JPEG or PNG under 5 MB) and thrown away: only that they were given and the number's last 4 characters are kept. Follows auto-processing: approval opens the store (its link made from the name) and adds the Seller role.
+     */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: {
+        content: {
+          "multipart/form-data": {
             name: string;
-            /** @description Category slugs */
+            /**
+             * Format: binary
+             * @description JPEG, PNG or WebP, up to 5 MB; kept as the store's logo
+             */
+            logo: string;
+            description: string;
+            /** @description Category slugs; send the field once per category */
             categories: string[];
+            /** @enum {string} */
+            condition: "new" | "used" | "both";
+            /** @enum {string} */
+            startingSize: "1-20" | "21-100" | "100+";
+            /** Format: email */
             email: string;
             phone: string;
             /** @enum {string} */
             country: "IQ" | "IR" | "TR";
             city: string;
-            history: {
-                /** @enum {string} */
-                status: "pending" | "approved" | "rejected";
-                /** Format: date-time */
-                at: string;
-            }[];
-            /** Format: date-time */
-            createdAt: string;
-        };
-        AdminRequest: {
-            id: string;
             /** @enum {string} */
-            status: "pending" | "approved" | "rejected";
-            rejectReason?: string;
-            reason: string;
-            history: {
-                /** @enum {string} */
-                status: "pending" | "approved" | "rejected";
-                /** Format: date-time */
-                at: string;
-            }[];
-            /** Format: date-time */
-            createdAt: string;
-        };
-        ReviewSummary: {
-            average: number;
-            count: number;
-            /** @description Five stars first */
-            bars: {
-                stars: number;
-                count: number;
-                percent: number;
-            }[];
-            recommendPercent: number;
-        };
-        Question: {
-            id: string;
-            /** @description First name and last initial, such as Sara K. */
-            author: string;
-            text: string;
+            idType: "national_id" | "passport";
+            idNumber: string;
             /**
-             * @description The language it is written in, when known (see POST /api/translations)
-             * @enum {string}
+             * Format: binary
+             * @description JPEG or PNG, up to 5 MB; checked and not kept
              */
-            lang?: "en" | "fa" | "ar" | "ckb";
-            likes: number;
-            dislikes: number;
+            idFront: string;
             /**
-             * @description The signed-in reader's vote; left out when none or signed out
-             * @enum {string}
+             * Format: binary
+             * @description JPEG or PNG, up to 5 MB; checked and not kept
              */
-            myVote?: "like" | "dislike";
-            /** Format: date-time */
-            createdAt: string;
-            /** @description Answers and replies */
-            answerCount: number;
-            /** @description Most helpful first */
-            answers: components["schemas"]["Answer"][];
-        };
-        Answer: {
-            id: string;
-            /** @description First name and last initial, such as Sara K. */
-            author: string;
-            text: string;
-            /**
-             * @description The language it is written in, when known (see POST /api/translations)
-             * @enum {string}
-             */
-            lang?: "en" | "fa" | "ar" | "ckb";
-            likes: number;
-            dislikes: number;
-            /**
-             * @description The signed-in reader's vote; left out when none or signed out
-             * @enum {string}
-             */
-            myVote?: "like" | "dislike";
-            /** Format: date-time */
-            createdAt: string;
+            idBack: string;
+            holder: string;
             /** @enum {string} */
-            badge?: "seller" | "store" | "verified_buyer";
-            /** @description Oldest first */
-            replies: components["schemas"]["Reply"][];
+            bank: "rafidain" | "rasheed" | "tbi" | "kib";
+            iban: string;
+            /** @constant */
+            agree: "true";
+          };
         };
-        Reply: {
-            id: string;
-            /** @description First name and last initial, such as Sara K. */
-            author: string;
-            text: string;
-            /**
-             * @description The language it is written in, when known (see POST /api/translations)
-             * @enum {string}
-             */
-            lang?: "en" | "fa" | "ar" | "ckb";
-            likes: number;
-            dislikes: number;
-            /**
-             * @description The signed-in reader's vote; left out when none or signed out
-             * @enum {string}
-             */
-            myVote?: "like" | "dislike";
-            /** Format: date-time */
-            createdAt: string;
-            /** @enum {string} */
-            badge?: "seller" | "store" | "verified_buyer";
+      };
+      responses: {
+        /** @description Sent, waiting for review */
+        201: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["SellerRequest"];
+          };
         };
-        MyQuestion: {
-            id: string;
-            /** @description First name and last initial, such as Sara K. */
-            author: string;
+        /** @description Invalid input, a wrong file type or an unknown category */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Already has a store (has_store) or an open request (request_open) */
+        409: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description The form is over 15 MB */
+        413: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not multipart/form-data (not_a_form) */
+        415: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Image uploads are not set up */
+        503: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/requests/admin": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** The signed-in user's latest Become an admin request, or null */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description The latest request */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              request: components["schemas"]["AdminRequest"] | null;
+            };
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    put?: never;
+    /**
+     * Send a Become an admin request
+     * @description Open to any account that is not a Super-admin; one open request at a time. Follows auto-processing (approved after one step, or by a Super-admin while it is off): approval adds the Super-admin role.
+     */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: {
+        content: {
+          "application/json": components["schemas"]["AdminRequestInput"];
+        };
+      };
+      responses: {
+        /** @description Sent, waiting for review */
+        201: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["AdminRequest"];
+          };
+        };
+        /** @description Invalid input */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Already a Super-admin (already_admin) or an open request (request_open) */
+        409: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/reviews": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** A product's review summary and one page of its reviews, sorted and filtered */
+    get: {
+      parameters: {
+        query: {
+          sort?: "newest" | "helpful" | "highest" | "lowest";
+          /** @description Only this rating */
+          stars?: number;
+          /** @description Only reviews with photos */
+          photos?: "true";
+          /** @description Only reviews of new or used items */
+          condition?: "new" | "used";
+          page?: number;
+          /** @description Its slug */
+          product: string;
+        };
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description The summary and the reviews */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              reviews: components["schemas"]["Review"][];
+              /** @description Reviews that pass the filters */
+              total: number;
+              page: number;
+              pageSize: number;
+              summary: components["schemas"]["ReviewSummary"];
+            };
+          };
+        };
+        /** @description Invalid input */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description No live product has this slug */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    put?: never;
+    /**
+     * Review a delivered order line; once per line, verified buyers only
+     * @description Photos are uploaded first with POST /api/uploads. The variant, store and condition are taken from the package.
+     */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: {
+        content: {
+          "application/json": {
+            stars: number;
+            title: string;
             text: string;
-            /**
-             * @description The language it is written in, when known (see POST /api/translations)
-             * @enum {string}
-             */
-            lang?: "en" | "fa" | "ar" | "ckb";
-            likes: number;
-            dislikes: number;
-            /**
-             * @description The signed-in reader's vote; left out when none or signed out
-             * @enum {string}
-             */
-            myVote?: "like" | "dislike";
-            /** Format: date-time */
-            createdAt: string;
-            /** @description Answers and replies */
-            answerCount: number;
-            /** @description Most helpful first */
-            answers: components["schemas"]["Answer"][];
-            product: {
-                slug: string;
+            /** @default [] */
+            pros?: string[];
+            /** @default [] */
+            cons?: string[];
+            /** @default [] */
+            photos?: string[];
+            recommend?: boolean;
+            package: string;
+            /** @description The order line: the offer bought in that package */
+            offer: string;
+          };
+        };
+      };
+      responses: {
+        /** @description The review */
+        201: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Review"];
+          };
+        };
+        /** @description Invalid input, or photos that are not the user's uploads */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not an item in the user's orders */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not delivered yet, or already reviewed */
+        409: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/reviews/to-review": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** The signed-in buyer's delivered order lines that have no review yet */
+    get: {
+      parameters: {
+        query?: {
+          /** @description Only lines of this product (its slug) */
+          product?: string;
+        };
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description The lines */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              /** @description Delivered order lines without a review, latest delivery first */
+              lines: {
+                package: string;
+                offer: string;
+                orderNumber: string;
+                productSlug: string;
                 title: string;
                 image?: string;
+                options: {
+                  label: string;
+                  value: string;
+                }[];
+                /** @enum {string} */
+                condition?: "new" | "used";
+                /** @enum {string} */
+                grade?: "like_new" | "good" | "fair";
+                store: {
+                  name: string;
+                  slug: string;
+                };
+                /** Format: date-time */
+                deliveredAt: string;
+              }[];
             };
-            /** @description Asked: the most helpful answer. Answered: the user's own answer */
-            featured?: components["schemas"]["Answer"];
+          };
         };
-        ListSummary: {
-            id: string;
+        /** @description Invalid input */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/reviews/mine": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** The signed-in user's reviews, hidden ones too */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description The reviews */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              /** @description Newest first */
+              reviews: components["schemas"]["Review"][];
+            };
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/reviews/{id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /** Change your review; the product's and store's totals follow */
+    put: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: {
+        content: {
+          "application/json": {
+            stars: number;
+            title: string;
+            text: string;
+            /** @default [] */
+            pros?: string[];
+            /** @default [] */
+            cons?: string[];
+            /** @default [] */
+            photos?: string[];
+            recommend?: boolean;
+          };
+        };
+      };
+      responses: {
+        /** @description The review */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Review"];
+          };
+        };
+        /** @description Invalid input, or photos that are not the user's uploads */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not a review of yours */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    post?: never;
+    /** Delete your review and take it out of the totals */
+    delete: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Deleted */
+        204: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not a review of yours */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/reviews/{id}/vote": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /** Like or dislike a review, or take the vote back; one vote per user */
+    put: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: {
+        content: {
+          "application/json": {
+            /**
+             * @description none takes the vote back
+             * @enum {string}
+             */
+            value: "like" | "dislike" | "none";
+          };
+        };
+      };
+      responses: {
+        /** @description The new counts */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              likes: number;
+              dislikes: number;
+              /**
+               * @description The signed-in reader's vote; left out when none or signed out
+               * @enum {string}
+               */
+              myVote?: "like" | "dislike";
+            };
+          };
+        };
+        /** @description Invalid input */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description No such review, or it is hidden */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/reviews/{id}/report": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Report a review to the moderators; reporting again changes nothing */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: {
+        content: {
+          "application/json": {
+            reason?: string;
+          };
+        };
+      };
+      responses: {
+        /** @description Reported */
+        204: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+        /** @description Invalid input */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description No such review, or it is hidden */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/questions": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** One page of a product's questions, each with its answers and replies */
+    get: {
+      parameters: {
+        query: {
+          /** @description Its slug */
+          product: string;
+          page?: number;
+        };
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description The questions */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              /** @description Newest first */
+              questions: components["schemas"]["Question"][];
+              total: number;
+              page: number;
+              pageSize: number;
+            };
+          };
+        };
+        /** @description Invalid input */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description No live product has this slug */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    put?: never;
+    /** Ask a question about a product; its sellers are notified */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: {
+        content: {
+          "application/json": {
+            /** @description Its slug */
+            product: string;
+            text: string;
+          };
+        };
+      };
+      responses: {
+        /** @description The question with all its answers */
+        201: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Question"];
+          };
+        };
+        /** @description Invalid input */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description No live product has this slug */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/questions/mine": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Questions the signed-in user asked, or answered, with one answer to show */
+    get: {
+      parameters: {
+        query?: {
+          tab?: "asked" | "answered";
+        };
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description The questions */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              /** @description Newest first */
+              questions: components["schemas"]["MyQuestion"][];
+              askedCount: number;
+              answeredCount: number;
+            };
+          };
+        };
+        /** @description Invalid input */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/questions/{id}/answers": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Answer a question, or reply to an answer; the asker is notified
+     * @description The answer gets a Seller badge from a seller of the product, a Store badge from a Super-admin and a Verified buyer badge from someone who received it.
+     */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: {
+        content: {
+          "application/json": {
+            text: string;
+            /** @description Reply to this answer; replies cannot be replied to */
+            parent?: string;
+          };
+        };
+      };
+      responses: {
+        /** @description The question with all its answers */
+        201: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Question"];
+          };
+        };
+        /** @description Invalid input */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description No such question, or no such answer to it */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description The parent is a reply: replies go one level deep */
+        409: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/questions/{id}/vote": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /** Like or dislike a question, or take the vote back; one vote per user */
+    put: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: {
+        content: {
+          "application/json": {
+            /**
+             * @description none takes the vote back
+             * @enum {string}
+             */
+            value: "like" | "dislike" | "none";
+          };
+        };
+      };
+      responses: {
+        /** @description The new counts */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              likes: number;
+              dislikes: number;
+              /**
+               * @description The signed-in reader's vote; left out when none or signed out
+               * @enum {string}
+               */
+              myVote?: "like" | "dislike";
+            };
+          };
+        };
+        /** @description Invalid input */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description No such question, or it is hidden */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/questions/answers/{id}/vote": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /** Like or dislike a answer, or take the vote back; one vote per user */
+    put: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: {
+        content: {
+          "application/json": {
+            /**
+             * @description none takes the vote back
+             * @enum {string}
+             */
+            value: "like" | "dislike" | "none";
+          };
+        };
+      };
+      responses: {
+        /** @description The new counts */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              likes: number;
+              dislikes: number;
+              /**
+               * @description The signed-in reader's vote; left out when none or signed out
+               * @enum {string}
+               */
+              myVote?: "like" | "dislike";
+            };
+          };
+        };
+        /** @description Invalid input */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description No such answer, or it is hidden */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/questions/{id}/report": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Report a question to the moderators; reporting again changes nothing */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: {
+        content: {
+          "application/json": {
+            reason?: string;
+          };
+        };
+      };
+      responses: {
+        /** @description Reported */
+        204: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+        /** @description Invalid input */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description No such question, or it is hidden */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/lists": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** The user's favorite lists; Favorites is made on first use */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description The user's lists */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              /** @description Favorites first */
+              lists: components["schemas"]["ListSummary"][];
+            };
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    put?: never;
+    /** Make a named list */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: {
+        content: {
+          "application/json": {
             name: string;
-            /** @description Favorites: cannot be renamed or deleted */
-            isDefault: boolean;
-            count: number;
-            /** @description Slugs, newest first, for the picker's checkboxes and the hearts */
-            products: string[];
-            shareToken?: string;
+          };
         };
-        List: {
-            id: string;
+      };
+      responses: {
+        /** @description The user's lists */
+        201: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              /** @description Favorites first */
+              lists: components["schemas"]["ListSummary"][];
+            };
+          };
+        };
+        /** @description Invalid input */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Already 20 lists */
+        409: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/lists/{id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** A list with each product's card and its price and stock change since added */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description The list */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["List"];
+          };
+        };
+        /** @description Invalid input */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description No such list */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    /** Delete a list; the products stay in the store */
+    delete: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description The user's lists */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              /** @description Favorites first */
+              lists: components["schemas"]["ListSummary"][];
+            };
+          };
+        };
+        /** @description Invalid input */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description No such list */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Favorites cannot be deleted */
+        409: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    options?: never;
+    head?: never;
+    /** Rename a list */
+    patch: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: {
+        content: {
+          "application/json": {
             name: string;
-            isDefault: boolean;
-            shareToken?: string;
-            /** @description Newest first; products no longer live are left out */
-            items: components["schemas"]["ListItem"][];
+          };
         };
-        ListItem: {
-            product: components["schemas"]["ProductCard"];
-            /** Format: date-time */
-            addedAt: string;
-            /** @description Best price now minus when added (negative: down); left out unless in stock both times */
-            priceChangeCents?: number;
-            /** @description Out of stock when added, in stock now */
-            backInStock: boolean;
+      };
+      responses: {
+        /** @description The user's lists */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              /** @description Favorites first */
+              lists: components["schemas"]["ListSummary"][];
+            };
+          };
         };
-        SellerOffer: {
-            id: string;
-            product: {
-                slug: string;
-                title: string;
-                image?: string;
+        /** @description Invalid input */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description No such list */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Favorites keeps its name */
+        409: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    trace?: never;
+  };
+  "/api/lists/{id}/items": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Save a product to a list; saving it again changes nothing */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: {
+        content: {
+          "application/json": {
+            /** @description Its slug */
+            product: string;
+          };
+        };
+      };
+      responses: {
+        /** @description The user's lists */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              /** @description Favorites first */
+              lists: components["schemas"]["ListSummary"][];
             };
-            variant: {
-                id: string;
-                name: string;
+          };
+        };
+        /** @description Invalid input */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description No such list or live product */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description The list already holds 100 products */
+        409: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/lists/{id}/items/{product}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /** Take a product out of a list */
+    delete: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          id: string;
+          /** @description Its slug */
+          product: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description The user's lists */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              /** @description Favorites first */
+              lists: components["schemas"]["ListSummary"][];
             };
+          };
+        };
+        /** @description Invalid input */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description No such list */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/lists/{id}/share": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * The list's private share link token, made on first use
+     * @description The client opens a shared list at a page that calls GET /api/lists/shared/{token}.
+     */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description The token */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              shareToken: string;
+            };
+          };
+        };
+        /** @description Invalid input */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description No such list */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/lists/shared/{token}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** A list opened from its share link, read-only; no sign-in needed */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          token: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description The list */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              name: string;
+              /** @description First name and last initial */
+              owner: string;
+              items: components["schemas"]["ListItem"][];
+            };
+          };
+        };
+        /** @description Not a share link */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description This link does not open a list */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/visits": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Products the user opened in the last 30 days, at most 50, one per product
+     * @description Each signed-in GET /api/products/{slug} records one.
+     */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description The visits */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              /** @description Newest first; products no longer live are left out */
+              visits: {
+                product: components["schemas"]["ProductCard"];
+                /** Format: date-time */
+                viewedAt: string;
+              }[];
+            };
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    put?: never;
+    /** Add the visits a guest made before signing in; unknown products are skipped */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: {
+        content: {
+          "application/json": {
+            visits: {
+              /** @description Its slug */
+              product: string;
+              /** Format: date-time */
+              viewedAt: string;
+            }[];
+          };
+        };
+      };
+      responses: {
+        /** @description Added */
+        204: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+        /** @description Invalid input */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    /** Clear all visits */
+    delete: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Cleared */
+        204: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/visits/{product}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /** Clear one product from the visits */
+    delete: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description Its slug */
+          product: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Cleared */
+        204: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/internal/jobs/advance": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Move an auto-processed item one step (called by QStash)
+     * @description Needs QStash's Upstash-Signature. Does nothing while auto-processing is off (`off`) or once the item has left `from` (`stale`); a repeat (`repeat`) only re-schedules the next step.
+     */
+    post: {
+      parameters: {
+        query?: never;
+        header: {
+          "upstash-signature": string;
+        };
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: {
+        content: {
+          "application/json": components["schemas"]["AdvanceJob"];
+        };
+      };
+      responses: {
+        /** @description What happened */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              /** @enum {string} */
+              result: "moved" | "repeat" | "off" | "stale";
+            };
+          };
+        };
+        /** @description Invalid input */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not signed by QStash (bad_signature) */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/internal/jobs/release-earnings": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Release seller earnings whose return window closed (hourly QStash schedule)
+     * @description Needs QStash's Upstash-Signature. Moves each Delivered package's pending earning, 7 days after delivery and with no open return, to available, and tells the seller.
+     */
+    post: {
+      parameters: {
+        query?: never;
+        header: {
+          "upstash-signature": string;
+        };
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description How many earnings were released */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              released: number;
+            };
+          };
+        };
+        /** @description Not signed by QStash (bad_signature) */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/internal/jobs/demo-reset": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Reset the demo (QStash schedule, 03:00 UTC)
+     * @description Needs QStash's Upstash-Signature. Puts the seeded catalog and demo accounts back to their seed state, deletes their orders and the visitors inactive for 7 days, and rebuilds platform revenue. Safe to run again.
+     */
+    post: {
+      parameters: {
+        query?: never;
+        header: {
+          "upstash-signature": string;
+        };
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description What was deleted */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              deletedOrders: number;
+              deletedVisitors: number;
+            };
+          };
+        };
+        /** @description Not signed by QStash (bad_signature) */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/seller/dashboard": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** The seller's dashboard: sales and commission this month, packages to handle, wallet, 30 days of sales */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description The figures */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              month: {
+                /** @description Item totals this month (UTC), before commission */
+                salesCents: number;
+                /** @description The commission on those sales */
+                commissionCents: number;
+              };
+              toHandle: {
+                paid: number;
+                checking: number;
+              };
+              wallet: {
+                availableCents: number;
+                pendingCents: number;
+              };
+              /** @description The last 30 days, oldest first, today included; days without sales are 0 */
+              days: {
+                /** Format: date */
+                date: string;
+                salesCents: number;
+              }[];
+            };
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not a seller */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description The account has no store, or no such item in it */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/seller/offers": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** The store's offers, last changed first */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Its offers */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              offers: components["schemas"]["SellerOffer"][];
+            };
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not a seller */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description The account has no store, or no such item in it */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    put?: never;
+    /** Adds an offer to a live product's version; a note is translated on save */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: {
+        content: {
+          "application/json": {
+            variant: string;
             /** @enum {string} */
             condition: "new" | "used";
             /** @enum {string} */
             grade?: "like_new" | "good" | "fair";
             priceCents: number;
-            compareAtCents?: number;
+            compareAtCents?: number | null;
             stock: number;
             handlingDays: number;
-            warrantyMonths: number;
+            /** @default 0 */
+            warrantyMonths?: number;
+            /** @description Used offers only; translated on save */
             note?: string;
-            photos: string[];
-            /** @enum {string} */
-            state: "active" | "paused" | "out_of_stock";
-            /** @description The cheapest offer on sale from another store, same version and condition; none when the store is the only seller */
-            bestOther?: {
-                priceCents: number;
-                store: string;
-            };
-        };
-        SellerProduct: {
-            slug: string;
-            title: string;
-            /** @description Its category's name */
-            category: string;
-            image?: string;
-            /** @enum {string} */
-            status: "draft" | "pending" | "live" | "rejected" | "merged";
-            rejectReason?: string;
-            /** @description The product it was merged into */
-            mergedInto?: {
-                slug: string;
-                title: string;
-            };
-            /** Format: date-time */
-            createdAt: string;
-        };
-        SellerPackage: {
-            id: string;
-            /** @description PK-<order digits>-<package number>, e.g. PK-10521-2 */
-            label: string;
-            order: string;
-            /** Format: date-time */
-            placedAt: string;
-            /** @description First name and initial, e.g. Ali H. */
-            buyer: string;
-            city?: string;
-            items: {
-                title: string;
-                options: {
-                    label: string;
-                    value: string;
-                }[];
-                image?: string;
-                quantity: number;
-                priceCents: number;
-            }[];
-            itemsTotalCents: number;
-            shippingCents: number;
-            /** @enum {string} */
-            status: "paid" | "checking" | "sending" | "delivered" | "cancelled" | "return_requested" | "returned";
             /**
-             * @description The step the seller can take now, if any
-             * @enum {string}
+             * @description Used offers only: the seller's own
+             * @default []
              */
-            next?: "checking" | "sending";
+            photos?: string[];
+          };
         };
-        Withdrawal: {
-            id: string;
-            amountCents: number;
+      };
+      responses: {
+        /** @description The new offer */
+        201: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["SellerOffer"];
+          };
+        };
+        /** @description A field is not valid */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not a seller */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description The account has no store, or no such item in it */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description The store already sells it in this condition (offer_exists) */
+        409: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/seller/offers/catalog": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Searches live products by name, brand or barcode, to add an offer */
+    get: {
+      parameters: {
+        query: {
+          /** @description A product name in any language, a brand, or a barcode */
+          q: string;
+        };
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Up to 20 products with their versions */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              products: {
+                slug: string;
+                title: string;
+                brand: string;
+                image?: string;
+                variants: {
+                  id: string;
+                  /** @description Empty for a product with nothing to pick */
+                  name: string;
+                  barcode?: string;
+                  /** @description Stores with an offer on sale */
+                  sellers: number;
+                  /** @description The best new price on sale */
+                  bestCents?: number;
+                  /** @description The store's offers on it already */
+                  mine: {
+                    /** @enum {string} */
+                    condition: "new" | "used";
+                    /** @enum {string} */
+                    grade?: "like_new" | "good" | "fair";
+                  }[];
+                }[];
+              }[];
+            };
+          };
+        };
+        /** @description The search is too short */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not a seller */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description The account has no store, or no such item in it */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/seller/offers/{id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /** Edits an offer: price, stock, condition, handling time, warranty, note, photos or pause. A lower best price alerts list savers */
+    patch: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: {
+        content: {
+          "application/json": {
             /** @enum {string} */
-            status: "pending" | "paid_out" | "rejected";
-            rejectReason?: string;
-            /** Format: date-time */
-            createdAt: string;
-            /** Format: date-time */
-            paidOutAt?: string;
+            condition?: "new" | "used";
+            /** @enum {string} */
+            grade?: "like_new" | "good" | "fair";
+            priceCents?: number;
+            compareAtCents?: number | null;
+            stock?: number;
+            handlingDays?: number;
+            warrantyMonths?: number;
+            /** @description Used offers only; translated on save */
+            note?: string;
+            /** @description Used offers only: the seller's own */
+            photos?: string[];
+            paused?: boolean;
+          };
         };
-        SellerQuestion: {
-            /** @description Answer it with POST /api/questions/{id}/answers */
-            id: string;
-            text: string;
-            /** @description First name and last initial, such as Lena M. */
-            author: string;
-            /** Format: date-time */
-            createdAt: string;
-            product: {
+      };
+      responses: {
+        /** @description The offer as it is now */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["SellerOffer"];
+          };
+        };
+        /** @description A field is not valid */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not a seller */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description The account has no store, or no such item in it */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Another offer of the store has this condition (offer_exists) */
+        409: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    trace?: never;
+  };
+  "/api/seller/products": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** The products this seller submitted, newest first, with their review status */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Their products */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              products: components["schemas"]["SellerProduct"][];
+            };
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not a seller */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description The account has no store, or no such item in it */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    put?: never;
+    /** Submits a new product as pending, with its versions and likely duplicates; auto-processing makes it live */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: {
+        content: {
+          "application/json": {
+            /** @description Category slug */
+            category: string;
+            /** @description Brand slug */
+            brand: string;
+            title: string;
+            description?: string;
+            photos: string[];
+            /**
+             * @description The type's other fields by key: a number, a choice key, or text (translated fields are translated on save)
+             * @default {}
+             */
+            values?: {
+              [key: string]: string | number;
+            };
+            /**
+             * @description Choice keys for each variant field (colour, storage); every combination becomes a version
+             * @default {}
+             */
+            versions?: {
+              [key: string]: string[];
+            };
+            /** @description Only for a product with one version */
+            barcode?: string;
+          };
+        };
+      };
+      responses: {
+        /** @description Submitted */
+        201: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              slug: string;
+              /** @enum {string} */
+              status: "draft" | "pending" | "live" | "rejected" | "merged";
+              versions: number;
+              /** @description How many live products look the same */
+              duplicates: number;
+            };
+          };
+        };
+        /** @description A field is missing or not valid for the category's type */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not a seller */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description The account has no store, or no such item in it */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/seller/products/fields": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** The fields of a category's product type, for the Submit a product form */
+    get: {
+      parameters: {
+        query: {
+          /** @description Category slug */
+          category: string;
+        };
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description The fields, in the reader's language */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              fields: {
+                key: string;
+                label: string;
+                /** @enum {string} */
+                kind: "text" | "number" | "choice";
+                unit?: string;
+                choices?: {
+                  key: string;
+                  label: string;
+                }[];
+                required: boolean;
+                /** @description A variant field: pick one or more values */
+                axis: boolean;
+              }[];
+            };
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not a seller */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description The account has no store, or no such item in it */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/seller/products/duplicates": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Live products of the brand whose title looks the same, while the seller types */
+    get: {
+      parameters: {
+        query: {
+          /** @description Brand slug */
+          brand: string;
+          title: string;
+        };
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Up to three products */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              products: {
                 slug: string;
                 title: string;
                 image?: string;
+              }[];
             };
-            /** @description The store's first answer, in the Answered tab */
-            answer?: {
-                id: string;
-                text: string;
-                likes: number;
-                /** Format: date-time */
-                createdAt: string;
-            };
+          };
         };
-        SellerStore: {
-            /** @description The storefront's address, made from the name the store opened with */
-            slug: string;
-            name: string;
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not a seller */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description The account has no store, or no such item in it */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/seller/products/{slug}/resubmit": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Sends a rejected product back for review with new photos; auto-processing makes it live */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          slug: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: {
+        content: {
+          "application/json": {
+            photos: string[];
+          };
+        };
+      };
+      responses: {
+        /** @description Pending again */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              slug: string;
+              /** @enum {string} */
+              status: "draft" | "pending" | "live" | "rejected" | "merged";
+            };
+          };
+        };
+        /** @description No photos, or photos that are not the seller's uploads */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not a seller */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description The account has no store, or no such item in it */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/seller/packages": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** The store's packages in one tab of the Packages page, with each tab's count */
+    get: {
+      parameters: {
+        query?: {
+          tab?: "to_handle" | "on_the_way" | "done";
+          page?: number;
+        };
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description One page of packages */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              counts: {
+                to_handle: number;
+                on_the_way: number;
+                done: number;
+              };
+              /** @description Newest first */
+              packages: components["schemas"]["SellerPackage"][];
+              total: number;
+              page: number;
+              pageSize: number;
+            };
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not a seller */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description The account has no store, or no such item in it */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/seller/packages/{id}/status": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Marks a package Checking (from Paid) or Sending (from Checking) and tells the buyer */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: {
+        content: {
+          "application/json": {
+            /** @enum {string} */
+            status: "checking" | "sending";
+          };
+        };
+      };
+      responses: {
+        /** @description Moved */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              /** @enum {string} */
+              status: "checking" | "sending";
+            };
+          };
+        };
+        /** @description Not a step a seller can take */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not a seller */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description The account has no store, or no such item in it */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not the package's next step (not_allowed) */
+        409: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/seller/wallet": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** The seller wallet: balances, this month's sales and commission, per-sale breakdown and payouts */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description The wallet */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              availableCents: number;
+              pendingCents: number;
+              month: {
+                /** @description Item totals this month (UTC) */
+                salesCents: number;
+                commissionCents: number;
+              };
+              paidOutThisYearCents: number;
+              /** @description The latest 50 packages, newest first */
+              sales: {
+                packageId: string;
+                label: string;
+                /** Format: date-time */
+                date: string;
+                itemsTotalCents: number;
+                commissionPercent: number;
+                commissionCents: number;
+                shippingCents: number;
+                /** @description Items − commission + shipping */
+                netCents: number;
+                /** @enum {string} */
+                state: "pending" | "available" | "reversed";
+                /**
+                 * Format: date-time
+                 * @description When a pending earning becomes available; unset until delivery
+                 */
+                availableAt?: string;
+              }[];
+              /** @description Newest first */
+              withdrawals: components["schemas"]["Withdrawal"][];
+            };
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not a seller */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description The account has no store, or no such item in it */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/seller/wallet/withdrawals": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Asks for a payout of $20 or more from the available balance; auto-processing pays it out */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: {
+        content: {
+          "application/json": {
+            /** @description Up to the available balance */
+            amountCents: number;
+          };
+        };
+      };
+      responses: {
+        /** @description The withdrawal, pending */
+        201: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Withdrawal"];
+          };
+        };
+        /** @description Under $20 */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not a seller */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description The account has no store, or no such item in it */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description More than the available balance (insufficient_funds) */
+        409: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/seller/questions": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Questions about the store's products: waiting for its answer, or answered by it, with each tab's count
+     * @description The store answers with POST /api/questions/{id}/answers, which gives the answer the Seller badge and tells the asker.
+     */
+    get: {
+      parameters: {
+        query?: {
+          tab?: "waiting" | "answered";
+        };
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description One tab of questions */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              counts: {
+                waiting: number;
+                answered: number;
+              };
+              /** @description Newest first */
+              questions: components["schemas"]["SellerQuestion"][];
+            };
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not a seller */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description The account has no store, or no such item in it */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/seller/reviews": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Reviews of the store's offers, with its rating breakdown, happy buyers and reply rate */
+    get: {
+      parameters: {
+        query?: {
+          filter?: "all" | "needs_reply" | "high" | "low";
+          page?: number;
+        };
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description One page of reviews */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              summary: {
+                average: number;
+                count: number;
+                /** @description Five stars first */
+                bars: {
+                  stars: number;
+                  count: number;
+                  percent: number;
+                }[];
+                recommendPercent: number;
+                happyPercent: number;
+                /** @description Reviews with the store's reply */
+                replyPercent: number;
+              };
+              /** @description Newest first */
+              reviews: components["schemas"]["Review"][];
+              /** @description Reviews that pass the filter */
+              total: number;
+              page: number;
+              pageSize: number;
+            };
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not a seller */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description The account has no store, or no such item in it */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/seller/reviews/{id}/reply": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /** Posts or replaces the store's public reply to a review; it is translated on save */
+    put: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: {
+        content: {
+          "application/json": {
+            text: string;
+          };
+        };
+      };
+      responses: {
+        /** @description The review with its reply */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Review"];
+          };
+        };
+        /** @description Invalid input */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not a seller */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description The account has no store, or no such item in it */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/seller/store": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** The seller's store profile, with the side menu's counts */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description The store */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["SellerStore"];
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not a seller */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description The account has no store, or no such item in it */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /** Edits the store profile; the description is translated on save and the storefront address stays */
+    patch: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: {
+        content: {
+          "application/json": {
+            /**
+             * Format: uri
+             * @description A URL from POST /api/uploads
+             */
             logo?: string;
-            /** @description In the reader's language */
+            name?: string;
             description?: string;
+            /** Format: email */
             email?: string;
             phone?: string;
             /** @enum {string} */
             country?: "IQ" | "IR" | "TR";
             city?: string;
-            shipsWithinDays: 1 | 2 | 3;
+            shipsWithinDays?: 1 | 2 | 3;
             /** @description Category slugs */
-            categories: string[];
-            /** Format: date-time */
-            startedAt: string;
-            rating: number;
-            ratingCount: number;
-            happyPercent: number;
-            /** @description The side menu's counts */
-            menu: {
-                offers: number;
-                pendingProducts: number;
-                /** @description Paid and Checking packages */
-                toHandle: number;
-                availableCents: number;
-                waitingQuestions: number;
-            };
+            categories?: string[];
+          };
         };
-        Error: {
-            error: {
-                code: string;
-                message: string;
-                fields?: {
-                    [key: string]: string;
-                };
-            };
+      };
+      responses: {
+        /** @description The saved store */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["SellerStore"];
+          };
         };
+        /** @description Invalid input, unknown categories or a logo that is not an upload */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not a seller */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description The account has no store, or no such item in it */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
     };
-    responses: never;
-    parameters: never;
-    requestBodies: never;
-    headers: never;
-    pathItems: never;
+    trace?: never;
+  };
+  "/api/admin/dashboard": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** The admin dashboard: 30 days of sales and commission, new users and sellers, packages by status, what waits, free-tier usage */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description The figures */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              last30: {
+                /** @description Item totals of every seller, before commission */
+                salesCents: number;
+                commissionCents: number;
+                newUsers: number;
+                /** @description Stores opened */
+                newSellers: number;
+              };
+              /** @description Every order ever placed */
+              orders: number;
+              /** @description Count by status */
+              packages: {
+                [key: string]: number;
+              };
+              waiting: {
+                pendingProducts: {
+                  n: number;
+                  /** @description Those with a likely duplicate */
+                  duplicates: number;
+                };
+                /** @description Become-seller requests */
+                sellerRequests: {
+                  n: number;
+                  cents?: number;
+                };
+                /** @description Become-admin requests */
+                adminRequests: {
+                  n: number;
+                  cents?: number;
+                };
+                /** @description New-category requests, which always wait for a person */
+                categoryRequests: {
+                  n: number;
+                  cents?: number;
+                };
+                /** @description Open returns, with what they will refund */
+                returns: {
+                  n: number;
+                  cents?: number;
+                };
+                /** @description Pending withdrawals, with what they will pay out */
+                withdrawals: {
+                  n: number;
+                  cents?: number;
+                };
+              };
+              /** @description The last 30 days, oldest first, today included; days without sales are 0 */
+              days: {
+                /** Format: date */
+                date: string;
+                salesCents: number;
+              }[];
+              /** @description The app's own count for each free tier: today, this month or in all */
+              usage: {
+                key: string;
+                name: string;
+                /** @description A count, characters or bytes */
+                used: number;
+                limit: number;
+                /** @enum {string} */
+                period: "day" | "month" | "total";
+                percent: number;
+              }[];
+            };
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not a Super-admin, or the account is blocked */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/admin/settings": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** The platform settings and their change history */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description The settings */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              settings: {
+                autoProcessing: boolean;
+                autoProcessingSeconds: number;
+                commissionPercent: number;
+                shippingFeeCents: number;
+                freeShippingFromCents: number;
+              };
+              /** @description The last 20 changes, newest first */
+              history: {
+                /** @enum {string} */
+                field:
+                  | "autoProcessing"
+                  | "autoProcessingSeconds"
+                  | "commissionPercent"
+                  | "shippingFeeCents"
+                  | "freeShippingFromCents";
+                from: number | boolean;
+                to: number | boolean;
+                /** @description The admin's name */
+                by: string;
+                /** Format: date-time */
+                at: string;
+              }[];
+              /** @description Turning auto-processing on: how many waiting items were scheduled */
+              restarted?: number;
+            };
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not a Super-admin, or the account is blocked */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /**
+     * Change settings; each change is kept in the history
+     * @description Turning auto-processing on schedules every waiting item's next step once. Commission and shipping apply to checkouts from now on; placed packages keep theirs.
+     */
+    patch: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: {
+        content: {
+          "application/json": {
+            autoProcessing?: boolean;
+            autoProcessingSeconds?: number;
+            commissionPercent?: number;
+            shippingFeeCents?: number;
+            freeShippingFromCents?: number;
+          };
+        };
+      };
+      responses: {
+        /** @description Saved */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              settings: {
+                autoProcessing: boolean;
+                autoProcessingSeconds: number;
+                commissionPercent: number;
+                shippingFeeCents: number;
+                freeShippingFromCents: number;
+              };
+              /** @description The last 20 changes, newest first */
+              history: {
+                /** @enum {string} */
+                field:
+                  | "autoProcessing"
+                  | "autoProcessingSeconds"
+                  | "commissionPercent"
+                  | "shippingFeeCents"
+                  | "freeShippingFromCents";
+                from: number | boolean;
+                to: number | boolean;
+                /** @description The admin's name */
+                by: string;
+                /** Format: date-time */
+                at: string;
+              }[];
+              /** @description Turning auto-processing on: how many waiting items were scheduled */
+              restarted?: number;
+            };
+          };
+        };
+        /** @description A value outside its limits */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not a Super-admin, or the account is blocked */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    trace?: never;
+  };
+  "/api/admin/products": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Catalog products (live and hidden) with search, status counts and offers */
+    get: {
+      parameters: {
+        query?: {
+          q?: string;
+          status?: "all" | "live" | "no_offers" | "hidden";
+          page?: number;
+        };
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description One page of products */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              counts: {
+                all: number;
+                live: number;
+                no_offers: number;
+                hidden: number;
+              };
+              products: {
+                id: string;
+                slug: string;
+                title: string;
+                image?: string;
+                brand: string;
+                category: string;
+                /** @description Its category's product type */
+                type: string;
+                /** @description Stores with an offer buyers can order now */
+                sellers: number;
+                /** @description The lowest of those offers */
+                fromCents?: number;
+                /** @enum {string} */
+                status: "live" | "no_offers" | "hidden";
+              }[];
+              total: number;
+              page: number;
+              pageSize: number;
+            };
+          };
+        };
+        /** @description Invalid query */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not a Super-admin, or the account is blocked */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/admin/products/{slug}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /** Edit a product's title, description, brand or category, or hide or show it */
+    patch: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          slug: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: {
+        content: {
+          "application/json": {
+            title?: string;
+            description?: string;
+            /** @description Brand slug */
+            brand?: string;
+            /** @description Category slug; one with the same product type */
+            category?: string;
+            /** @description Hide it from the store, or show it again */
+            hidden?: boolean;
+          };
+        };
+      };
+      responses: {
+        /** @description Saved */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              slug: string;
+              status: string;
+            };
+          };
+        };
+        /** @description Invalid input */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not a Super-admin, or the account is blocked */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description No live or hidden product has this slug */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    trace?: never;
+  };
+  "/api/admin/products/pending": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Seller-submitted products waiting for review, oldest first, with likely duplicates */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description The queue */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              products: {
+                slug: string;
+                title: string;
+                images: string[];
+                brand: string;
+                category: string;
+                /** @description The submitting seller's store */
+                seller: string;
+                /** Format: date-time */
+                submittedAt: string;
+                /** @description Live products of the same brand with a similar title, closest first */
+                duplicates: {
+                  slug: string;
+                  title: string;
+                  image?: string;
+                  /** @description Title, category and each field */
+                  comparison: {
+                    label: string;
+                    pending: string;
+                    existing: string;
+                    differs: boolean;
+                  }[];
+                }[];
+              }[];
+            };
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not a Super-admin, or the account is blocked */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/admin/products/pending/{slug}/approve": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Approve a pending product: it goes live and the seller is told */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          slug: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Live */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              slug: string;
+              status: string;
+            };
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not a Super-admin, or the account is blocked */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description No pending product has this slug */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/admin/products/pending/{slug}/reject": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Reject a pending product with a reason the seller sees */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          slug: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: {
+        content: {
+          "application/json": {
+            reason: string;
+          };
+        };
+      };
+      responses: {
+        /** @description Rejected */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              slug: string;
+              status: string;
+            };
+          };
+        };
+        /** @description No reason, or too long */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not a Super-admin, or the account is blocked */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description No pending product has this slug */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/admin/products/pending/{slug}/merge": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Merge a pending product into a live one: its offers move onto the live product */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          slug: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: {
+        content: {
+          "application/json": {
+            /** @description Slug of the live product to merge into */
+            into: string;
+          };
+        };
+      };
+      responses: {
+        /** @description Merged */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              slug: string;
+              status: string;
+            };
+          };
+        };
+        /** @description Invalid input */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not a Super-admin, or the account is blocked */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description No such pending product, or no such live product to merge into */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/admin/categories": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Every category, oldest first, with its four names, parent, type and product count */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description The categories */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              categories: {
+                id: string;
+                slug: string;
+                /** @description Written by the admin in all four languages; none is machine translated */
+                name: {
+                  en: string;
+                  fa: string;
+                  ar: string;
+                  ckb: string;
+                };
+                parent?: string;
+                productType: {
+                  id: string;
+                  name: string;
+                };
+                icon?: string;
+                /** @description Products in it, whatever their status */
+                products: number;
+              }[];
+            };
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not a Super-admin, or the account is blocked */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    put?: never;
+    /** Add a category with names in all four languages */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: {
+        content: {
+          "application/json": {
+            /** @description Written by the admin in all four languages; none is machine translated */
+            name: {
+              en: string;
+              fa: string;
+              ar: string;
+              ckb: string;
+            };
+            /**
+             * @description None for a top-level one
+             * @default null
+             */
+            parent?: string | null;
+            productType: string;
+            /** @description For the categories menu, e.g. smartphone */
+            icon?: string;
+          };
+        };
+      };
+      responses: {
+        /** @description Added */
+        201: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              id: string;
+              slug: string;
+            };
+          };
+        };
+        /** @description Invalid input, an unknown parent or type */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not a Super-admin, or the account is blocked */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/admin/categories/{id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /** Remove an empty category */
+    delete: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Removed */
+        204: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not a Super-admin, or the account is blocked */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description No such category or brand */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description It holds products (has_products) or categories (has_children) */
+        409: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    options?: never;
+    head?: never;
+    /** Rename, move, retype or re-icon a category */
+    patch: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: {
+        content: {
+          "application/json": {
+            /** @description Written by the admin in all four languages; none is machine translated */
+            name?: {
+              en: string;
+              fa: string;
+              ar: string;
+              ckb: string;
+            };
+            /**
+             * @description None for a top-level one
+             * @default null
+             */
+            parent?: string | null;
+            productType?: string;
+            /** @description For the categories menu, e.g. smartphone */
+            icon?: string;
+          };
+        };
+      };
+      responses: {
+        /** @description Saved */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              id: string;
+              slug: string;
+            };
+          };
+        };
+        /** @description Invalid input, or a parent under itself */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not a Super-admin, or the account is blocked */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description No such category or brand */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description A new type while it holds products (has_products) */
+        409: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    trace?: never;
+  };
+  "/api/admin/brands": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Every brand, A to Z, with its categories, product count and switch */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description The brands */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              brands: {
+                id: string;
+                slug: string;
+                name: string;
+                logo?: string;
+                categories: {
+                  id: string;
+                  name: string;
+                }[];
+                products: number;
+                hidden: boolean;
+              }[];
+            };
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not a Super-admin, or the account is blocked */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    put?: never;
+    /** Add a brand */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: {
+        content: {
+          "application/json": {
+            name: string;
+            /** @default [] */
+            categories?: string[];
+            /**
+             * @description Off: left out of the brand lists
+             * @default false
+             */
+            hidden?: boolean;
+          };
+        };
+      };
+      responses: {
+        /** @description Added */
+        201: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              id: string;
+              slug: string;
+            };
+          };
+        };
+        /** @description Invalid input */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not a Super-admin, or the account is blocked */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description The name is taken (duplicate_name) */
+        409: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/admin/brands/{id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /** Rename a brand, change its categories, or switch it on or off */
+    patch: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: {
+        content: {
+          "application/json": {
+            name?: string;
+            /** @default [] */
+            categories?: string[];
+            /**
+             * @description Off: left out of the brand lists
+             * @default false
+             */
+            hidden?: boolean;
+          };
+        };
+      };
+      responses: {
+        /** @description Saved */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              id: string;
+              slug: string;
+            };
+          };
+        };
+        /** @description Invalid input */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not a Super-admin, or the account is blocked */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description No such category or brand */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description The name is taken (duplicate_name) */
+        409: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    trace?: never;
+  };
+  "/api/admin/types": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Every product type with its fields, the categories using it and their products */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description The types */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              types: {
+                id: string;
+                name: string;
+                fields: {
+                  /** @description An existing field's key; none for a new one */
+                  key: string;
+                  label: string;
+                  /**
+                   * @description Cannot change on an existing field
+                   * @enum {string}
+                   */
+                  kind: "text" | "number" | "choice";
+                  /** @description Number fields: mAh, in, g */
+                  unit?: string;
+                  /** @description Choice fields: at least 2; keep an existing choice's key */
+                  choices?: {
+                    key?: string;
+                    label: string;
+                  }[];
+                  /** @default false */
+                  required: boolean;
+                  /** @default false */
+                  filter: boolean;
+                  /**
+                   * @description Text fields only
+                   * @default false
+                   */
+                  translated: boolean;
+                  /**
+                   * @description Choice fields: buyers pick a version
+                   * @default false
+                   */
+                  axis: boolean;
+                  removed: boolean;
+                }[];
+                /** @description Names of the categories using it */
+                categories: string[];
+                products: number;
+              }[];
+            };
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not a Super-admin, or the account is blocked */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    put?: never;
+    /** Add a product type */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: {
+        content: {
+          "application/json": {
+            name: string;
+            fields: {
+              /** @description An existing field's key; none for a new one */
+              key?: string;
+              label: string;
+              /**
+               * @description Cannot change on an existing field
+               * @enum {string}
+               */
+              kind: "text" | "number" | "choice";
+              /** @description Number fields: mAh, in, g */
+              unit?: string;
+              /** @description Choice fields: at least 2; keep an existing choice's key */
+              choices?: {
+                key?: string;
+                label: string;
+              }[];
+              /** @default false */
+              required?: boolean;
+              /** @default false */
+              filter?: boolean;
+              /**
+               * @description Text fields only
+               * @default false
+               */
+              translated?: boolean;
+              /**
+               * @description Choice fields: buyers pick a version
+               * @default false
+               */
+              axis?: boolean;
+            }[];
+          };
+        };
+      };
+      responses: {
+        /** @description Added */
+        201: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              id: string;
+              name: string;
+            };
+          };
+        };
+        /** @description Invalid input: an empty name, two fields with one name, a choice field with fewer than 2 choices, or a field's kind changed */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not a Super-admin, or the account is blocked */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description The name is taken (duplicate_name) */
+        409: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/admin/types/{id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /** Rename a product type or change its fields */
+    patch: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: {
+        content: {
+          "application/json": {
+            name?: string;
+            fields?: {
+              /** @description An existing field's key; none for a new one */
+              key?: string;
+              label: string;
+              /**
+               * @description Cannot change on an existing field
+               * @enum {string}
+               */
+              kind: "text" | "number" | "choice";
+              /** @description Number fields: mAh, in, g */
+              unit?: string;
+              /** @description Choice fields: at least 2; keep an existing choice's key */
+              choices?: {
+                key?: string;
+                label: string;
+              }[];
+              /** @default false */
+              required?: boolean;
+              /** @default false */
+              filter?: boolean;
+              /**
+               * @description Text fields only
+               * @default false
+               */
+              translated?: boolean;
+              /**
+               * @description Choice fields: buyers pick a version
+               * @default false
+               */
+              axis?: boolean;
+            }[];
+          };
+        };
+      };
+      responses: {
+        /** @description Saved */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              id: string;
+              name: string;
+            };
+          };
+        };
+        /** @description Invalid input: an empty name, two fields with one name, a choice field with fewer than 2 choices, or a field's kind changed */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not a Super-admin, or the account is blocked */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description No such product type */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description The name is taken (duplicate_name) */
+        409: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    trace?: never;
+  };
+  "/api/admin/orders": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Every order, newest first, with search, status counts and each package's status */
+    get: {
+      parameters: {
+        query?: {
+          /** @description Order number, buyer or seller */
+          q?: string;
+          status?:
+            | "all"
+            | "paid"
+            | "checking"
+            | "sending"
+            | "partly_delivered"
+            | "delivered"
+            | "cancelled"
+            | "return_requested"
+            | "returned";
+          page?: number;
+        };
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description One page of orders */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              counts: {
+                [key: string]: number;
+              };
+              orders: {
+                number: string;
+                /** Format: date-time */
+                placedAt: string;
+                buyer: string;
+                packages: {
+                  store: string;
+                  /** @enum {string} */
+                  status:
+                    | "paid"
+                    | "checking"
+                    | "sending"
+                    | "delivered"
+                    | "cancelled"
+                    | "return_requested"
+                    | "returned";
+                }[];
+                totalCents: number;
+                /** @enum {string} */
+                status:
+                  | "paid"
+                  | "checking"
+                  | "sending"
+                  | "partly_delivered"
+                  | "delivered"
+                  | "cancelled"
+                  | "return_requested"
+                  | "returned";
+              }[];
+              total: number;
+              page: number;
+              pageSize: number;
+            };
+          };
+        };
+        /** @description Invalid query */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not a Super-admin, or the account is blocked */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/admin/orders/{number}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** One order: buyer, payment, packages with their steps and actions, and its activity */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          number: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description The order */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              number: string;
+              /** Format: date-time */
+              placedAt: string;
+              buyer: {
+                name: string;
+                email?: string;
+                /** @description Orders they placed in all */
+                orders: number;
+                /** @description Their store, when they sell */
+                store?: string;
+              };
+              address?: {
+                [key: string]: string | number;
+              };
+              payment: {
+                itemsTotalCents: number;
+                shippingCents: number;
+                discount?: {
+                  code: string;
+                  cents: number;
+                };
+                totalCents: number;
+                walletCents: number;
+                cardCents: number;
+                refundedCents: number;
+              };
+              packages: {
+                id: string;
+                /** @description PK-10482-1 */
+                label: string;
+                store: {
+                  name: string;
+                  slug?: string;
+                };
+                items: {
+                  title: string;
+                  image?: string;
+                  options: {
+                    label: string;
+                    value: string;
+                  }[];
+                  condition?: string;
+                  grade?: string;
+                  priceCents: number;
+                  quantity: number;
+                }[];
+                itemsTotalCents: number;
+                shippingCents: number;
+                discountShareCents: number;
+                /** @enum {string} */
+                status:
+                  | "paid"
+                  | "checking"
+                  | "sending"
+                  | "delivered"
+                  | "cancelled"
+                  | "return_requested"
+                  | "returned";
+                steps: {
+                  /** @enum {string} */
+                  status:
+                    | "paid"
+                    | "checking"
+                    | "sending"
+                    | "delivered"
+                    | "cancelled"
+                    | "return_requested"
+                    | "returned";
+                  /** Format: date-time */
+                  at: string;
+                }[];
+                /**
+                 * @description The step an admin can move it to
+                 * @enum {string}
+                 */
+                next?: "checking" | "sending" | "delivered";
+                /** @description Paid or Checking */
+                cancellable: boolean;
+                refundedCents: number;
+                /** @description What the buyer paid for it, less refunds; for a seller's package, at most its earning */
+                refundableCents: number;
+              }[];
+              /** @description Newest first */
+              activity: {
+                /** @enum {string} */
+                kind: "placed" | "status" | "refund";
+                /** @description Its number in the order, from 1 */
+                package?: number;
+                /** @enum {string} */
+                status?:
+                  | "paid"
+                  | "checking"
+                  | "sending"
+                  | "delivered"
+                  | "cancelled"
+                  | "return_requested"
+                  | "returned";
+                amountCents?: number;
+                /** @enum {string} */
+                reason?: "returned" | "damaged" | "goodwill";
+                /** @description Who did it; none for auto-processing */
+                by?: string;
+                /** Format: date-time */
+                at: string;
+              }[];
+            };
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not a Super-admin, or the account is blocked */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description No such order */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/admin/packages/{id}/step": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Move a package to its next step by hand and tell the buyer
+     * @description Works with auto-processing on or off; while on, the next step is then scheduled.
+     */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: {
+        content: {
+          "application/json": {
+            /** @enum {string} */
+            to: "checking" | "sending" | "delivered";
+          };
+        };
+      };
+      responses: {
+        /** @description Moved */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              /** @enum {string} */
+              status: "checking" | "sending" | "delivered";
+            };
+          };
+        };
+        /** @description Invalid input */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not a Super-admin, or the account is blocked */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description No such package */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not the package's next step (not_allowed) */
+        409: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/admin/packages/{id}/cancel": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Cancel a Paid or Checking package for the buyer: they get what they paid for it */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Cancelled */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              refundCents: number;
+            };
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not a Super-admin, or the account is blocked */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description No such package */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Already sending, delivered or cancelled (not_cancellable) */
+        409: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/admin/packages/{id}/refund": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Refund part or all of a package to the buyer's wallet, from the seller's earning */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: {
+        content: {
+          "application/json": {
+            amountCents: number;
+            /** @enum {string} */
+            reason: "returned" | "damaged" | "goodwill";
+          };
+        };
+      };
+      responses: {
+        /** @description Refunded */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              amountCents: number;
+            };
+          };
+        };
+        /** @description More than is left to refund */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not a Super-admin, or the account is blocked */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description No such package */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Cancelled or returned (not_refundable), or the seller's wallet holds too little (insufficient_funds) */
+        409: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/admin/users": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Every account, newest first, with search, type counts and account facts */
+    get: {
+      parameters: {
+        query?: {
+          /** @description Name or email */
+          q?: string;
+          type?: "all" | "buyers" | "sellers" | "admins" | "blocked";
+          page?: number;
+        };
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description One page of accounts */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              counts: {
+                [key: string]: number;
+              };
+              users: {
+                id: string;
+                name: string;
+                email?: string;
+                emailVerified: boolean;
+                avatarUrl?: string;
+                roles: ("user" | "seller" | "superadmin")[];
+                /** Format: date-time */
+                joinedAt: string;
+                /** Format: date-time */
+                lastActiveAt?: string;
+                /** @description email_code alone when the account has no password or linked login */
+                signedInWith: ("password" | "google" | "telegram" | "email_code")[];
+                /** @description From their first saved address */
+                phone?: string;
+                orders: number;
+                spentCents: number;
+                store?: {
+                  id: string;
+                  name: string;
+                  slug: string;
+                  /** Format: date-time */
+                  since: string;
+                };
+                blocked: boolean;
+                blockReason?: string;
+                /** @description The Owner admin or a demo account: other admins cannot change it */
+                protected: boolean;
+              }[];
+              total: number;
+              page: number;
+              pageSize: number;
+            };
+          };
+        };
+        /** @description Invalid query */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not a Super-admin, or the account is blocked */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/admin/users/{id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** One account */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description The account */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              id: string;
+              name: string;
+              email?: string;
+              emailVerified: boolean;
+              avatarUrl?: string;
+              roles: ("user" | "seller" | "superadmin")[];
+              /** Format: date-time */
+              joinedAt: string;
+              /** Format: date-time */
+              lastActiveAt?: string;
+              /** @description email_code alone when the account has no password or linked login */
+              signedInWith: ("password" | "google" | "telegram" | "email_code")[];
+              /** @description From their first saved address */
+              phone?: string;
+              orders: number;
+              spentCents: number;
+              store?: {
+                id: string;
+                name: string;
+                slug: string;
+                /** Format: date-time */
+                since: string;
+              };
+              blocked: boolean;
+              blockReason?: string;
+              /** @description The Owner admin or a demo account: other admins cannot change it */
+              protected: boolean;
+            };
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not a Super-admin, or the account is blocked */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description No such account */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/admin/users/{id}/password-reset": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Email the person a password reset code, as Forgot password does */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Sent */
+        204: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not a Super-admin, the account is blocked, or the target is the Owner admin or a demo account (protected_account) */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description No such account */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description The account has no email (no_email) */
+        409: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description A code was sent less than 60 s ago (resend_wait) */
+        429: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/admin/users/{id}/block": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Block an account with a reason and sign it out everywhere */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: {
+        content: {
+          "application/json": {
+            reason: string;
+          };
+        };
+      };
+      responses: {
+        /** @description Blocked */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              id: string;
+              name: string;
+              email?: string;
+              emailVerified: boolean;
+              avatarUrl?: string;
+              roles: ("user" | "seller" | "superadmin")[];
+              /** Format: date-time */
+              joinedAt: string;
+              /** Format: date-time */
+              lastActiveAt?: string;
+              /** @description email_code alone when the account has no password or linked login */
+              signedInWith: ("password" | "google" | "telegram" | "email_code")[];
+              /** @description From their first saved address */
+              phone?: string;
+              orders: number;
+              spentCents: number;
+              store?: {
+                id: string;
+                name: string;
+                slug: string;
+                /** Format: date-time */
+                since: string;
+              };
+              blocked: boolean;
+              blockReason?: string;
+              /** @description The Owner admin or a demo account: other admins cannot change it */
+              protected: boolean;
+            };
+          };
+        };
+        /** @description No reason, or a reason over 200 characters */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not a Super-admin, the account is blocked, or the target is the Owner admin or a demo account (protected_account) */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description No such account */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Your own account (own_account) */
+        409: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/admin/users/{id}/unblock": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Unblock an account */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Unblocked */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              id: string;
+              name: string;
+              email?: string;
+              emailVerified: boolean;
+              avatarUrl?: string;
+              roles: ("user" | "seller" | "superadmin")[];
+              /** Format: date-time */
+              joinedAt: string;
+              /** Format: date-time */
+              lastActiveAt?: string;
+              /** @description email_code alone when the account has no password or linked login */
+              signedInWith: ("password" | "google" | "telegram" | "email_code")[];
+              /** @description From their first saved address */
+              phone?: string;
+              orders: number;
+              spentCents: number;
+              store?: {
+                id: string;
+                name: string;
+                slug: string;
+                /** Format: date-time */
+                since: string;
+              };
+              blocked: boolean;
+              blockReason?: string;
+              /** @description The Owner admin or a demo account: other admins cannot change it */
+              protected: boolean;
+            };
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not a Super-admin, the account is blocked, or the target is the Owner admin or a demo account (protected_account) */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description No such account */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/admin/users/{id}/demote": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Take the Super-admin role away; Super-admins manage each other */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Demoted */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              id: string;
+              name: string;
+              email?: string;
+              emailVerified: boolean;
+              avatarUrl?: string;
+              roles: ("user" | "seller" | "superadmin")[];
+              /** Format: date-time */
+              joinedAt: string;
+              /** Format: date-time */
+              lastActiveAt?: string;
+              /** @description email_code alone when the account has no password or linked login */
+              signedInWith: ("password" | "google" | "telegram" | "email_code")[];
+              /** @description From their first saved address */
+              phone?: string;
+              orders: number;
+              spentCents: number;
+              store?: {
+                id: string;
+                name: string;
+                slug: string;
+                /** Format: date-time */
+                since: string;
+              };
+              blocked: boolean;
+              blockReason?: string;
+              /** @description The Owner admin or a demo account: other admins cannot change it */
+              protected: boolean;
+            };
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not a Super-admin, the account is blocked, or the target is the Owner admin or a demo account (protected_account) */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description No such account */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Your own account (own_account) */
+        409: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/admin/requests": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Seller, admin, new category, return and withdrawal requests, newest first */
+    get: {
+      parameters: {
+        query?: {
+          view?: "waiting" | "handled";
+          type?: "all" | "seller" | "admin" | "category" | "return" | "withdrawal";
+          page?: number;
+        };
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description One page of requests */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              /** @description In this view */
+              counts: {
+                [key: string]: number;
+              };
+              requests: (
+                | {
+                    /** @constant */
+                    type: "seller";
+                    /** @description A return's id is its package's */
+                    id: string;
+                    /** Format: date-time */
+                    at: string;
+                    who: {
+                      name: string;
+                      email?: string;
+                    };
+                    /** @description The item's own status, e.g. pending or paid_out */
+                    status: string;
+                    waiting: boolean;
+                    /** @description Waits for a person: always for a new category, for the rest while auto-processing is off */
+                    manual: boolean;
+                    rejectReason?: string;
+                    /** Format: date-time */
+                    handledAt?: string;
+                    store: string;
+                    city: string;
+                    condition: string;
+                    categories: string[];
+                  }
+                | {
+                    /** @constant */
+                    type: "admin";
+                    /** @description A return's id is its package's */
+                    id: string;
+                    /** Format: date-time */
+                    at: string;
+                    who: {
+                      name: string;
+                      email?: string;
+                    };
+                    /** @description The item's own status, e.g. pending or paid_out */
+                    status: string;
+                    waiting: boolean;
+                    /** @description Waits for a person: always for a new category, for the rest while auto-processing is off */
+                    manual: boolean;
+                    rejectReason?: string;
+                    /** Format: date-time */
+                    handledAt?: string;
+                    reason: string;
+                  }
+                | {
+                    /** @constant */
+                    type: "category";
+                    /** @description A return's id is its package's */
+                    id: string;
+                    /** Format: date-time */
+                    at: string;
+                    who: {
+                      name: string;
+                      email?: string;
+                    };
+                    /** @description The item's own status, e.g. pending or paid_out */
+                    status: string;
+                    waiting: boolean;
+                    /** @description Waits for a person: always for a new category, for the rest while auto-processing is off */
+                    manual: boolean;
+                    rejectReason?: string;
+                    /** Format: date-time */
+                    handledAt?: string;
+                    store: string;
+                    /** @description In the language the seller wrote it in */
+                    name: string;
+                    locale: string;
+                    parent?: {
+                      id: string;
+                      name: string;
+                    };
+                    note: string;
+                  }
+                | {
+                    /** @constant */
+                    type: "return";
+                    /** @description A return's id is its package's */
+                    id: string;
+                    /** Format: date-time */
+                    at: string;
+                    who: {
+                      name: string;
+                      email?: string;
+                    };
+                    /** @description The item's own status, e.g. pending or paid_out */
+                    status: string;
+                    waiting: boolean;
+                    /** @description Waits for a person: always for a new category, for the rest while auto-processing is off */
+                    manual: boolean;
+                    rejectReason?: string;
+                    /** Format: date-time */
+                    handledAt?: string;
+                    order: string;
+                    store: string;
+                    item: string;
+                    /** @enum {string} */
+                    reason: "changed_mind" | "damaged" | "not_as_described" | "wrong_item";
+                    details?: string;
+                    /** @description What approving pays back to the buyer's wallet */
+                    refundCents: number;
+                  }
+                | {
+                    /** @constant */
+                    type: "withdrawal";
+                    /** @description A return's id is its package's */
+                    id: string;
+                    /** Format: date-time */
+                    at: string;
+                    who: {
+                      name: string;
+                      email?: string;
+                    };
+                    /** @description The item's own status, e.g. pending or paid_out */
+                    status: string;
+                    waiting: boolean;
+                    /** @description Waits for a person: always for a new category, for the rest while auto-processing is off */
+                    manual: boolean;
+                    rejectReason?: string;
+                    /** Format: date-time */
+                    handledAt?: string;
+                    store: string;
+                    amountCents: number;
+                    /** @description The store's available balance now */
+                    availableCents: number;
+                  }
+              )[];
+              total: number;
+              page: number;
+              pageSize: number;
+            };
+          };
+        };
+        /** @description Invalid query */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not a Super-admin, or the account is blocked */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/admin/requests/{type}/{id}/approve": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Approve a request by hand, with auto-processing on or off, and tell the person
+     * @description Seller: opens the store. Admin: makes a Super-admin. Return: approves and refunds the buyer. Withdrawal: pays out.
+     */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          type: "seller" | "admin" | "return" | "withdrawal";
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Approved */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              status: string;
+            };
+          };
+        };
+        /** @description Invalid input */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not a Super-admin, or the account is blocked */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description No such request */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Handled already (not_waiting) */
+        409: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/admin/requests/category/{id}/add": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Add a seller's requested category, with names in all four languages */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: {
+        content: {
+          "application/json": {
+            /** @description Written by the admin in all four languages; none is machine translated */
+            name: {
+              en: string;
+              fa: string;
+              ar: string;
+              ckb: string;
+            };
+            /**
+             * @description None for a top-level one
+             * @default null
+             */
+            parent?: string | null;
+            productType: string;
+            /** @description For the categories menu, e.g. smartphone */
+            icon?: string;
+          };
+        };
+      };
+      responses: {
+        /** @description Added */
+        201: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              id: string;
+              slug: string;
+            };
+          };
+        };
+        /** @description A missing name, parent or product type */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not a Super-admin, or the account is blocked */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description No such request */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Handled already (not_waiting) */
+        409: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/admin/requests/{type}/{id}/reject": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Turn a request down with a reason the person sees
+     * @description A rejected withdrawal puts the money back in the store's available balance; a rejected return leaves the package delivered.
+     */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          type: "seller" | "admin" | "category" | "return" | "withdrawal";
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: {
+        content: {
+          "application/json": {
+            reason: string;
+          };
+        };
+      };
+      responses: {
+        /** @description Rejected */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              /** @constant */
+              status: "rejected";
+            };
+          };
+        };
+        /** @description No reason, or one over 300 characters */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not a Super-admin, or the account is blocked */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description No such request */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Handled already (not_waiting) */
+        409: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/admin/finance": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Platform money: figures, commission by seller, discount-code cost and the ledger
+     * @description Every figure but sales is a sum of ledger entries.
+     */
+    get: {
+      parameters: {
+        query?: {
+          type?:
+            | "all"
+            | "deposit"
+            | "order_payment"
+            | "seller_earning"
+            | "commission"
+            | "refund"
+            | "withdrawal"
+            | "discount_cost"
+            | "adjustment";
+          page?: number;
+        };
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description The figures and one page of the ledger */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              figures: {
+                /** @description Item totals of every sold package; from the orders, not the ledger */
+                salesCents: number;
+                /** @description Seller earnings, net of reversals */
+                sellerEarningsCents: number;
+                /** @description The platform's commission, net of reversals */
+                commissionCents: number;
+                /** @description What discount codes cost the platform */
+                discountCostCents: number;
+                /** @description Refunds into buyers' wallets */
+                refundsCents: number;
+                /** @description Withdrawals paid out to sellers' banks */
+                paidOutCents: number;
+                /** @description How many withdrawals were paid out */
+                paidOut: number;
+                /** @description The platform wallet's balance */
+                platformNetCents: number;
+              };
+              /** @description Largest first; adds up to figures.commissionCents */
+              commissionBySeller: {
+                store: string;
+                cents: number;
+              }[];
+              /** @description Largest first; adds up to figures.discountCostCents */
+              discountCostByCode: {
+                code: string;
+                cents: number;
+              }[];
+              ledger: {
+                entries: {
+                  id: string;
+                  /** Format: date-time */
+                  at: string;
+                  /** @enum {string} */
+                  type:
+                    | "deposit"
+                    | "order_payment"
+                    | "seller_earning"
+                    | "commission"
+                    | "refund"
+                    | "withdrawal"
+                    | "discount_cost"
+                    | "adjustment";
+                  /** @enum {string} */
+                  bucket: "available" | "pending";
+                  wallet: {
+                    /** @enum {string} */
+                    kind: "user" | "seller" | "platform";
+                    /** @description The person, the store, or Platform */
+                    name: string;
+                  };
+                  /** @description Signed: in is positive */
+                  amountCents: number;
+                  balanceAfterCents: number;
+                  ref: {
+                    /** @enum {string} */
+                    kind: "order" | "package" | "request" | "payment" | "seed";
+                    id: string;
+                    /** @description The order number, for an order or package */
+                    order?: string;
+                    /** @description The package's store */
+                    store?: string;
+                  };
+                }[];
+                total: number;
+                page: number;
+                pageSize: number;
+              };
+            };
+          };
+        };
+        /** @description Invalid query */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not a Super-admin, or the account is blocked */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/admin/discounts": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Every discount code, newest first, with state, uses and cost */
+    get: {
+      parameters: {
+        query?: {
+          state?: "all" | "active" | "scheduled" | "paused" | "ended";
+        };
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description The codes */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              counts: {
+                [key: string]: number;
+              };
+              codes: {
+                id: string;
+                code: string;
+                /** @enum {string} */
+                kind: "percent" | "fixed";
+                percent?: number;
+                maxCents?: number;
+                amountCents?: number;
+                scope: {
+                  /** @enum {string} */
+                  kind: "cart" | "category" | "product" | "store";
+                  id?: string;
+                  /** @description The category, product or store */
+                  name?: string;
+                };
+                minTotalCents: number;
+                /** Format: date-time */
+                startsAt: string;
+                /** Format: date-time */
+                endsAt?: string;
+                maxUses?: number;
+                maxUsesPerUser?: number;
+                firstOrderOnly: boolean;
+                active: boolean;
+                showOnDeals: boolean;
+                usedCount: number;
+                /** @description What it has cost the platform, from the ledger */
+                costCents: number;
+                /** @enum {string} */
+                state: "active" | "scheduled" | "paused" | "ended";
+              }[];
+            };
+          };
+        };
+        /** @description Invalid query */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not a Super-admin, or the account is blocked */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    put?: never;
+    /** Make a discount code */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: {
+        content: {
+          "application/json": {
+            code: string;
+            /** @enum {string} */
+            kind: "percent" | "fixed";
+            percent?: number | null;
+            /** @description Percent codes: the most it takes off */
+            maxCents?: number | null;
+            /** @description Fixed codes: the amount off */
+            amountCents?: number | null;
+            /**
+             * @description A category includes its subcategories; no id for the whole cart
+             * @default {
+             *       "kind": "cart"
+             *     }
+             */
+            scope?: {
+              /** @enum {string} */
+              kind: "cart" | "category" | "product" | "store";
+              id?: string;
+            };
+            /** @default 0 */
+            minTotalCents?: number;
+            /**
+             * Format: date-time
+             * @description Now when left out
+             */
+            startsAt?: string;
+            endsAt?: string | null;
+            maxUses?: number | null;
+            maxUsesPerUser?: number | null;
+            /** @default false */
+            firstOrderOnly?: boolean;
+            /**
+             * @description Off is Paused
+             * @default true
+             */
+            active?: boolean;
+            /**
+             * @description Listed in the Deals banner while it works
+             * @default false
+             */
+            showOnDeals?: boolean;
+          };
+        };
+      };
+      responses: {
+        /** @description Made */
+        201: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              id: string;
+              code: string;
+              /** @enum {string} */
+              kind: "percent" | "fixed";
+              percent?: number;
+              maxCents?: number;
+              amountCents?: number;
+              scope: {
+                /** @enum {string} */
+                kind: "cart" | "category" | "product" | "store";
+                id?: string;
+                /** @description The category, product or store */
+                name?: string;
+              };
+              minTotalCents: number;
+              /** Format: date-time */
+              startsAt: string;
+              /** Format: date-time */
+              endsAt?: string;
+              maxUses?: number;
+              maxUsesPerUser?: number;
+              firstOrderOnly: boolean;
+              active: boolean;
+              showOnDeals: boolean;
+              usedCount: number;
+              /** @description What it has cost the platform, from the ledger */
+              costCents: number;
+              /** @enum {string} */
+              state: "active" | "scheduled" | "paused" | "ended";
+            };
+          };
+        };
+        /** @description A form rule fails; `fields` says which */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not a Super-admin, or the account is blocked */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/admin/discounts/{id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /** Change a code's terms, or pause and resume it */
+    patch: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: {
+        content: {
+          "application/json": {
+            /** @enum {string} */
+            kind?: "percent" | "fixed";
+            percent?: number | null;
+            /** @description Percent codes: the most it takes off */
+            maxCents?: number | null;
+            /** @description Fixed codes: the amount off */
+            amountCents?: number | null;
+            /** @description A category includes its subcategories; no id for the whole cart */
+            scope?: {
+              /** @enum {string} */
+              kind: "cart" | "category" | "product" | "store";
+              id?: string;
+            };
+            minTotalCents?: number;
+            /**
+             * Format: date-time
+             * @description Now when left out
+             */
+            startsAt?: string;
+            endsAt?: string | null;
+            maxUses?: number | null;
+            maxUsesPerUser?: number | null;
+            firstOrderOnly?: boolean;
+            /** @description Off is Paused */
+            active?: boolean;
+            /** @description Listed in the Deals banner while it works */
+            showOnDeals?: boolean;
+          };
+        };
+      };
+      responses: {
+        /** @description Saved */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              id: string;
+              code: string;
+              /** @enum {string} */
+              kind: "percent" | "fixed";
+              percent?: number;
+              maxCents?: number;
+              amountCents?: number;
+              scope: {
+                /** @enum {string} */
+                kind: "cart" | "category" | "product" | "store";
+                id?: string;
+                /** @description The category, product or store */
+                name?: string;
+              };
+              minTotalCents: number;
+              /** Format: date-time */
+              startsAt: string;
+              /** Format: date-time */
+              endsAt?: string;
+              maxUses?: number;
+              maxUsesPerUser?: number;
+              firstOrderOnly: boolean;
+              active: boolean;
+              showOnDeals: boolean;
+              usedCount: number;
+              /** @description What it has cost the platform, from the ledger */
+              costCents: number;
+              /** @enum {string} */
+              state: "active" | "scheduled" | "paused" | "ended";
+            };
+          };
+        };
+        /** @description A form rule fails; `fields` says which */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not a Super-admin, or the account is blocked */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description No such code */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    trace?: never;
+  };
+  "/api/admin/moderation": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Reported reviews and questions, and the recently hidden ones */
+    get: {
+      parameters: {
+        query?: {
+          kind?: "all" | "review" | "question";
+        };
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description The queue */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              counts: {
+                [key: string]: number;
+              };
+              /** @description Reported posts that are still up, most recently reported first */
+              reports: {
+                /** @enum {string} */
+                kind: "review" | "question";
+                id: string;
+                product: {
+                  title: string;
+                  slug: string;
+                };
+                author: string;
+                /** @description A review's seller */
+                store?: string;
+                stars?: number;
+                title?: string;
+                text: string;
+                /** Format: date-time */
+                postedAt: string;
+                reports: number;
+                /** @description Most given first; an empty reason is a report without one */
+                reasons: {
+                  reason: string;
+                  n: number;
+                }[];
+                /** Format: date-time */
+                lastReportedAt: string;
+              }[];
+              /** @description The last 20 hidden posts, newest first */
+              hidden: {
+                /** @enum {string} */
+                kind: "review" | "question";
+                id: string;
+                product: {
+                  title: string;
+                  slug: string;
+                };
+                author: string;
+                reason?: string;
+                /** Format: date-time */
+                hiddenAt?: string;
+              }[];
+            };
+          };
+        };
+        /** @description Invalid query */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not a Super-admin, or the account is blocked */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/admin/moderation/{kind}/{id}/{action}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Hide and warn, Hide, Keep, or Restore a review or question
+     * @description Hide and warn also tells the author, in the app and by email. Hiding a review takes it out of its product's and store's ratings; restoring puts it back. Every action dismisses the post's reports.
+     */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          kind: "review" | "question";
+          id: string;
+          action: "hide_warn" | "hide" | "keep" | "restore";
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Done */
+        204: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+        /** @description Invalid input */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not a Super-admin, or the account is blocked */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description No such review or question */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Hidden already, or not hidden (not_allowed) */
+        409: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/admin/home": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** The home page content to edit: the draft, or the published page if none */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description The content */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              slides: {
+                title: string;
+                product: {
+                  id: string;
+                  slug: string;
+                  title: string;
+                };
+                on: boolean;
+              }[];
+              sections: {
+                /** @enum {string} */
+                type:
+                  | "categories"
+                  | "trust"
+                  | "flash_deals"
+                  | "used_deals"
+                  | "best_sellers"
+                  | "fashion"
+                  | "new_arrivals"
+                  | "category_rail"
+                  | "recently_viewed"
+                  | "top_brands";
+                category?: string;
+                on: boolean;
+              }[];
+              flashDeals: {
+                /** Format: date-time */
+                endsAt: string;
+                products: {
+                  id: string;
+                  slug: string;
+                  title: string;
+                }[];
+              };
+              /** @description Saved changes that the home page does not show yet */
+              unpublished: boolean;
+            };
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not a Super-admin, or the account is blocked */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description The home page has no content yet */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    /** Save the whole page as a draft; the home page changes only on Publish */
+    put: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: {
+        content: {
+          "application/json": {
+            /** @description In order; titles in the admin's language */
+            slides: {
+              title: string;
+              product: string;
+              on: boolean;
+            }[];
+            /** @description In the order of the page */
+            sections: {
+              /** @enum {string} */
+              type:
+                | "categories"
+                | "trust"
+                | "flash_deals"
+                | "used_deals"
+                | "best_sellers"
+                | "fashion"
+                | "new_arrivals"
+                | "category_rail"
+                | "recently_viewed"
+                | "top_brands";
+              /** @description A category rail's category slug */
+              category?: string;
+              on: boolean;
+            }[];
+            flashDeals: {
+              /** Format: date-time */
+              endsAt: string;
+              products: string[];
+            };
+          };
+        };
+      };
+      responses: {
+        /** @description Saved */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              slides: {
+                title: string;
+                product: {
+                  id: string;
+                  slug: string;
+                  title: string;
+                };
+                on: boolean;
+              }[];
+              sections: {
+                /** @enum {string} */
+                type:
+                  | "categories"
+                  | "trust"
+                  | "flash_deals"
+                  | "used_deals"
+                  | "best_sellers"
+                  | "fashion"
+                  | "new_arrivals"
+                  | "category_rail"
+                  | "recently_viewed"
+                  | "top_brands";
+                category?: string;
+                on: boolean;
+              }[];
+              flashDeals: {
+                /** Format: date-time */
+                endsAt: string;
+                products: {
+                  id: string;
+                  slug: string;
+                  title: string;
+                }[];
+              };
+              /** @description Saved changes that the home page does not show yet */
+              unpublished: boolean;
+            };
+          };
+        };
+        /** @description A product or category that does not exist, or a list too long */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not a Super-admin, or the account is blocked */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/admin/home/publish": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Publish the draft: the home page shows it from now on */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Published */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              slides: {
+                title: string;
+                product: {
+                  id: string;
+                  slug: string;
+                  title: string;
+                };
+                on: boolean;
+              }[];
+              sections: {
+                /** @enum {string} */
+                type:
+                  | "categories"
+                  | "trust"
+                  | "flash_deals"
+                  | "used_deals"
+                  | "best_sellers"
+                  | "fashion"
+                  | "new_arrivals"
+                  | "category_rail"
+                  | "recently_viewed"
+                  | "top_brands";
+                category?: string;
+                on: boolean;
+              }[];
+              flashDeals: {
+                /** Format: date-time */
+                endsAt: string;
+                products: {
+                  id: string;
+                  slug: string;
+                  title: string;
+                }[];
+              };
+              /** @description Saved changes that the home page does not show yet */
+              unpublished: boolean;
+            };
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Not a Super-admin, or the account is blocked */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description No draft (nothing_to_publish) */
+        409: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+}
+export type webhooks = Record<string, never>;
+export interface components {
+  schemas: {
+    AdminRequestInput: {
+      reason: string;
+    };
+    AdvanceJob: {
+      /** @enum {string} */
+      kind: "package" | "return" | "seller_request" | "admin_request" | "product" | "withdrawal";
+      id: string;
+      from: string;
+      to: string;
+    };
+    User: {
+      id: string;
+      name: string;
+      email: string | null;
+      emailVerified: boolean;
+      roles: ("user" | "seller" | "superadmin")[];
+      /** @enum {string} */
+      locale: "en" | "fa" | "ar" | "ckb";
+      avatarUrl: string | null;
+      /**
+       * Format: date-time
+       * @description Member since
+       */
+      createdAt: string;
+    };
+    Category: {
+      slug: string;
+      name: string;
+      icon?: string;
+      /** @description Its own picture, else that of its best-selling product */
+      image?: string;
+      /** @description Live products in it and in everything below it */
+      count: number;
+      children: components["schemas"]["Category"][];
+    };
+    ProductCard: {
+      slug: string;
+      title: string;
+      brand: string;
+      image?: string;
+      rating: number;
+      ratingCount: number;
+      /** @description The best offer that passes the filters, a new one if there is */
+      offer?: {
+        id: string;
+        priceCents: number;
+        compareAtCents?: number;
+        /** @enum {string} */
+        condition: "new" | "used";
+        /** @enum {string} */
+        grade?: "like_new" | "good" | "fair";
+        inStock: boolean;
+        stock: number;
+        store: string;
+        /** @description Deals lists (discount or minDiscount) only, for a discounted offer: units sold in the last 7 days ÷ (those + its stock), in whole percent */
+        claimedPercent?: number;
+      };
+      usedFromCents?: number;
+      /** @description Lowest new price in stock, whatever the filters */
+      newFromCents?: number;
+      /** @description Stores with a matching offer in stock */
+      sellerCount: number;
+      /**
+       * Format: date-time
+       * @description When it was added to the catalog
+       */
+      createdAt: string;
+      /** @description Only with soldWithin */
+      sales?: {
+        /** @description Units sold in the soldWithin window */
+        units: number;
+        /** @description Its place among every product sold in the window; 1 sells most */
+        rank?: number;
+        /** @description Places up (positive) or down since the window before; null when new to it */
+        change: number | null;
+      };
+    };
+    Product: {
+      slug: string;
+      title: string;
+      description?: string;
+      images: string[];
+      brand: {
+        slug: string;
+        name: string;
+      };
+      /** @description From the department down to its own */
+      categories: {
+        slug: string;
+        name: string;
+      }[];
+      rating: number;
+      ratingCount: number;
+      soldCount: number;
+      /** @description What the buyer picks, such as colour and storage */
+      axes: {
+        key: string;
+        label: string;
+        options: {
+          value: string;
+          label: string;
+        }[];
+      }[];
+      variants: {
+        id: string;
+        /** @description Option value by axis key */
+        axes: {
+          [key: string]: string;
+        };
+        /** @description The one of the product's pictures that shows this variant */
+        image?: string;
+        /** @description Cheapest first, sold-out offers last. None is best when all are sold out */
+        new: components["schemas"]["Offer"][];
+        /** @description Cheapest first, sold-out offers last. None is best when all are sold out */
+        used: components["schemas"]["Offer"][];
+      }[];
+      /** @description In the order of the product type, without the axes */
+      specs: {
+        key: string;
+        label: string;
+        value: string | number;
+        unit?: string;
+      }[];
+      similar: components["schemas"]["ProductCard"][];
+    };
+    Offer: {
+      id: string;
+      /** @description The buy box offer of this variant and condition */
+      best: boolean;
+      /**
+       * @description Used offers only
+       * @enum {string}
+       */
+      grade?: "like_new" | "good" | "fair";
+      priceCents: number;
+      compareAtCents?: number;
+      stock: number;
+      handlingDays: number;
+      /** @description 0 for no seller warranty */
+      warrantyMonths: number;
+      /** @description The seller's own; empty for a new offer */
+      photos: string[];
+      /** @description The condition note of a used offer */
+      note?: string;
+      store: {
+        slug: string;
+        name: string;
+        logo?: string;
+        rating: number;
+        happyPercent: number;
+      };
+    };
+    Store: {
+      slug: string;
+      name: string;
+      logo?: string;
+      city?: string;
+      description?: string;
+      /** Format: date-time */
+      startedAt: string;
+      trust: {
+        rating: number;
+        ratingCount: number;
+        happyPercent: number;
+        /** @description Average of its offers, in whole days; left out without offers */
+        handlingDays?: number;
+        soldCount: number;
+        replyHours?: number;
+      };
+      /** @description The longest seller warranty among its offers; 0 for none */
+      warrantyMonths: number;
+      productCount: number;
+      /** @description The level below the departments, such as Phones; most products first */
+      categories: {
+        value: string;
+        label: string;
+        /** @description Products it would show with the other filters on */
+        count: number;
+      }[];
+      /** @description Most products first */
+      brands: {
+        slug: string;
+        name: string;
+        count: number;
+      }[];
+    };
+    Review: {
+      id: string;
+      /** @description First name and last initial, such as Sara K. */
+      author: string;
+      stars: number;
+      title: string;
+      text: string;
+      pros: string[];
+      cons: string[];
+      photos: string[];
+      recommend?: boolean;
+      translated?: components["schemas"]["Translation"];
+      product: {
+        slug: string;
+        title: string;
+        image?: string;
+      };
+      /** @description The variant bought, such as Colour: Graphite */
+      options: {
+        label: string;
+        value: string;
+      }[];
+      /** @enum {string} */
+      condition: "new" | "used";
+      /** @enum {string} */
+      grade?: "like_new" | "good" | "fair";
+      store: {
+        name: string;
+        slug: string;
+      };
+      /** @description The store's public reply */
+      reply?: {
+        text: string;
+        /** Format: date-time */
+        createdAt: string;
+      };
+      likes: number;
+      dislikes: number;
+      /**
+       * @description The signed-in reader's vote; left out when none or signed out
+       * @enum {string}
+       */
+      myVote?: "like" | "dislike";
+      /** Format: date-time */
+      createdAt: string;
+    };
+    /** @description Sent when the original is in another language than the request's (Accept-Language) and a translation could be made */
+    Translation: {
+      /** @description Reviews only */
+      title?: string;
+      text: string;
+      /** @description Reviews only */
+      pros?: string[];
+      /** @description Reviews only */
+      cons?: string[];
+      /** @description The language it was written in; null when not one the site offers */
+      from: ("en" | "fa" | "ar" | "ckb") | null;
+    };
+    FeaturedCode: {
+      code: string;
+      /** @enum {string} */
+      kind: "percent" | "fixed";
+      percent?: number;
+      /** @description Percent codes: the most it takes off */
+      maxCents?: number;
+      /** @description Fixed codes: the amount off */
+      amountCents?: number;
+      /** @description The item total it needs; 0 for none */
+      minTotalCents: number;
+      firstOrderOnly: boolean;
+      /** Format: date-time */
+      endsAt?: string;
+      scope: {
+        /** @enum {string} */
+        kind: "cart" | "category" | "product" | "store";
+        /** @description The category, product or store */
+        name?: string;
+      };
+    };
+    Cart: {
+      packages: {
+        store: {
+          slug: string;
+          name: string;
+          logo?: string;
+          rating: number;
+        };
+        items: {
+          offerId: string;
+          productSlug: string;
+          title: string;
+          /** @description For Saved for later lines, which have no package */
+          storeName: string;
+          image?: string;
+          /** @description The variant's picked choices, such as Colour: Graphite */
+          options: {
+            label: string;
+            value: string;
+          }[];
+          /** @enum {string} */
+          condition: "new" | "used";
+          /** @enum {string} */
+          grade?: "like_new" | "good" | "fair";
+          priceCents: number;
+          compareAtCents?: number;
+          stock: number;
+          handlingDays: number;
+          quantity: number;
+          /** @description False when sold out, paused or the product is hidden */
+          available: boolean;
+          /** @description The price when last added or changed, if it has changed since */
+          priceWasCents?: number;
+          /** @description Fewer in stock now than the quantity */
+          stockShort: boolean;
+        }[];
+        /** @description Available lines only */
+        itemsTotalCents: number;
+        shippingCents: number;
+        totalCents: number;
+      }[];
+      /** @description Saved for later, outside the totals */
+      saved: {
+        offerId: string;
+        productSlug: string;
+        title: string;
+        /** @description For Saved for later lines, which have no package */
+        storeName: string;
+        image?: string;
+        /** @description The variant's picked choices, such as Colour: Graphite */
+        options: {
+          label: string;
+          value: string;
+        }[];
+        /** @enum {string} */
+        condition: "new" | "used";
+        /** @enum {string} */
+        grade?: "like_new" | "good" | "fair";
+        priceCents: number;
+        compareAtCents?: number;
+        stock: number;
+        handlingDays: number;
+        quantity: number;
+        /** @description False when sold out, paused or the product is hidden */
+        available: boolean;
+        /** @description The price when last added or changed, if it has changed since */
+        priceWasCents?: number;
+        /** @description Fewer in stock now than the quantity */
+        stockShort: boolean;
+      }[];
+      /** @description Available items in the cart, for the badge */
+      count: number;
+      itemsTotalCents: number;
+      shippingCents: number;
+      totalCents: number;
+      freeShippingFromCents: number;
+    };
+    Address: {
+      /** @enum {string} */
+      label: "home" | "work" | "other";
+      fullName: string;
+      phone: string;
+      street: string;
+      building?: string;
+      city: string;
+      country: string;
+      lat: number;
+      lng: number;
+      id: string;
+      isDefault: boolean;
+    };
+    Wallet: {
+      availableCents: number;
+      /** @description The latest 50, newest first */
+      entries: {
+        id: string;
+        /** @enum {string} */
+        type:
+          | "deposit"
+          | "order_payment"
+          | "seller_earning"
+          | "commission"
+          | "refund"
+          | "withdrawal"
+          | "discount_cost"
+          | "adjustment";
+        /** @description Signed: money in is positive */
+        amountCents: number;
+        balanceAfterCents: number;
+        ref: {
+          /** @enum {string} */
+          kind: "order" | "package" | "request" | "payment" | "seed";
+          id: string;
+        };
+        /** @description The order paid or refunded, for order and package refs */
+        orderNumber?: string;
+        /**
+         * @description Why a package was refunded
+         * @enum {string}
+         */
+        refundFor?: "cancel" | "return";
+        /** Format: date-time */
+        createdAt: string;
+      }[];
+      /** @description Over the whole history */
+      totals: {
+        depositedCents: number;
+        deposits: number;
+        /** @description Paid for orders from the wallet, positive */
+        spentCents: number;
+        payments: number;
+        refundedCents: number;
+        refunds: number;
+      };
+    };
+    PaymentConfirmation: {
+      /**
+       * @description refunded: paid, but the order could no longer be placed, so the money went to the wallet
+       * @enum {string}
+       */
+      status: "succeeded" | "failed" | "pending" | "refunded";
+      /** @enum {string} */
+      purpose: "order" | "deposit";
+      /** @description The card payment, in cents */
+      amountCents: number;
+      orderNumber?: string;
+    };
+    CheckoutQuote: {
+      packages: {
+        store: {
+          slug: string;
+          name: string;
+          logo?: string;
+          rating: number;
+        };
+        items: {
+          offerId: string;
+          productSlug: string;
+          title: string;
+          /** @description For Saved for later lines, which have no package */
+          storeName: string;
+          image?: string;
+          /** @description The variant's picked choices, such as Colour: Graphite */
+          options: {
+            label: string;
+            value: string;
+          }[];
+          /** @enum {string} */
+          condition: "new" | "used";
+          /** @enum {string} */
+          grade?: "like_new" | "good" | "fair";
+          priceCents: number;
+          compareAtCents?: number;
+          stock: number;
+          handlingDays: number;
+          quantity: number;
+          /** @description False when sold out, paused or the product is hidden */
+          available: boolean;
+          /** @description The price when last added or changed, if it has changed since */
+          priceWasCents?: number;
+          /** @description Fewer in stock now than the quantity */
+          stockShort: boolean;
+        }[];
+        /** @description Available lines only */
+        itemsTotalCents: number;
+        shippingCents: number;
+        /** @description Items + shipping − the discount share */
+        totalCents: number;
+        discountShareCents: number;
+      }[];
+      itemsTotalCents: number;
+      shippingCents: number;
+      discount?: {
+        code: string;
+        cents: number;
+      };
+      totalCents: number;
+      wallet: {
+        balanceCents: number;
+        /** @description Taken from the wallet */
+        useCents: number;
+      };
+      /** @description Left to pay by card */
+      cardCents: number;
+    };
+    CheckoutPayment:
+      | {
+          /** @description Paid by wallet: placed at once */
+          orderNumber: string;
+        }
+      | {
+          /** @description MockGateway's page, where the buyer pays */
+          paymentUrl: string;
+          paymentIntentId: string;
+        };
+    Order: {
+      number: string;
+      /** @example INV-10482 */
+      invoiceNumber: string;
+      /** @enum {string} */
+      status:
+        | "paid"
+        | "checking"
+        | "sending"
+        | "partly_delivered"
+        | "delivered"
+        | "cancelled"
+        | "return_requested"
+        | "returned";
+      /** Format: date-time */
+      createdAt: string;
+      address: {
+        /** @enum {string} */
+        label?: "home" | "work" | "other";
+        fullName?: string;
+        phone?: string;
+        street?: string;
+        building?: string;
+        city?: string;
+        country?: string;
+      };
+      discount?: {
+        code: string;
+        cents: number;
+      };
+      itemsTotalCents: number;
+      shippingCents: number;
+      totalCents: number;
+      walletCents: number;
+      cardCents: number;
+      /** @description Paid partly by card: finds the order the card placed */
+      paymentIntentId?: string;
+      packages: {
+        id: string;
+        store: {
+          name: string;
+          slug: string;
+          logo?: string;
+          isPlatform: boolean;
+        };
+        /** @enum {string} */
+        status:
+          | "paid"
+          | "checking"
+          | "sending"
+          | "delivered"
+          | "cancelled"
+          | "return_requested"
+          | "returned";
+        history: {
+          /** @enum {string} */
+          status:
+            | "paid"
+            | "checking"
+            | "sending"
+            | "delivered"
+            | "cancelled"
+            | "return_requested"
+            | "returned";
+          /** Format: date-time */
+          at: string;
+        }[];
+        items: {
+          /** @description The offer bought: with the package, the order line */
+          offer: string;
+          productSlug?: string;
+          title?: string;
+          image?: string;
+          options: {
+            label: string;
+            value: string;
+          }[];
+          /** @enum {string} */
+          condition?: "new" | "used";
+          /** @enum {string} */
+          grade?: "like_new" | "good" | "fair";
+          priceCents: number;
+          quantity: number;
+        }[];
+        itemsTotalCents: number;
+        shippingCents: number;
+        discountShareCents: number;
+        /** @description Items + shipping − the discount share */
+        totalCents: number;
+        /** Format: date-time */
+        deliveredAt?: string;
+        returnRequest?: {
+          /** @enum {string} */
+          reason: "changed_mind" | "damaged" | "not_as_described" | "wrong_item";
+          details?: string;
+          photos: string[];
+          /** Format: date-time */
+          at: string;
+          /** @enum {string} */
+          status: "pending" | "approved" | "refunded" | "rejected";
+          rejectReason?: string;
+        };
+      }[];
+    };
+    Notification: {
+      id: string;
+      /** @enum {string} */
+      category:
+        "orders" | "payments" | "requests" | "reviews" | "price_drops" | "promotions" | "security";
+      /** @enum {string} */
+      kind:
+        | "order_placed"
+        | "package_checking"
+        | "package_sent"
+        | "package_delivered"
+        | "package_cancelled"
+        | "return_requested"
+        | "return_approved"
+        | "return_refunded"
+        | "seller_approved"
+        | "admin_approved"
+        | "seller_rejected"
+        | "admin_rejected"
+        | "category_added"
+        | "category_rejected"
+        | "return_rejected"
+        | "withdrawal_rejected"
+        | "post_warned"
+        | "deposit_added"
+        | "earning_released"
+        | "withdrawal_paid"
+        | "product_live"
+        | "price_drop"
+        | "question_asked"
+        | "question_answered"
+        | "new_sign_in"
+        | "password_changed";
+      /** @description The details the website words the kind with, e.g. order, store */
+      data: {
+        [key: string]: string | number;
+      };
+      /** @example /account/orders/SA-10482 */
+      link: string;
+      read: boolean;
+      /** Format: date-time */
+      createdAt: string;
+    };
+    /** @description Security has no switch: it is always on, in the app and by email */
+    NotificationPrefs: {
+      inApp: {
+        orders: boolean;
+        payments: boolean;
+        requests: boolean;
+        reviews: boolean;
+        price_drops: boolean;
+        promotions: boolean;
+      };
+      email: {
+        orders: boolean;
+        requests: boolean;
+      };
+    };
+    CategoryRequest: {
+      id: string;
+      /** @enum {string} */
+      status: "pending" | "added" | "rejected";
+      name: string;
+      /** @description Slug */
+      parent?: string;
+      note: string;
+      /** Format: date-time */
+      createdAt: string;
+    };
+    SellerRequest: {
+      id: string;
+      /** @enum {string} */
+      status: "pending" | "approved" | "rejected";
+      rejectReason?: string;
+      name: string;
+      /** @description Category slugs */
+      categories: string[];
+      email: string;
+      phone: string;
+      /** @enum {string} */
+      country: "IQ" | "IR" | "TR";
+      city: string;
+      history: {
+        /** @enum {string} */
+        status: "pending" | "approved" | "rejected";
+        /** Format: date-time */
+        at: string;
+      }[];
+      /** Format: date-time */
+      createdAt: string;
+    };
+    AdminRequest: {
+      id: string;
+      /** @enum {string} */
+      status: "pending" | "approved" | "rejected";
+      rejectReason?: string;
+      reason: string;
+      history: {
+        /** @enum {string} */
+        status: "pending" | "approved" | "rejected";
+        /** Format: date-time */
+        at: string;
+      }[];
+      /** Format: date-time */
+      createdAt: string;
+    };
+    ReviewSummary: {
+      average: number;
+      count: number;
+      /** @description Five stars first */
+      bars: {
+        stars: number;
+        count: number;
+        percent: number;
+      }[];
+      recommendPercent: number;
+    };
+    Question: {
+      id: string;
+      /** @description First name and last initial, such as Sara K. */
+      author: string;
+      text: string;
+      translated?: components["schemas"]["Translation"];
+      likes: number;
+      dislikes: number;
+      /**
+       * @description The signed-in reader's vote; left out when none or signed out
+       * @enum {string}
+       */
+      myVote?: "like" | "dislike";
+      /** Format: date-time */
+      createdAt: string;
+      /** @description Answers and replies */
+      answerCount: number;
+      /** @description Most helpful first */
+      answers: components["schemas"]["Answer"][];
+    };
+    Answer: {
+      id: string;
+      /** @description First name and last initial, such as Sara K. */
+      author: string;
+      text: string;
+      translated?: components["schemas"]["Translation"];
+      likes: number;
+      dislikes: number;
+      /**
+       * @description The signed-in reader's vote; left out when none or signed out
+       * @enum {string}
+       */
+      myVote?: "like" | "dislike";
+      /** Format: date-time */
+      createdAt: string;
+      /** @enum {string} */
+      badge?: "seller" | "store" | "verified_buyer";
+      /** @description Oldest first */
+      replies: components["schemas"]["Reply"][];
+    };
+    Reply: {
+      id: string;
+      /** @description First name and last initial, such as Sara K. */
+      author: string;
+      text: string;
+      translated?: components["schemas"]["Translation"];
+      likes: number;
+      dislikes: number;
+      /**
+       * @description The signed-in reader's vote; left out when none or signed out
+       * @enum {string}
+       */
+      myVote?: "like" | "dislike";
+      /** Format: date-time */
+      createdAt: string;
+      /** @enum {string} */
+      badge?: "seller" | "store" | "verified_buyer";
+    };
+    MyQuestion: {
+      id: string;
+      /** @description First name and last initial, such as Sara K. */
+      author: string;
+      text: string;
+      translated?: components["schemas"]["Translation"];
+      likes: number;
+      dislikes: number;
+      /**
+       * @description The signed-in reader's vote; left out when none or signed out
+       * @enum {string}
+       */
+      myVote?: "like" | "dislike";
+      /** Format: date-time */
+      createdAt: string;
+      /** @description Answers and replies */
+      answerCount: number;
+      /** @description Most helpful first */
+      answers: components["schemas"]["Answer"][];
+      product: {
+        slug: string;
+        title: string;
+        image?: string;
+      };
+      /** @description Asked: the most helpful answer. Answered: the user's own answer */
+      featured?: components["schemas"]["Answer"];
+    };
+    ListSummary: {
+      id: string;
+      name: string;
+      /** @description Favorites: cannot be renamed or deleted */
+      isDefault: boolean;
+      count: number;
+      /** @description Slugs, newest first, for the picker's checkboxes and the hearts */
+      products: string[];
+      shareToken?: string;
+    };
+    List: {
+      id: string;
+      name: string;
+      isDefault: boolean;
+      shareToken?: string;
+      /** @description Newest first; products no longer live are left out */
+      items: components["schemas"]["ListItem"][];
+    };
+    ListItem: {
+      product: components["schemas"]["ProductCard"];
+      /** Format: date-time */
+      addedAt: string;
+      /** @description Best price now minus when added (negative: down); left out unless in stock both times */
+      priceChangeCents?: number;
+      /** @description Out of stock when added, in stock now */
+      backInStock: boolean;
+    };
+    SellerOffer: {
+      id: string;
+      product: {
+        slug: string;
+        title: string;
+        image?: string;
+      };
+      variant: {
+        id: string;
+        name: string;
+      };
+      /** @enum {string} */
+      condition: "new" | "used";
+      /** @enum {string} */
+      grade?: "like_new" | "good" | "fair";
+      priceCents: number;
+      compareAtCents?: number;
+      stock: number;
+      handlingDays: number;
+      warrantyMonths: number;
+      note?: string;
+      photos: string[];
+      /** @enum {string} */
+      state: "active" | "paused" | "out_of_stock";
+      /** @description The cheapest offer on sale from another store, same version and condition; none when the store is the only seller */
+      bestOther?: {
+        priceCents: number;
+        store: string;
+      };
+    };
+    SellerProduct: {
+      slug: string;
+      title: string;
+      /** @description Its category's name */
+      category: string;
+      image?: string;
+      /** @enum {string} */
+      status: "draft" | "pending" | "live" | "rejected" | "merged";
+      rejectReason?: string;
+      /** @description The product it was merged into */
+      mergedInto?: {
+        slug: string;
+        title: string;
+      };
+      /** Format: date-time */
+      createdAt: string;
+    };
+    SellerPackage: {
+      id: string;
+      /** @description PK-<order digits>-<package number>, e.g. PK-10521-2 */
+      label: string;
+      order: string;
+      /** Format: date-time */
+      placedAt: string;
+      /** @description First name and initial, e.g. Ali H. */
+      buyer: string;
+      city?: string;
+      items: {
+        title: string;
+        options: {
+          label: string;
+          value: string;
+        }[];
+        image?: string;
+        quantity: number;
+        priceCents: number;
+      }[];
+      itemsTotalCents: number;
+      shippingCents: number;
+      /** @enum {string} */
+      status:
+        | "paid"
+        | "checking"
+        | "sending"
+        | "delivered"
+        | "cancelled"
+        | "return_requested"
+        | "returned";
+      /**
+       * @description The step the seller can take now, if any
+       * @enum {string}
+       */
+      next?: "checking" | "sending";
+    };
+    Withdrawal: {
+      id: string;
+      amountCents: number;
+      /** @enum {string} */
+      status: "pending" | "paid_out" | "rejected";
+      rejectReason?: string;
+      /** Format: date-time */
+      createdAt: string;
+      /** Format: date-time */
+      paidOutAt?: string;
+    };
+    SellerQuestion: {
+      /** @description Answer it with POST /api/questions/{id}/answers */
+      id: string;
+      text: string;
+      /** @description First name and last initial, such as Lena M. */
+      author: string;
+      /** Format: date-time */
+      createdAt: string;
+      product: {
+        slug: string;
+        title: string;
+        image?: string;
+      };
+      /** @description The store's first answer, in the Answered tab */
+      answer?: {
+        id: string;
+        text: string;
+        likes: number;
+        /** Format: date-time */
+        createdAt: string;
+      };
+    };
+    SellerStore: {
+      /** @description The storefront's address, made from the name the store opened with */
+      slug: string;
+      name: string;
+      logo?: string;
+      /** @description In the reader's language */
+      description?: string;
+      email?: string;
+      phone?: string;
+      /** @enum {string} */
+      country?: "IQ" | "IR" | "TR";
+      city?: string;
+      shipsWithinDays: 1 | 2 | 3;
+      /** @description Category slugs */
+      categories: string[];
+      /** Format: date-time */
+      startedAt: string;
+      rating: number;
+      ratingCount: number;
+      happyPercent: number;
+      /** @description The side menu's counts */
+      menu: {
+        offers: number;
+        pendingProducts: number;
+        /** @description Paid and Checking packages */
+        toHandle: number;
+        availableCents: number;
+        waitingQuestions: number;
+      };
+    };
+    Error: {
+      error: {
+        code: string;
+        message: string;
+        fields?: {
+          [key: string]: string;
+        };
+      };
+    };
+  };
+  responses: never;
+  parameters: never;
+  requestBodies: never;
+  headers: never;
+  pathItems: never;
 }
 export type $defs = Record<string, never>;
 export type operations = Record<string, never>;

@@ -35,14 +35,14 @@ export async function translateTexts(texts: string[], from: Locale, to: Locale) 
 }
 
 /**
- * Translates texts whose language is not known (what buyers write) and says which language DeepL
- * found, or null for one the site does not offer. Throws when DeepL answers with an error.
+ * Translates texts whose language is not known (what buyers write), each with the language DeepL
+ * found in it, or null for one the site does not offer. Throws when DeepL answers with an error.
  */
 export async function translateDetect(texts: string[], to: Locale) {
-  const out = await deepl(texts, to);
-  const found = out[0]?.detected_source_language?.toLowerCase();
-  const from = LOCALES.find((l) => l === found) ?? null;
-  return { texts: out.map((t) => t.text), from };
+  return (await deepl(texts, to)).map((t) => {
+    const found = t.detected_source_language?.toLowerCase();
+    return { text: t.text, from: LOCALES.find((l) => l === found) ?? null };
+  });
 }
 
 type Field = Partial<Record<Locale, string | null>> & {

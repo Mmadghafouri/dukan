@@ -62,9 +62,6 @@ export const sendCodeLimit = rateLimit("send", [
 /** Remembering searches, which feeds the popular ones. */
 export const searchLimit = rateLimit("search", [{ by: "ip", max: 60, windowMs: 15 * MIN }]);
 
-/** Translate presses; saved translations make most of them free, so this only stops abuse. */
-export const translateLimit = rateLimit("translate", [{ by: "ip", max: 60, windowMs: 15 * MIN }]);
-
 /** Setting a new password with a reset code. */
 export const resetLimit = rateLimit("reset", [
   { by: "ip", max: 20, windowMs: 15 * MIN },
