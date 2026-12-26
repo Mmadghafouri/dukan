@@ -29,6 +29,18 @@ export function useBrands() {
   });
 }
 
+/** The discount codes an admin shows on Deals, ending soonest first. */
+export function useFeaturedCodes() {
+  return useQuery({
+    queryKey: ["featured-codes"],
+    queryFn: async () => {
+      const { data, response } = await api.GET("/api/discounts/featured");
+      if (!data) throw new Error(`GET /api/discounts/featured answered ${response.status}`);
+      return data.codes;
+    },
+  });
+}
+
 /** A store's card, trust figures and categories; null when no store has the slug. */
 export function useStore(slug: string) {
   return useQuery({

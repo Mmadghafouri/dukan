@@ -155,6 +155,9 @@ describe("GET /api/products, header-link filters", () => {
       "plain",
       "deal25",
     ]);
+    // Places run in the list's order, ties included
+    const month = await list("soldWithin=30&sort=best_selling");
+    expect(month.products.map((p) => p.sales?.rank)).toEqual([1, 2, 3, 4]);
     // Without the window, cards carry no sales and no soldWithin counts are read
     const plain = await list("sort=best_selling");
     expect(plain.products.every((p) => p.sales === undefined)).toBe(true);

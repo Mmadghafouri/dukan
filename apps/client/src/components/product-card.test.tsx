@@ -94,3 +94,54 @@ test("a price rolls to its new value", async () => {
   rerender(intl(<Price cents={24850} />));
   await waitFor(() => expect(container.textContent).toBe("$248.50"));
 });
+
+test("on the header's lists a card adds its list's details", () => {
+  const { container, rerender } = render(
+    intl(
+      <ProductCard
+        product={{ ...product, offer: { ...offer, claimedPercent: 86 } }}
+        kind="deal"
+        detailed
+      />,
+    ),
+  );
+  expect(container.textContent).toContain("Almost gone");
+  expect(screen.getByRole("img", { name: "86% claimed" })).toBeTruthy();
+  rerender(
+    intl(
+      <ProductCard product={{ ...product, offer: { ...offer, claimedPercent: 86 } }} kind="deal" />,
+    ),
+  );
+  // Home's flash band keeps its own look
+  expect(screen.queryByRole("img", { name: "86% claimed" })).toBeNull();
+
+  rerender(
+    intl(
+      <ProductCard
+        product={{ ...product, sales: { units: 8, rank: 2, change: -3 } }}
+        kind="best"
+        detailed
+      />,
+    ),
+  );
+  expect(screen.getByRole("img", { name: "Rank 2" }).className).toContain("bg-brand");
+  expect(screen.getAllByRole("img", { name: "Down 3 places" })).toHaveLength(2);
+  expect(container.textContent).not.toContain("-10%");
+  rerender(
+    intl(
+      <ProductCard
+        product={{ ...product, sales: { units: 1, rank: 9, change: null } }}
+        kind="best"
+        detailed
+      />,
+    ),
+  );
+  expect(screen.getByRole("img", { name: "Rank 9" }).className).toContain("bg-ink");
+  expect(screen.getAllByRole("img", { name: "New in the ranking" }).length).toBeGreaterThan(0);
+
+  const twoHoursAgo = new Date(Date.now() - 2 * 3600_000).toISOString();
+  rerender(
+    intl(<ProductCard product={{ ...product, createdAt: twoHoursAgo }} kind="arrival" detailed />),
+  );
+  expect(container.textContent).toContain("New · 2 hr. ago");
+});

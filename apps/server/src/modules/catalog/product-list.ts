@@ -245,6 +245,8 @@ export async function listProducts(
       ? await loadSales((offer) => productOf.get(offer))
       : undefined;
   const window = query.soldWithin ? sales?.window(query.soldWithin) : undefined;
+  const placeOf = ({ product }: { product: Row["product"] }) =>
+    window?.rank.get(String(product._id)) ?? Infinity;
   const unitsOf = (card: { product: Row["product"] }) =>
     window?.units.get(String(card.product._id)) ?? 0;
 
@@ -434,8 +436,8 @@ export async function listProducts(
   const cards = [...byProduct.values()].map(toCard).sort(
     (a, b) =>
       (query.sort === "relevance" && rankOf(a) - rankOf(b)) ||
-      // Best sellers of a window rank by the units sold in it
-      (query.sort === "best_selling" && window && unitsOf(b) - unitsOf(a)) ||
+      // Best sellers of a window follow its ranking: units sold in it, ties as the rank breaks them
+      (query.sort === "best_selling" && window && placeOf(a) - placeOf(b)) ||
       ORDER[query.sort](a, b) ||
       bestSelling(a, b),
   );

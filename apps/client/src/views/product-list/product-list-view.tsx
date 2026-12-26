@@ -24,6 +24,7 @@ import { PresetChips } from "@/widgets/filters/preset-filter";
 import { AppliedChips, useApplied } from "./applied-chips";
 import { NoResults } from "./no-results";
 import { Pages } from "./pages";
+import { PresetBanner } from "./preset-banner";
 import { SortFilterSheets } from "./sort-filter-sheets";
 
 // Clipped: cards that fade out while the list changes can reach past the screen
@@ -31,6 +32,7 @@ export const listPage =
   "overflow-x-clip mx-auto flex w-full max-w-320 flex-1 flex-col gap-3 px-5 pt-1 md:px-8 md:pt-5 lg:gap-5 lg:pb-10";
 const columns = "grid items-start gap-6 lg:grid-cols-[17rem_minmax(0,1fr)]";
 const cards = "grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-3.5 xl:grid-cols-4";
+const cardKind = { deals: "deal", best: "best", used: "used", new: "arrival" } as const;
 
 /**
  * The products of a search, a category, a brand (A v2 · Product list, M-Products) or one of the
@@ -158,6 +160,7 @@ export function ProductResults({
       })}
       <SortFilterSheets list={list} data={data} applied={chips.length} categories={categories} />
       <AppliedChips applied={chips} onClear={clear} />
+      <PresetBanner list={list} data={data} />
       <PresetChips list={list} data={data} />
 
       {isError && !data ? (
@@ -241,7 +244,16 @@ export function ProductResults({
                         {product ? (
                           <ProductCard
                             product={product}
-                            kind={onlyUsed ? "used" : list.fixed.store ? "store" : undefined}
+                            kind={
+                              fixed.preset
+                                ? cardKind[fixed.preset]
+                                : onlyUsed
+                                  ? "used"
+                                  : fixed.store
+                                    ? "store"
+                                    : undefined
+                            }
+                            detailed={!!fixed.preset}
                             className="md:border"
                           />
                         ) : (
