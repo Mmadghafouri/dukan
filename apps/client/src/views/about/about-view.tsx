@@ -150,10 +150,15 @@ function Offers() {
   const slide = useHome().data?.slides[0];
   return (
     <div aria-hidden dir="ltr" className="relative h-50 md:h-90">
-      <span className="absolute start-1/2 top-1/2 size-44 -translate-1/2 overflow-hidden rounded-full bg-page md:size-75">
+      {/* Same as the Home hero: the whole photo at its own shape, no frame */}
+      <span className="absolute start-1/2 top-1/2 flex size-44 -translate-1/2 items-center justify-center md:size-75">
         {slide?.product.image && (
           // eslint-disable-next-line @next/next/no-img-element -- data and Blob URLs; next/image needs remote patterns set first
-          <img src={slide.product.image} alt="" className="size-full object-cover" />
+          <img
+            src={slide.product.image}
+            alt=""
+            className="max-h-full max-w-full rounded-2xl object-contain md:rounded-[28px]"
+          />
         )}
       </span>
       {slide?.priceTags.slice(0, 3).map(({ priceCents, condition, grade }, i, tags) => (
