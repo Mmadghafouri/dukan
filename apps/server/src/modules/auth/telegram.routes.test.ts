@@ -43,7 +43,8 @@ describe("POST /api/auth/telegram", () => {
   it("rejects a token for another bot, from another issuer, or expired", async () => {
     await connected(++n);
     const past = Math.floor(Date.now() / 1000) - 60;
-    for (const claims of [{ aud: "999" }, { iss: "https://evil.example" }, { exp: past }]) {
+    const bad = [{ aud: "999" }, { iss: "https://evil.example" }, { exp: past }, { id: "" }];
+    for (const claims of bad) {
       expect((await signIn(signedTelegram(n, claims))).status).toBe(401);
     }
   });

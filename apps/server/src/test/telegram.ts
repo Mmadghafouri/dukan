@@ -36,8 +36,8 @@ export function signedTelegram(
     aud: env.TELEGRAM_BOT_TOKEN!.split(":")[0],
     sub: `sub-${id}`,
     iat: now,
-    exp: now + 3600,
-    id,
+    exp: now + 30,
+    id: String(id), // as Telegram sends it
     name: "Sara Karimi",
     ...claims,
   });

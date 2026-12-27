@@ -63,8 +63,10 @@ export async function checkTelegram(idToken: string) {
     const forUs = [claims.aud].flat().map(String).includes(botId!);
     const fresh = typeof claims.exp === "number" && claims.exp * 1000 > Date.now();
     if (!signed || claims.iss !== ISSUER || !forUs || !fresh) throw failed;
-    if (!Number.isSafeInteger(claims.id) || claims.id <= 0) throw failed;
-    return String(claims.id);
+    // Telegram sends the user id as a string ("12345"); the same id the old widget sent as a number
+    const id = String(claims.id);
+    if (!/^[1-9]\d{0,19}$/.test(id)) throw failed;
+    return id;
   } catch (err) {
     if (err instanceof HttpError) throw err;
     throw failed;
