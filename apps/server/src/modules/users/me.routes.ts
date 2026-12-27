@@ -114,10 +114,8 @@ meRouter.post("/avatar", imageBody, async (req, res) => {
 });
 
 meRouter.post("/telegram", validate({ body: telegramBody }), async (req, res) => {
-  const data = req.body as TelegramBody;
-  checkTelegram(data);
+  const telegramId = await checkTelegram((req.body as TelegramBody).id_token);
   const user = await loadMe(req.user!);
-  const telegramId = String(data.id);
   if (await User.exists({ telegramId, _id: { $ne: user._id } })) {
     throw new HttpError(
       409,
@@ -211,7 +209,7 @@ export const mePaths: ZodOpenApiPathsObject = {
   },
   "/api/me/telegram": {
     post: {
-      summary: "Link Telegram to the signed-in account, with the Login Widget's data",
+      summary: "Link Telegram to the signed-in account, with the id_token Telegram Login returns",
       requestBody: { content: json(telegramBody) },
       responses: {
         "200": { description: "Linked", content: json(meResponse) },

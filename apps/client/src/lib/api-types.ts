@@ -736,7 +736,7 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** Sign in with the data the Telegram Login Widget returns; creates the account once */
+    /** Sign in with the id_token Telegram Login returns, to the account that connected it */
     post: {
       parameters: {
         query?: never;
@@ -747,17 +747,8 @@ export interface paths {
       requestBody?: {
         content: {
           "application/json": {
-            id: number;
-            first_name: string;
-            last_name?: string;
-            username?: string;
-            /** Format: uri */
-            photo_url?: string;
-            auth_date: number;
-            hash: string;
-          } & {
-            [key: string]: unknown;
-          };
+           id_token: string;
+         };
         };
       };
       responses: {
@@ -781,7 +772,7 @@ export interface paths {
             "application/json": components["schemas"]["Error"];
           };
         };
-        /** @description The hash is wrong or the data is over a day old */
+        /** @description The token is not signed by Telegram for this bot, or has expired */
         401: {
           headers: {
             [name: string]: unknown;
@@ -792,6 +783,15 @@ export interface paths {
         };
         /** @description The account is blocked */
         403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description No account has this Telegram connected */
+        404: {
           headers: {
             [name: string]: unknown;
           };
@@ -1059,7 +1059,7 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** Link Telegram to the signed-in account, with the Login Widget's data */
+    /** Link Telegram to the signed-in account, with the id_token Telegram Login returns */
     post: {
       parameters: {
         query?: never;
@@ -1070,17 +1070,8 @@ export interface paths {
       requestBody?: {
         content: {
           "application/json": {
-            id: number;
-            first_name: string;
-            last_name?: string;
-            username?: string;
-            /** Format: uri */
-            photo_url?: string;
-            auth_date: number;
-            hash: string;
-          } & {
-            [key: string]: unknown;
-          };
+           id_token: string;
+         };
         };
       };
       responses: {

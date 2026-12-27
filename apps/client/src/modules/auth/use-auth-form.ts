@@ -19,6 +19,7 @@ const knownCodes = new Set([
   "rate_limited",
   "telegram_failed",
   "telegram_off",
+  "telegram_not_linked",
   "google_off",
   "google_cancelled",
   "google_failed",

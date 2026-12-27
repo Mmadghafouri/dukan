@@ -347,6 +347,7 @@
       "rate_limited": "Too many tries. Wait a few minutes and try again.",
       "telegram_failed": "Telegram could not confirm this sign-in.",
       "telegram_off": "Telegram sign-in is not available yet.",
+      "telegram_not_linked": "You haven't connected your Telegram. Sign in another way, then connect it on your profile page.",
       "google_off": "Google sign-in is not available yet.",
       "google_cancelled": "Google sign-in was cancelled.",
       "google_failed": "Google could not sign you in. Try again.",
