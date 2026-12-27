@@ -1,7 +1,8 @@
+import { MARK } from "@/lib/logo-svg";
 import { cn } from "@/lib/utils";
 
-// Black rounded square with a white "d" and a dot at its top corner, then the wordmark.
-// Brand name: the wordmark stays Latin in every language. `mark`: the 44 px tile alone (mobile tab roots).
+// The shop sign (a red sign with a white "d" hanging from a black bracket), then the wordmark.
+// Brand name: the wordmark stays Latin in every language. `mark`: the 44 px sign alone (mobile tab roots).
 export function Logo({
   small,
   mark,
@@ -13,22 +14,18 @@ export function Logo({
 }) {
   return (
     <span className={cn("flex items-center gap-2", className)} dir="ltr">
-      <span
-        className={cn(
-          "relative flex items-center justify-center bg-ink font-sans font-extrabold text-surface",
-          mark ? "size-11 rounded-lg text-2xl" : "rounded-sm",
-          !mark && (small ? "size-8 text-lg" : "size-8.5 text-[19px]"),
-        )}
+      <svg
+        viewBox="0 0 48 48"
+        fill="none"
+        className={cn("flex-none", mark ? "size-11" : small ? "size-8" : "size-8.5")}
         aria-hidden
       >
-        d
-        <span
-          className={cn(
-            "absolute -end-0.75 -top-0.75 rounded-full border-2 border-ink bg-surface",
-            mark ? "size-2.75" : "size-2.5",
-          )}
-        />
-      </span>
+        <path d={MARK.bracket} className="stroke-ink" strokeWidth={3.2} strokeLinecap="round" />
+        <path d={MARK.chains} className="stroke-ink" strokeWidth={2} />
+        <rect {...MARK.sign} className="fill-brand" />
+        <circle {...MARK.bowl} className="stroke-surface" strokeWidth={3.6} />
+        <path d={MARK.stem} className="stroke-surface" strokeWidth={3.6} strokeLinecap="round" />
+      </svg>
       {!mark && (
         <span
           className={cn(
