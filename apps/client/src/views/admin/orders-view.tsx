@@ -173,7 +173,7 @@ export function OrdersView() {
         />
       ) : (
         <>
-          <section className={cn(card, "overflow-hidden max-md:hidden")}>
+          <section className={cn(card, "overflow-hidden max-xl:hidden")}>
             <table className="w-full table-fixed text-[13.5px]">
               <thead className="bg-page">
                 <tr>
@@ -263,7 +263,7 @@ export function OrdersView() {
             />
           </section>
 
-          <div className="flex flex-col gap-2.5 md:hidden">
+          <div className="flex flex-col gap-2.5 xl:hidden">
             {data.orders.map((o) => (
               <Link
                 key={o.number}

@@ -143,7 +143,7 @@ export function ProductsView() {
         />
       ) : (
         <>
-          <section className={cn(card, "overflow-hidden max-md:hidden")}>
+          <section className={cn(card, "overflow-hidden max-xl:hidden")}>
             <table className="w-full table-fixed text-[13.5px]">
               <thead className="bg-page">
                 <tr>
@@ -191,7 +191,7 @@ export function ProductsView() {
             />
           </section>
 
-          <div className="flex flex-col gap-2.5 md:hidden">
+          <div className="flex flex-col gap-2.5 xl:hidden">
             {data.products.map((p) => (
               <article key={p.slug} className={cn(mcard, "flex flex-col gap-3 p-4")}>
                 <div className="flex items-start gap-3">

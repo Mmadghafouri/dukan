@@ -155,7 +155,7 @@ export function UsersView() {
         />
       ) : (
         <>
-          <section className={cn(card, "overflow-hidden max-md:hidden")}>
+          <section className={cn(card, "overflow-hidden max-xl:hidden")}>
             <table className="w-full table-fixed text-[13.5px]">
               <thead className="bg-page">
                 <tr>
@@ -194,7 +194,7 @@ export function UsersView() {
             />
           </section>
 
-          <div className="flex flex-col gap-3 md:hidden">
+          <div className="flex flex-col gap-3 xl:hidden">
             {data.users.map((u) => (
               <UserCard key={u.id} user={u} open={open === u.id} onToggle={() => toggle(u.id)} />
             ))}

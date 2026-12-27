@@ -166,7 +166,7 @@ export function OffersView() {
       ) : (
         <>
           <OffersTable rows={rows} onEdit={(o) => (setEditing(o), setAdding(false))} />
-          <div className="flex flex-col gap-3 md:hidden">
+          <div className="flex flex-col gap-3 xl:hidden">
             {rows.map((o) => (
               <OfferCard key={o.id} offer={o} />
             ))}
@@ -234,7 +234,7 @@ function OffersTable({ rows, onEdit }: { rows: SellerOffer[]; onEdit: (o: Seller
   const t = useTranslations("Seller");
   const edit = useEditOffer();
   return (
-    <div className={cn(card, "relative overflow-x-auto max-md:hidden")}>
+    <div className={cn(card, "relative overflow-x-auto max-xl:hidden")}>
       <table className="w-full min-w-215 text-[13.5px]">
         <thead>
           <tr className="bg-page text-xs text-text-label">
