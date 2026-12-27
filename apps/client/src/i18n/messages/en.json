@@ -19,7 +19,6 @@
     "products": "Product pieces"
   },
   "Header": {
-    "demo": "Demo store · payments run in MockGateway test mode · orders update every 10 s",
     "home": "Dukan home",
     "signIn": "Sign in",
     "account": "Your account, {name}",
