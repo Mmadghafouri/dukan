@@ -23,6 +23,7 @@ import { Count } from "@/components/count";
 import { Price } from "@/components/price";
 import { Link, usePathname } from "@/i18n/navigation";
 import { useHydrated } from "@/lib/use-hydrated";
+import { stickSide } from "@/lib/stick-side";
 import { cn } from "@/lib/utils";
 import { useMe } from "@/modules/auth/use-me";
 import { useSignOut } from "@/modules/auth/use-sign-out";
@@ -84,8 +85,9 @@ export function AccountMenu() {
 
   return (
     <aside
+      ref={stickSide}
       className={cn(
-        "flex flex-col gap-3 md:sticky md:top-(--sticky-top) md:max-h-[calc(100dvh-var(--sticky-top)-1rem)] md:w-62 md:flex-none md:[scrollbar-width:none] md:overflow-y-auto",
+        "flex flex-col gap-3 md:sticky md:top-(--sticky-top) md:w-62 md:flex-none",
         pathname !== "/account" && "max-md:hidden",
       )}
     >

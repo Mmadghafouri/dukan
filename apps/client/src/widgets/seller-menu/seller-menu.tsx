@@ -19,6 +19,7 @@ import { Price } from "@/components/price";
 import { formatNumber } from "@/i18n/format";
 import { Link, usePathname } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
+import { stickSide } from "@/lib/stick-side";
 import { cn } from "@/lib/utils";
 import { useMe } from "@/modules/auth/use-me";
 import { type SellerStore, useSellerStore } from "@/modules/seller/use-seller";
@@ -162,7 +163,10 @@ export function SellerMenu() {
   ];
 
   return (
-    <aside className="flex w-62 flex-none flex-col gap-3 max-md:hidden md:sticky md:top-(--sticky-top) md:max-h-[calc(100dvh-var(--sticky-top)-1rem)] md:[scrollbar-width:none] md:overflow-y-auto">
+    <aside
+      ref={stickSide}
+      className="flex w-62 flex-none flex-col gap-3 max-md:hidden md:sticky md:top-(--sticky-top)"
+    >
       <div className={cn(card, "flex flex-col gap-3 p-4")}>
         <div className="flex items-center gap-3">
           <StoreLogo store={store} className="size-11 rounded-md text-[15px]" />
