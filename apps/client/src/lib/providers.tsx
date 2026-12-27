@@ -39,7 +39,10 @@ export function Providers({ dir, children }: { dir: "ltr" | "rtl"; children: Rea
             <NavProgress />
           </Suspense>
           <LiveUpdates />
-          <ScrollTop />
+          {/* Suspense: it reads the path */}
+          <Suspense>
+            <ScrollTop />
+          </Suspense>
         </MotionConfig>
       </DirectionProvider>
     </QueryClientProvider>
