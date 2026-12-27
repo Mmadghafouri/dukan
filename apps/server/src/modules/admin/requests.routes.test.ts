@@ -56,8 +56,6 @@ async function sellerRequest() {
     phone: "+964 750 000 0000",
     country: "IQ",
     city: "Erbil",
-    identity: { type: "passport", numberLast4: "1234", provided: true },
-    payout: { holder: "Person", bank: "rafidain", iban: "IQ98NBIQ850123456789012" },
     history: [{ status: "pending", at: new Date() }],
   });
 }

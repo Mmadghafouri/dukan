@@ -7,6 +7,7 @@ import { formatMonth, formatNumber } from "@/i18n/format";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { api } from "@/lib/api";
+import { countryItems, countryName } from "@/lib/countries";
 import { cn } from "@/lib/utils";
 import { useCategories } from "@/modules/catalog/use-catalog";
 import { MAX_PHOTO_BYTES, uploadPhoto } from "@/modules/orders/use-orders";
@@ -28,7 +29,6 @@ import { Textarea } from "@/ui/textarea";
 import { notify } from "@/ui/toaster";
 import { RatingLine, StoreLogo } from "@/widgets/seller-menu/seller-menu";
 
-const COUNTRIES = ["IQ", "IR", "TR"] as const;
 const MAX_CATEGORIES = 3;
 const card = "rounded-2xl border border-line-card bg-surface max-md:rounded-3xl max-md:border-0";
 
@@ -229,7 +229,7 @@ function StoreForm({ store }: { store: SellerStore }) {
                 id="store-country"
                 value={country}
                 onValueChange={(v) => v && edit(setCountry)(v)}
-                items={COUNTRIES.map((c) => ({ value: c, label: sell(`countries.${c}`) }))}
+                items={countryItems(locale)}
               />
             </Field>
             <Field>
@@ -305,9 +305,7 @@ function StoreForm({ store }: { store: SellerStore }) {
           <span className="min-w-0">
             <b className="block truncate text-base">{preview.name}</b>
             <span className="text-[12.5px] text-text-label">
-              {[city.trim(), sell(`countries.${country as (typeof COUNTRIES)[number]}`)]
-                .filter(Boolean)
-                .join(t("comma"))}
+              {[city.trim(), countryName(country, locale)].filter(Boolean).join(t("comma"))}
             </span>
           </span>
         </div>

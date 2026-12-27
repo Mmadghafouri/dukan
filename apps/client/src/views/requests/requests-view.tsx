@@ -2,8 +2,10 @@
 
 import { Hourglass, Info, Send, ShieldCheck, Store } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
+import { parseAsBoolean, useQueryState } from "nuqs";
 import { formatDate, formatNumber } from "@/i18n/format";
 import { Link } from "@/i18n/navigation";
+import { countryName } from "@/lib/countries";
 import type { Locale } from "@/i18n/routing";
 import { cn } from "@/lib/utils";
 import { useMe } from "@/modules/auth/use-me";
@@ -22,6 +24,7 @@ import { Skeleton } from "@/ui/skeleton";
 import { StatusPill } from "@/ui/status-pill";
 import { notify } from "@/ui/toaster";
 import { RequestSteps } from "./request-steps";
+import { SellDialog } from "./sell-dialog";
 
 const card =
   "flex flex-col gap-4 rounded-2xl border border-line-card bg-surface p-5 max-md:gap-3 max-md:rounded-3xl max-md:border-0 max-md:p-4";
@@ -84,8 +87,8 @@ function Head({
   );
 }
 
-/** The note under an open request: approved on its own soon, or waiting for an admin. */
-function AutoNote({ what }: { what: "admin" | "seller" }) {
+/** The note under an open seller request: approved on its own soon, or waiting for an admin. */
+function AutoNote() {
   const t = useTranslations("Requests");
   const locale = useLocale() as Locale;
   const { data: auto } = useAutoProcessing();
@@ -98,8 +101,8 @@ function AutoNote({ what }: { what: "admin" | "seller" }) {
         <Hourglass className="mt-0.5 size-4.5 flex-none" strokeWidth={1.8} aria-hidden />
       )}
       {auto.on
-        ? t(`${what}.noteAuto`, { s: formatNumber(auto.seconds, locale) })
-        : t(`${what}.noteOff`)}
+        ? t("seller.noteAuto", { s: formatNumber(auto.seconds, locale) })
+        : t("seller.noteOff")}
     </p>
   );
 }
@@ -151,7 +154,6 @@ function AdminCard() {
       {request?.status === "rejected" && request.rejectReason && (
         <ProblemsBox problems={[t("rejected", { reason: request.rejectReason })]} />
       )}
-      {open && <AutoNote what="admin" />}
 
       {showForm && (
         <div className="flex flex-col gap-3.5">
@@ -170,7 +172,6 @@ function AdminCard() {
               </li>
             ))}
           </ul>
-          <AutoNote what="admin" />
         </div>
       )}
 
@@ -201,6 +202,8 @@ function SellerCard() {
   const { data: me } = useMe();
   const { data: request, isPending } = useSellerRequest();
   const { data: tree } = useCategories();
+  // ?sell=true opens the form, so links from elsewhere land on it
+  const [sell, setSell] = useQueryState("sell", parseAsBoolean.withDefault(false));
   if (!me || isPending) return <Skeleton className="h-56 rounded-2xl max-md:rounded-3xl" />;
 
   const seller = me.roles.includes("seller");
@@ -228,7 +231,7 @@ function SellerCard() {
       {request?.status === "rejected" && request.rejectReason && (
         <ProblemsBox problems={[t("rejected", { reason: request.rejectReason })]} />
       )}
-      {request?.status === "pending" && <AutoNote what="seller" />}
+      {request?.status === "pending" && <AutoNote />}
       {request && request.status !== "rejected" && (
         <dl className="grid grid-cols-3 gap-x-5 gap-y-3 rounded-md bg-page px-4 py-3.5 text-[13.5px] max-md:grid-cols-2 max-md:rounded-lg max-md:px-3 max-md:text-[13px]">
           {[
@@ -246,7 +249,7 @@ function SellerCard() {
               t("seller.location"),
               t("seller.locationValue", {
                 city: request.city,
-                country: t(`countries.${request.country}`),
+                country: countryName(request.country, locale),
               }),
             ],
           ].map(([label, value], i) => (
@@ -265,11 +268,19 @@ function SellerCard() {
               {t("seller.openSeller")}
             </Link>
           ) : (
-            <Link href="/account/sell" className={buttonVariants({ className: "max-md:h-13" })}>
+            <Button onClick={() => setSell(true)} className="max-md:h-13">
               {request?.status === "rejected" ? t("seller.again") : t("seller.start")}
-            </Link>
+            </Button>
           )}
         </div>
+      )}
+      {!seller && request?.status !== "pending" && (
+        <SellDialog
+          open={sell}
+          onOpenChange={(v) => setSell(v || null)}
+          me={me}
+          rejected={request?.rejectReason}
+        />
       )}
     </article>
   );

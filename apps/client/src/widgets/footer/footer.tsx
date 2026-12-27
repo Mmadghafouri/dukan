@@ -30,7 +30,7 @@ export function Footer() {
     {
       title: t("sell"),
       links: [
-        [t("becomeSeller"), "/account/sell"],
+        [t("becomeSeller"), "/account/requests?sell=true"],
         [t("sellerPanel"), "/seller/dashboard"],
         [t("fees"), "/help#selling"],
         [t("sellerHelp"), "/help#selling"],

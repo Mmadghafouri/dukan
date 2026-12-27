@@ -45,7 +45,7 @@ export function CategoryNav() {
         </NavLink>
       ))}
       <div className="ms-auto flex items-center gap-x-5.5">
-        <NavLink href="/account/sell">{tp("sell")}</NavLink>
+        <NavLink href="/account/requests?sell=true">{tp("sell")}</NavLink>
         <AddressChip />
       </div>
     </nav>

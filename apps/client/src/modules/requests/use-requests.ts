@@ -11,9 +11,6 @@ export type RequestStatus = SellerRequest["status"];
 
 export const SELL_CONDITIONS = ["new", "used", "both"] as const;
 export const STARTING_SIZES = ["1-20", "21-100", "100+"] as const;
-export const COUNTRIES = ["IQ", "IR", "TR"] as const;
-export const ID_TYPES = ["national_id", "passport"] as const;
-export const BANKS = ["rafidain", "rasheed", "tbi", "kib"] as const;
 export const MAX_FILE_BYTES = 5 * 1024 * 1024;
 
 /** An API error body as the server sends it: a code, a message and per-field messages. */

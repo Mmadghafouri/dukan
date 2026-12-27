@@ -155,11 +155,9 @@ export function AccountMenu() {
 
       <nav aria-label={mobile("account")} className={cn(card, list)}>
         {links.map(({ href, key, Icon }) => {
-          // An order's page keeps Orders lit; Become a seller keeps Requests lit
+          // An order's page keeps Orders lit
           const active =
-            pathname === href ||
-            (href !== "/account" && pathname.startsWith(`${href}/`)) ||
-            (key === "requests" && pathname === "/account/sell");
+            pathname === href || (href !== "/account" && pathname.startsWith(`${href}/`));
           return (
             <Link
               key={key}

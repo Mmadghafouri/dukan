@@ -66,7 +66,7 @@ export function Hero({ slides }: { slides: Slide[] }) {
       <div className="grid gap-4 max-md:hidden md:max-lg:grid-cols-2 lg:grid-rows-2">
         <UsedBox slide={slides[0]} />
         <Link
-          href="/account/sell"
+          href="/account/requests?sell=true"
           className="flex flex-col justify-between gap-4 rounded-[20px] bg-brand p-7 text-surface"
         >
           <span className="text-xs font-bold tracking-[.06em] uppercase rtl:tracking-normal">
