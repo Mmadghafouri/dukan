@@ -55,25 +55,22 @@ telegramRouter.post("/", validate({ body: telegramBody }), async (req, res) => {
   const data = req.body as TelegramBody;
   checkTelegram(data);
 
-  const telegramId = String(data.id);
-  const known = await User.findOne({ telegramId });
-  const user =
-    known ??
-    (await User.create({
-      name: [data.first_name, data.last_name].filter(Boolean).join(" "),
-      telegramId,
-      avatarUrl: data.photo_url,
-    }));
+  // Sign-in only: Telegram is connected on the profile first, never used to make an account
+  const user = await User.findOne({ telegramId: String(data.id) });
+  if (!user) {
+    throw new HttpError(404, "telegram_not_linked", "No account has this Telegram connected");
+  }
   if (user.blocked) throw new HttpError(403, "blocked", "This account is blocked");
   await startSession(req, res, user._id);
-  if (known) notifyLater(user._id, "new_sign_in", { device: req.get("user-agent") ?? "" });
+  notifyLater(user._id, "new_sign_in", { device: req.get("user-agent") ?? "" });
   res.json({ user: toPublicUser(user) });
 });
 
 export const telegramPaths: ZodOpenApiPathsObject = {
   "/api/auth/telegram": {
     post: {
-      summary: "Sign in with the data the Telegram Login Widget returns; creates the account once",
+      summary:
+        "Sign in with the data the Telegram Login Widget returns, to the account that connected it",
       requestBody: { content: { "application/json": { schema: telegramBody } } },
       responses: {
         "200": {
@@ -83,6 +80,7 @@ export const telegramPaths: ZodOpenApiPathsObject = {
         "400": errorResponse("A field is not valid"),
         "401": errorResponse("The hash is wrong or the data is over a day old"),
         "403": errorResponse("The account is blocked"),
+        "404": errorResponse("No account has this Telegram connected"),
         "503": errorResponse("Telegram sign-in is not set up"),
       },
     },

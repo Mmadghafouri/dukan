@@ -736,7 +736,7 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** Sign in with the data the Telegram Login Widget returns; creates the account once */
+    /** Sign in with the data the Telegram Login Widget returns, to the account that connected it */
     post: {
       parameters: {
         query?: never;
@@ -792,6 +792,15 @@ export interface paths {
         };
         /** @description The account is blocked */
         403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description No account has this Telegram connected */
+        404: {
           headers: {
             [name: string]: unknown;
           };
