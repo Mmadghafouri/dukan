@@ -143,12 +143,15 @@ function HeroSlide({ slide, active }: { slide: Slide; active: boolean }) {
         className="relative flex-none max-md:w-34 max-md:self-stretch max-md:max-[359px]:w-28 md:h-75 md:w-85 md:max-lg:w-80"
       >
         {product.image && (
-          // eslint-disable-next-line @next/next/no-img-element -- data and Blob URLs; next/image needs remote patterns set first
-          <img
-            src={product.image}
-            alt=""
-            className="p-[12%]max-md:start-1 absolute rounded-full bg-page object-contain max-md:top-9.5 max-md:size-30 md:start-7.5 md:top-10 md:size-70"
-          />
+          // The grey card hugs the photo, so wide and tall photos each get a card of their shape
+          <div className="absolute flex items-center justify-center max-md:start-1 max-md:top-9.5 max-md:size-30 md:start-7.5 md:top-10 md:size-70">
+            {/* eslint-disable-next-line @next/next/no-img-element -- data and Blob URLs; next/image needs remote patterns set first */}
+            <img
+              src={product.image}
+              alt=""
+              className="max-h-full max-w-full rounded-2xl bg-page object-contain p-[8%] md:rounded-[28px]"
+            />
+          </div>
         )}
         {priceTags.map(({ priceCents, condition, grade }, i) => {
           const lowest = priceTags.length > 1 && i === priceTags.length - 1;
