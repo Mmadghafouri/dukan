@@ -85,7 +85,7 @@ export function AccountMenu() {
   return (
     <aside
       className={cn(
-        "flex flex-col gap-3 md:w-62 md:flex-none",
+        "flex flex-col gap-3 md:sticky md:top-(--sticky-top) md:max-h-[calc(100dvh-var(--sticky-top)-1rem)] md:w-62 md:flex-none md:[scrollbar-width:none] md:overflow-y-auto",
         pathname !== "/account" && "max-md:hidden",
       )}
     >
