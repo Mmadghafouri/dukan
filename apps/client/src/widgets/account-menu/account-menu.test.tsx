@@ -14,6 +14,14 @@ vi.mock("@/i18n/navigation", () => ({
   usePathname: () => "/account",
 }));
 vi.mock("./language-sheet", () => ({ LanguageSheet: () => null }));
+// jsdom has no ResizeObserver; the sticky menu only needs it in a browser
+vi.stubGlobal(
+  "ResizeObserver",
+  class {
+    observe() {}
+    disconnect() {}
+  },
+);
 
 afterEach(cleanup);
 
