@@ -1,6 +1,6 @@
 # Phase 10: Deployment
 
-Status: In progress
+Status: Done
 
 **Main task:** the site runs in production on two free Vercel projects, with every service on its free plan.
 
@@ -61,18 +61,19 @@ Status: Done
 
 ### 10.6 Repo · Pull request template
 
-Status: In progress
+Status: Done
 
-- Done: `.github/pull_request_template.md` with the live links. Left: the check, on the first pull request opened after this merges.
+- Done: `.github/pull_request_template.md` with the live links; GitHub lists it as the repository's pull request template (27 Dec), so a pull request opened on the website starts with it.
 
 - Output: `.github/pull_request_template.md` with the production link.
 - Check: a new pull request shows the template.
 
 ### 10.7 Owner · Walkthrough
 
-Status: In progress
+Status: Done
 
-- Done: sign-in, card and wallet payment, packages moving, become a seller, list an offer and Super-admin approval, on desktop and a phone. Left: buy as a guest.
+- Done: buy as a guest, sign-in, card and wallet payment, packages moving, become a seller, list an offer and Super-admin approval, on desktop and a phone (27 Dec).
+- Changed: after Atlas warned about its 500-connection limit (27 Dec), each server copy keeps at most 5 database connections and closes idle ones after a minute (`apps/server/src/lib/db.ts`).
 
 - Output: the walkthrough from "Done when" above, done on desktop and a phone.
 - Check: every step works; any problem becomes a new subtask.
