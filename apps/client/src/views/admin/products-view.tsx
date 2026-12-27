@@ -1,6 +1,14 @@
 "use client";
 
-import { ChevronDown, Eye, EyeOff, PackageSearch, Search } from "lucide-react";
+import {
+  ArrowUpRight,
+  ChevronDown,
+  Eye,
+  EyeOff,
+  PackageSearch,
+  Pencil,
+  Search,
+} from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useLocale, useTranslations } from "next-intl";
 import { useDeferredValue, useState } from "react";
@@ -26,6 +34,7 @@ import { EmptyState } from "@/ui/empty-state";
 import { Input } from "@/ui/input";
 import { Label } from "@/ui/label";
 import { Select } from "@/ui/select";
+import { Sheet, SheetContent } from "@/ui/sheet";
 import { Skeleton } from "@/ui/skeleton";
 import { StatusPill } from "@/ui/status-pill";
 import { notify } from "@/ui/toaster";
@@ -56,6 +65,9 @@ export function ProductsView() {
   const [status, setStatus] = useState<(typeof FILTERS)[number]>("all");
   const [page, setPage] = useState(1);
   const [open, setOpen] = useState<string | null>(null);
+  // Phones and tablets edit in a bottom sheet; the product stays set while it slides away
+  const [sheet, setSheet] = useState<AdminProduct | null>(null);
+  const [sheetOpen, setSheetOpen] = useState(false);
   const { data } = useAdminProducts({ q: q || undefined, status, page });
   const hide = useAdminMutation(({ slug, hidden }: { slug: string; hidden: boolean }) =>
     api.PATCH("/api/admin/products/{slug}", { params: { path: { slug } }, body: { hidden } }),
@@ -197,29 +209,49 @@ export function ProductsView() {
                 <div className="flex items-start gap-3">
                   <LineImage line={p} className="size-15 rounded-[14px]" />
                   <span className="min-w-0 flex-1">
-                    <b className="block text-[14.5px] leading-5">{p.title}</b>
-                    <span className="text-[12.5px] text-text-label">
-                      {t("products.catType", { category: p.category, type: p.type })}
+                    <Link
+                      href={`/p/${p.slug}`}
+                      className="inline-flex items-center gap-1 text-[14.5px] leading-5 font-bold hover:text-brand-text"
+                    >
+                      {p.title}
+                      <ArrowUpRight
+                        className="size-3.5 flex-none text-text-label rtl:-scale-x-100"
+                        strokeWidth={2}
+                        aria-hidden
+                      />
+                    </Link>
+                    <span className="block text-[12.5px] text-text-label">
+                      {p.brand} · {t("products.catType", { category: p.category, type: p.type })}
                     </span>
                   </span>
-                </div>
-                <div className="flex items-center justify-between gap-2 text-[13px]">
-                  <Offers product={p} inline />
                   <StatePill status={p.status} />
                 </div>
+                <span className="text-[13px]">
+                  <Offers product={p} inline />
+                </span>
                 <div className="grid grid-cols-2 gap-2">
-                  <Link
-                    href={`/p/${p.slug}`}
-                    className={buttonVariants({ variant: "soft", size: "48" })}
-                  >
-                    {t("open")}
-                  </Link>
                   <Button
                     variant="ink"
+                    size="48"
+                    onClick={() => {
+                      setSheet(p);
+                      setSheetOpen(true);
+                    }}
+                  >
+                    <Pencil className="size-4" strokeWidth={2} aria-hidden />
+                    {t("products.edit")}
+                  </Button>
+                  <Button
+                    variant="soft"
                     size="48"
                     disabled={hide.isPending}
                     onClick={() => toggle(p)}
                   >
+                    {p.status === "hidden" ? (
+                      <Eye className="size-4" strokeWidth={2} aria-hidden />
+                    ) : (
+                      <EyeOff className="size-4" strokeWidth={2} aria-hidden />
+                    )}
                     {t(p.status === "hidden" ? "products.show" : "products.hide")}
                   </Button>
                 </div>
@@ -235,6 +267,17 @@ export function ProductsView() {
           </div>
         </>
       )}
+      <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
+        {sheet && (
+          <SheetContent
+            title={t("products.editTitle")}
+            description={sheet.title}
+            icon={<LineImage line={sheet} className="size-12 rounded-xl" />}
+          >
+            <Editor key={sheet.slug} product={sheet} onDone={() => setSheetOpen(false)} sheet />
+          </SheetContent>
+        )}
+      </Sheet>
     </div>
   );
 }
@@ -348,7 +391,15 @@ function Row({
   );
 }
 
-function Editor({ product: p, onDone }: { product: AdminProduct; onDone: () => void }) {
+function Editor({
+  product: p,
+  onDone,
+  sheet,
+}: {
+  product: AdminProduct;
+  onDone: () => void;
+  sheet?: boolean;
+}) {
   const t = useTranslations("Admin");
   const locale = useLocale() as Locale;
   const { data: brands } = useAdminBrands();
@@ -361,8 +412,11 @@ function Editor({ product: p, onDone }: { product: AdminProduct; onDone: () => v
   );
   const sameType = categories?.filter((c) => c.productType.id === current?.productType.id) ?? [];
   const [title, setTitle] = useState(p.title);
-  const [brand, setBrand] = useState(brands?.find((b) => b.name === p.brand)?.slug ?? "");
-  const [category, setCategory] = useState(current?.slug ?? "");
+  // Null until picked: the product's own brand and category show once their lists load
+  const [pickedBrand, setBrand] = useState<string | null>(null);
+  const [pickedCategory, setCategory] = useState<string | null>(null);
+  const brand = pickedBrand ?? brands?.find((b) => b.name === p.brand)?.slug ?? "";
+  const category = pickedCategory ?? current?.slug ?? "";
   const save = useAdminMutation((body: { title?: string; brand?: string; category?: string }) =>
     api.PATCH("/api/admin/products/{slug}", { params: { path: { slug: p.slug } }, body }),
   );
@@ -390,9 +444,14 @@ function Editor({ product: p, onDone }: { product: AdminProduct; onDone: () => v
     );
 
   return (
-    <div className="flex flex-col gap-3 rounded-xl border border-line-card p-4">
-      <div className="grid grid-cols-[2fr_1fr_1fr] gap-3">
-        <div className="flex flex-col gap-1.5">
+    <div
+      className={cn(
+        "flex flex-col gap-3",
+        sheet ? "pt-2 pb-1" : "rounded-xl border border-line-card p-4",
+      )}
+    >
+      <div className={cn("grid gap-3", sheet ? "grid-cols-2" : "grid-cols-[2fr_1fr_1fr]")}>
+        <div className={cn("flex flex-col gap-1.5", sheet && "col-span-2")}>
           <Label htmlFor={`title-${p.slug}`}>{t("products.title")}</Label>
           <Input
             id={`title-${p.slug}`}
@@ -439,15 +498,29 @@ function Editor({ product: p, onDone }: { product: AdminProduct; onDone: () => v
           </Link>
         </p>
       )}
-      <div className="flex flex-wrap items-center gap-2">
-        <Button size="44" disabled={save.isPending} onClick={submit}>
-          {t("products.save")}
-        </Button>
-        <Link href={`/p/${p.slug}`} className={buttonVariants({ variant: "white", size: "44" })}>
-          {t("products.openPage")}
-        </Link>
-        <span className="text-xs text-text-label">{t("products.translateNote")}</span>
-      </div>
+      {sheet ? (
+        <>
+          <span className="text-xs text-text-label">{t("products.translateNote")}</span>
+          <div className="grid grid-cols-2 gap-2">
+            <Link href={`/p/${p.slug}`} className={buttonVariants({ variant: "soft", size: "52" })}>
+              {t("products.openPage")}
+            </Link>
+            <Button size="52" disabled={save.isPending} onClick={submit}>
+              {t("products.save")}
+            </Button>
+          </div>
+        </>
+      ) : (
+        <div className="flex flex-wrap items-center gap-2">
+          <Button size="44" disabled={save.isPending} onClick={submit}>
+            {t("products.save")}
+          </Button>
+          <Link href={`/p/${p.slug}`} className={buttonVariants({ variant: "white", size: "44" })}>
+            {t("products.openPage")}
+          </Link>
+          <span className="text-xs text-text-label">{t("products.translateNote")}</span>
+        </div>
+      )}
     </div>
   );
 }
