@@ -6,6 +6,7 @@ import { MotionConfig } from "motion/react";
 import { NuqsAdapter } from "nuqs/adapters/next/app";
 import { Suspense } from "react";
 import { LiveUpdates } from "@/modules/notifications/live-updates";
+import { ScrollTop } from "@/lib/scroll-top";
 import { Toaster } from "@/ui/toaster";
 import { NavProgress } from "@/widgets/nav-progress/nav-progress";
 
@@ -38,6 +39,10 @@ export function Providers({ dir, children }: { dir: "ltr" | "rtl"; children: Rea
             <NavProgress />
           </Suspense>
           <LiveUpdates />
+          {/* Suspense: it reads the path */}
+          <Suspense>
+            <ScrollTop />
+          </Suspense>
         </MotionConfig>
       </DirectionProvider>
     </QueryClientProvider>

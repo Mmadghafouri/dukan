@@ -173,6 +173,7 @@ function StoreCategoryChips({ store, list }: { store: Store; list: ListFilters }
             key={value ?? ""}
             href={list.categoryHref(value)}
             scroll={false}
+            data-keep-scroll
             aria-current={on ? "page" : undefined}
             className={cn(
               chipClass,

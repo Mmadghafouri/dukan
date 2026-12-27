@@ -62,6 +62,7 @@ export function CategoryLinks({
         <Link
           href={list.categoryHref(parent?.slug)}
           scroll={false}
+          data-keep-scroll
           className="flex min-h-8 items-center gap-1 rounded-[8px] px-3 text-[12.5px] text-text-label hover:text-brand max-lg:min-h-11"
         >
           <ChevronLeft
@@ -97,6 +98,7 @@ export function CategoryLink({
     <Link
       href={href}
       scroll={false}
+      data-keep-scroll
       aria-current={current ? "page" : undefined}
       className={cn(
         "flex min-h-9 items-center justify-between gap-2 rounded-[8px] ps-3 pe-2.5 text-[13.5px] text-text-body hover:text-brand max-lg:min-h-11 max-lg:text-[15px]",
