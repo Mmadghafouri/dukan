@@ -149,19 +149,16 @@ export function SellerMenu() {
   const secondary = [
     { href: `/s/${store.slug}`, label: t("viewStorefront"), Icon: Store, tone: "" },
     { href: "/account", label: t("backToAccount"), Icon: ArrowLeft, tone: "" },
-    admin
-      ? {
-          href: "/admin",
-          label: account("adminPanel"),
-          Icon: ShieldCheck,
-          tone: "font-semibold text-navy-text",
-        }
-      : {
-          href: "/account/requests",
-          label: account("becomeAdmin"),
-          Icon: ShieldCheck,
-          tone: "font-semibold text-navy-text",
-        },
+    ...(admin
+      ? [
+          {
+            href: "/admin",
+            label: account("adminPanel"),
+            Icon: ShieldCheck,
+            tone: "font-semibold text-navy-text",
+          },
+        ]
+      : []),
   ];
 
   return (

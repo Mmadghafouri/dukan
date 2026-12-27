@@ -411,7 +411,6 @@
     "notifications": "Notifications",
     "requests": "Requests",
     "becomeSeller": "Become a seller",
-    "becomeAdmin": "Become an admin",
     "sellerPanel": "Seller panel",
     "adminPanel": "Admin panel",
     "lists": "Favorite lists",
@@ -1356,9 +1355,6 @@
         "requests": "Answer requests",
         "requestsText": "Seller sign-ups and wallet withdrawals."
       },
-      "reason": "Why do you want admin access?",
-      "reasonPlaceholder": "For example: I know phones well and can review new products.",
-      "reasonShort": "Tell the Super-admin why, in 20 to 300 characters.",
       "noteAuto": "In demo mode the request is approved on its own in about {s} s. Then you are a Super-admin with full access to the admin panel.",
       "noteOff": "Auto-processing is off, so a Super-admin reviews your request. If approved, you become a Super-admin.",
       "openAdmin": "Open admin panel",

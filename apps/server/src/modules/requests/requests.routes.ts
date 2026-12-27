@@ -201,18 +201,11 @@ requestsRouter.post(
   },
 );
 
-const adminForm = z
-  .object({
-    reason: z.string().trim().min(20, "20 to 300 characters").max(300, "20 to 300 characters"),
-  })
-  .meta({ id: "AdminRequestInput" });
-
 const adminRequestView = z
   .object({
     id: z.string(),
     status: z.enum(SELLER_REQUEST_STATUSES),
     rejectReason: z.string().optional(),
-    reason: z.string(),
     history: z.array(z.object({ status: z.enum(SELLER_REQUEST_STATUSES), at: z.iso.datetime() })),
     createdAt: z.iso.datetime(),
   })
@@ -223,7 +216,6 @@ const adminView = (r: AdminRequestDoc): z.infer<typeof adminRequestView> => ({
   id: String(r._id),
   status: r.status,
   rejectReason: r.rejectReason ?? undefined,
-  reason: r.reason,
   history: r.history.map((h) => ({ status: h.status!, at: h.at!.toISOString() })),
   createdAt: r.createdAt.toISOString(),
 });
@@ -234,8 +226,7 @@ requestsRouter.get("/admin", async (req, res) => {
   res.json(body);
 });
 
-requestsRouter.post("/admin", validate({ body: adminForm }), async (req, res) => {
-  const { reason } = req.body as z.infer<typeof adminForm>;
+requestsRouter.post("/admin", async (req, res) => {
   const user = req.user!;
   if (user.roles.includes("superadmin")) {
     throw new HttpError(409, "already_admin", "You are already a Super-admin");
@@ -245,7 +236,6 @@ requestsRouter.post("/admin", validate({ body: adminForm }), async (req, res) =>
     created = await AdminRequest.create({
       user: user._id,
       history: [{ status: "pending", at: new Date() }],
-      reason,
     });
   } catch (err) {
     // The one-open-request index.
@@ -365,10 +355,8 @@ export const requestsPaths: ZodOpenApiPathsObject = {
       summary: "Send a Become an admin request",
       description:
         "Open to any account that is not a Super-admin; one open request at a time. Follows auto-processing (approved after one step, or by a Super-admin while it is off): approval adds the Super-admin role.",
-      requestBody: { content: json(adminForm) },
       responses: {
         "201": { description: "Sent, waiting for review", content: json(adminRequestView) },
-        "400": errorResponse("Invalid input"),
         "401": errorResponse("Not signed in"),
         "409": errorResponse(
           "Already a Super-admin (already_admin) or an open request (request_open)",

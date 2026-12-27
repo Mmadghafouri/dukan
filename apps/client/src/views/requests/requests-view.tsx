@@ -2,7 +2,6 @@
 
 import { Hourglass, Info, Send, ShieldCheck, Store } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { useState } from "react";
 import { formatDate, formatNumber } from "@/i18n/format";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
@@ -18,10 +17,9 @@ import {
   useSendAdminRequest,
 } from "@/modules/requests/use-requests";
 import { Button, buttonVariants } from "@/ui/button";
-import { FieldCounter, ProblemsBox } from "@/ui/field";
+import { ProblemsBox } from "@/ui/field";
 import { Skeleton } from "@/ui/skeleton";
 import { StatusPill } from "@/ui/status-pill";
-import { Textarea } from "@/ui/textarea";
 import { notify } from "@/ui/toaster";
 import { RequestSteps } from "./request-steps";
 
@@ -30,8 +28,6 @@ const card =
 const box = "rounded-md bg-page px-3.5 py-3 text-[13.5px] max-md:rounded-lg";
 const footer =
   "flex gap-2 border-t border-line-divider pt-3.5 max-md:border-0 max-md:pt-0 max-md:[&>*]:flex-1";
-const MIN = 20;
-const MAX = 300;
 
 /** Become an admin and Become a seller, each with its live status (A v2 · Requests, M-Requests). */
 export function RequestsView() {
@@ -114,13 +110,11 @@ function AdminCard() {
   const { data: me } = useMe();
   const { data: request, isPending } = useAdminRequest();
   const send = useSendAdminRequest();
-  const [reason, setReason] = useState("");
-  const [problem, setProblem] = useState<string | null>(null);
   if (!me || isPending) return <Skeleton className="h-64 rounded-2xl max-md:rounded-3xl" />;
 
   const admin = me.roles.includes("superadmin");
   const open = request?.status === "pending";
-  // A rejected request (or none) shows the form again; one open request at a time.
+  // A rejected request (or none) can be sent again; one open request at a time.
   const showForm = !admin && !open;
   const status: RequestStatus | "notSent" = admin
     ? "approved"
@@ -134,15 +128,9 @@ function AdminCard() {
       : t("admin.subNew");
 
   function submit() {
-    const text = reason.trim();
-    if (text.length < MIN || text.length > MAX) return setProblem(t("admin.reasonShort"));
-    setProblem(null);
-    send.mutate(text, {
-      onSuccess: () => {
-        setReason("");
-        notify.success(t("sent"));
-      },
-      onError: (err) => setProblem((err as ApiError).error?.message ?? t("failed")),
+    send.mutate(undefined, {
+      onSuccess: () => notify.success(t("sent")),
+      onError: (err) => notify.error((err as ApiError).error?.message ?? t("failed")),
     });
   }
 
@@ -182,22 +170,6 @@ function AdminCard() {
               </li>
             ))}
           </ul>
-          <label className="flex flex-col gap-1.5 text-[12.5px] font-semibold text-text-body">
-            {t("admin.reason")}
-            <Textarea
-              value={reason}
-              maxLength={MAX}
-              aria-invalid={!!problem}
-              onChange={(e) => {
-                setReason(e.target.value);
-                setProblem(null);
-              }}
-              placeholder={t("admin.reasonPlaceholder")}
-              className="font-normal"
-            />
-          </label>
-          <FieldCounter value={reason} max={MAX} className="-mt-2" />
-          {problem && <ProblemsBox problems={[problem]} />}
           <AutoNote what="admin" />
         </div>
       )}

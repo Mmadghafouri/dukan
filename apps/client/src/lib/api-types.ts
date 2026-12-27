@@ -4530,11 +4530,7 @@ export interface paths {
         path?: never;
         cookie?: never;
       };
-      requestBody?: {
-        content: {
-          "application/json": components["schemas"]["AdminRequestInput"];
-        };
-      };
+      requestBody?: never;
       responses: {
         /** @description Sent, waiting for review */
         201: {
@@ -4543,15 +4539,6 @@ export interface paths {
           };
           content: {
             "application/json": components["schemas"]["AdminRequest"];
-          };
-        };
-        /** @description Invalid input */
-        400: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["Error"];
           };
         };
         /** @description Not signed in */
@@ -10975,7 +10962,6 @@ export interface paths {
                     rejectReason?: string;
                     /** Format: date-time */
                     handledAt?: string;
-                    reason: string;
                   }
                 | {
                     /** @constant */
@@ -12416,9 +12402,6 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
   schemas: {
-    AdminRequestInput: {
-      reason: string;
-    };
     AdvanceJob: {
       /** @enum {string} */
       kind: "package" | "return" | "seller_request" | "admin_request" | "product" | "withdrawal";
@@ -13096,7 +13079,6 @@ export interface components {
       /** @enum {string} */
       status: "pending" | "approved" | "rejected";
       rejectReason?: string;
-      reason: string;
       history: {
         /** @enum {string} */
         status: "pending" | "approved" | "rejected";

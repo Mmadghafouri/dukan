@@ -52,8 +52,8 @@ export function useAdminRequest() {
 export function useSendAdminRequest() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (reason: string) => {
-      const { data, error } = await api.POST("/api/requests/admin", { body: { reason } });
+    mutationFn: async () => {
+      const { data, error } = await api.POST("/api/requests/admin");
       if (!data) throw error as ApiError;
       return data;
     },

@@ -207,44 +207,22 @@ export function AccountMenu() {
       </nav>
 
       <div className={cn(card, list)}>
-        {/* Seller panel or Become a seller, then Become an admin (A v2 · Requests) */}
-        {(seller
-          ? [
-              {
-                href: "/seller/dashboard",
-                label: t("sellerPanel"),
-                Icon: Store,
-                tone: "text-brand-deep",
-              },
-            ]
-          : [
-              {
-                href: "/account/sell",
-                label: t("becomeSeller"),
-                Icon: Store,
-                tone: "text-brand-deep",
-              },
-            ]
-        )
-          .concat(
-            me.roles.includes("superadmin")
-              ? [
-                  {
-                    href: "/admin",
-                    label: t("adminPanel"),
-                    Icon: ShieldCheck,
-                    tone: "text-navy-text",
-                  },
-                ]
-              : [
-                  {
-                    href: "/account/requests",
-                    label: t("becomeAdmin"),
-                    Icon: ShieldCheck,
-                    tone: "text-navy-text",
-                  },
-                ],
-          )
+        {/* Each panel once its request is approved; requests themselves live in Requests */}
+        {[
+          seller && {
+            href: "/seller/dashboard",
+            label: t("sellerPanel"),
+            Icon: Store,
+            tone: "text-brand-deep",
+          },
+          me.roles.includes("superadmin") && {
+            href: "/admin",
+            label: t("adminPanel"),
+            Icon: ShieldCheck,
+            tone: "text-navy-text",
+          },
+        ]
+          .filter((l) => !!l)
           .map(({ href, label, Icon, tone }) => (
             <Link
               key={href}

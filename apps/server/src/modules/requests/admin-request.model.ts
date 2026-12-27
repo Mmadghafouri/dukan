@@ -2,7 +2,7 @@ import mongoose, { model, Schema, type HydratedDocument, type InferSchemaType } 
 import { User } from "../users/user.model.js";
 import { SELLER_REQUEST_STATUSES } from "./seller-request.model.js";
 
-/** A Become an admin request: a reason, approved like a seller request. */
+/** A Become an admin request: no form, approved like a seller request. */
 const adminRequestSchema = new Schema(
   {
     user: { type: Schema.Types.ObjectId, ref: "User", required: true },
@@ -14,7 +14,6 @@ const adminRequestSchema = new Schema(
         { _id: false },
       ),
     ],
-    reason: { type: String, required: true, trim: true, minlength: 20, maxlength: 300 },
   },
   { timestamps: true },
 );

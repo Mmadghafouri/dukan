@@ -269,9 +269,7 @@ describe("GET /api/requests/seller", () => {
 
 describe("/api/requests/admin", () => {
   const ADMIN = "/api/requests/admin";
-  const REASON = "I help run the store's catalog and want to review new products.";
-  const ask = (reason = REASON, as = cookie) =>
-    request(app).post(ADMIN).set("Cookie", as).send({ reason });
+  const ask = (as = cookie) => request(app).post(ADMIN).set("Cookie", as);
   const step = (id: string) =>
     advance({ kind: "admin_request", id, from: "pending", to: "approved" });
 
@@ -279,7 +277,7 @@ describe("/api/requests/admin", () => {
     expect((await request(app).get(ADMIN).set("Cookie", cookie)).body).toEqual({ request: null });
     const res = await ask();
     expect(res.status).toBe(201);
-    expect(res.body).toMatchObject({ status: "pending", reason: REASON });
+    expect(res.body).toMatchObject({ status: "pending" });
     expect(published).toHaveBeenCalledWith(
       expect.objectContaining({
         body: { kind: "admin_request", id: res.body.id, from: "pending", to: "approved" },
@@ -315,7 +313,7 @@ describe("/api/requests/admin", () => {
     expect(published.mock.lastCall![0].body).toMatchObject({ kind: "admin_request", id: body.id });
   });
 
-  it("refuses a second open request, a Super-admin, a bad reason and a visitor", async () => {
+  it("refuses a second open request, a Super-admin and a visitor", async () => {
     expect((await ask()).status).toBe(201);
     const open = await ask();
     expect(open.status).toBe(409);
@@ -323,14 +321,9 @@ describe("/api/requests/admin", () => {
 
     const other = await signUp();
     await User.updateOne({ _id: userId }, { roles: ["user", "superadmin"] });
-    expect((await ask(REASON, other)).body.error.code).toBe("already_admin");
+    expect((await ask(other)).body.error.code).toBe("already_admin");
 
-    const third = await signUp();
-    const short = await ask("Too short", third);
-    expect(short.status).toBe(400);
-    expect(short.body.error.fields.reason).toBe("20 to 300 characters");
-    expect((await ask("x".repeat(301), third)).status).toBe(400);
-    expect((await ask(REASON, "")).status).toBe(401);
+    expect((await ask("")).status).toBe(401);
     expect(await AdminRequest.countDocuments()).toBe(1);
   });
 

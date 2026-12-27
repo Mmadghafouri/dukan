@@ -65,7 +65,6 @@ async function sellerRequest() {
 async function adminRequest() {
   return AdminRequest.create({
     user: await newUser(),
-    reason: "I would like to help review new products.",
     history: [{ status: "pending", at: new Date() }],
   });
 }

@@ -236,8 +236,8 @@ function useLines(r: AdminRequest) {
       return {
         who: r.who.name,
         whoNote: r.who.email ?? "",
-        detail: `“${r.reason}”`,
-        detail2: t("requests.wantsAccess"),
+        detail: t("requests.wantsAccess"),
+        detail2: "",
       };
     case "category":
       return {
