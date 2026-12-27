@@ -21,9 +21,9 @@ Status: Done (server https://dukan-server-pied.vercel.app, client https://dukan-
 
 ### 10.2 Server · Webhooks and callbacks
 
-Status: In progress
+Status: Done
 
-- Done: MockGateway webhook delivers (200 in its logs, 26 Dec); a card payment placed SA-10485; both QStash schedules created. Left: a test deposit and one auto-processing step.
+- Done: MockGateway webhook delivers (200 in its logs, 26 Dec); a card payment placed SA-10485; both QStash schedules created; wallet deposits on phone and desktop work, and SA-10495's package moved paid → checking → sending → delivered on its own, with its notices.
 
 - Owner: point the MockGateway webhook (`/api/payments/webhook`, POST, no authentication, attached to the gateway) and the QStash callbacks at the production server URL. Stripe was replaced by MockGateway on 25 Dec 2026 (5.28), so there is no Stripe webhook or signing secret.
 - Output: the QStash signing keys in the env values; the nightly demo reset (03:00 UTC) and the hourly earnings release scheduled with `pnpm --filter server jobs:schedule`, run with the production `QSTASH_TOKEN`, no `QSTASH_DEV`, and `SERVER_URL` set to the public server address (it refuses otherwise).
@@ -31,9 +31,9 @@ Status: In progress
 
 ### 10.3 Client · Vercel project
 
-Status: In progress
+Status: Done
 
-- Done: site loads and signs in; preview links on pull requests; both apps run in Frankfurt (`fra1`, `vercel.json` in each app), next to the Atlas cluster. Left: the two-network rate-limit check.
+- Done: site loads and signs in; preview links on pull requests; both apps run in Frankfurt (`fra1`, `vercel.json` in each app), next to the Atlas cluster; wrong sign-ins from two networks counted under two different IPs in `RateHit`.
 
 - Owner: create a second Vercel project with root `apps/client`.
 - Output: env values for the server URL, Pusher key and cluster (no payment key: MockGateway needs none in the client); the `/api/*` rewrite to the production server; preview links commented on each pull request.
@@ -42,18 +42,19 @@ Status: In progress
 
 ### 10.4 Owner · Sign-in providers
 
-Status: In progress
+Status: Done
 
-- Done: Google redirect URI and Telegram `/setdomain` set; Google sign-in works. Left: the Telegram sign-in, connect and disconnect test.
+- Done: Google redirect URI set; Google sign-in works. Telegram sign-in, connect and disconnect work in production (27 Dec).
+- Changed: Telegram uses the new Telegram Login (`oauth.telegram.org`, `telegram-login.js`), which confirms in the visitor's Telegram app; the server checks its signed `id_token` against Telegram's keys. Telegram only signs in to an account that connected it on the profile page; otherwise the sign-in page answers `telegram_not_linked`. BotFather → bot → Login Widget lists the production sign-in and profile pages (all four languages) as Redirect URIs and the site as a Trusted Origin, so Telegram works on the production site only, not on localhost or previews.
 
 - Owner: add the production redirect URI in Google Cloud and run `/setdomain` for the Telegram bot. Set `NEXT_PUBLIC_TELEGRAM_BOT_ID` (the digits before the `:` in the bot token) on the client project and redeploy.
 - Check: Google and Telegram sign-in work in production. This is the first live Telegram test (moved from 3.10 and 3.18): sign in, then connect and disconnect it on the profile page.
 
 ### 10.5 Server · Production data and emails
 
-Status: In progress
+Status: Done
 
-- Changed: no seed run needed, since production uses the already seeded dev database. Left: check each email type arrives.
+- Changed: no seed run needed, since production uses the already seeded dev database. Emails arrive from Gmail SMTP with SPF, DKIM and DMARC passing; Gmail may file the first ones as spam until marked "Not spam".
 
 - Output: the demo seed run against production; one real email of each type sent.
 - Check: the seeded accounts and catalog show in production; each email arrives.
@@ -69,7 +70,9 @@ Status: In progress
 
 ### 10.7 Owner · Walkthrough
 
-Status: Todo
+Status: In progress
+
+- Done: sign-in, card and wallet payment, packages moving, become a seller, list an offer and Super-admin approval, on desktop and a phone. Left: buy as a guest.
 
 - Output: the walkthrough from "Done when" above, done on desktop and a phone.
 - Check: every step works; any problem becomes a new subtask.
