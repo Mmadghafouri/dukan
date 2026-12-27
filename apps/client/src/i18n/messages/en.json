@@ -2298,7 +2298,9 @@
       "editType": "Edit the type",
       "save": "Save changes",
       "openPage": "Open product page",
-      "translateNote": "Title changes are translated into the other three languages on save."
+      "translateNote": "Title changes are translated into the other three languages on save.",
+      "edit": "Edit",
+      "editTitle": "Edit product"
     },
     "pending": {
       "sub": "Products sellers added that are not in the catalog yet. Approve, merge into a product we already have, or reject with a reason.",
