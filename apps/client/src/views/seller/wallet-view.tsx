@@ -204,7 +204,7 @@ function Sales({ sales }: { sales: Sale[] }) {
         </p>
       ) : (
         <>
-          <div className="relative overflow-x-auto max-md:hidden">
+          <div className="relative overflow-x-auto max-xl:hidden">
             <table className="w-full min-w-150 text-[13.5px]">
               <thead>
                 <tr className="bg-page text-xs text-text-label">
@@ -278,7 +278,7 @@ function Sales({ sales }: { sales: Sale[] }) {
               </tbody>
             </table>
           </div>
-          <div className="flex flex-col rounded-3xl bg-surface px-4 py-1 md:hidden">
+          <div className="flex flex-col rounded-3xl bg-surface px-4 py-1 xl:hidden">
             {rows.map((s, i) => (
               <div
                 key={s.packageId}

@@ -66,7 +66,7 @@ export function Hero({ slides }: { slides: Slide[] }) {
       <div className="grid gap-4 max-md:hidden md:max-lg:grid-cols-2 lg:grid-rows-2">
         <UsedBox slide={slides[0]} />
         <Link
-          href="/account/sell"
+          href="/account/requests?sell=true"
           className="flex flex-col justify-between gap-4 rounded-[20px] bg-brand p-7 text-surface"
         >
           <span className="text-xs font-bold tracking-[.06em] uppercase rtl:tracking-normal">
@@ -143,12 +143,14 @@ function HeroSlide({ slide, active }: { slide: Slide; active: boolean }) {
         className="relative flex-none max-md:w-34 max-md:self-stretch max-md:max-[359px]:w-28 md:h-75 md:w-85 md:max-lg:w-80"
       >
         {product.image && (
-          // eslint-disable-next-line @next/next/no-img-element -- data and Blob URLs; next/image needs remote patterns set first
-          <img
-            src={product.image}
-            alt=""
-            className="p-[12%]max-md:start-1 absolute rounded-full bg-page object-contain max-md:top-9.5 max-md:size-30 md:start-7.5 md:top-10 md:size-70"
-          />
+          <div className="absolute flex items-center justify-center max-md:start-1 max-md:top-9.5 max-md:size-30 md:start-7.5 md:top-10 md:size-70">
+            {/* eslint-disable-next-line @next/next/no-img-element -- data and Blob URLs; next/image needs remote patterns set first */}
+            <img
+              src={product.image}
+              alt=""
+              className="max-h-full max-w-full rounded-2xl object-contain md:rounded-[28px]"
+            />
+          </div>
         )}
         {priceTags.map(({ priceCents, condition, grade }, i) => {
           const lowest = priceTags.length > 1 && i === priceTags.length - 1;

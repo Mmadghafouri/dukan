@@ -6,10 +6,8 @@ export const SELLER_REQUEST_STATUSES = ["pending", "approved", "rejected"] as co
 export const SELL_CONDITIONS = ["new", "used", "both"] as const;
 export const STARTING_SIZES = ["1-20", "21-100", "100+"] as const;
 export { COUNTRIES };
-export const ID_TYPES = ["national_id", "passport"] as const;
-export const BANKS = ["rafidain", "rasheed", "tbi", "kib"] as const;
 
-/** A Become a seller request: the five parts of A v2 · Become a seller. */
+/** A Become a seller request: store, what they sell and contact. */
 const sellerRequestSchema = new Schema(
   {
     user: { type: Schema.Types.ObjectId, ref: "User", required: true },
@@ -36,17 +34,6 @@ const sellerRequestSchema = new Schema(
     phone: { type: String, required: true },
     country: { type: String, enum: COUNTRIES, required: true },
     city: { type: String, required: true },
-    // The document photos are checked and thrown away: only that they were given is kept.
-    identity: {
-      type: { type: String, enum: ID_TYPES, required: true },
-      numberLast4: { type: String, required: true },
-      provided: { type: Boolean, required: true },
-    },
-    payout: {
-      holder: { type: String, required: true },
-      bank: { type: String, enum: BANKS, required: true },
-      iban: { type: String, required: true },
-    },
     // The store made on approval.
     store: { type: Schema.Types.ObjectId, ref: "Store" },
   },

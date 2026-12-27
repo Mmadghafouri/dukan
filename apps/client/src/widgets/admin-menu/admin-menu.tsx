@@ -20,6 +20,7 @@ import { formatNumber } from "@/i18n/format";
 import { getPathname, Link, usePathname } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { api } from "@/lib/api";
+import { stickSide } from "@/lib/stick-side";
 import { cn } from "@/lib/utils";
 import {
   type AdminSettings,
@@ -155,7 +156,10 @@ export function AdminMenu() {
   const active = pageOf(pathname);
 
   return (
-    <aside className="flex w-62 flex-none flex-col gap-3 max-md:hidden">
+    <aside
+      ref={stickSide}
+      className="flex w-62 flex-none flex-col gap-3 max-md:hidden md:sticky md:top-(--sticky-top)"
+    >
       <div className={cn(card, "flex flex-col gap-3 p-4")}>
         <div className="flex items-center gap-3">
           <span className="flex size-11 flex-none items-center justify-center rounded-md bg-ink text-[15px] font-extrabold text-surface">

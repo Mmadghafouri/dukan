@@ -115,7 +115,7 @@ export function PackagesView() {
       ) : (
         <>
           <PackagesTable rows={data.packages} />
-          <div className="flex flex-col gap-3 md:hidden">
+          <div className="flex flex-col gap-3 xl:hidden">
             {data.packages.map((p) => (
               <PackageCard key={p.id} pkg={p} />
             ))}
@@ -193,7 +193,7 @@ function PackagesTable({ rows }: { rows: SellerPackage[] }) {
   const locale = useLocale() as Locale;
   const items = useItems();
   return (
-    <div className={cn(card, "relative overflow-x-auto max-md:hidden")}>
+    <div className={cn(card, "relative overflow-x-auto max-xl:hidden")}>
       <table className="w-full min-w-215 text-[13.5px]">
         <thead>
           <tr className="bg-page text-xs text-text-label">

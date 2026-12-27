@@ -59,7 +59,7 @@ const requestRow = z.discriminatedUnion("type", [
     condition: z.string(),
     categories: z.array(z.string()),
   }),
-  z.object({ type: z.literal("admin"), ...common, reason: z.string() }),
+  z.object({ type: z.literal("admin"), ...common }),
   z.object({
     type: z.literal("category"),
     ...common,
@@ -169,7 +169,6 @@ async function allRequests(locale: Parameters<typeof inLocale>[1]): Promise<Row[
       manual: !auto,
       rejectReason: r.rejectReason ?? undefined,
       handledAt: handled(r.status, r.history),
-      reason: r.reason,
     })),
     ...categories.map((r): Row => ({
       type: "category",

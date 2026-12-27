@@ -1,37 +1,21 @@
 "use client";
 
-import { Check, ChevronLeft, Lock, Upload, X } from "lucide-react";
+import { Check, Upload, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { formatNumber } from "@/i18n/format";
-import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
+import { countryItems } from "@/lib/countries";
 import { cn } from "@/lib/utils";
-import { useMe } from "@/modules/auth/use-me";
 import { useCategories } from "@/modules/catalog/use-catalog";
-import { useAutoProcessing } from "@/modules/orders/use-orders";
 import {
   type ApiError,
-  BANKS,
-  COUNTRIES,
-  ID_TYPES,
   MAX_FILE_BYTES,
   SELL_CONDITIONS,
   STARTING_SIZES,
-  useSellerRequest,
   useSendSellerRequest,
 } from "@/modules/requests/use-requests";
-import { Button, buttonVariants } from "@/ui/button";
-import { Checkbox } from "@/ui/checkbox";
-import { Chip } from "@/ui/chip";
-import { FieldCounter, FieldHint, ProblemsBox } from "@/ui/field";
-import { Input } from "@/ui/input";
-import { Segmented } from "@/ui/segmented";
-import { Select } from "@/ui/select";
-import { Skeleton } from "@/ui/skeleton";
-import { Textarea } from "@/ui/textarea";
-import { RequestSteps } from "./request-steps";
 import {
   type Files,
   PARTS,
@@ -39,98 +23,57 @@ import {
   problems,
   type SellForm as Form,
 } from "@/modules/requests/sell-form";
+import { Button } from "@/ui/button";
+import { Checkbox } from "@/ui/checkbox";
+import { Chip } from "@/ui/chip";
+import { Dialog, DialogContent, DialogHeader } from "@/ui/dialog";
+import { FieldCounter, FieldHint, ProblemsBox } from "@/ui/field";
+import { Input } from "@/ui/input";
+import { Segmented } from "@/ui/segmented";
+import { Select } from "@/ui/select";
+import { Skeleton } from "@/ui/skeleton";
+import { Textarea } from "@/ui/textarea";
+import { notify } from "@/ui/toaster";
 
-const card =
-  "flex flex-col gap-4.5 rounded-2xl border border-line-card bg-surface p-6 max-md:gap-3.5 max-md:rounded-3xl max-md:border-0 max-md:p-4";
 const label = "flex min-w-0 flex-col gap-1.5 text-[13px] font-semibold text-text-body";
-/** Become a seller (A v2 · Become a seller, M-SellApply): the form, then its live status. */
-export function SellView() {
-  const t = useTranslations("Sell");
-  const { data: me } = useMe();
-  const { data: request, isPending } = useSellerRequest();
-  if (!me || isPending) return <Skeleton className="h-96 rounded-2xl max-md:rounded-3xl" />;
 
-  const seller = me.roles.includes("seller");
-  if (seller || request?.status === "pending" || request?.status === "approved") {
-    return (
-      <>
-        <h1 className="text-3xl font-extrabold tracking-tight max-md:text-[22px] max-md:leading-7">
-          {t("title")}
-        </h1>
-        <Sent name={request?.name} />
-      </>
-    );
-  }
-  return <SellForm key={me.id} me={me} rejected={request?.rejectReason} />;
-}
-
-/** Request sent: Sent, In review and Approved moving live, then the store is open. */
-function Sent({ name }: { name?: string }) {
+/** Become a seller in a modal on the Requests page: store, what they sell, contact. */
+export function SellDialog({
+  open,
+  onOpenChange,
+  me,
+  rejected,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  me: { name: string; email?: string | null };
+  rejected?: string;
+}) {
   const t = useTranslations("Sell");
-  const locale = useLocale() as Locale;
-  const { data: request } = useSellerRequest();
-  const { data: auto } = useAutoProcessing();
-  const open = !request || request.status === "approved";
   return (
-    <motion.article
-      initial={{ opacity: 0, y: 8 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.22, ease: "easeOut" }}
-      className={cn(
-        card,
-        "items-start p-7 max-md:items-center max-md:px-5 max-md:py-7 max-md:text-center",
-      )}
-    >
-      <span className="flex size-14 items-center justify-center rounded-[18px] bg-pill-green text-pill-green-text max-md:size-18 max-md:rounded-3xl">
-        <Check className="size-7 max-md:size-8.5" strokeWidth={2.4} aria-hidden />
-      </span>
-      <div>
-        <h2 className="text-[22px] font-extrabold max-md:text-xl">
-          {open ? t("approvedTitle") : t("sentTitle")}
-        </h2>
-        <p className="mt-1.5 max-w-160 text-sm leading-relaxed text-text-body max-md:text-[13.5px]">
-          {open
-            ? name
-              ? t("approvedText", { store: name })
-              : t("hasStore")
-            : auto?.on
-              ? t("sentAuto", { s: formatNumber(auto.seconds, locale) })
-              : t("sentOff")}
-        </p>
-      </div>
-      {request && (
-        <div className="w-full max-w-140">
-          <RequestSteps request={request} />
-        </div>
-      )}
-      <div className="flex gap-2.5 max-md:w-full max-md:flex-col">
-        {open ? (
-          <Link href="/seller/dashboard" className={buttonVariants({ className: "max-md:h-13" })}>
-            {t("openSeller")}
-          </Link>
-        ) : null}
-        <Link
-          href="/account/requests"
-          className={buttonVariants({ variant: open ? "white" : "red", className: "max-md:h-13" })}
-        >
-          {t("seeRequests")}
-        </Link>
-      </div>
-    </motion.article>
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-w-200 gap-5">
+        <DialogHeader title={t("title")} description={t("sub")} />
+        <SellForm me={me} rejected={rejected} onSent={() => onOpenChange(false)} />
+      </DialogContent>
+    </Dialog>
   );
 }
 
 function SellForm({
   me,
   rejected,
+  onSent,
 }: {
   me: { name: string; email?: string | null };
   rejected?: string;
+  onSent: () => void;
 }) {
   const t = useTranslations("Sell");
   const locale = useLocale() as Locale;
   const { data: tree } = useCategories();
   const send = useSendSellerRequest();
+  const countries = useMemo(() => countryItems(locale), [locale]);
   const [f, setF] = useState<Form>({
     name: "",
     description: "",
@@ -141,17 +84,11 @@ function SellForm({
     phone: "",
     country: "IQ",
     city: "",
-    idType: "national_id",
-    idNumber: "",
-    holder: me.name,
-    bank: "",
-    iban: "",
     agree: false,
   });
   const [files, setFiles] = useState<Files>({});
-  const [step, setStep] = useState(0);
-  // Which parts show their problems: none until the first try
-  const [tried, setTried] = useState<"none" | "step" | "all">("none");
+  // No problems shown until the first try
+  const [tried, setTried] = useState(false);
   const [serverProblems, setServerProblems] = useState<string[]>([]);
   const set = <K extends keyof Form>(key: K, value: Form[K]) => {
     setF((old) => ({ ...old, [key]: value }));
@@ -160,48 +97,34 @@ function SellForm({
 
   const missing = problems(f, files);
   const done = PARTS.map((p) => !missing.some((m) => m.part === p));
-  const shown =
-    tried === "all"
-      ? missing
-      : tried === "step"
-        ? missing.filter((m) => m.part === PARTS[step])
-        : [];
+  const shown = tried ? missing : [];
   const bad = (key: string) => shown.some((m) => m.key === key);
   const messages = [...shown.map((m) => t(`errors.${m.key}`)), ...serverProblems];
 
   function submit() {
-    if (missing.length) return setTried("all");
+    if (missing.length) return setTried(true);
     const body = new FormData();
-    const { categories, agree, iban, ...rest } = f;
+    const { categories, agree, ...rest } = f;
     for (const [k, v] of Object.entries(rest)) body.append(k, v.trim());
     for (const c of categories) body.append("categories", c);
-    body.append("iban", iban);
     body.append("agree", String(agree));
     body.append("logo", files.logo!);
-    body.append("idFront", files.idFront!);
-    body.append("idBack", files.idBack!);
     send.mutate(body, {
-      // The result replaces the long form
-      onSuccess: () => window.scrollTo({ top: 0 }),
+      onSuccess: () => {
+        notify.success(t("sentTitle"));
+        onSent();
+      },
       onError: (err) => {
         const e = (err as ApiError).error;
         setServerProblems(e?.fields ? Object.values(e.fields) : [e?.message ?? t("failed")]);
       },
     });
   }
-  function next() {
-    if (step === PARTS.length - 1) return submit();
-    if (!done[step]) return setTried("step");
-    setTried("none");
-    setStep(step + 1);
-    window.scrollTo({ top: 0 });
-  }
 
   const n = (v: number) => formatNumber(v, locale);
-  const onMobile = (i: number) => (i === step ? "" : "max-md:hidden");
   const parts: Record<Part, React.ReactNode> = {
     store: (
-      <div className="grid grid-cols-[minmax(0,1fr)_260px] gap-5 max-md:grid-cols-1 max-md:gap-3.5">
+      <div className="grid grid-cols-[minmax(0,1fr)_240px] gap-5 max-md:grid-cols-1 max-md:gap-3.5">
         <div className="flex flex-col gap-4 max-md:gap-3.5">
           <label className={label}>
             {t("name")}
@@ -235,7 +158,7 @@ function SellForm({
           file={files.logo}
           invalid={bad("logo")}
           tall
-          onChange={(file) => setFiles((x) => ({ ...x, logo: file }))}
+          onChange={(file) => setFiles({ logo: file })}
         />
       </div>
     ),
@@ -321,7 +244,7 @@ function SellForm({
             aria-label={t("country")}
             value={f.country}
             onValueChange={(v) => v && set("country", v as Form["country"])}
-            items={COUNTRIES.map((c) => ({ value: c, label: t(`countries.${c}`) }))}
+            items={countries}
             className="font-normal"
           />
         </label>
@@ -338,153 +261,22 @@ function SellForm({
         </label>
       </div>
     ),
-    identity: (
-      <>
-        <div className="grid grid-cols-2 gap-x-5 gap-y-4 max-md:grid-cols-1 max-md:gap-3.5">
-          <div className={label}>
-            {t("document")}
-            <Segmented
-              aria-label={t("document")}
-              value={f.idType}
-              onValueChange={(v) => set("idType", v as Form["idType"])}
-              options={ID_TYPES.map((c) => ({ value: c, label: t(`idTypes.${c}`) }))}
-            />
-          </div>
-          <label className={label}>
-            {t("idNumber")}
-            <Input
-              value={f.idNumber}
-              maxLength={30}
-              dir="ltr"
-              aria-invalid={bad("idNumber")}
-              onChange={(e) => set("idNumber", e.target.value)}
-              placeholder={t("idNumberPlaceholder")}
-              className="font-normal rtl:text-end"
-            />
-          </label>
-          {(["idFront", "idBack"] as const).map((k) => (
-            <FilePick
-              key={k}
-              label={t(k === "idFront" ? "front" : "back")}
-              hint={t("idHint")}
-              accept="image/jpeg,image/png"
-              file={files[k]}
-              invalid={bad("idFiles") && !files[k]}
-              onChange={(file) => setFiles((x) => ({ ...x, [k]: file }))}
-            />
-          ))}
-        </div>
-        <p className="flex items-center gap-2.5 rounded-md bg-navy-tint px-3.5 py-3 text-[13.5px] text-navy-text max-md:rounded-lg max-md:text-[12.5px]">
-          <Lock className="size-4.5 flex-none" strokeWidth={1.8} aria-hidden />
-          {t("demoNote")}
-        </p>
-      </>
-    ),
-    payouts: (
-      <>
-        <div className="grid grid-cols-2 gap-x-5 gap-y-4 max-md:grid-cols-1 max-md:gap-3.5">
-          <label className={label}>
-            {t("holder")}
-            <Input
-              value={f.holder}
-              maxLength={80}
-              aria-invalid={bad("holder")}
-              onChange={(e) => set("holder", e.target.value)}
-              placeholder={t("holderPlaceholder")}
-              className="font-normal"
-            />
-          </label>
-          <label className={label}>
-            {t("bank")}
-            <Select
-              aria-label={t("bank")}
-              value={f.bank || null}
-              placeholder={t("chooseBank")}
-              onValueChange={(v) => v && set("bank", v)}
-              items={BANKS.map((b) => ({ value: b, label: t(`banks.${b}`) }))}
-              className={cn("font-normal", bad("bank") && "border-brand")}
-            />
-          </label>
-          <label className={cn(label, "col-span-full")}>
-            {t("iban")}
-            <Input
-              value={f.iban}
-              maxLength={34}
-              dir="ltr"
-              aria-invalid={bad("iban")}
-              onChange={(e) => set("iban", e.target.value)}
-              placeholder="IQ00 0000 0000 0000 0000 000"
-              className="font-normal rtl:text-end"
-            />
-            <FieldHint>{t("ibanHint")}</FieldHint>
-          </label>
-        </div>
-        <div className="grid grid-cols-3 gap-2.5 max-md:hidden">
-          {[
-            [`${n(5)}%`, t("commission")],
-            ["$0", t("monthly")],
-            [t("releaseDays"), t("toAvailable")],
-          ].map(([big, small]) => (
-            <div key={small} className="rounded-md bg-page px-3.5 py-3">
-              <b className="block text-[17px] tabular-nums">{big}</b>
-              <span className="text-[12.5px] text-text-label">{small}</span>
-            </div>
-          ))}
-        </div>
-      </>
-    ),
   };
 
   return (
     <>
-      <div className="flex flex-wrap items-end justify-between gap-4 max-md:flex-nowrap max-md:items-baseline">
-        <div>
-          <h1 className="text-3xl font-extrabold tracking-tight max-md:text-[22px] max-md:leading-7">
-            {t("title")}
-          </h1>
-          <p className="mt-1.5 text-sm text-text-label max-md:hidden">{t("sub")}</p>
-        </div>
-        <span className="rounded-full bg-ink px-3 py-1.5 text-[13px] font-bold text-surface tabular-nums max-md:hidden">
-          {t("partsDone", { n: n(done.filter(Boolean).length) })}
-        </span>
-        <span className="text-[12.5px] text-text-label tabular-nums md:hidden">
-          {t("stepOf", { n: n(step + 1) })}
-        </span>
-      </div>
-
       {rejected && <ProblemsBox title={t("rejectedTitle")} problems={[rejected]} />}
 
-      <ol aria-label={t("steps")} className="grid grid-cols-5 gap-1.5 md:hidden">
-        {PARTS.map((p, i) => (
-          <li
-            key={p}
-            className="flex flex-col gap-1.5"
-            aria-current={i === step ? "step" : undefined}
-          >
-            <span
-              className={cn(
-                "h-1 rounded-full transition-colors duration-(--duration-base)",
-                i <= step ? "bg-brand" : "bg-line-control",
-              )}
-            />
-            <span
-              className={cn(
-                "text-center text-[11px]",
-                i === step ? "font-extrabold text-ink" : "font-semibold text-text-label",
-              )}
-            >
-              {t(`short.${p}`)}
-            </span>
-          </li>
-        ))}
-      </ol>
-
       {PARTS.map((p, i) => (
-        <article key={p} aria-labelledby={`part-${p}`} className={cn(card, onMobile(i))}>
+        <section
+          key={p}
+          aria-labelledby={`part-${p}`}
+          className="flex flex-col gap-4 border-t border-line-divider pt-5 max-md:gap-3.5 max-md:border-0 max-md:pt-1"
+        >
           <div className="flex items-center gap-3">
             <span
               className={cn(
-                "flex size-8 flex-none items-center justify-center rounded-full text-sm font-extrabold transition-colors duration-(--duration-base) max-md:hidden",
+                "flex size-8 flex-none items-center justify-center rounded-full text-sm font-extrabold transition-colors duration-(--duration-base)",
                 done[i] ? "bg-pill-green text-pill-green-text" : "bg-soft text-text-body",
               )}
             >
@@ -495,19 +287,19 @@ function SellForm({
               )}
             </span>
             <span className="flex-1">
-              <h2 id={`part-${p}`} className="text-lg font-extrabold max-md:text-base">
+              <h3 id={`part-${p}`} className="text-base font-extrabold">
                 {t(`parts.${p}`)}
-              </h2>
+              </h3>
               <span className="text-[13px] text-text-label max-md:text-[12.5px]">
                 {t(`parts.${p}Sub`)}
               </span>
             </span>
           </div>
           {parts[p]}
-        </article>
+        </section>
       ))}
 
-      <article className={cn(card, "gap-3.5 px-6 py-5 max-md:px-4", onMobile(PARTS.length - 1))}>
+      <div className="flex flex-col gap-3.5 border-t border-line-divider pt-5 max-md:border-0 max-md:pt-1">
         <label className="flex cursor-pointer items-center gap-2.5 text-sm text-ink max-md:items-start max-md:text-[13.5px]">
           <Checkbox
             checked={f.agree}
@@ -523,45 +315,19 @@ function SellForm({
               animate={{ opacity: 1, height: "auto" }}
               exit={{ opacity: 0, height: 0 }}
               transition={{ duration: 0.2, ease: "easeOut" }}
-              className="overflow-hidden max-md:hidden"
+              className="overflow-hidden"
             >
               <ProblemsBox title={t("fix")} problems={messages} />
             </motion.div>
           )}
         </AnimatePresence>
-        <div className="flex items-center gap-2.5 max-md:hidden">
-          <Button onClick={submit} aria-busy={send.isPending}>
+        <div className="flex items-center gap-2.5 max-md:flex-col max-md:items-stretch">
+          <Button onClick={submit} aria-busy={send.isPending} className="max-md:h-13">
             {t("send")}
           </Button>
           <span className="flex-1" />
-          <span className="text-[12.5px] text-text-label">{t("oneOpen")}</span>
+          <span className="text-[12.5px] text-text-label max-md:text-center">{t("oneOpen")}</span>
         </div>
-      </article>
-
-      {/* Mobile: this step's problems, then the Continue bar above the dock */}
-      {messages.length > 0 && (
-        <div className="md:hidden">
-          <ProblemsBox problems={messages} />
-        </div>
-      )}
-      <div className="sticky bottom-24 z-20 flex gap-2 rounded-3xl bg-surface p-2 shadow-[0_10px_30px_rgb(15_17_21/0.12)] md:hidden">
-        {step > 0 && (
-          <Button
-            variant="soft"
-            size="52"
-            aria-label={t("previous")}
-            onClick={() => {
-              setTried("none");
-              setStep(step - 1);
-            }}
-            className="w-13 flex-none rounded-lg px-0"
-          >
-            <ChevronLeft className="size-5 rtl:-scale-x-100" strokeWidth={2} aria-hidden />
-          </Button>
-        )}
-        <Button size="52" onClick={next} aria-busy={send.isPending} className="flex-1 rounded-lg">
-          {step === PARTS.length - 1 ? t("send") : t("continue")}
-        </Button>
       </div>
     </>
   );

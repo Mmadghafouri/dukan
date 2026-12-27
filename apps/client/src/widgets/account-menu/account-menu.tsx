@@ -23,6 +23,7 @@ import { Count } from "@/components/count";
 import { Price } from "@/components/price";
 import { Link, usePathname } from "@/i18n/navigation";
 import { useHydrated } from "@/lib/use-hydrated";
+import { stickSide } from "@/lib/stick-side";
 import { cn } from "@/lib/utils";
 import { useMe } from "@/modules/auth/use-me";
 import { useSignOut } from "@/modules/auth/use-sign-out";
@@ -84,8 +85,9 @@ export function AccountMenu() {
 
   return (
     <aside
+      ref={stickSide}
       className={cn(
-        "flex flex-col gap-3 md:w-62 md:flex-none",
+        "flex flex-col gap-3 md:sticky md:top-(--sticky-top) md:w-62 md:flex-none",
         pathname !== "/account" && "max-md:hidden",
       )}
     >
@@ -155,11 +157,9 @@ export function AccountMenu() {
 
       <nav aria-label={mobile("account")} className={cn(card, list)}>
         {links.map(({ href, key, Icon }) => {
-          // An order's page keeps Orders lit; Become a seller keeps Requests lit
+          // An order's page keeps Orders lit
           const active =
-            pathname === href ||
-            (href !== "/account" && pathname.startsWith(`${href}/`)) ||
-            (key === "requests" && pathname === "/account/sell");
+            pathname === href || (href !== "/account" && pathname.startsWith(`${href}/`));
           return (
             <Link
               key={key}
@@ -207,44 +207,22 @@ export function AccountMenu() {
       </nav>
 
       <div className={cn(card, list)}>
-        {/* Seller panel or Become a seller, then Become an admin (A v2 · Requests) */}
-        {(seller
-          ? [
-              {
-                href: "/seller/dashboard",
-                label: t("sellerPanel"),
-                Icon: Store,
-                tone: "text-brand-deep",
-              },
-            ]
-          : [
-              {
-                href: "/account/sell",
-                label: t("becomeSeller"),
-                Icon: Store,
-                tone: "text-brand-deep",
-              },
-            ]
-        )
-          .concat(
-            me.roles.includes("superadmin")
-              ? [
-                  {
-                    href: "/admin",
-                    label: t("adminPanel"),
-                    Icon: ShieldCheck,
-                    tone: "text-navy-text",
-                  },
-                ]
-              : [
-                  {
-                    href: "/account/requests",
-                    label: t("becomeAdmin"),
-                    Icon: ShieldCheck,
-                    tone: "text-navy-text",
-                  },
-                ],
-          )
+        {/* Each panel once its request is approved; requests themselves live in Requests */}
+        {[
+          seller && {
+            href: "/seller/dashboard",
+            label: t("sellerPanel"),
+            Icon: Store,
+            tone: "text-brand-deep",
+          },
+          me.roles.includes("superadmin") && {
+            href: "/admin",
+            label: t("adminPanel"),
+            Icon: ShieldCheck,
+            tone: "text-navy-text",
+          },
+        ]
+          .filter((l) => !!l)
           .map(({ href, label, Icon, tone }) => (
             <Link
               key={href}

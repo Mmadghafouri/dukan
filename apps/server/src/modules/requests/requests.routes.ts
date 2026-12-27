@@ -14,9 +14,7 @@ import { MAX_IMAGE_BYTES } from "../uploads/uploads.routes.js";
 import { AdminRequest, type AdminRequestDoc } from "./admin-request.model.js";
 import { CATEGORY_REQUEST_STATUSES, CategoryRequest } from "./category-request.model.js";
 import {
-  BANKS,
   COUNTRIES,
-  ID_TYPES,
   SELL_CONDITIONS,
   SELLER_REQUEST_STATUSES,
   SellerRequest,
@@ -27,7 +25,7 @@ import {
 const image = (description: string) =>
   z.file().max(MAX_IMAGE_BYTES, "Use a file under 5 MB").meta({ description });
 
-/** The five parts of A v2 · Become a seller, as multipart form data. */
+/** The Become a seller form (store, what they sell, contact), as multipart form data. */
 const sellerForm = z.object({
   name: z.string().trim().min(3, "3 to 40 characters").max(40, "3 to 40 characters"),
   logo: image("JPEG, PNG or WebP, up to 5 MB; kept as the store's logo"),
@@ -46,16 +44,6 @@ const sellerForm = z.object({
     .refine((p) => p.replace(/\D/g, "").length >= 10, "At least 10 digits"),
   country: z.enum(COUNTRIES),
   city: z.string().trim().min(2, "Enter your city").max(60),
-  idType: z.enum(ID_TYPES),
-  idNumber: z.string().trim().min(6, "Enter the document number").max(30),
-  idFront: image("JPEG or PNG, up to 5 MB; checked and not kept"),
-  idBack: image("JPEG or PNG, up to 5 MB; checked and not kept"),
-  holder: z.string().trim().min(3, "Enter the account holder").max(80),
-  bank: z.enum(BANKS),
-  iban: z
-    .string()
-    .transform((s) => s.replace(/\s/g, "").toUpperCase())
-    .pipe(z.string().regex(/^IQ\d{2}[A-Z0-9]{19}$/, "Starts with IQ and has 23 characters")),
   agree: z.literal("true", "Agree to the seller terms"),
 });
 type SellerForm = z.infer<typeof sellerForm>;
@@ -92,8 +80,8 @@ const view = (r: SellerRequestDoc, categories: string[]): z.infer<typeof sellerR
   createdAt: r.createdAt.toISOString(),
 });
 
-// Three images of up to 5 MB and the text fields.
-const MAX_FORM_BYTES = 3 * MAX_IMAGE_BYTES + 64 * 1024;
+// The logo of up to 5 MB and the text fields.
+const MAX_FORM_BYTES = MAX_IMAGE_BYTES + 64 * 1024;
 
 /** Reads a multipart body into req.body: one value per field, a list for `categories`. */
 const readForm: RequestHandler = async (req, _res, next) => {
@@ -165,9 +153,6 @@ requestsRouter.post(
       });
     }
     const logo = await checkedImage(form.logo, "logo", ["image/jpeg", "image/png", "image/webp"]);
-    // The identity photos are only checked: they are never stored.
-    await checkedImage(form.idFront, "idFront", ["image/jpeg", "image/png"]);
-    await checkedImage(form.idBack, "idBack", ["image/jpeg", "image/png"]);
     if (!blobConfigured()) throw new HttpError(503, "uploads_off", "Image uploads are not set up");
 
     let created: SellerRequestDoc;
@@ -186,8 +171,6 @@ requestsRouter.post(
         phone: form.phone,
         country: form.country,
         city: form.city,
-        identity: { type: form.idType, numberLast4: form.idNumber.slice(-4), provided: true },
-        payout: { holder: form.holder, bank: form.bank, iban: form.iban },
       });
     } catch (err) {
       // Two requests sent at once: the one-open-request index keeps one.
@@ -201,18 +184,11 @@ requestsRouter.post(
   },
 );
 
-const adminForm = z
-  .object({
-    reason: z.string().trim().min(20, "20 to 300 characters").max(300, "20 to 300 characters"),
-  })
-  .meta({ id: "AdminRequestInput" });
-
 const adminRequestView = z
   .object({
     id: z.string(),
     status: z.enum(SELLER_REQUEST_STATUSES),
     rejectReason: z.string().optional(),
-    reason: z.string(),
     history: z.array(z.object({ status: z.enum(SELLER_REQUEST_STATUSES), at: z.iso.datetime() })),
     createdAt: z.iso.datetime(),
   })
@@ -223,7 +199,6 @@ const adminView = (r: AdminRequestDoc): z.infer<typeof adminRequestView> => ({
   id: String(r._id),
   status: r.status,
   rejectReason: r.rejectReason ?? undefined,
-  reason: r.reason,
   history: r.history.map((h) => ({ status: h.status!, at: h.at!.toISOString() })),
   createdAt: r.createdAt.toISOString(),
 });
@@ -234,8 +209,7 @@ requestsRouter.get("/admin", async (req, res) => {
   res.json(body);
 });
 
-requestsRouter.post("/admin", validate({ body: adminForm }), async (req, res) => {
-  const { reason } = req.body as z.infer<typeof adminForm>;
+requestsRouter.post("/admin", async (req, res) => {
   const user = req.user!;
   if (user.roles.includes("superadmin")) {
     throw new HttpError(409, "already_admin", "You are already a Super-admin");
@@ -245,7 +219,6 @@ requestsRouter.post("/admin", validate({ body: adminForm }), async (req, res) =>
     created = await AdminRequest.create({
       user: user._id,
       history: [{ status: "pending", at: new Date() }],
-      reason,
     });
   } catch (err) {
     // The one-open-request index.
@@ -340,7 +313,7 @@ export const requestsPaths: ZodOpenApiPathsObject = {
     post: {
       summary: "Send a Become a seller request",
       description:
-        "Multipart form data. Open to any account without a store, Super-admins included; one open request at a time. The identity photos are checked (JPEG or PNG under 5 MB) and thrown away: only that they were given and the number's last 4 characters are kept. Follows auto-processing: approval opens the store (its link made from the name) and adds the Seller role.",
+        "Multipart form data. Open to any account without a store, Super-admins included; one open request at a time. Follows auto-processing: approval opens the store (its link made from the name) and adds the Seller role.",
       requestBody: { content: { "multipart/form-data": { schema: sellerForm } } },
       responses: {
         "201": { description: "Sent, waiting for review", content: json(sellerRequestView) },
@@ -365,10 +338,8 @@ export const requestsPaths: ZodOpenApiPathsObject = {
       summary: "Send a Become an admin request",
       description:
         "Open to any account that is not a Super-admin; one open request at a time. Follows auto-processing (approved after one step, or by a Super-admin while it is off): approval adds the Super-admin role.",
-      requestBody: { content: json(adminForm) },
       responses: {
         "201": { description: "Sent, waiting for review", content: json(adminRequestView) },
-        "400": errorResponse("Invalid input"),
         "401": errorResponse("Not signed in"),
         "409": errorResponse(
           "Already a Super-admin (already_admin) or an open request (request_open)",

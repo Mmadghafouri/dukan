@@ -57,14 +57,9 @@ const FIELDS: Fields = {
   phone: "+964 770 555 0142",
   country: "IQ",
   city: "Baghdad",
-  idType: "national_id",
-  idNumber: "A12345678",
-  holder: "Ali Hassan",
-  bank: "rafidain",
-  iban: "IQ98 NBIQ 8501 2345 6789 012",
   agree: "true",
 };
-type Files = Partial<Record<"logo" | "idFront" | "idBack", Buffer | null>>;
+type Files = Partial<Record<"logo", Buffer | null>>;
 
 /** Sends the form; `fields` and `files` replace the defaults, null leaves a file out. */
 function send(fields: Fields = {}, files: Files = {}, as = cookie) {
@@ -73,7 +68,7 @@ function send(fields: Fields = {}, files: Files = {}, as = cookie) {
   for (const [key, value] of Object.entries(all)) {
     for (const v of Array.isArray(value) ? value : [value]) req.field(key, v);
   }
-  const chosen: Files = { logo: png, idFront: jpeg, idBack: png, ...files };
+  const chosen: Files = { logo: png, ...files };
   for (const [key, data] of Object.entries(chosen)) {
     if (data) req.attach(key, data, `${key}.bin`);
   }
@@ -105,7 +100,7 @@ beforeEach(async () => {
 });
 
 describe("POST /api/requests/seller", () => {
-  it("takes the request, keeps the logo, keeps no identity file and schedules the approval", async () => {
+  it("takes the request, keeps the logo and schedules the approval", async () => {
     const res = await send({ slug: "my-own-link" });
     expect(res.status).toBe(201);
     expect(res.body).toMatchObject({
@@ -114,17 +109,9 @@ describe("POST /api/requests/seller", () => {
       categories,
       city: "Baghdad",
     });
-    // Only the logo is stored; the ID photos never reach storage.
     expect(stored).toHaveBeenCalledOnce();
     expect(stored.mock.lastCall![0]).toBe(`stores/${userId}/image.png`);
     const saved = (await SellerRequest.findById(res.body.id).lean())!;
-    expect(saved.identity).toEqual({ type: "national_id", numberLast4: "5678", provided: true });
-    expect(JSON.stringify(saved)).not.toContain("A12345678");
-    expect(saved.payout).toEqual({
-      holder: "Ali Hassan",
-      bank: "rafidain",
-      iban: "IQ98NBIQ850123456789012",
-    });
     // There is no store link field.
     expect(saved).not.toHaveProperty("slug");
     expect(published).toHaveBeenCalledWith(
@@ -199,30 +186,20 @@ describe("POST /api/requests/seller", () => {
       startingSize: "1000",
       email: "nope",
       phone: "12345",
-      country: "FR",
+      country: "XX",
       city: "",
-      idType: "licence",
-      idNumber: "12",
-      holder: "",
-      bank: "my-bank",
-      iban: "DE89370400440532013000",
       agree: "false",
     });
     expect(res.status).toBe(400);
     expect(Object.keys(res.body.error.fields).sort()).toEqual(
       [
         "agree",
-        "bank",
         "categories",
         "city",
         "condition",
         "country",
         "description",
         "email",
-        "holder",
-        "iban",
-        "idNumber",
-        "idType",
         "name",
         "phone",
         "startingSize",
@@ -239,16 +216,14 @@ describe("POST /api/requests/seller", () => {
     expect(unknown.body.error.fields.categories).toBe("Pick categories from the list");
   });
 
-  it("needs the logo and both sides, as JPEG or PNG under 5 MB, and stores nothing otherwise", async () => {
-    const missing = await send({}, { logo: null, idBack: null });
-    expect(Object.keys(missing.body.error.fields).sort()).toEqual(["idBack", "logo"]);
-    const wrong = await send({}, { idFront: pdf });
+  it("needs the logo, as an image under 5 MB, and stores nothing otherwise", async () => {
+    const missing = await send({}, { logo: null });
+    expect(Object.keys(missing.body.error.fields)).toEqual(["logo"]);
+    const wrong = await send({}, { logo: pdf });
     expect(wrong.status).toBe(400);
-    expect(wrong.body.error.fields).toEqual({ idFront: "Use a JPEG or PNG image" });
+    expect(Object.keys(wrong.body.error.fields)).toEqual(["logo"]);
     const big = Buffer.concat([jpeg, Buffer.alloc(5 * 1024 * 1024)]);
-    expect((await send({}, { idBack: big })).body.error.fields.idBack).toBe(
-      "Use a file under 5 MB",
-    );
+    expect((await send({}, { logo: big })).body.error.fields.logo).toBe("Use a file under 5 MB");
     expect(stored).not.toHaveBeenCalled();
     expect(await SellerRequest.countDocuments()).toBe(0);
   });
@@ -269,9 +244,7 @@ describe("GET /api/requests/seller", () => {
 
 describe("/api/requests/admin", () => {
   const ADMIN = "/api/requests/admin";
-  const REASON = "I help run the store's catalog and want to review new products.";
-  const ask = (reason = REASON, as = cookie) =>
-    request(app).post(ADMIN).set("Cookie", as).send({ reason });
+  const ask = (as = cookie) => request(app).post(ADMIN).set("Cookie", as);
   const step = (id: string) =>
     advance({ kind: "admin_request", id, from: "pending", to: "approved" });
 
@@ -279,7 +252,7 @@ describe("/api/requests/admin", () => {
     expect((await request(app).get(ADMIN).set("Cookie", cookie)).body).toEqual({ request: null });
     const res = await ask();
     expect(res.status).toBe(201);
-    expect(res.body).toMatchObject({ status: "pending", reason: REASON });
+    expect(res.body).toMatchObject({ status: "pending" });
     expect(published).toHaveBeenCalledWith(
       expect.objectContaining({
         body: { kind: "admin_request", id: res.body.id, from: "pending", to: "approved" },
@@ -315,7 +288,7 @@ describe("/api/requests/admin", () => {
     expect(published.mock.lastCall![0].body).toMatchObject({ kind: "admin_request", id: body.id });
   });
 
-  it("refuses a second open request, a Super-admin, a bad reason and a visitor", async () => {
+  it("refuses a second open request, a Super-admin and a visitor", async () => {
     expect((await ask()).status).toBe(201);
     const open = await ask();
     expect(open.status).toBe(409);
@@ -323,14 +296,9 @@ describe("/api/requests/admin", () => {
 
     const other = await signUp();
     await User.updateOne({ _id: userId }, { roles: ["user", "superadmin"] });
-    expect((await ask(REASON, other)).body.error.code).toBe("already_admin");
+    expect((await ask(other)).body.error.code).toBe("already_admin");
 
-    const third = await signUp();
-    const short = await ask("Too short", third);
-    expect(short.status).toBe(400);
-    expect(short.body.error.fields.reason).toBe("20 to 300 characters");
-    expect((await ask("x".repeat(301), third)).status).toBe(400);
-    expect((await ask(REASON, "")).status).toBe(401);
+    expect((await ask("")).status).toBe(401);
     expect(await AdminRequest.countDocuments()).toBe(1);
   });
 

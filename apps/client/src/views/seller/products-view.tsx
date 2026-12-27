@@ -237,10 +237,22 @@ function ProductCard({ product: p }: { product: SellerProduct }) {
         ))}
       {p.status === "live" && (
         <div className="flex gap-2 max-md:grid max-md:grid-cols-2">
-          <Link href="/seller/offers" className={buttonVariants({ variant: "white", size: "44" })}>
+          <Link
+            href="/seller/offers"
+            className={cn(
+              buttonVariants({ variant: "white", size: "44" }),
+              "max-[359px]:px-2 max-[359px]:text-[13px] max-[359px]:leading-tight max-[359px]:whitespace-normal",
+            )}
+          >
             {t("viewOffer")}
           </Link>
-          <Link href={`/p/${p.slug}`} className={buttonVariants({ variant: "white", size: "44" })}>
+          <Link
+            href={`/p/${p.slug}`}
+            className={cn(
+              buttonVariants({ variant: "white", size: "44" }),
+              "max-[359px]:px-2 max-[359px]:text-[13px] max-[359px]:leading-tight max-[359px]:whitespace-normal",
+            )}
+          >
             {t("seePage")}
           </Link>
         </div>

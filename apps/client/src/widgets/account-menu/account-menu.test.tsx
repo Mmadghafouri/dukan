@@ -14,6 +14,14 @@ vi.mock("@/i18n/navigation", () => ({
   usePathname: () => "/account",
 }));
 vi.mock("./language-sheet", () => ({ LanguageSheet: () => null }));
+// jsdom has no ResizeObserver; the sticky menu only needs it in a browser
+vi.stubGlobal(
+  "ResizeObserver",
+  class {
+    observe() {}
+    disconnect() {}
+  },
+);
 
 afterEach(cleanup);
 
@@ -53,14 +61,11 @@ test("says so when signing out fails, and stays on the page", async () => {
   expect(screen.queryByRole("button", { name: "Sign out" })).not.toBeNull();
 });
 
-test("links each role's next step: Become a seller or the seller panel, Become an admin or the admin panel", () => {
+test("links the seller and admin panels only once the account has that role", () => {
   renderMenu(["user"]);
-  expect(screen.getByRole("link", { name: "Become a seller" }).getAttribute("href")).toBe(
-    "/account/sell",
-  );
-  expect(screen.getByRole("link", { name: "Become an admin" }).getAttribute("href")).toBe(
-    "/account/requests",
-  );
+  expect(screen.queryByRole("link", { name: "Seller panel" })).toBeNull();
+  expect(screen.queryByRole("link", { name: "Admin panel" })).toBeNull();
+  expect(screen.queryByRole("link", { name: "Become a seller" })).toBeNull();
   cleanup();
   renderMenu(["user", "seller", "superadmin"]);
   expect(screen.getByRole("link", { name: "Seller panel" }).getAttribute("href")).toBe(

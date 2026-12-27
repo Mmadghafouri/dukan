@@ -61,7 +61,7 @@ export function TypesView() {
           <div
             role="tablist"
             aria-label={t("types.list")}
-            className="flex gap-2.5 max-md:-mx-5 max-md:[scrollbar-width:none] max-md:overflow-x-auto max-md:px-5"
+            className="flex gap-2.5 max-md:-mx-5 max-md:[scrollbar-width:none] max-md:overflow-x-auto max-md:px-5 md:flex-wrap"
           >
             {types.map((x) => {
               const on = picked !== "new" && x.id === current?.id;
@@ -226,7 +226,7 @@ function Editor({ type }: { type?: AdminType }) {
           </p>
         ) : (
           <>
-            <div className="overflow-hidden rounded-xl border border-line-card max-md:hidden">
+            <div className="overflow-hidden rounded-xl border border-line-card max-xl:hidden">
               <table className="w-full table-fixed text-[13.5px]">
                 <thead className="bg-page">
                   <tr>
@@ -281,7 +281,7 @@ function Editor({ type }: { type?: AdminType }) {
                 </tbody>
               </table>
             </div>
-            <ul className="flex flex-col md:hidden">
+            <ul className="flex flex-col xl:hidden">
               {fields.map((f, i) => (
                 <li
                   key={f.id}
