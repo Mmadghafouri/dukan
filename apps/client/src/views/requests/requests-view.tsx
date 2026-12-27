@@ -1,16 +1,15 @@
 "use client";
 
-import { Hourglass, Info, Send, ShieldCheck, Store } from "lucide-react";
+import { Send, ShieldCheck, Store } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { parseAsBoolean, useQueryState } from "nuqs";
-import { formatDate, formatNumber } from "@/i18n/format";
+import { formatDate } from "@/i18n/format";
 import { Link } from "@/i18n/navigation";
 import { countryName } from "@/lib/countries";
 import type { Locale } from "@/i18n/routing";
 import { cn } from "@/lib/utils";
 import { useMe } from "@/modules/auth/use-me";
 import { useCategories } from "@/modules/catalog/use-catalog";
-import { useAutoProcessing } from "@/modules/orders/use-orders";
 import {
   type ApiError,
   type RequestStatus,
@@ -28,7 +27,6 @@ import { SellDialog } from "./sell-dialog";
 
 const card =
   "flex flex-col gap-4 rounded-2xl border border-line-card bg-surface p-5 max-md:gap-3 max-md:rounded-3xl max-md:border-0 max-md:p-4";
-const box = "rounded-md bg-page px-3.5 py-3 text-[13.5px] max-md:rounded-lg";
 const footer =
   "flex gap-2 border-t border-line-divider pt-3.5 max-md:border-0 max-md:pt-0 max-md:[&>*]:flex-1";
 
@@ -84,26 +82,6 @@ function Head({
       </span>
       <StatusPill status={status}>{t(`status.${status}`)}</StatusPill>
     </div>
-  );
-}
-
-/** The note under an open seller request: approved on its own soon, or waiting for an admin. */
-function AutoNote() {
-  const t = useTranslations("Requests");
-  const locale = useLocale() as Locale;
-  const { data: auto } = useAutoProcessing();
-  if (!auto) return null;
-  return (
-    <p className={cn(box, "flex items-start gap-2.5 text-text-body")}>
-      {auto.on ? (
-        <Info className="mt-0.5 size-4.5 flex-none" strokeWidth={1.8} aria-hidden />
-      ) : (
-        <Hourglass className="mt-0.5 size-4.5 flex-none" strokeWidth={1.8} aria-hidden />
-      )}
-      {auto.on
-        ? t("seller.noteAuto", { s: formatNumber(auto.seconds, locale) })
-        : t("seller.noteOff")}
-    </p>
   );
 }
 
@@ -231,7 +209,6 @@ function SellerCard() {
       {request?.status === "rejected" && request.rejectReason && (
         <ProblemsBox problems={[t("rejected", { reason: request.rejectReason })]} />
       )}
-      {request?.status === "pending" && <AutoNote />}
       {request && request.status !== "rejected" && (
         <dl className="grid grid-cols-3 gap-x-5 gap-y-3 rounded-md bg-page px-4 py-3.5 text-[13.5px] max-md:grid-cols-2 max-md:rounded-lg max-md:px-3 max-md:text-[13px]">
           {[

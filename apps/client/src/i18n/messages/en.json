@@ -1362,8 +1362,6 @@
       "title": "Become a seller",
       "subNew": "Open your store and sell new or used items.",
       "subOpen": "Your store is open.",
-      "noteAuto": "In demo mode the request is approved on its own in about {s} s, and the Seller panel appears in your menu.",
-      "noteOff": "Auto-processing is off, so an admin reviews your request.",
       "start": "Start your request",
       "again": "Send a new request",
       "openSeller": "Open seller panel",
