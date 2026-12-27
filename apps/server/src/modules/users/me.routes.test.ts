@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createApp } from "../../app.js";
 import { sendMail, type Mail } from "../../lib/mailer.js";
 import { useTestDb } from "../../test/db.js";
-import { signedTelegram } from "../../test/telegram.js";
+import { forgedTelegram, signedTelegram, useTelegramKeys } from "../../test/telegram.js";
 import { EmailCode } from "../auth/email-code.model.js";
 import { signAccessToken } from "../auth/session.js";
 import { User } from "./user.model.js";
@@ -149,8 +149,8 @@ describe("/api/me/sessions", () => {
 });
 
 describe("linking and unlinking", () => {
-  const telegram = (id: number) =>
-    signedTelegram({ id, first_name: "Sara", auth_date: Math.floor(Date.now() / 1000) });
+  useTelegramKeys();
+  const telegram = (id: number) => signedTelegram(id);
 
   it("links Telegram and shows it on the profile", async () => {
     const { cookie } = await signUp();
@@ -171,7 +171,7 @@ describe("linking and unlinking", () => {
       .set("Cookie", cookie)
       .send(telegram(id));
     expect(taken.status).toBe(409);
-    const forged = { ...telegram(id + 1), id: 1 };
+    const forged = forgedTelegram(id + 1);
     const res = await request(app).post("/api/me/telegram").set("Cookie", cookie).send(forged);
     expect(res.status).toBe(401);
   });

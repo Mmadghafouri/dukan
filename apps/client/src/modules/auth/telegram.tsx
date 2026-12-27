@@ -1,12 +1,18 @@
 import Script from "next/script";
 
-type TelegramUser = { id: number; first_name: string; auth_date: number; hash: string };
+type TelegramResult = { id_token?: string; error?: string };
 
 declare global {
   interface Window {
-    // Legacy Login Widget script: opens Telegram's popup and calls back with the signed user data
+    // Telegram Login (core.telegram.org/bots/telegram-login): opens oauth.telegram.org, which
+    // confirms in the Telegram app the visitor already has, and calls back with a signed id_token
     Telegram?: {
-      Login: { auth: (o: { bot_id: string }, cb: (user: TelegramUser | false) => void) => void };
+      Login: {
+        auth: (
+          o: { client_id: number; scope?: string[] },
+          cb: (result: TelegramResult) => void,
+        ) => void;
+      };
     };
   }
 }
@@ -16,18 +22,18 @@ const TELEGRAM_BOT_ID = process.env.NEXT_PUBLIC_TELEGRAM_BOT_ID;
 /** Render on any page that calls `openTelegram`. */
 export function TelegramScript() {
   if (!TELEGRAM_BOT_ID) return null;
-  return <Script src="https://telegram.org/js/telegram-widget.js?22" strategy="lazyOnload" />;
+  return <Script src="https://oauth.telegram.org/js/telegram-login.js?6" strategy="lazyOnload" />;
 }
 
 /**
  * Opens Telegram's popup; false when it is not set up or not loaded. Call it straight from the
  * click, or the browser blocks the popup.
  */
-export function openTelegram(onUser: (user: TelegramUser) => void) {
+export function openTelegram(onLogin: (body: { id_token: string }) => void) {
   const login = window.Telegram?.Login;
   if (!TELEGRAM_BOT_ID || !login) return false;
-  login.auth({ bot_id: TELEGRAM_BOT_ID }, (user) => {
-    if (user) onUser(user);
+  login.auth({ client_id: Number(TELEGRAM_BOT_ID), scope: ["profile"] }, ({ id_token }) => {
+    if (id_token) onLogin({ id_token });
   });
   return true;
 }
