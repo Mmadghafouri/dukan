@@ -1,11 +1,16 @@
 import { cleanup, render, waitFor } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
-import { afterEach, expect, test, vi } from "vitest";
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { Count } from "./count";
+
+// The figures skip animation under jsdom; these tests pose as a browser to watch the count
+beforeEach(() => {
+  vi.spyOn(navigator, "userAgent", "get").mockReturnValue("Mozilla/5.0 Chrome/140");
+});
 
 afterEach(() => {
   cleanup();
-  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
 });
 
 const intl = (children: React.ReactNode) => (
@@ -14,42 +19,18 @@ const intl = (children: React.ReactNode) => (
   </NextIntlClientProvider>
 );
 
-// An observer that only reports once the test says the figure scrolled in
-function stubObserver() {
-  const seen: (() => void)[] = [];
-  vi.stubGlobal(
-    "IntersectionObserver",
-    class {
-      constructor(private report: IntersectionObserverCallback) {}
-      observe(target: Element) {
-        seen.push(() =>
-          this.report(
-            [{ target, isIntersecting: true } as IntersectionObserverEntry],
-            this as unknown as IntersectionObserver,
-          ),
-        );
-      }
-      unobserve() {}
-      disconnect() {}
-    },
-  );
-  return () => seen.forEach((report) => report());
-}
+const counted = { timeout: 3000 };
 
-test("a figure waits at 0 off screen, counts up once it shows, then rolls to a new value", async () => {
-  const scrollIn = stubObserver();
+test("a figure counts up as soon as it is on the page, without scrolling, then rolls to a new value", async () => {
   const { container, rerender } = render(intl(<Count value={120} />));
   expect(container.textContent).toBe("0");
-  scrollIn();
-  await waitFor(() => expect(container.textContent).toBe("120"));
+  await waitFor(() => expect(container.textContent).toBe("120"), counted);
   rerender(intl(<Count value={95} />));
-  await waitFor(() => expect(container.textContent).toBe("95"));
+  await waitFor(() => expect(container.textContent).toBe("95"), counted);
 });
 
 test("a rating keeps its one decimal while it rolls", async () => {
-  const scrollIn = stubObserver();
   const { container } = render(intl(<Count value={4.6} options={{ minimumFractionDigits: 1 }} />));
   expect(container.textContent).toBe("0.0");
-  scrollIn();
-  await waitFor(() => expect(container.textContent).toBe("4.6"));
+  await waitFor(() => expect(container.textContent).toBe("4.6"), counted);
 });
