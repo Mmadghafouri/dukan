@@ -3,30 +3,26 @@
 import {
   animate,
   motion,
-  inView,
   useMotionValue,
   useReducedMotion,
   useTransform,
   type MotionValue,
 } from "motion/react";
 import { useLocale } from "next-intl";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import { formatNumber } from "@/i18n/format";
 import type { Locale } from "@/i18n/routing";
 import { cn } from "@/lib/utils";
 
 /**
- * A figure that counts up from `from` the first time it scrolls into view, then rolls to each new
- * value (PRD, Motion). The server's HTML holds the real value, so pages read right before scripts.
+ * A figure that counts up from `from` once, as soon as it is on the page (not when it scrolls into
+ * view), then rolls to each new value (PRD, Motion). The server's HTML holds the real value, so
+ * pages read right before scripts.
  */
-export function useRolling(
-  value: number,
-  from = 0,
-): [React.RefObject<HTMLElement | null>, MotionValue<number>] {
-  const ref = useRef<HTMLElement>(null);
-  // Without IntersectionObserver (very old browsers, tests) figures show at once and only roll
-  const still = useReducedMotion() || typeof IntersectionObserver === "undefined";
-  const [seen, setSeen] = useState(false);
+export function useRolling(value: number, from = 0): MotionValue<number> {
+  // Reduce Motion, and tests (jsdom runs no animations), show figures at once and only set them
+  const still =
+    useReducedMotion() || (typeof navigator !== "undefined" && /jsdom/.test(navigator.userAgent));
   const shown = useMotionValue(value);
   const counted = useRef(false);
   const reset = useRef(false);
@@ -40,24 +36,21 @@ export function useRolling(
   }, [shown, from, still]);
 
   useEffect(() => {
-    if (still || seen || !ref.current) return;
-    return inView(ref.current, () => setSeen(true));
-  }, [still, seen]);
-
-  useEffect(() => {
     if (still) return void shown.set(value);
-    if (!seen) return;
-    const first = !counted.current;
-    counted.current = true;
-    const roll = animate(shown, value, { duration: first ? 0.9 : 0.25, ease: "easeOut" });
+    // Counted only once the count finishes, so a count cut short (React's dev double run) restarts
+    const roll = animate(shown, value, {
+      duration: counted.current ? 0.25 : 0.9,
+      ease: "easeOut",
+      onComplete: () => (counted.current = true),
+    });
     return () => roll.stop();
-  }, [shown, value, still, seen]);
+  }, [shown, value, still]);
 
-  return [ref, shown];
+  return shown;
 }
 
 /**
- * A number that counts up when it shows and rolls to its new value when it changes. Whole numbers
+ * A number that counts up when the page opens and rolls to its new value when it changes. Whole numbers
  * unless `options` asks for decimals (a 4.6 rating) or a percent (0.15 shows 15%).
  */
 export function Count({
@@ -70,13 +63,9 @@ export function Count({
   className?: string;
 }) {
   const locale = useLocale() as Locale;
-  const [ref, shown] = useRolling(value);
+  const shown = useRolling(value);
   // As many decimals while rolling as at rest, so no extra digits flicker past
   const format = { maximumFractionDigits: options?.minimumFractionDigits ?? 0, ...options };
   const text = useTransform(shown, (v) => formatNumber(v, locale, format));
-  return (
-    <motion.span ref={ref} className={cn("tabular-nums", className)}>
-      {text}
-    </motion.span>
-  );
+  return <motion.span className={cn("tabular-nums", className)}>{text}</motion.span>;
 }
