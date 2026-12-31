@@ -20,7 +20,7 @@ const slide = { duration: 0.22, ease: "easeOut" } as const;
 const CLOSED = 84;
 const FIRST = 5;
 
-function SpecValue({ spec: { value, unit } }: { spec: Specs[number] }) {
+export function SpecValue({ spec: { value, unit } }: { spec: Specs[number] }) {
   const locale = useLocale() as Locale;
   const unitName = useUnit();
   // Words are in the page's language and follow its direction; "4,700 mAh" keeps its own

@@ -12962,6 +12962,8 @@ export interface components {
         slug: string;
         name: string;
       }[];
+      /** @description The product type's id: products of the same type can be compared */
+      productType: string;
       rating: number;
       ratingCount: number;
       soldCount: number;

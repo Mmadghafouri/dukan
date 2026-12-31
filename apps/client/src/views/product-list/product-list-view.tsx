@@ -254,6 +254,7 @@ export function ProductResults({
                                     : undefined
                             }
                             detailed={!!fixed.preset}
+                            comparable
                             className="md:border"
                           />
                         ) : (

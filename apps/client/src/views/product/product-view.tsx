@@ -240,7 +240,7 @@ function Loaded({ product }: { product: Product }) {
           <ul className="-mx-5 flex snap-x scroll-ps-5 [scrollbar-width:none] gap-2.5 overflow-x-auto px-5 py-1 md:-mx-8 md:scroll-ps-8 md:gap-3.5 md:px-8 xl:mx-0 xl:grid xl:grid-cols-5 xl:overflow-visible xl:p-0">
             {similar.map((card) => (
               <li key={card.slug} className="grid w-41 flex-none snap-start md:w-56 xl:w-auto">
-                <ProductCard product={card} />
+                <ProductCard product={card} comparable />
               </li>
             ))}
           </ul>

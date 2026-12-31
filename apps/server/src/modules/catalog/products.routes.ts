@@ -198,6 +198,9 @@ const detailResponse = z
     images: z.array(z.string()),
     brand: named,
     categories: z.array(named).meta({ description: "From the department down to its own" }),
+    productType: z
+      .string()
+      .meta({ description: "The product type's id: products of the same type can be compared" }),
     rating: z.number(),
     ratingCount: z.int(),
     soldCount: z.int(),

@@ -47,6 +47,8 @@ const blackOffers = async () => {
   return { new: summary(variants[0].new), used: summary(variants[0].used) };
 };
 
+let typeId = "";
+
 beforeAll(async () => {
   const type = await ProductType.create({
     name: "Phone",
@@ -75,6 +77,7 @@ beforeAll(async () => {
       { key: "old", label: { en: "Old" }, kind: "text", removed: true },
     ],
   });
+  typeId = String(type._id);
   const category = (slug: string, parent?: Types.ObjectId) =>
     Category.create({ name: { en: slug, fa: `fa ${slug}` }, slug, parent, productType: type._id });
   const electronics = await category("electronics");
@@ -144,6 +147,7 @@ describe("GET /api/products/:slug", () => {
         { slug: "electronics", name: "electronics" },
         { slug: "phones", name: "phones" },
       ],
+      productType: typeId,
       rating: 4.7,
       ratingCount: 10,
       soldCount: 50,
