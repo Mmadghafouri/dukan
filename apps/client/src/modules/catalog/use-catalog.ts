@@ -57,9 +57,9 @@ export function useStore(slug: string) {
 }
 
 /** Everything on a product's page; null when no live product has the slug. */
-export function useProduct(slug: string) {
-  return useQuery({
-    queryKey: ["product", useLocale(), slug],
+export const productQuery = (locale: string, slug: string) =>
+  queryOptions({
+    queryKey: ["product", locale, slug],
     queryFn: async () => {
       const { data, response } = await api.GET("/api/products/{slug}", {
         params: { path: { slug } },
@@ -71,6 +71,9 @@ export function useProduct(slug: string) {
     // The server counts each call as a view; coming back to the tab is not one
     refetchOnWindowFocus: false,
   });
+
+export function useProduct(slug: string) {
+  return useQuery(productQuery(useLocale(), slug));
 }
 
 /** The product's best new and used prices over the last six months. */

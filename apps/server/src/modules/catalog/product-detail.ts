@@ -106,6 +106,7 @@ export async function openProduct(slug: string, locale: Locale) {
     images: product.images,
     brand: { slug: brand.slug, name: brand.name },
     categories: path.map((c) => ({ slug: c.slug, name: inLocale(c.name, locale) })),
+    productType: typeId,
     rating: product.rating,
     ratingCount: product.ratingCount,
     soldCount: product.soldCount,

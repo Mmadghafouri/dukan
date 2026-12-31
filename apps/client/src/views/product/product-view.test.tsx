@@ -38,6 +38,7 @@ const product: Product = {
   images: ["grey.jpg", "blue.jpg"],
   brand: { slug: "nova", name: "Nova" },
   categories: [{ slug: "phones", name: "Phones" }],
+  productType: "phone",
   rating: 4.7,
   ratingCount: 10,
   soldCount: 20,

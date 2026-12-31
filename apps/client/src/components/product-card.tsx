@@ -5,6 +5,7 @@ import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import type { components } from "@/lib/api-types";
 import { cn, keepLatinEnd } from "@/lib/utils";
+import { CompareButton } from "@/modules/compare/compare-button";
 import { FavoriteHeart } from "@/modules/lists/save-to-list";
 import { Skeleton } from "@/ui/skeleton";
 import { Count } from "./count";
@@ -27,17 +28,20 @@ export const gradeTint = {
  * also a flash deal (stock left, red price), a used deal (grade, saving) or a new arrival. On a
  * store's own page (A v2 · Seller storefront) it shows the stock, not the sellers. On the header's
  * lists (A v3), `detailed` adds each list's details: the claimed bar, the seller, the time since it
- * was added; a best seller shows its rank, units sold and movement.
+ * was added; a best seller shows its rank, units sold and movement. `comparable` adds the Compare
+ * button where shoppers browse similar products (lists, search, similar products).
  */
 export function ProductCard({
   product,
   kind,
   detailed,
+  comparable,
   className,
 }: {
   product: components["schemas"]["ProductCard"];
   kind?: "deal" | "used" | "arrival" | "store" | "best";
   detailed?: boolean;
+  comparable?: boolean;
   className?: string;
 }) {
   const t = useTranslations("Product");
@@ -221,6 +225,7 @@ export function ProductCard({
             {tl("soldBy", { store: offer.store })}
           </span>
         )}
+        {comparable && <CompareButton slug={product.slug} look="card" className="mt-auto" />}
       </div>
     </article>
   );

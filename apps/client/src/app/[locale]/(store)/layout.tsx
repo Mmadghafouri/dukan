@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { CompareTray } from "@/modules/compare/compare-tray";
 import { Dock } from "@/widgets/dock/dock";
 import { Footer } from "@/widgets/footer/footer";
 import { Header } from "@/widgets/header/header";
@@ -22,6 +23,7 @@ export default function StoreLayout({ children }: { children: React.ReactNode })
       <Footer />
       <Suspense>
         <Dock />
+        <CompareTray />
       </Suspense>
     </div>
   );
