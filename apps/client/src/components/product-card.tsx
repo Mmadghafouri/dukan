@@ -29,7 +29,7 @@ export const gradeTint = {
  * store's own page (A v2 · Seller storefront) it shows the stock, not the sellers. On the header's
  * lists (A v3), `detailed` adds each list's details: the claimed bar, the seller, the time since it
  * was added; a best seller shows its rank, units sold and movement. `comparable` adds the Compare
- * button where shoppers browse similar products (lists, search, similar products).
+ * button under the heart where shoppers browse similar products (lists, search, similar products).
  */
 export function ProductCard({
   product,
@@ -120,6 +120,7 @@ export function ProductCard({
           </span>
         )}
         <FavoriteHeart slug={product.slug} className={cn(kind === "deal" && "max-md:hidden")} />
+        {comparable && <CompareButton slug={product.slug} look="icon" />}
         {usedFromCents !== undefined && kind !== "used" && (
           <span className="absolute start-2.5 bottom-2.5 rounded-full bg-amber-tint px-2.25 py-1 text-[11.5px] font-bold text-amber-text max-md:start-2 max-md:bottom-2">
             {t.rich("usedFrom", { price: () => <Price cents={usedFromCents} /> })}
@@ -225,7 +226,6 @@ export function ProductCard({
             {tl("soldBy", { store: offer.store })}
           </span>
         )}
-        {comparable && <CompareButton slug={product.slug} look="card" className="mt-auto" />}
       </div>
     </article>
   );
